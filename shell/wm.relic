@@ -2502,7 +2502,13 @@ fun _term_printf(s, format, words)
             let d = ""
             if i + 1 < len(format)
                 d = format[i + 1]
-            if c == "%" and d in ["s", "d", "x", "o", "c"]
+            # flags - (on the left) and 0 (zeros, for numbers) and a width
+            let spec = {left: false, zeros: false, width: 0, size: 0}
+            if c == "%"
+                spec = _printf_spec(format, i + 1)
+                if spec.size > 0
+                    d = format[i + 1 + spec.size]
+            if c == "%" and d in ["s", "d", "x", "o", "c"] and not (spec.zeros and d in ["s", "c"])
                 let word = ""
                 if taken < len(words)
                     word = words[taken]
@@ -2520,8 +2526,14 @@ fun _term_printf(s, format, words)
                         word = str(int(word))
                     else
                         word = _in_base(int(word), {x: 16, o: 8}[d])
+                if spec.left
+                    word = strings.pad_right(word, spec.width, " ")
+                else if spec.zeros
+                    word = strings.pad_left(word, spec.width, "0")
+                else
+                    word = strings.pad_left(word, spec.width, " ")
                 append(out, word)
-                i = i + 2
+                i = i + 2 + spec.size
             else if c == "%" and d == "%"
                 append(out, "%")
                 i = i + 2
@@ -2541,6 +2553,28 @@ fun _term_printf(s, format, words)
         text = slice(text, 0, len(text) - 1)
     for line in strings.split(text, "\n")
         _term_reply(s, line)
+
+# The flags and width after a % in a printf format, from at: left for -,
+# zeros for 0, the width (up to 3 digits) and how many characters they take.
+fun _printf_spec(format, at)
+    let spec = {left: false, zeros: false, width: 0, size: 0}
+    let i = at
+    while i < len(format) and (format[i] == "-" or format[i] == "0")
+        if format[i] == "-"
+            spec.left = true
+        else
+            spec.zeros = true
+        i = i + 1
+    let digits = ""
+    while i < len(format) and strings.is_digits(format[i]) and len(digits) < 3
+        digits = digits + format[i]
+        i = i + 1
+    if digits != ""
+        spec.width = int(digits)
+    if i >= len(format)
+        return {left: false, zeros: false, width: 0, size: 0}
+    spec.size = i - at
+    return spec
 
 let _hex_digits = "0123456789abcdef"
 
