@@ -1801,8 +1801,9 @@ fun _term_grep_tree(s, word, dir, found)
 # grep: the lines that have the text in them (plain text, case counts, no
 # patterns). A file is that file. A folder is every file under it, in the
 # order ls shows, each folder followed by what is in it. No path searches
-# the current folder. As many lines as the output keeps, from the end.
-fun _term_grep(s, word, path)
+# the current folder. With several paths (many), a file's lines start with its
+# path too, as a folder's do. As many lines as the output keeps, from the end.
+fun _term_grep(s, word, path, many)
     if path != none and _term_not_folder(s, "grep", path, false)
         return
     let p = s.cwd
@@ -1815,7 +1816,7 @@ fun _term_grep(s, word, path)
     if vfs.is_dir(s.fs, p)
         _term_grep_tree(s, word, p, found)
     else
-        _term_grep_file(s, word, p, false, found)
+        _term_grep_file(s, word, p, many, found)
     for line in slice(found, math.max(0, len(found) - term_history), len(found))
         _term_reply(s, line)
 
@@ -2481,11 +2482,16 @@ fun _term_run(s, line)
                 _term_tail(s, parts[1], count)
     else if cmd == "grep"
         if len(parts) == 2
-            _term_grep(s, parts[1], none)
+            _term_grep(s, parts[1], none, false)
         else if len(parts) == 3
-            _term_grep(s, parts[1], parts[2])
+            _term_grep(s, parts[1], parts[2], false)
+        else if len(parts) > 3
+            # several paths, each in turn, every line after its path as Unix
+            # grep shows them; an error for one does not stop the rest
+            for path in slice(parts, 2, len(parts))
+                _term_grep(s, parts[1], path, true)
         else
-            _term_reply(s, "usage: grep <text> [path]")
+            _term_reply(s, "usage: grep <text> [path...]")
     else if cmd == "find"
         if len(parts) == 2
             _term_find(s, parts[1], none)

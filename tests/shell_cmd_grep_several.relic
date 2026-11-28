@@ -1,0 +1,22 @@
+# grep with several paths names the file before each line it finds.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a.txt red apple")
+run("echo green pear >> a.txt")
+run("write \"b c.txt\" red fig")
+run("mkdir docs")
+run("write docs/d.txt red plum")
+run("grep red a.txt \"b c.txt\"")
+run("grep red missing a.txt docs")
+run("grep pear a.txt \"b c.txt\"")
+run("grep red a.txt/ \"b c.txt\"")
+run("grep")
