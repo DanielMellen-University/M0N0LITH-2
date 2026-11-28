@@ -2260,6 +2260,65 @@ fun _term_sum(s, path)
     let blocks = int((len(bytes) + 1023) / 1024)
     _term_reply(s, strings.pad_left(str(check), 5, "0") + " " + strings.pad_left(str(blocks), 5, " ") + " " + path)
 
+# Relic has no bit operators, so cksum works a byte at a time from tables:
+# _xor8 holds a ^ b for two bytes (at a * 256 + b), and _crc_table the
+# POSIX CRC-32 of each byte. Both are made on the first cksum.
+let _xor8 = []
+let _crc_table = []
+
+fun _xor_byte(a, b)
+    let out = 0
+    let bit = 1
+    for i in 0..8
+        if int(a / bit) % 2 != int(b / bit) % 2
+            out = out + bit
+        bit = bit * 2
+    return out
+
+# a ^ b for two 32-bit numbers, a byte at a time
+fun _xor32(a, b)
+    let out = 0
+    let at = 1
+    for i in 0..4
+        out = out + _xor8[(int(a / at) % 256) * 256 + int(b / at) % 256] * at
+        at = at * 256
+    return out
+
+fun _crc_tables()
+    if len(_crc_table) > 0
+        return
+    for a in 0..256
+        for b in 0..256
+            append(_xor8, _xor_byte(a, b))
+    # the POSIX polynomial 0x04C11DB7, most significant bit first
+    for i in 0..256
+        let c = i * 16777216
+        for k in 0..8
+            if c >= 2147483648
+                c = _xor32((c - 2147483648) * 2, 79764919)
+            else
+                c = c * 2
+        append(_crc_table, c)
+
+# cksum: the POSIX CRC of a file's bytes (UTF-8), its count of bytes and its
+# path, as Unix cksum shows them.
+fun _term_cksum(s, path)
+    if _term_file_lines(s, "cksum", path) == none
+        return
+    _crc_tables()
+    let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    let size = len(bytes)
+    # then the count itself, its low byte first, as few bytes as it needs
+    let n = size
+    while n > 0
+        append(bytes, n % 256)
+        n = int(n / 256)
+    let crc = 0
+    for b in bytes
+        let top = int(crc / 16777216)
+        crc = _xor32((crc % 16777216) * 256, _crc_table[_xor8[top * 256 + b]])
+    _term_reply(s, str(4294967295 - crc) + " " + str(size) + " " + path)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2741,7 +2800,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2783,7 +2842,7 @@ fun _term_run(s, line)
         _term_reply(s, "tree du diff cmp stat tac rev")
         _term_reply(s, "basename dirname seq realpath type")
         _term_reply(s, "fold expand expr cal factor look")
-        _term_reply(s, "tr file fmt base64 sum")
+        _term_reply(s, "tr file fmt base64 sum cksum")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -3073,6 +3132,12 @@ fun _term_run(s, line)
         else
             for path in slice(parts, 1, len(parts))
                 _term_sum(s, path)
+    else if cmd == "cksum"
+        if len(parts) < 2
+            _term_reply(s, "usage: cksum <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_cksum(s, path)
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -3157,10 +3222,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
