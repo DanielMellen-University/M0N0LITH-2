@@ -1,0 +1,17 @@
+# unalias takes away aliases, several at once; a name that is not an alias says so and the rest still go; the command is itself again after
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("alias ll=ls \"la=ls /\"")
+run("unalias ll nope la")
+run("alias")
+run("ll")
+run("unalias")
