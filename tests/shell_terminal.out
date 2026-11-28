@@ -189,7 +189,7 @@
 > find zzz
   find: nothing named like zzz
 > find
-  usage: find <text>
+  usage: find <text> [folder]
 > cd ..
 > rm fd/notes/todo.txt
 > rm fd/notes

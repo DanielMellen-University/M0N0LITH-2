@@ -1909,7 +1909,9 @@ fun _term_nl(s, path, from)
 fun _term_find_in(s, dir, rel, word, out)
     for e in vfs.entries(s.fs, dir)
         let shown = e[0]
-        if rel != ""
+        if strings.ends_with(rel, "/")
+            shown = rel + e[0]
+        else if rel != ""
             shown = rel + "/" + e[0]
         if strings.contains(e[0], word)
             if e[1]
@@ -2183,9 +2185,25 @@ fun _term_diff(s, pa, pb)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
-fun _term_find(s, word)
+# With a folder, the paths start with that folder as it was written.
+fun _term_find(s, word, path)
     let out = []
-    _term_find_in(s, s.cwd, "", word, out)
+    if path == none
+        _term_find_in(s, s.cwd, "", word, out)
+    else
+        if _term_not_folder(s, "find", path, false)
+            return
+        let p = _term_path(s, path)
+        if not vfs.exists(s.fs, p)
+            _term_reply(s, "find: " + _term_missing(s, p))
+            return
+        if not vfs.is_dir(s.fs, p)
+            _term_reply(s, "find: not a folder: " + p)
+            return
+        let rel = path
+        while len(rel) > 1 and strings.ends_with(rel, "/")
+            rel = strings.remove_suffix(rel, "/")
+        _term_find_in(s, p, rel, word, out)
     if len(out) == 0
         _term_reply(s, "find: nothing named like " + word)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
@@ -2469,8 +2487,14 @@ fun _term_run(s, line)
         else
             _term_reply(s, "usage: grep <text> [path]")
     else if cmd == "find"
-        if _term_args(s, parts, 1, "find <text>")
-            _term_find(s, parts[1])
+        if len(parts) == 2
+            _term_find(s, parts[1], none)
+        else if len(parts) == 3 and strings.starts_with(parts[2], "-")
+            _term_reply(s, "find: no options, not even " + parts[2])
+        else if len(parts) == 3
+            _term_find(s, parts[1], parts[2])
+        else
+            _term_reply(s, "usage: find <text> [folder]")
     else if cmd == "cp"
         # cp a b, or several into a folder: cp a b c folder copies each in
         # turn, and an error for one does not stop the rest
