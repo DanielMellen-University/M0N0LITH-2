@@ -1,0 +1,22 @@
+# seq counts from 1, or from first, up to last.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("seq 3")
+run("seq 4 6")
+run("seq 5 5")
+run("seq 6 4")
+run("seq 0")
+run("seq 1000000000")
+run("seq x")
+run("seq -1")
+run("seq 1 2 3")
+run("seq")

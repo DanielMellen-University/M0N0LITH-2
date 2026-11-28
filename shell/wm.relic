@@ -1904,6 +1904,23 @@ fun _term_nl(s, path, from)
         _term_reply(s, strings.pad_left(str(from + i + 1), 3, " ") + "  " + lines[i])
     return from + len(lines)
 
+# seq: the whole numbers from first (1 when left out) up to last, one a line.
+# Only as many as the output keeps are made, from the end, so a big last is
+# quick. Digits only: there are no options, so no minus sign either.
+fun _term_seq(s, parts)
+    for word in slice(parts, 1, len(parts))
+        if not strings.is_digits(word) or len(word) > 15
+            _term_reply(s, "seq: not a whole number: " + word)
+            return
+    let first = 1
+    let last = int(parts[len(parts) - 1])
+    if len(parts) == 3
+        first = int(parts[1])
+    let i = math.max(first, last - term_history + 1)
+    while i <= last
+        _term_reply(s, str(i))
+        i = i + 1
+
 # find: every file and folder under the current folder whose name has the
 # text in it (the name, not the path), as paths from there, in the order ls
 # shows them, each folder followed by what is in it; as many as the output keeps.
@@ -2380,7 +2397,7 @@ fun _term_run(s, line)
         _term_reply(s, "mkdir touch write rm rmdir mv cp")
         _term_reply(s, "wc grep find sort uniq nl")
         _term_reply(s, "tree du diff cmp stat tac rev")
-        _term_reply(s, "basename dirname")
+        _term_reply(s, "basename dirname seq")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N number, !text")
@@ -2592,6 +2609,11 @@ fun _term_run(s, line)
             _term_reply(s, "usage: dirname <path>...")
         for path in slice(parts, 1, len(parts))
             _term_dir(s, path)
+    else if cmd == "seq"
+        if len(parts) == 2 or len(parts) == 3
+            _term_seq(s, parts)
+        else
+            _term_reply(s, "usage: seq [first] <last>")
     else if cmd == "du"
         if len(parts) > 2
             _term_reply(s, "usage: du [path]")
@@ -2651,7 +2673,7 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rmdir", "sort", "stat", "tac", "tail", "touch", "tree", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "uniq", "wc", "workspace", "write"]
 
 fun _common_start(names)
     let out = names[0]
