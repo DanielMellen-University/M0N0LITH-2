@@ -42,7 +42,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `grep text [path]` | the lines that have `text` in them: plain text, not a pattern, and case counts; quote it to look for words with spaces (`grep "old pond" poem.txt`). A file prints those lines. A folder, or no path, searches every file under that folder (the current one when the path is left out), in the order `ls` gives, and each line is `path:line` with the path quoted when it has a space. A folder with no match prints nothing |
 | `sort path...` | the lines of a file in order, by character (capitals before small letters); the file is not changed. Several files are sorted together into one list, after any error for a path that could not be read |
 | `uniq path` | the lines of a file, leaving out a line the same as the one just before it (so a repeat further on stays, as in Unix) |
-| `nl path` | the lines of a file, each after its number from 1, as `history` numbers commands |
+| `nl path...` | the lines of a file, each after its number from 1, as `history` numbers commands. With several files the numbers go on from one file to the next |
 | `tac path...` | the lines of a file, last to first; several files one after another in the order given, each from its last line. A final newline is not an extra blank line. A file that is only a newline prints one blank line. A long file keeps its end, the last lines of the file |
 | `rev path...` | each line of a file, or of several one after another, with its characters in the other order (whole characters, so `é` stays `é`), the lines in their own order. A final newline is not an extra blank line, as for `tac`. The file is not changed |
 | `mkdir path...` | makes each folder, and any missing folders above it |
@@ -52,7 +52,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `rmdir path...` | removes each empty folder, and only that: a file is `not a folder`, and a folder with anything in it is `folder not empty`. An error for one does not stop the rest. A Terminal in a folder that goes moves up to the nearest one left |
 | `mv from... to` | renames, or moves into `to` when it is a folder. With several paths, `to` must be a folder that is there, and each is moved into it in turn; an error for one does not stop the rest. the file the next Editor opens goes along with it, and so does the Terminal when it is in the folder moved |
 
-`clear`, `history`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev` and `sort`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take a count after the path, and `basename` a suffix.
+`clear`, `history`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort` and `nl`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take a count after the path, and `basename` a suffix.
 
 `workspace` reads the store state and notice without changing either. A finished command still gets the usual desktop snapshot.
 
