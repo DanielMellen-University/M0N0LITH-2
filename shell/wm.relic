@@ -1904,6 +1904,17 @@ fun _term_nl(s, path, from)
         _term_reply(s, strings.pad_left(str(from + i + 1), 3, " ") + "  " + lines[i])
     return from + len(lines)
 
+# realpath: the path from / with . and .. worked out, for a file or folder
+# that is there.
+fun _term_realpath(s, path)
+    if _term_not_folder(s, "realpath", path, false)
+        return
+    let p = _term_path(s, path)
+    if not vfs.exists(s.fs, p)
+        _term_reply(s, "realpath: " + _term_missing(s, p))
+        return
+    _term_reply(s, p)
+
 # seq: the whole numbers from first (1 when left out) up to last, one a line.
 # Only as many as the output keeps are made, from the end, so a big last is
 # quick. Digits only: there are no options, so no minus sign either.
@@ -2364,7 +2375,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2397,7 +2408,7 @@ fun _term_run(s, line)
         _term_reply(s, "mkdir touch write rm rmdir mv cp")
         _term_reply(s, "wc grep find sort uniq nl")
         _term_reply(s, "tree du diff cmp stat tac rev")
-        _term_reply(s, "basename dirname seq")
+        _term_reply(s, "basename dirname seq realpath")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N number, !text")
@@ -2609,6 +2620,12 @@ fun _term_run(s, line)
             _term_reply(s, "usage: dirname <path>...")
         for path in slice(parts, 1, len(parts))
             _term_dir(s, path)
+    else if cmd == "realpath"
+        # several paths, one line each; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: realpath <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_realpath(s, path)
     else if cmd == "seq"
         if len(parts) == 2 or len(parts) == 3
             _term_seq(s, parts)
@@ -2673,7 +2690,7 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "uniq", "wc", "workspace", "write"]
 
 fun _common_start(names)
     let out = names[0]

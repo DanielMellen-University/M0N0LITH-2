@@ -1,0 +1,23 @@
+# realpath gives the path from / of a file or folder that is there.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir docs/old")
+run("touch docs/a.txt")
+run("write \"my notes.txt\" x")
+run("realpath docs")
+run("cd docs/old")
+run("realpath ../a.txt . .. ../../.. /home//docs/./old/")
+run("realpath \"../../my notes.txt\"")
+run("realpath missing ../a.txt")
+run("realpath ../a.txt/")
+run("realpath -e")
+run("realpath")
