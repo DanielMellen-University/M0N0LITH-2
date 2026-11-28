@@ -1,4 +1,4 @@
 ["plain.txt"]
 ["\"my file.txt\""]
-["usage: ls [path]"]
+["ls: not found: /tmp/my", "ls: not found: /home/file.txt"]
 ["ls: not found: /tmp/missing.txt"]

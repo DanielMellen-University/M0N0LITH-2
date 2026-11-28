@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 543 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 544 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -118,7 +118,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_recall` | Up and Down through earlier commands, the line being typed kept, blanks and repeats not kept, editing a recalled line, the last 50, and `history` listing them numbered |
 | `shell_terminal_keys` | Ctrl+C gives up the line (shown with ^C, not run or kept, ends a recall), Ctrl+L empties the output and keeps the line, Ctrl+Backspace takes off the last word there and in Notes, Ctrl+U empties the line, `!!` runs the command before (or says there is none) |
 | `shell_terminal_complete` | Tab: command names, names in the current folder and in a typed one (absolute, `..`, `.`), a folder gets `/`, several go as far as they agree or are listed, nothing for no match or a missing folder; every command `help` lists completes to itself, or is listed with the longer command it starts (`rm` and `rmdir`); a name with a space goes in quotes, and a word begun with a quote completes from inside it |
-| `shell_terminal_errors` | Terminal error messages (mv, mkdir, cat, paths through a file), and mv taking the Terminal along with the folder it is in; rm, mkdir and touch with several paths; mv with several paths and no folder last |
+| `shell_terminal_errors` | Terminal error messages (mv, mkdir, cat, paths through a file), and mv taking the Terminal along with the folder it is in; rm, mkdir, touch and ls with several paths; mv with several paths and no folder last |
 | `shell_terminal_touch` | touch preserves existing entries and creates empty files |
 | `shell_terminal_write` | write replaces content and handles empty text |
 | `shell_terminal_cat_blank` | cat preserves blank lines in files |
@@ -167,7 +167,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_complete_list` | when Tab cannot add more, the list marks a folder with / and quotes a name that has a space |
 | `shell_terminal_wc_counts` | wc counts newlines, space-separated words and characters, including a last line with no newline |
 | `shell_terminal_cd_home` | cd with no path returns to /home, cd . stays, and cd .. from / stays at / |
-| `shell_terminal_ls_file` | ls of a file prints its base name, a quoted path keeps a space in the name, an unquoted space is an extra word, and a missing path is named |
+| `shell_terminal_ls_file` | ls of a file prints its base name, a quoted path keeps a space in the name, an unquoted space makes two paths that are each looked for, and a missing path is named |
 | `shell_terminal_echo_words` | a > that is not the redirect is text, and echo refuses to write into a folder |
 | `shell_terminal_append_new` | echo >> creates a missing file and then appends another line |
 | `shell_terminal_mv_keep` | mv refuses to replace a file that is already there and leaves both unchanged |
@@ -221,6 +221,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_cmd_rev_several` | rev with several files reverses each one's lines in turn; a missing file, a trailing slash or a folder among them is an error and the rest still print |
 | `shell_cmd_sort_several` | sort with several files sorts all their lines together, capitals first; a missing file is reported before the sorted lines; the same file twice gives each line twice |
 | `shell_cmd_nl_several` | nl with several files numbers on from one file to the next; a missing file or a folder among them is an error and the numbers go on after it |
+| `shell_cmd_ls_several` | ls with several paths lists each folder after a line with its path and a colon, quoted when it has a space; a file is its name, an empty folder only the line, and a missing path or a file with a slash is an error that does not stop the rest |
 
 ### Files
 

@@ -49,7 +49,10 @@ cat: not found: /home/b.txt
 /home> cd /tmp /home
 usage: cd [path]
 /home> ls /tmp /home
-usage: ls [path]
+/tmp:
+/home:
+new/  p  q  sub/  welcome.txt  x/
+y/
 /home> mv a.txt b.txt c.txt
 mv: not found: /home/c.txt
 /home> ls

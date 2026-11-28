@@ -1,0 +1,8 @@
+["/home> mkdir docs"]
+["/home> mkdir \"my stuff\""]
+["/home> touch docs/a.txt docs/b.txt"]
+["/home> touch notes.txt"]
+["/home> ls docs /tmp", "docs:", "a.txt  b.txt", "/tmp:"]
+["/home> ls notes.txt docs \"my stuff\"", "notes.txt", "docs:", "a.txt  b.txt", "\"my stuff\":"]
+["/home> ls missing docs notes.txt/", "ls: not found: /home/missing", "docs:", "a.txt  b.txt", "ls: not a folder: /home/notes.txt"]
+["/home> ls docs/ /", "docs/:", "a.txt  b.txt", "/:", "home/  tmp/"]

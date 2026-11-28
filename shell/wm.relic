@@ -2418,10 +2418,17 @@ fun _term_run(s, line)
         else
             _term_cd(s, parts)
     else if cmd == "ls"
-        if len(parts) > 2
-            _term_reply(s, "usage: ls [path]")
-        else
+        # several paths: each folder's names after a line with its path and
+        # a colon, as Unix ls; a file is its name, and an error does not stop
+        # the rest
+        if len(parts) <= 2
             _term_ls(s, parts)
+        else
+            for path in slice(parts, 1, len(parts))
+                let p = _term_path(s, path)
+                if vfs.is_dir(s.fs, p)
+                    _term_reply(s, _term_name(path) + ":")
+                _term_ls(s, ["ls", path])
     else if cmd == "cat"
         # one file after another, as Unix cat; an error for one does not stop the rest
         if len(parts) < 2
