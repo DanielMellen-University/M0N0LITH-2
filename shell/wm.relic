@@ -2937,8 +2937,9 @@ fun _term_key(s, k)
         let to = _word_right(s.input, n - left)
         s.input = slice(s.input, 0, n - left) + slice(s.input, to, n)
         s.left = n - to
-    else if k == "delete"
-        # the character after the cursor (none at the end)
+    else if k == "delete" or k == "ctrl+d"
+        # the character after the cursor (none at the end); Ctrl+D as in a
+        # shell, which does not close the Terminal
         if left > 0
             s.input = slice(s.input, 0, n - left) + slice(s.input, n - left + 1, n)
             s.left = left - 1

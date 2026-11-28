@@ -1,0 +1,7 @@
+ctrl+d: |
+'echo abc: echo abc|
+ctrl+d: echo abc|
+home ctrl+d: |cho abc
+end left left ctrl+d ctrl+d ctrl+d: cho a|
+return: |
+  out: ["/home> cho a", "unknown: cho"]
