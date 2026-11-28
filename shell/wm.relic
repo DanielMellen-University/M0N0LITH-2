@@ -3748,6 +3748,14 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
+# The sorted names of both lists, each once.
+fun _term_with(names, more)
+    let out = []
+    for n in lists.sort(names + more)
+        if len(out) == 0 or out[len(out) - 1] != n
+            append(out, n)
+    return out
+
 let _term_commands = ["alias", "apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "comm", "cp", "date", "diff", "dirname", "dirs", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "od", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "unalias", "uniq", "wc", "workspace", "write", "xxd"]
 
 # What each command takes, for help with a command's name.
@@ -3797,10 +3805,17 @@ fun _term_complete(s)
     let names = []
     let dirs = []
     let first = _split_words(head).words
+    let aliases = []
+    if "aliases" in s
+        aliases = lists.sort(s.aliases)
     if strings.trim(head) == ""
+        names = _term_with(_term_commands, aliases)   # an alias runs as a command does
+    else if len(first) > 0 and first[0] == "type"
+        names = _term_with(_term_commands, aliases)   # type takes names, not files
+    else if len(first) > 0 and first[0] == "help"
         names = _term_commands
-    else if len(first) > 0 and (first[0] == "help" or first[0] == "type")
-        names = _term_commands   # help and type take command names, not files
+    else if len(first) > 0 and first[0] == "unalias"
+        names = aliases
     else
         folder = slice(word, 0, _after_last(word, "/"))
         let where = s.cwd
