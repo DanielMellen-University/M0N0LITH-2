@@ -1262,7 +1262,7 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
+fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -1332,6 +1332,14 @@ fun _term_room(s)
 fun _term_max_scroll(s, prompt) = math.max(0, _term_row_count(s, prompt) - _term_room(s))
 
 fun _term_prompt(s)
+    if "find" in s and s.find != none
+        # Ctrl+R: the text searched for and the command it finds
+        let match = ""
+        if s.found < len(s.past)
+            match = s.past[s.found]
+        else if s.find != ""
+            match = "(none)"
+        return "search: " + s.find + "_  " + match
     let at = len(s.input) - _term_left(s)
     return s.cwd + "> " + slice(s.input, 0, at) + "_" + slice(s.input, at, len(s.input))
 
@@ -1384,6 +1392,8 @@ fun _term_lines(s)
 # A click on the line being typed puts the cursor at the character clicked
 # (past its end: at the end); a click on the output does nothing.
 fun _term_click(s, x, y)
+    if "find" in s and s.find != none
+        _term_search_done(s)   # a click takes the command found, as another key does
     if y < text_top or not "rows" in s or s.rows <= 0 or _term_scroll(s) > 0
         return none
     let lines = _term_lines(s)
@@ -3238,7 +3248,69 @@ fun _term_wheel(s, dy)
 # the word); typing, Backspace,
 # Tab and the other editing keys work at it, on the part before it. Return,
 # Up, Down and Ctrl+C take the whole line and put the cursor back at the end.
+# Ctrl+R: the newest remembered command before index from with the text in
+# it, or len(s.past) when there is none.
+fun _term_search(s, from)
+    let i = from - 1
+    while i >= 0
+        if strings.contains(s.past[i], s.find)
+            return i
+        i = i - 1
+    return len(s.past)
+
+# Ctrl+R ends: the command found goes on the line (none found: the line stays).
+fun _term_search_done(s)
+    if s.found < len(s.past)
+        s.input = s.past[s.found]
+        s.left = 0
+    s.find = none
+
+# Esc gives up a Ctrl+R search, leaving the line as it was.
+fun _term_escape(s)
+    if not "find" in s or s.find == none
+        return false
+    s.find = none
+    return true
+
+# A key during a Ctrl+R search. True when it was used up; false when the
+# search ended and the key still has to do its own work.
+fun _term_search_key(s, k)
+    if k == "ctrl+r"
+        # again: the next older command with the text
+        if s.find != "" and s.found > 0
+            let older = _term_search(s, s.found)
+            if older < len(s.past)
+                s.found = older
+        return true
+    if k == "ctrl+c" or k == "ctrl+g"
+        s.find = none   # as Esc
+        return true
+    if k == "backspace" or k == "ctrl+h"
+        if s.find != ""
+            s.find = slice(s.find, 0, len(s.find) - 1)
+            s.found = len(s.past)
+            if s.find != ""
+                s.found = _term_search(s, len(s.past))
+        return true
+    if len(k) == 1 or k == "space"
+        let c = k
+        if k == "space"
+            c = " "
+        s.find = s.find + c
+        s.found = _term_search(s, len(s.past))
+        return true
+    _term_search_done(s)
+    return false
+
 fun _term_key(s, k)
+    if "find" in s and s.find != none and _term_search_key(s, k)
+        return
+    if k == "ctrl+r"
+        # searches back through the remembered commands as the text is typed
+        s.find = ""
+        s.found = len(s.past)
+        s.scroll = 0
+        return
     if k == "ctrl+p" or k == "ctrl+n" or k == "ctrl+h"
         # the command before or after, as Up and Down, and Backspace, as in a shell
         _term_key(s, {"ctrl+p": "up", "ctrl+n": "down", "ctrl+h": "backspace"}[k])
@@ -6583,7 +6655,7 @@ fun _snake_paint(s)
 
 let clicker = {name: "Clicker", width: 180, height: 60, init: _clicker_init, lines: _clicker_lines, on_click: _clicker_click, on_key: _clicker_key}
 let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _notes_lines, on_click: _notes_click, on_key: _notes_key, tail: true, pinned: 1}
-let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, tail: true, pinned: 0}
+let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
 let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
@@ -6816,7 +6888,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
     if w.app == "Editor"

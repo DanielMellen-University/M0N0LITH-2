@@ -76,6 +76,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+V | adds the first line of the clipboard |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
 | Ctrl+C | gives up the line: shown with ^C, not run |
+| Ctrl+R | searches back through the remembered commands: type some text and the line shows `search: text_` and the newest command with it in. Ctrl+R again finds an older one, Backspace shortens the text, Return runs the one found, another key puts it on the line to edit, and Ctrl+C, Ctrl+G or Esc gives up with the line as it was |
 | Ctrl+Backspace | removes the last word |
 | Ctrl+L | empties the output, like `clear` |
 | Ctrl+U | removes everything before the cursor, as in a shell (all of it at the end) |

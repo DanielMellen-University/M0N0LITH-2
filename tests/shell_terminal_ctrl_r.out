@@ -1,0 +1,34 @@
+'echo apple: echo apple|    shows /home> echo apple_
+return: |    shows /home> _
+  out: ["/home> echo apple", "apple"]
+'echo banana: echo banana|    shows /home> echo banana_
+return: |    shows /home> _
+  out: ["/home> echo banana", "banana"]
+'ls: ls|    shows /home> ls_
+return: |    shows /home> _
+  out: ["/home> ls", "welcome.txt"]
+'draft: draft|    shows /home> draft_
+ctrl+r: draft|    shows search: _  
+'ec: draft|    shows search: ec_  echo banana
+ctrl+r: draft|    shows search: ec_  echo apple
+ctrl+r: draft|    shows search: ec_  echo apple
+backspace backspace: draft|    shows search: _  
+'ls: draft|    shows search: ls_  ls
+'x: draft|    shows search: lsx_  (none)
+backspace: draft|    shows search: ls_  ls
+return: |    shows /home> _
+  out: ["/home> ls", "welcome.txt"]
+ctrl+r: |    shows search: _  
+'ban: |    shows search: ban_  echo banana
+left: echo banan|a    shows /home> echo banan_a
+return: |    shows /home> _
+  out: ["/home> echo banana", "banana"]
+ctrl+r: |    shows search: _  
+'zz: |    shows search: zz_  (none)
+ctrl+c: |    shows /home> _
+ctrl+r: |    shows search: _  
+'ec: |    shows search: ec_  echo banana
+ctrl+g: |    shows /home> _
+ctrl+r ap: |    shows search: ap_  echo apple
+Esc used true false
+after Esc: |    shows /home> _
