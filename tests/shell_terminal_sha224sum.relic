@@ -1,0 +1,29 @@
+# sha224sum gives the SHA-224 of each file's bytes in hex, two spaces and the path, as GNU sha224sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks;
+# a missing file does not stop the rest
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("touch e")
+run("write b é€😀")
+run("sha224sum a e b")
+run("sha224sum nope a")
+run("sha224sum")
+vfs.write(t.fs, "/home/x55", strings.repeat("x", 55))
+run("sha224sum x55")
+vfs.write(t.fs, "/home/x56", strings.repeat("x", 56))
+run("sha224sum x56")
+vfs.write(t.fs, "/home/x64", strings.repeat("x", 64))
+run("sha224sum x64")
+vfs.write(t.fs, "/home/x3000", strings.repeat("x", 3000))
+run("sha224sum x3000")
