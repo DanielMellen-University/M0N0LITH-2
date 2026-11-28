@@ -1,0 +1,18 @@
+# Clicker: Page Up adds ten and Page Down takes ten off, not below 0.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let c = w.state
+wm.key(d, "pageup")
+print("pageup: " + str(c.count))
+wm.key(d, "pageup")
+wm.key(d, "pageup")
+print("pageup pageup: " + str(c.count))
+wm.key(d, "up")
+print("up: " + str(c.count))
+wm.key(d, "pagedown")
+print("pagedown: " + str(c.count))
+wm.key(d, "pagedown")
+wm.key(d, "pagedown")
+wm.key(d, "pagedown")
+print("pagedown pagedown pagedown: " + str(c.count))

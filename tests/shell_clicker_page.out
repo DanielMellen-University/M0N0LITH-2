@@ -1,0 +1,5 @@
+pageup: 10
+pageup pageup: 30
+up: 31
+pagedown: 21
+pagedown pagedown pagedown: 0
