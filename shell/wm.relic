@@ -2892,6 +2892,10 @@ fun _term_wheel(s, dy)
 # Tab and the other editing keys work at it, on the part before it. Return,
 # Up, Down and Ctrl+C take the whole line and put the cursor back at the end.
 fun _term_key(s, k)
+    if k == "ctrl+p" or k == "ctrl+n"
+        # the command before or after, as Up and Down, as in a shell
+        _term_key(s, {"ctrl+p": "up", "ctrl+n": "down"}[k])
+        return
     if k == "pageup" or k == "shift+pageup" or k == "pagedown" or k == "shift+pagedown"
         # a page of output back or forward, one row kept from the page before
         let page = 1

@@ -67,7 +67,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Backspace | removes the character before the cursor |
 | Return | runs the command; `!!` runs the one before again, `!N` command N of `history` |
 | Ctrl+V | adds the first line of the clipboard |
-| Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed |
+| Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
 | Ctrl+C | gives up the line: shown with ^C, not run |
 | Ctrl+Backspace | removes the last word |
 | Ctrl+L | empties the output, like `clear` |

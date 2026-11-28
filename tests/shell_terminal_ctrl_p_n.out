@@ -1,0 +1,14 @@
+'echo one: echo one|
+return: |
+  out: ["/home> echo one", "one"]
+'echo two: echo two|
+return: |
+  out: ["/home> echo two", "two"]
+'draft: draft|
+ctrl+p: echo two|
+ctrl+p: echo one|
+ctrl+p: echo one|
+ctrl+n: echo two|
+ctrl+n: draft|
+up: echo two|
+ctrl+n: draft|

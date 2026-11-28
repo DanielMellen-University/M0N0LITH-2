@@ -1,0 +1,40 @@
+# Ctrl+P and Ctrl+N go back and forth through the commands run before, as Up and Down do.
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+typed("echo one")
+show("'echo one")
+wm.terminal.on_key(t, "return")
+show("return")
+typed("echo two")
+show("'echo two")
+wm.terminal.on_key(t, "return")
+show("return")
+typed("draft")
+show("'draft")
+wm.terminal.on_key(t, "ctrl+p")
+show("ctrl+p")
+wm.terminal.on_key(t, "ctrl+p")
+show("ctrl+p")
+wm.terminal.on_key(t, "ctrl+p")
+show("ctrl+p")
+wm.terminal.on_key(t, "ctrl+n")
+show("ctrl+n")
+wm.terminal.on_key(t, "ctrl+n")
+show("ctrl+n")
+wm.terminal.on_key(t, "up")
+show("up")
+wm.terminal.on_key(t, "ctrl+n")
+show("ctrl+n")
