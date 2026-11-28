@@ -23,7 +23,8 @@ tree: not found: /home/missing
 /home> tree "proj/my notes.txt/"
 tree: not a folder: /home/proj/my notes.txt
 /home> tree a b
-usage: tree [path]
+tree: not found: /home/a
+tree: not found: /home/b
 /home> tree -a
 tree: no options, not even -a
 /home> cd proj/src

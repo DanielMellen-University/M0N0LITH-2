@@ -2514,10 +2514,12 @@ fun _term_run(s, line)
         for path in slice(parts, 1, len(parts))
             _term_rev(s, path)
     else if cmd == "tree"
-        if len(parts) > 2
-            _term_reply(s, "usage: tree [path]")
-        else
+        # several paths, one tree after another; an error does not stop the rest
+        if len(parts) <= 2
             _term_tree(s, parts)
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_tree(s, ["tree", path])
     else if cmd == "diff"
         if _term_args(s, parts, 2, "diff <path> <path>")
             _term_diff(s, parts[1], parts[2])
