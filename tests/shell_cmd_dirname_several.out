@@ -1,0 +1,3 @@
+["/home> dirname /home/a.txt docs/b.txt c.txt", "/home", "docs", "."]
+["/home> dirname / \"/home/my notes/x.txt\" a/b/", "/", "/home/my notes", "a"]
+["/home> dirname", "usage: dirname <path>..."]

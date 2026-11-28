@@ -2498,8 +2498,11 @@ fun _term_run(s, line)
         if _term_args(s, parts, 1, "basename <path>")
             _term_base(s, parts[1])
     else if cmd == "dirname"
-        if _term_args(s, parts, 1, "dirname <path>")
-            _term_dir(s, parts[1])
+        # several paths, one line each, as GNU dirname
+        if len(parts) < 2
+            _term_reply(s, "usage: dirname <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_dir(s, path)
     else if cmd == "du"
         if len(parts) > 2
             _term_reply(s, "usage: du [path]")
