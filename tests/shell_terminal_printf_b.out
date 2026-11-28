@@ -1,0 +1,5 @@
+["/home> printf [%b] one\\ntwo", "[one", "two]"]
+["/home> printf %s|%b a\\nb a\\nb", "a\\nb|a", "b"]
+["/home> printf [%5b] x\\\\y", "[  x\\y]"]
+["/home> printf %b\\n a\\qb c\\\\", "a\\qb", "c\\"]
+["/home> printf [%05b] a", "[%05b]"]

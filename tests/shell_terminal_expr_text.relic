@@ -1,0 +1,24 @@
+# expr length, substr and index work on text as GNU expr: the length, a piece from a place for a count, and where the first of some characters comes, 0 for none; a wrong count of words gives that form's usage
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("expr length hello")
+run("expr length \"two words\"")
+run("expr substr hello 2 3")
+run("expr substr hello 4 9")
+run("expr substr hello 0 2")
+run("expr substr hello 9 1")
+run("expr substr hello x 1")
+run("expr index hello lo")
+run("expr index hello z")
+run("expr length")
+run("expr substr hello 1")
+run("expr index a")

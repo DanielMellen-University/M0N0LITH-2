@@ -1,0 +1,24 @@
+# exit closes the Terminal window it is typed in, as exit ends a shell; the
+# window below gets the keys. A word after it is an error and closes nothing.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let n = wm.launch(d, wm.notes)
+let t = wm.launch(d, wm.terminal)
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+fun names()
+    let out = []
+    for w in d.windows
+        append(out, w.app.name)
+    return out
+typed("exit now")
+print(names(), t.state.buf[len(t.state.buf) - 1])
+typed("exit")
+print(names(), wm.focused(d).app.name)
+typed("hi")
+print([n.state.text])

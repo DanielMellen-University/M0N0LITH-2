@@ -1,4 +1,5 @@
-# expand turns each tab into spaces up to the next stop, every 8 characters.
+# expand turns each tab into spaces up to the next stop, every 8 characters,
+# or every so many when a last number says.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -17,4 +18,7 @@ run("expand t.txt")
 run("expand u.txt missing t.txt/ /tmp")
 run("expand")
 run("expand -t")
+run("expand t.txt 4")
+run("expand u.txt t.txt 1")
+run("expand t.txt 0")
 print("unchanged", vfs.read(t.fs, "/home/t.txt") == "a\tb\n\tc\nabcdefgh\tx\nabcdefg\ty\nno tabs\n")

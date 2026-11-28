@@ -1,0 +1,27 @@
+# od shows a file's bytes as Unix od: octal offsets, two-byte numbers in octal low byte first, a repeated line as *, then the size; an odd byte count pads the last number; an empty file is just 0000000
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("od a")
+run("write b é€😀")
+run("od b")
+run("touch e")
+run("od e")
+run("od nope a")
+vfs.write(t.fs, "/home/x", strings.repeat("x", 40))
+run("od x")
+vfs.write(t.fs, "/home/c", "abc")
+run("od c")
+vfs.write(t.fs, "/home/y", strings.repeat("y", 32))
+run("od y")

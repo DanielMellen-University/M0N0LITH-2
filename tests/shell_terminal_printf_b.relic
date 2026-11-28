@@ -1,0 +1,18 @@
+# printf %b takes the next word with its \n and \\ worked out, as GNU printf %b, where %s keeps them as typed;
+# a width works with it and any other backslash stays
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("printf [%b] one\\ntwo")
+run("printf %s|%b a\\nb a\\nb")
+run("printf [%5b] x\\\\y")
+run("printf %b\\n a\\qb c\\\\")
+run("printf [%05b] a")

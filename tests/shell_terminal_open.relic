@@ -1,0 +1,36 @@
+# open shows a file in a new window in front: a .paint picture in Paint,
+# anything else in the Editor. A missing file or a folder is an error and
+# opens nothing.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let t = wm.launch(d, wm.terminal)
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+fun top()
+    let w = wm.focused(d)
+    if w.app.name == "Terminal"
+        return "Terminal: " + t.state.buf[len(t.state.buf) - 1]
+    return w.app.name + " " + w.state.path
+vfs.write(t.state.fs, "/home/notes.txt", "hi\n")
+typed("open notes.txt")
+print(top(), len(d.windows))
+wm.restore(d, t.id)
+typed("open ../home/notes.txt")
+print(top(), len(d.windows))
+wm.restore(d, t.id)
+wm.launch(d, wm.paint_app)
+wm.key(d, "ctrl+s")
+wm.restore(d, t.id)
+typed("open picture.paint")
+print(top(), len(d.windows))
+wm.restore(d, t.id)
+typed("open nope")
+print(top(), len(d.windows))
+typed("open /home")
+print(top(), len(d.windows))

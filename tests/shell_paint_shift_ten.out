@@ -1,0 +1,8 @@
+start [[0, 0, 2], [55, 5, 3]] 0 new file
+shift+right: wraps [[10, 0, 2], [5, 5, 3]] 1 edited
+shift+down [[10, 10, 2], [5, 15, 3]] 2 edited
+shift+up twice: wraps [[10, 26, 2], [5, 31, 3]] 4 edited
+shift+left [[0, 26, 2], [55, 31, 3]] 5 edited
+ctrl+z [[10, 26, 2], [5, 31, 3]] 4 edited
+blank canvas moved is not a change true
+through the desktop [[10, 0, 4]]

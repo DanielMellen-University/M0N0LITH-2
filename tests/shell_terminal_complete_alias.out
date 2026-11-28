@@ -1,0 +1,18 @@
+'alias gogo=pwd gone=ls: alias gogo=pwd gone=ls|
+return: |
+  out: ["/home> alias gogo=pwd gone=ls"]
+'go: go|
+tab: go|
+  out: ["/home> go", "gogo  gone"]
+'g: gog|
+tab: gogo |
+return: |
+  out: ["/home> gogo ", "/home"]
+'type gon: type gon|
+tab: type gone |
+ctrl+u: |
+'unalias g: unalias g|
+tab: unalias go|
+ctrl+u: |
+'help go: help go|
+tab: help go|

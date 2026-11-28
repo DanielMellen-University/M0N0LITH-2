@@ -1,0 +1,6 @@
+["/home> printf [%5s][%-5s][%05d][%3s][%-3d][%04x][%2c][%-04d][%5s] ab cd 42 abcdef 7 255 xyz 3 é", "[   ab][cd   ][00042][abcdef][7  ][00ff][ x][3   ][    é]"]
+["/home> printf %3d. 1 22 333 4444", "  1. 22.333.4444."]
+["/home> printf [%05s] ab", "[%05s]"]
+["/home> printf [%-] ab", "[%-]"]
+["/home> printf %5", "%5"]
+["/home> printf [%0010d] 5", "[0000000005]"]

@@ -1,0 +1,25 @@
+# column lines up the words of each line in columns as wide as their widest word, two spaces apart, as column -t, counting an accented letter once and leaving out blank lines;
+# an empty file gives nothing, and a missing file does not stop the rest
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write t name size kind")
+run("echo >> t")
+run("echo >> t")
+run("echo notes.txt 120 text >> t")
+run("echo a 1 >> t")
+run("echo café   99999 text extra >> t")
+run("column t")
+run("touch e")
+run("column e")
+run("column nope t")
+run("column /home")
+run("column")

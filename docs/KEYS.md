@@ -73,7 +73,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes on to the end of the next word |
 | Backspace, Ctrl+H | removes the character before the cursor |
-| Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$` is the last word of the one before |
+| Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$`, `!^` and `!*` are the last word of the one before, its first word after the command, and all of them; `!!` in a longer line is the whole command before |
 | Ctrl+V | adds the first line of the clipboard |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
 | Ctrl+C | gives up the line: shown with ^C, not run |
@@ -81,7 +81,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+Backspace | removes the last word |
 | Ctrl+L | empties the output, like `clear` |
 | Ctrl+U | removes everything before the cursor, as in a shell (all of it at the end) |
-| Tab | completes a command name (after `help` or `type` too), or a file or folder name (in quotes when it has a space); lists the choices when it cannot add more |
+| Tab | completes a command or alias name (after `help` or `type` too, and an alias after `unalias`), or a file or folder name (in quotes when it has a space); lists the choices when it cannot add more |
 | Page Up, Page Down (or with Shift) | scroll the kept output back or forward a window at a time; any other key goes back to the prompt |
 | Ctrl+Home, Ctrl+End | scroll to the oldest kept output, or back to the prompt |
 | Mouse wheel over the window | scrolls the output three rows a notch, without bringing the window to the front |
@@ -98,11 +98,11 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Page Up, Page Down | a window of rows up or down, stopping at the ends |
 | Mouse wheel over the window | moves the selection a row a notch, without bringing the window to the front; nothing while a name is typed |
 | A letter or digit | the next name that starts with it, any case, going round |
-| Return | opens the selected row |
+| Return, Ctrl+Down | opens the selected row |
 | F2 | renames the selected row: type the name, Return renames, Esc, a click or another key gives up |
 | Ctrl+N (Cmd+N on macOS) | a new empty file in the folder shown: type the name, Return makes it and selects it, and the next Editor opens it; Esc, a click or another key gives up |
 | Ctrl+Shift+N (Cmd+Shift+N) | a new empty folder there, the same way |
-| Backspace or Left | goes up a folder, with the folder you were in selected |
+| Backspace, Left or Ctrl+Up | goes up a folder, with the folder you were in selected |
 | Right | goes into the selected folder (a file or `..` stays put) |
 | / | goes to the root folder, with the folder the way back goes through selected |
 | ~ | goes to `/home` the same way, as `~` is in the Terminal |
@@ -146,7 +146,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |
 | Ctrl+V | pastes it, over any selection |
 | Ctrl+Z | undoes the last edit (a cut or a paste is one), up to 500 |
-| Ctrl+Y | redoes what Ctrl+Z undid, newest first; a new edit ends it |
+| Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, newest first; a new edit ends it |
 | Ctrl+O | open by path in this window: absolute, or relative to the edited file's folder (`/home` with no filename). Backspace edits, Ctrl+Backspace a word, Ctrl+U clears, Ctrl+V pastes the first line, Return opens, Esc cancels. Unsaved text requires Return again on the unchanged path; any intervening key or click disarms it. Missing files and folders keep the buffer. Other app shortcuts and text clicks wait while the prompt is open |
 | Ctrl+S | saves. If another app changed the file since it was opened or saved, the first Ctrl+S warns and writes nothing, and a second one right after overwrites. Any other key, or a click or a drag, cancels that |
 | Ctrl+F | find: type the text, Return selects the next match after the cursor (going round to the start); every match on screen is highlighted. Esc, another key or a click stops. With a selection on one line it starts with that, and typing replaces it |
@@ -202,7 +202,7 @@ While a run waits for input:
 | h, v | mirrors the picture left to right, or top to bottom |
 | Left, Right, Up, Down | moves the picture one cell that way; what goes off one side comes back on the other |
 | Ctrl+Z | undoes the last stroke, fill, shape, clear, mirror or move, up to 20 |
-| Ctrl+Y | redoes what Ctrl+Z undid, until the next change |
+| Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, until the next change |
 | Ctrl+S | saves the picture |
 | n | save as: type a name on the status line, Return saves, Backspace deletes, Ctrl+Backspace a word, Ctrl+U all of it, Ctrl+V pastes, Esc or a click gives up |
 

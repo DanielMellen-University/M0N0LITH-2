@@ -1,0 +1,25 @@
+# printf %x and %o write a whole number in hex and octal, %X in hex with
+# capitals, %i as %d, %c the first character of a word; a word that is not a number is an error, and a missing one is 0 or empty
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("printf \"%x %o %d\\n\" 255 8 10")
+run("printf %x 0")
+run("printf %x\\n 3054 16")
+run("printf %c%c%c\\n hello world !")
+run("printf \"[%c]\" \"\"")
+run("printf \"[%x]\"")
+run("printf %o x")
+run("printf \"%x\" 999999999999999")
+run("printf %X-%x 48879 48879")
+run("printf %i+%d 7 08")
+run("printf [%04X] 255")
+run("printf %X x")

@@ -1,0 +1,19 @@
+# printf takes a width after the %, with - for the left and 0 for zeros on numbers, as Unix printf, counting an accented letter once;
+# %05s and a % with nothing after it stay as they are
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("printf [%5s][%-5s][%05d][%3s][%-3d][%04x][%2c][%-04d][%5s] ab cd 42 abcdef 7 255 xyz 3 é")
+run("printf %3d. 1 22 333 4444")
+run("printf [%05s] ab")
+run("printf [%-] ab")
+run("printf %5")
+run("printf [%0010d] 5")

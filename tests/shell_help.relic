@@ -29,11 +29,13 @@ for line in slice(help, 1, len(help))
 print(len(words), "commands in help")
 let missing = []
 for w in words
-    t.state.buf = []
-    type(w)
-    for line in t.state.buf
-        if strings.starts_with(line, "unknown")
-            append(missing, w)
+    # exit would close this window; shell_terminal_exit runs it
+    if w != "exit"
+        t.state.buf = []
+        type(w)
+        for line in t.state.buf
+            if strings.starts_with(line, "unknown")
+                append(missing, w)
 print("unknown commands in help:", missing)
 
 t.state.buf = []

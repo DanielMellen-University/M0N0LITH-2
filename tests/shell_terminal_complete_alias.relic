@@ -1,0 +1,46 @@
+# Tab completes an alias name as the first word and after type, as a command name; after unalias it completes only alias names; help still takes only command names
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+typed("alias gogo=pwd gone=ls")
+show("'alias gogo=pwd gone=ls")
+wm.terminal.on_key(t, "return")
+show("return")
+typed("go")
+show("'go")
+wm.terminal.on_key(t, "tab")
+show("tab")
+typed("g")
+show("'g")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "return")
+show("return")
+typed("type gon")
+show("'type gon")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "ctrl+u")
+show("ctrl+u")
+typed("unalias g")
+show("'unalias g")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "ctrl+u")
+show("ctrl+u")
+typed("help go")
+show("'help go")
+wm.terminal.on_key(t, "tab")
+show("tab")

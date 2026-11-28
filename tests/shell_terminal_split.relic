@@ -1,0 +1,31 @@
+# split cuts a file into pieces of so many lines (1000 when left out) as xaa, xab and on in the current folder, replacing files of those names; a bad count, a folder in the way or a missing file is an error and writes nothing
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir w")
+run("cd w")
+run("echo 1 > f")
+run("echo 2 >> f")
+run("echo 3 >> f")
+run("echo 4 >> f")
+run("echo 5 >> f")
+run("split f 2")
+run("ls")
+run("cat xaa xab xac")
+run("split f")
+run("ls")
+run("cat xaa")
+run("split f 0")
+run("rm xab")
+run("mkdir xab")
+run("split f 1")
+run("cat xaa")
+run("split nope")

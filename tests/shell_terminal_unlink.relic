@@ -1,0 +1,26 @@
+# unlink removes one file and the folder stays;
+# a folder, empty or not, a missing file, a file written as a folder and a second word are errors
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hi > a")
+run("mkdir d")
+run("touch d/in")
+run("unlink a")
+run("ls")
+run("unlink a")
+run("unlink d")
+run("unlink d/in/")
+run("unlink d/in")
+run("ls d")
+run("unlink d")
+run("unlink a b")
+run("unlink")

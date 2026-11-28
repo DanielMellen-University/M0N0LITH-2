@@ -1,0 +1,6 @@
+start /home > ..
+d /home > docs/
+ctrl+down /home/docs > ..
+ctrl+up /home > docs/
+ctrl+up / > home/
+ctrl+up at the root / > home/

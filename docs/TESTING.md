@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 602 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 636 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -84,6 +84,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_window_cycle` | Ctrl+Tab brings the lowest visible window to the front and goes round, skips minimized ones, does nothing with no windows, and no app sees the key; Ctrl+Shift+Tab going the other way and undoing a Ctrl+Tab; Ctrl+W closing the window with focus and leaving a minimized one; Ctrl+M minimizing it; Ctrl+1 to Ctrl+9 picking a window by its taskbar place |
 | `shell_window_digits` | Ctrl+9 picks by launch order after stacking changes and restores a minimized ninth window; Ctrl+0 changes nothing |
 | `shell_mouse_buttons` | left and right mouse buttons during a drag |
+| `shell_ctrl_shift_z` | Ctrl+Shift+Z and Cmd+Shift+Z come as ctrl+shift+z and redo in the Editor, the IDE and Paint as Ctrl+Y does; in Notes it is still Ctrl+Z |
 
 ### Drawing and clipping
 
@@ -249,8 +250,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_ctrl_h` | Ctrl+H removes the character before the cursor as Backspace does: at the end, in the middle, and nothing at the start or on an empty line |
 | `shell_terminal_ctrl_t` | Ctrl+T swaps the characters around the cursor and moves past them, the last two at the end of the line, a character past ASCII whole; nothing on an empty line, one character, or at the start |
 | `shell_terminal_ctrl_y` | Ctrl+Y puts back what Ctrl+K or Ctrl+U last took, at the cursor and more than once; nothing before anything was taken; a Ctrl+K at the end takes nothing and keeps the last; it stays after Return |
-| `shell_cmd_fold` | fold cuts each line into pieces of at most the width, 80 when left out, keeping a blank line; a width of 0 or not digits, an option, a missing file and a folder are errors |
-| `shell_cmd_expand` | expand turns each tab into spaces up to the next 8-character stop, at the start, mid-line, right on a stop and after a character past ASCII; several files with errors between; the file is unchanged |
+| `shell_cmd_fold` | fold cuts each line into pieces of at most the width, 80 when left out, keeping a blank line, and several files one after another with a last number as the width; a width of 0, an option, a missing file and a folder are errors, and a missing file does not stop the rest |
+| `shell_cmd_expand` | expand turns each tab into spaces up to the next 8-character stop, at the start, mid-line, right on a stop and after a character past ASCII; several files with errors between; a last number sets the stops, and 0 is an error; the file is unchanged |
 | `shell_cmd_expr` | expr adds, takes away, multiplies, divides toward zero and gives the remainder of two whole numbers; the biggest product; division by zero, a long number, a word that is not a number, another sign and a sum not split into words are errors |
 | `shell_cmd_cal` | cal shows a month with weeks from Sunday: leap Februaries in 2024 and 2000 and not in 1900, September 1752 with no gap, and this month with no words; a month or year out of range and a year alone are errors |
 | `shell_terminal_complete_help` | Tab after help or type completes a command name, lists the choices when several start the same, and after another command still completes a file name |
@@ -258,13 +259,13 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_tilde` | a path that is ~ or starts with ~/ is from /home for cd, mkdir, touch, ls, cat and realpath; ./~ names a file called ~, and ~x is an ordinary name |
 | `shell_terminal_factor` | factor prints the prime factors of each number, smallest first; 0 and 1 have none; a prime is its own; a word that is not a whole number of up to 9 digits is refused and the rest still print |
 | `shell_terminal_look` | look prints the lines that start with the text, from one file or several in turn; a line with the text later on is left out; a missing file or a folder is an error and the rest still print |
-| `shell_terminal_word_counts` | the words each command takes beyond paths, as the Terminal page lists them: several names for help and type, several numbers for factor, three words for expr, a month and year for cal, paths after the text for look; a word too many for the rest is a usage line |
+| `shell_terminal_word_counts` | the words each command takes beyond paths, as the Terminal page lists them: several names for help and type, several numbers for factor, three words for expr, a month and year for cal, paths after the text for look; a word too many for the rest (a third path for cmp) is a usage line |
 | `shell_terminal_tr` | tr changes each character of the first word to the one at its place in the second, the last one when the second is shorter; the file stays as it was; several files in turn, an error for one does not stop the rest |
 | `shell_terminal_bang_back` | !-N runs the command N back again, shown as it runs (!-1 is the one before); too far back, or !-0, is not in history; a long run of digits is not a history number |
 | `shell_terminal_caret` | ^old^new runs the command before with the first old changed to new, shown as it runs; a closing ^ is fine and new may be empty; no command before, or old not in it, says so; ^ alone or with an empty old is an unknown command |
 | `shell_terminal_file` | file says what each path is: a folder, an empty file, or text and its count of lines (a last line without a newline counts); a missing path is an error and the rest still print |
 | `shell_terminal_seq_step` | seq first step last counts from first in steps up to last, as Unix seq does; a step of 0 is an error; first past last prints nothing; a long run keeps its end, still on the steps |
-| `shell_terminal_fmt` | fmt fills each paragraph with words up to the width (75 when left out), one space between words; blank lines stay between paragraphs; a long word has its own line; the file is unchanged; a bad width, a missing file or a folder is an error |
+| `shell_terminal_fmt` | fmt fills each paragraph with words up to the width (75 when left out), one space between words; blank lines stay between paragraphs; a long word has its own line; the file is unchanged; several files one after another with a last number as the width; a bad width, a missing file or a folder is an error, and a missing file does not stop the rest |
 | `shell_terminal_ctrl_r` | Ctrl+R searches back through the remembered commands as text is typed; Ctrl+R again finds an older one; Backspace shortens the text; Return runs the one found; another key puts it on the line to edit; Ctrl+C, Ctrl+G or Esc gives up and leaves the line as it was |
 | `shell_terminal_expr_compare` | expr compares two whole numbers with = != < <= > or >=, giving 1 when it holds and 0 when not; another word between them is an error that names the ops |
 | `shell_terminal_base64` | base64 writes a file's UTF-8 bytes in base64, padded with =, 76 characters a line, as GNU base64; an empty file gives nothing; several files in turn, an error for one does not stop the rest |
@@ -272,6 +273,37 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_cksum` | cksum gives the POSIX CRC of a file's bytes, its count of bytes and its path, as Unix cksum, for ASCII, accented and emoji text and a 3000-byte file; an empty file is 4294967295 0; several files in turn |
 | `shell_terminal_date_format` | date +format fills in %Y %m %d %H %M %S, %F and %T from the time date shows, %Z as UTC and %% as %; other text and an unknown % stay; a word without + is an error |
 | `shell_terminal_printf` | printf fills %s with words and %d with whole numbers, %% is % and \\n a new line; words left over go through the format again, missing ones are empty or 0; a word that is not a number for %d is an error |
+| `shell_terminal_bang_words` | !^ is the first word after the command before and !* all of them, as !$ is its last, in quotes when they have a space; none before, or no word for !^, says so; !* of a lone command is nothing |
+| `shell_terminal_bang_in_line` | !! as a word of a longer line is the whole command before, as in bash (echo !! again); with no command before it says so; !! alone still runs the one before |
+| `shell_terminal_xxd` | xxd shows a file's bytes as xxd does: the offset, 16 bytes in hex in pairs, then the bytes as text with a dot outside printable ASCII; a short last line keeps the text in its column; an empty file shows nothing; several files in turn |
+| `shell_terminal_join` | join puts together the lines of two files with the same first word, the word then the rest of each, in the first file's order; a word in two lines of the second gives two lines; lines without a match are left out; a missing file is an error |
+| `shell_terminal_split` | split cuts a file into pieces of so many lines (1000 when left out) as xaa, xab and on in the current folder, replacing files of those names; a bad count, a folder in the way or a missing file is an error and writes nothing |
+| `shell_terminal_paste` | paste puts the lines of the files side by side, a tab between them shown as spaces to the next stop of 8; a file that ran out gives an empty part; a missing file shows nothing but its error |
+| `shell_terminal_comm` | comm compares two sorted files: lines only in the first, then one tab stop in for lines only in the second, two for lines in both; a missing file is an error |
+| `shell_terminal_pushd` | pushd goes to a folder and keeps the one it left, popd goes back to the one kept last, dirs shows the current folder then the kept ones, newest first, in quotes with a space; pushd alone swaps with the last kept; errors say why and change nothing |
+| `shell_terminal_printf_bases` | printf %x and %o write a whole number in hex and octal, %X in hex with capitals (zero-filled too), %i as %d, %c the first character of a word; a word that is not a number is an error, and a missing one is 0 or empty |
+| `shell_terminal_tr_ranges` | tr takes ranges such as a-z and A-Z, as Unix tr; a - at the start or the end of a word is itself; a range going backwards is an error |
+| `shell_terminal_tsort` | tsort reads pairs of words and puts them in an order that keeps every pair, the word seen first going first when several are free; a word paired with itself is just there; an odd number of words or a loop is an error |
+| `shell_terminal_od` | od shows a file's bytes as Unix od: octal offsets, two-byte numbers in octal low byte first, a repeated line as *, then the size; an odd byte count pads the last number; an empty file is just 0000000 |
+| `shell_terminal_alias` | alias name=words makes the name stand for those words as the first word of a line, once; alias alone lists them by name, alias name shows one; a quoted first word is not an alias; a bad name is refused |
+| `shell_terminal_unalias` | unalias takes away aliases, several at once; a name that is not an alias says so and the rest still go; the command is unknown again after |
+| `shell_terminal_type_alias` | type says a name is an alias, and for what, before saying it is a command, since the alias is what runs; after unalias it is a command again |
+| `shell_terminal_complete_alias` | Tab completes an alias name as the first word and after type, as a command name; after unalias it completes only alias names; help still takes only command names |
+| `shell_terminal_exit` | exit closes the Terminal window it is typed in, and the window below gets the keys; a word after it is an error and closes nothing |
+| `shell_terminal_expr_text` | expr length, substr and index work on text as GNU expr: the length, a piece from a place for a count, and where the first of some characters comes, 0 for none; a wrong count of words gives that form's usage |
+| `shell_terminal_open` | open shows a file in a new window in front: a .paint picture in Paint, anything else in the Editor; a missing file or a folder is an error and opens nothing |
+| `shell_terminal_md5sum` | md5sum gives the MD5 of each file's bytes in hex, two spaces and the path, as GNU md5sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
+| `shell_terminal_sha1sum` | sha1sum gives the SHA-1 of each file's bytes in hex, two spaces and the path, as GNU sha1sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
+| `shell_terminal_sha256sum` | sha256sum gives the SHA-256 of each file's bytes in hex, two spaces and the path, as GNU sha256sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
+| `shell_terminal_cut` | cut keeps the characters in a list of places, ranges and open ranges from each line of each file, whole characters for an accented letter; a list starting with - is an option; 0, a backward range or not a list is an error, and a missing file does not stop the rest |
+| `shell_terminal_column` | column lines up the words of each line in columns as wide as their widest word, two spaces apart, as column -t, counting an accented letter once and leaving out blank lines; an empty file gives nothing, and a missing file does not stop the rest |
+| `shell_terminal_numfmt` | numfmt shows numbers of bytes as numfmt --to=iec does, in K, M, G and T rounded up with one decimal under 10, as GNU numfmt gives them; a word that is not a whole number, or one over 14 digits, is an error that does not stop the rest |
+| `shell_terminal_printf_width` | printf takes a width after the %, with - for the left and 0 for zeros on numbers, as Unix printf, counting an accented letter once; %05s and a % with nothing after it stay as they are |
+| `shell_terminal_sha224sum` | sha224sum gives the SHA-224 of each file's bytes in hex, two spaces and the path, as GNU sha224sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
+| `shell_terminal_base32` | base32 writes each file's UTF-8 bytes in base32, padded with =, 76 characters a line, as GNU base32, for every length of a last group of bytes and for accented and emoji text; an empty file gives nothing, and a missing file does not stop the rest |
+| `shell_terminal_unlink` | unlink removes one file and the folder stays; a folder, empty or not, a missing file, a file written as a folder and a second word are errors |
+| `shell_terminal_tr_classes` | tr takes the classes [:lower:], [:upper:], [:digit:], [:alpha:], [:alnum:] and [:blank:] in ASCII order as GNU tr, so [:lower:] to [:upper:] makes capitals, mixed with characters and ranges; an unknown class is an error, and [: with no :] is plain characters |
+| `shell_terminal_printf_b` | printf %b takes the next word with its \n and \\ worked out, as GNU printf %b, where %s keeps them as typed; a width works with it and any other backslash stays |
 
 ### Files
 
@@ -327,6 +359,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_slash_root` | / goes to the root with the folder the way back goes through selected, from deep down and from /tmp; at the root it does nothing |
 | `shell_files_tilde_home` | ~ goes to /home from /tmp, and from inside /home with the folder the way back goes through selected; in /home it does nothing, even with a name starting with ~ |
 | `shell_files_cut_move` | Ctrl+X then Ctrl+V moves a file and a folder into the folder shown and selects it, and a second Ctrl+V pastes a copy; not in the same folder, over a name or a folder into itself; Ctrl+C after Ctrl+X makes Ctrl+V copy |
+| `shell_files_ctrl_up_down` | Files: Ctrl+Up goes up a folder with the one left selected, and Ctrl+Down opens the selected row, as Cmd+Up and Cmd+Down in the Finder; Ctrl+Up at the root does nothing |
 
 ### Editor
 
@@ -469,6 +502,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_paint_line_thick` | Paint: a line with a bigger brush is that many cells thick, still one undo step |
 | `shell_paint_flip` | h mirrors the picture left to right and v top to bottom, Shift works the same, each one undo step that Ctrl+Z and Ctrl+Y take back and redo; a blank canvas mirrored is not a change |
 | `shell_paint_shift` | the arrow keys move the picture one cell, what goes off one side coming back on the other, through the desktop too; one undo step a press; a blank canvas is not changed |
+| `shell_paint_shift_ten` | Shift with an arrow key moves the picture ten cells, wrapping round, through the desktop too; one undo step a press, Ctrl+Z puts it back, and a blank canvas is not changed |
 
 ### Snake
 

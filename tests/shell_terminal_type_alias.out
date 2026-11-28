@@ -1,0 +1,5 @@
+["/home> alias ll=ls \"ls=echo not ls\""]
+["/home> type ll ls cd", "ll is an alias for ls", "ls is an alias for echo not ls", "cd is a command"]
+["/home> ls", "not ls"]
+["/home> unalias ls"]
+["/home> type ls", "ls is a command"]

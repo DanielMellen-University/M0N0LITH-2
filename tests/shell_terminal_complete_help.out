@@ -5,13 +5,14 @@ return: |
 tab: help realpath |
 ctrl+u: |
 'type ex: type ex|
-tab: type exp|
-tab: type exp|
-  out: ["/home> type exp", "expand  expr"]
+tab: type ex|
+  out: ["/home> type ex", "exit  expand  expr"]
+tab: type ex|
+  out: ["/home> type ex", "exit  expand  expr"]
 ctrl+u: |
 'help cat t: help cat t|
 tab: help cat t|
-  out: ["/home> help cat t", "tac  tail  touch  tr  tree  type"]
+  out: ["/home> help cat t", "tac  tail  touch  tr  tree  tsort  type"]
 ctrl+u: |
 'cat rea: cat rea|
 tab: cat realthing.txt |

@@ -1,0 +1,6 @@
+["/home> numfmt 0 5 1023 1024 1025 1536 10239 10240 10241 102400", "0", "5", "1023", "1.0K", "1.1K", "1.5K", "10K", "10K", "11K", "100K"]
+["/home> numfmt 1048575 1048576 1073741824 5000000000 1099511627776 99999999999999", "1.0M", "1.0M", "1.0G", "4.7G", "1.0T", "91T"]
+["/home> numfmt 12 x 2048", "12", "numfmt: not a number: x", "2.0K"]
+["/home> numfmt 1.5", "numfmt: not a number: 1.5"]
+["/home> numfmt 999999999999999", "numfmt: over 14 digits: 999999999999999"]
+["/home> numfmt", "usage: numfmt <number>..."]

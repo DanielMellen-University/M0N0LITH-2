@@ -1,5 +1,8 @@
 ["/home> expand t.txt", "a       b", "        c", "abcdefgh        x", "abcdefg y", "no tabs"]
 ["/home> expand u.txt missing t.txt/ /tmp", "é       z", "expand: not found: /home/missing", "expand: not a folder: /home/t.txt", "expand: is a folder: /tmp"]
-["/home> expand", "usage: expand <path>..."]
+["/home> expand", "usage: expand <path>... [tabs]"]
 ["/home> expand -t", "expand: no options, not even -t"]
+["/home> expand t.txt 4", "a   b", "    c", "abcdefgh    x", "abcdefg y", "no tabs"]
+["/home> expand u.txt t.txt 1", "é z", "a b", " c", "abcdefgh x", "abcdefg y", "no tabs"]
+["/home> expand t.txt 0", "expand: not a width: 0"]
 unchanged true
