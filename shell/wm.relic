@@ -2910,8 +2910,11 @@ fun _term_complete(s)
     let folder = ""
     let names = []
     let dirs = []
+    let first = _split_words(head).words
     if strings.trim(head) == ""
         names = _term_commands
+    else if len(first) > 0 and (first[0] == "help" or first[0] == "type")
+        names = _term_commands   # help and type take command names, not files
     else
         folder = slice(word, 0, _after_last(word, "/"))
         let where = s.cwd

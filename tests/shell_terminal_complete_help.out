@@ -1,0 +1,17 @@
+'touch realthing.txt: touch realthing.txt|
+return: |
+  out: ["/home> touch realthing.txt"]
+'help rea: help rea|
+tab: help realpath |
+ctrl+u: |
+'type ex: type ex|
+tab: type exp|
+tab: type exp|
+  out: ["/home> type exp", "expand  expr"]
+ctrl+u: |
+'help cat t: help cat t|
+tab: help cat t|
+  out: ["/home> help cat t", "tac  tail  touch  tree  type"]
+ctrl+u: |
+'cat rea: cat rea|
+tab: cat realthing.txt |
