@@ -3099,6 +3099,15 @@ fun _term_key(s, k)
         s.input = s.input + after
         s.left = len(after)   # the cursor stays in front of the same text
 
+# The last word of the command before, in quotes when it has a space, or none.
+fun _term_last_word(s)
+    if len(s.past) == 0
+        return none
+    let split = _split_words(s.past[len(s.past) - 1])
+    if split.err != none or len(split.words) == 0
+        return none
+    return _term_name(split.words[len(split.words) - 1])
+
 fun _term_edit(s, k)
     if k == "return" or k == "enter"
         let line = s.input
@@ -3129,6 +3138,21 @@ fun _term_edit(s, k)
                 s.input = ""
                 return
             line = found
+        if strings.contains(" " + line + " ", " !$ ")
+            # !$: the last word of the command before, as in a Unix shell
+            let last = _term_last_word(s)
+            if last == none
+                _term_reply(s, s.cwd + "> " + line)
+                _term_reply(s, "!$: no command before")
+                s.input = ""
+                return
+            let swapped = []
+            for piece in strings.split(line, " ")
+                if piece == "!$"
+                    append(swapped, last)
+                else
+                    append(swapped, piece)
+            line = strings.join(swapped, " ")
         if strings.trim(line) != "" and (len(s.past) == 0 or s.past[len(s.past) - 1] != line)
             append(s.past, line)
             if len(s.past) > _term_recall_keep
