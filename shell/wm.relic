@@ -7728,10 +7728,17 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = flipped
             s.status = "edited"
-    else if k in ["left", "right", "up", "down"]
-        # moves the picture one cell that way, what goes off one side coming
-        # back on the other, so nothing is lost; one undo step a press
-        let moved = _paint_shift(s.cells, {left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1]}[k])
+    else if k in ["left", "right", "up", "down", "shift+left", "shift+right", "shift+up", "shift+down"]
+        # moves the picture one cell that way (ten with Shift), what goes off
+        # one side coming back on the other, so nothing is lost; one undo
+        # step a press
+        let way = k
+        let far = 1
+        if strings.starts_with(k, "shift+")
+            way = slice(k, 6, len(k))
+            far = 10
+        let step = {left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1]}[way]
+        let moved = _paint_shift(s.cells, [step[0] * far, step[1] * far])
         if moved != s.cells
             _paint_snapshot(s)
             s.cells = moved
@@ -7750,8 +7757,8 @@ fun _paint_key(s, k)
     else if k == "ctrl+s"
         _paint_save(s)
 
-# The cells moved one cell, wrapping round: each new cell takes the one at
-# from (dx, dy) away from it.
+# The cells moved, wrapping round: each new cell takes the one at from
+# (dx, dy, less than the canvas) away from it.
 fun _paint_shift(cells, from)
     let out = []
     for y in 0.._paint_h

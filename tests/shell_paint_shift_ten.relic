@@ -1,0 +1,35 @@
+# Paint: Shift with an arrow key moves the picture ten cells, wrapping round
+# as a plain arrow does, as one undo step; Ctrl+Z puts it back.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.paint_app)
+let s = w.state
+fun where()
+    let out = []
+    for i in 0..len(s.cells)
+        if s.cells[i] != 0
+            append(out, [i % 60, int(i / 60), s.cells[i]])
+    return out
+fun show(label)
+    print(label, where(), len(s.undo), s.status)
+s.cells[0] = 2
+s.cells[5 * 60 + 55] = 3
+show("start")
+w.app.on_key(s, "shift+right")
+show("shift+right: wraps")
+w.app.on_key(s, "shift+down")
+show("shift+down")
+w.app.on_key(s, "shift+up")
+w.app.on_key(s, "shift+up")
+show("shift+up twice: wraps")
+w.app.on_key(s, "shift+left")
+show("shift+left")
+w.app.on_key(s, "ctrl+z")
+show("ctrl+z")
+w.app.on_key(s, "c")
+let n = len(s.undo)
+w.app.on_key(s, "shift+left")
+print("blank canvas moved is not a change", len(s.undo) == n)
+s.cells[0] = 4
+wm.handle(d, {type: "key_down", key: "right", shift: true, ctrl: false})
+print("through the desktop", where())
