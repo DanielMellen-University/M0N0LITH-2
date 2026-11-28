@@ -1,0 +1,23 @@
+# printf fills %s with words and %d with whole numbers, %% is % and \n a new line; words left over go through the format again, missing ones are empty or 0; a word that is not a number for %d is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("printf hello")
+run("printf %s-%s\\n a b")
+run("printf \"%s is %d\\n\" ten 10")
+run("printf %s,\\n a b c")
+run("printf \"100%% %s\" done")
+run("printf %d")
+run("printf %d x")
+run("printf a\\\\b")
+run("printf \"line one\\nline two\\n\"")
+run("printf %s")
+run("printf")

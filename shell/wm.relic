@@ -2339,6 +2339,56 @@ fun _term_cksum(s, path)
         crc = _xor32((crc % 16777216) * 256, _crc_table[_xor8[top * 256 + b]])
     _term_reply(s, str(4294967295 - crc) + " " + str(size) + " " + path)
 
+# printf: the format with each %s taken by the next word, %d by the next
+# whole number, %% as %, and \n as a new line, as Unix printf. Words left
+# over go through the format again; missing ones are empty (0 for %d).
+fun _term_printf(s, format, words)
+    let out = []
+    let taken = 0
+    while true
+        let used = false
+        let i = 0
+        while i < len(format)
+            let c = format[i]
+            let d = ""
+            if i + 1 < len(format)
+                d = format[i + 1]
+            if c == "%" and (d == "s" or d == "d")
+                let word = ""
+                if taken < len(words)
+                    word = words[taken]
+                    used = true
+                taken = taken + 1
+                if d == "d"
+                    if word == ""
+                        word = "0"
+                    else if not strings.is_digits(word) or len(word) > 15
+                        _term_reply(s, "printf: not a whole number: " + word)
+                        return
+                    else
+                        word = str(int(word))
+                append(out, word)
+                i = i + 2
+            else if c == "%" and d == "%"
+                append(out, "%")
+                i = i + 2
+            else if c == "\\" and d == "n"
+                append(out, "\n")
+                i = i + 2
+            else if c == "\\" and d == "\\"
+                append(out, "\\")
+                i = i + 2
+            else
+                append(out, c)
+                i = i + 1
+        if not used or taken >= len(words)
+            break
+    let text = strings.join(out, "")
+    if strings.ends_with(text, "\n")
+        text = slice(text, 0, len(text) - 1)
+    for line in strings.split(text, "\n")
+        _term_reply(s, line)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2863,6 +2913,7 @@ fun _term_run(s, line)
         _term_reply(s, "basename dirname seq realpath type")
         _term_reply(s, "fold expand expr cal factor look")
         _term_reply(s, "tr file fmt base64 sum cksum")
+        _term_reply(s, "printf")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -3160,6 +3211,11 @@ fun _term_run(s, line)
         else
             for path in slice(parts, 1, len(parts))
                 _term_cksum(s, path)
+    else if cmd == "printf"
+        if len(parts) < 2
+            _term_reply(s, "usage: printf <format> [word...]")
+        else
+            _term_printf(s, parts[1], slice(parts, 2, len(parts)))
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -3244,10 +3300,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "printf", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
