@@ -52,7 +52,7 @@ tr file fmt base64 sum cksum
 printf xxd join split paste comm
 pushd popd dirs tsort od alias
 unalias exit open md5sum sha1sum
-sha256sum
+sha256sum cut
 echo text > file, >> adds
 "my file": quotes keep spaces
 !! last, !N, !-N back, !text, !$

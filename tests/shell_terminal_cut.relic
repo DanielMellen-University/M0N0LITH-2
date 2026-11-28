@@ -1,0 +1,30 @@
+# cut keeps the characters in a list of places, ranges and open ranges from each line of each file, whole characters for an accented letter; a list starting with - is an option;
+# 0, a backward range or not a list is an error, and a missing file does not stop the rest
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a héllo world")
+run("echo second line >> a")
+run("cut 1-3 a")
+run("cut 2,4 a")
+run("cut 7- a")
+run("cut -2,9 a")
+run("cut 5,-2 a")
+run("cut 3-3,1 a")
+run("cut 1 a nope a")
+run("cut 0 a")
+run("cut 3-2 a")
+run("cut x a")
+run("cut - a")
+run("cut 1,,2 a")
+run("cut 1")
+run("cut")
+run("cat a")
