@@ -16,7 +16,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 |---|---|
 | `help` | lists the commands, and how `>`, `>>`, quotes, `!!`, `!N` and `!text` work |
 | `clear` | empties the output |
-| `history` | the commands Up and Down go through (the last 50), numbered from the oldest; `history` itself is the last |
+| `history [count]` | the commands Up and Down go through (the last 50), numbered from the oldest; `history` itself is the last. With a count (digits), only the newest that many, with their own numbers |
 | `echo text` | prints the text |
 | `echo text > path` | replaces the file with the text and a newline |
 | `echo text >> path` | adds the text and a newline to the end of the file |
@@ -52,7 +52,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `rmdir path...` | removes each empty folder, and only that: a file is `not a folder`, and a folder with anything in it is `folder not empty`. An error for one does not stop the rest. A Terminal in a folder that goes moves up to the nearest one left |
 | `mv from... to` | renames, or moves into `to` when it is a folder. With several paths, `to` must be a folder that is there, and each is moved into it in turn; an error for one does not stop the rest. the file the next Editor opens goes along with it, and so does the Terminal when it is in the folder moved |
 
-`clear`, `history`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort`, `nl`, `ls` and `tree`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take a count after the path, `basename` a suffix, and `find` a folder after the text, and `grep` several paths after it.
+`clear`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort`, `nl`, `ls` and `tree`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take a count after the path, `basename` a suffix, and `find` a folder after the text, `history` a count, and `grep` several paths after it.
 
 `workspace` reads the store state and notice without changing either. A finished command still gets the usual desktop snapshot.
 
