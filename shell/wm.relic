@@ -2076,6 +2076,36 @@ fun _term_expr(s, a, op, b)
     else
         _term_reply(s, "expr: not + - * / % or a comparison: " + op)
 
+# expr length text, expr substr text from count and expr index text chars,
+# as GNU expr: the length, the piece from character from (1 is the first),
+# or where the first of the chars comes (0 for none).
+fun _term_expr_text(s, parts)
+    let op = parts[1]
+    let want = {length: 3, index: 4, substr: 5}[op]
+    if len(parts) != want
+        _term_reply(s, "usage: expr " + {length: "length <text>", index: "index <text> <chars>", substr: "substr <text> <from> <count>"}[op])
+        return
+    let text = parts[2]
+    if op == "length"
+        _term_reply(s, str(len(text)))
+    else if op == "index"
+        let at = 0
+        for i in 0..len(text)
+            if at == 0 and strings.contains(parts[3], text[i])
+                at = i + 1
+        _term_reply(s, str(at))
+    else
+        for word in [parts[3], parts[4]]
+            if not strings.is_digits(word) or len(word) > 9
+                _term_reply(s, "expr: not a whole number of up to 9 digits: " + word)
+                return
+        let from = int(parts[3])
+        let count = int(parts[4])
+        if from < 1 or from > len(text)
+            _term_reply(s, "")
+        else
+            _term_reply(s, slice(text, from - 1, math.min(len(text), from - 1 + count)))
+
 let _cal_months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 # cal: a month as Unix cal shows it, weeks from Sunday, the title centred.
@@ -3544,7 +3574,9 @@ fun _term_run(s, line)
         for path in slice(parts, 1, len(parts))
             _term_expand(s, path)
     else if cmd == "expr"
-        if len(parts) == 4
+        if len(parts) >= 2 and parts[1] in ["length", "substr", "index"]
+            _term_expr_text(s, parts)
+        else if len(parts) == 4
             _term_expr(s, parts[1], parts[2], parts[3])
         else
             _term_reply(s, "usage: expr <number> <op> <number>")
