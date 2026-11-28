@@ -1230,7 +1230,7 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
+fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -2926,6 +2926,8 @@ fun _term_key(s, k)
     else if k == "end" or k == "ctrl+e"
         s.left = 0
     else if k == "ctrl+k"
+        if left > 0
+            s.cut = slice(s.input, n - left, n)   # for Ctrl+Y
         s.input = slice(s.input, 0, n - left)   # the rest of the line, as in a shell
         s.left = 0
     else if k == "ctrl+left"
@@ -3028,7 +3030,11 @@ fun _term_edit(s, k)
     else if k == "tab"
         _term_complete(s)
     else if k == "ctrl+u"
+        if s.input != ""
+            s.cut = s.input   # for Ctrl+Y
         s.input = ""   # empties the line, as in most shells; nothing is shown
+    else if k == "ctrl+y"
+        s.input = s.input + s.cut   # what Ctrl+K or Ctrl+U last took, as in a shell
     else
         s.input = _typed(s.input, k)
 
@@ -6232,7 +6238,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
     if w.app == "Editor"
