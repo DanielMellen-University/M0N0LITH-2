@@ -1,4 +1,5 @@
-# printf %x and %o write a whole number in hex and octal, %c the first character of a word; a word that is not a number is an error, and a missing one is 0 or empty
+# printf %x and %o write a whole number in hex and octal, %X in hex with
+# capitals, %i as %d, %c the first character of a word; a word that is not a number is an error, and a missing one is 0 or empty
 use ../shell/wm
 let t = wm.terminal.init()
 fun run(line)
@@ -18,3 +19,7 @@ run("printf \"[%c]\" \"\"")
 run("printf \"[%x]\"")
 run("printf %o x")
 run("printf \"%x\" 999999999999999")
+run("printf %X-%x 48879 48879")
+run("printf %i+%d 7 08")
+run("printf [%04X] 255")
+run("printf %X x")

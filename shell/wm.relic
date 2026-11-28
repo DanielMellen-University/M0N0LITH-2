@@ -2508,7 +2508,7 @@ fun _term_printf(s, format, words)
                 spec = _printf_spec(format, i + 1)
                 if spec.size > 0
                     d = format[i + 1 + spec.size]
-            if c == "%" and d in ["s", "d", "x", "o", "c"] and not (spec.zeros and d in ["s", "c"])
+            if c == "%" and d in ["s", "d", "i", "x", "X", "o", "c"] and not (spec.zeros and d in ["s", "c"])
                 let word = ""
                 if taken < len(words)
                     word = words[taken]
@@ -2522,8 +2522,10 @@ fun _term_printf(s, format, words)
                     else if not strings.is_digits(word) or len(word) > 15
                         _term_reply(s, "printf: not a whole number: " + word)
                         return
-                    else if d == "d"
+                    else if d == "d" or d == "i"
                         word = str(int(word))
+                    else if d == "X"
+                        word = strings.upper(_in_base(int(word), 16))
                     else
                         word = _in_base(int(word), {x: 16, o: 8}[d])
                 if spec.left
