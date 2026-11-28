@@ -2359,7 +2359,8 @@ fun _term_cksum(s, path)
     _term_reply(s, str(4294967295 - crc) + " " + str(size) + " " + path)
 
 # printf: the format with each %s taken by the next word, %d by the next
-# whole number, %% as %, and \n as a new line, as Unix printf. Words left
+# whole number (%x in hex, %o in octal), %c by the first character of the
+# next word, %% as %, and \n as a new line, as Unix printf. Words left
 # over go through the format again; missing ones are empty (0 for %d).
 fun _term_printf(s, format, words)
     let out = []
@@ -2372,20 +2373,24 @@ fun _term_printf(s, format, words)
             let d = ""
             if i + 1 < len(format)
                 d = format[i + 1]
-            if c == "%" and (d == "s" or d == "d")
+            if c == "%" and d in ["s", "d", "x", "o", "c"]
                 let word = ""
                 if taken < len(words)
                     word = words[taken]
                     used = true
                 taken = taken + 1
-                if d == "d"
+                if d == "c"
+                    word = slice(word, 0, math.min(1, len(word)))   # its first character
+                else if d != "s"
                     if word == ""
                         word = "0"
                     else if not strings.is_digits(word) or len(word) > 15
                         _term_reply(s, "printf: not a whole number: " + word)
                         return
-                    else
+                    else if d == "d"
                         word = str(int(word))
+                    else
+                        word = _in_base(int(word), {x: 16, o: 8}[d])
                 append(out, word)
                 i = i + 2
             else if c == "%" and d == "%"
@@ -2409,6 +2414,16 @@ fun _term_printf(s, format, words)
         _term_reply(s, line)
 
 let _hex_digits = "0123456789abcdef"
+
+# n in base 8 or 16, small letters, no leading zeros
+fun _in_base(n, base)
+    if n == 0
+        return "0"
+    let out = ""
+    while n > 0
+        out = _hex_digits[n % base] + out
+        n = int(n / base)
+    return out
 
 fun _hex(n, width)
     let out = ""

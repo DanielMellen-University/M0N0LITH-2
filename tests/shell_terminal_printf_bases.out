@@ -1,0 +1,8 @@
+["/home> printf \"%x %o %d\\n\" 255 8 10", "ff 10 10"]
+["/home> printf %x 0", "0"]
+["/home> printf %x\\n 3054 16", "bee", "10"]
+["/home> printf %c%c%c\\n hello world !", "hw!"]
+["/home> printf \"[%c]\" \"\"", "[]"]
+["/home> printf \"[%x]\"", "[0]"]
+["/home> printf %o x", "printf: not a whole number: x"]
+["/home> printf \"%x\" 999999999999999", "38d7ea4c67fff"]
