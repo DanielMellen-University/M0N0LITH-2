@@ -49,12 +49,13 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes the word after the cursor |
 | Ctrl+K | removes the rest of the line after the cursor |
+| Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept with a workspace); Ctrl+Z takes it out |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
 | Backspace, Ctrl+H | removes the character before the cursor |
 | Ctrl+C, Ctrl+X | copies, or cuts, the whole line to the clipboard |
 | Ctrl+Backspace | removes the word before the cursor |
 | Ctrl+U | removes everything before the cursor (all of it at the end) |
-| Ctrl+Z | brings back the line from before the last Ctrl+U, Ctrl+X, Ctrl+Backspace, Ctrl+Delete, Ctrl+K or Ctrl+V; again puts it back |
+| Ctrl+Z | brings back the line from before the last Ctrl+U, Ctrl+X, Ctrl+Backspace, Ctrl+Delete, Ctrl+K, Ctrl+Y or Ctrl+V; again puts it back |
 | Ctrl+V | adds the first line of the clipboard; a path with a space that is there goes in quotes |
 
 ## Terminal

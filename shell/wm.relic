@@ -1111,7 +1111,7 @@ fun _typed(text, k)
         return text + k
     return text
 
-fun _notes_init() = {text: "", before: none, left: 0}
+fun _notes_init() = {text: "", before: none, left: 0, cut: ""}
 # The cursor is s.left characters before the end of the line (0: at the end).
 # A one-line input with its cursor at `at`, cut to cols so the cursor is in
 # view: a line wider than the window scrolls, as the Editor's does.
@@ -1151,6 +1151,8 @@ fun _notes_key(s, k)
     # Do not save an undo step or reattach the suffix when nothing is removed.
     if (k in ["ctrl+u", "ctrl+backspace"] and left == n) or (k == "ctrl+x" and n == 0)
         return
+    if k == "ctrl+u"
+        s.cut = slice(s.text, 0, n - left)   # for Ctrl+Y
     if k == "left" or k == "ctrl+b"
         s.left = math.min(n, left + 1)   # Ctrl+B and Ctrl+F as in the Terminal
     else if k == "right" or k == "ctrl+f"
@@ -1167,8 +1169,15 @@ fun _notes_key(s, k)
         # the rest of the line, as in the Terminal; Ctrl+Z brings it back
         if left > 0
             s.before = s.text
+            s.cut = slice(s.text, n - left, n)
             s.text = slice(s.text, 0, n - left)
             s.left = 0
+    else if k == "ctrl+y"
+        # puts back what Ctrl+K or Ctrl+U last removed, at the cursor, as in
+        # the Terminal; Ctrl+Z takes it out again
+        if s.cut != ""
+            s.before = s.text
+            s.text = slice(s.text, 0, n - left) + s.cut + slice(s.text, n - left, n)
     else if k == "ctrl+delete"
         # the word after the cursor, as in the Editor; Ctrl+Z brings it back
         let to = _word_right(s.text, n - left)
@@ -6760,7 +6769,7 @@ fun _restore_state(w)
                     break
         return s
     if w.app == "Notes"
-        return {text: f.text, before: none, left: int(f.left)}
+        return {text: f.text, before: none, left: int(f.left), cut: ""}
     if w.app == "Clicker"
         return {count: int(f.count), before: none}
     if w.app == "Paint"

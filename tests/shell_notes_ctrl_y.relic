@@ -1,0 +1,32 @@
+# Notes: Ctrl+Y puts back what Ctrl+K or Ctrl+U last removed, at the cursor, and Ctrl+Z takes it out; with nothing removed yet it does nothing
+use ../shell/wm
+let n = wm.notes.init()
+fun typed(t)
+    for ch in t
+        if ch == " "
+            wm.notes.on_key(n, "space")
+        else
+            wm.notes.on_key(n, ch)
+fun show(step)
+    print(step + ": " + wm.notes.lines(n)[1])
+wm.notes.on_key(n, "ctrl+y")
+show("ctrl+y")
+typed("hello world")
+show("'hello world")
+wm.notes.on_key(n, "ctrl+left")
+wm.notes.on_key(n, "ctrl+k")
+show("ctrl+left ctrl+k")
+wm.notes.on_key(n, "ctrl+y")
+show("ctrl+y")
+wm.notes.on_key(n, "home")
+wm.notes.on_key(n, "ctrl+y")
+show("home ctrl+y")
+wm.notes.on_key(n, "ctrl+z")
+show("ctrl+z")
+wm.notes.on_key(n, "end")
+wm.notes.on_key(n, "ctrl+u")
+show("end ctrl+u")
+typed("say ")
+show("'say ")
+wm.notes.on_key(n, "ctrl+y")
+show("ctrl+y")
