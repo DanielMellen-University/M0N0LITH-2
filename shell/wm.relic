@@ -2533,7 +2533,7 @@ fun _term_printf(s, format, words)
                 spec = _printf_spec(format, i + 1)
                 if spec.size > 0
                     d = format[i + 1 + spec.size]
-            if c == "%" and d in ["s", "d", "i", "x", "X", "o", "c"] and not (spec.zeros and d in ["s", "c"])
+            if c == "%" and d in ["s", "b", "d", "i", "x", "X", "o", "c"] and not (spec.zeros and d in ["s", "b", "c"])
                 let word = ""
                 if taken < len(words)
                     word = words[taken]
@@ -2541,6 +2541,8 @@ fun _term_printf(s, format, words)
                 taken = taken + 1
                 if d == "c"
                     word = slice(word, 0, math.min(1, len(word)))   # its first character
+                else if d == "b"
+                    word = _printf_escapes(word)
                 else if d != "s"
                     if word == ""
                         word = "0"
@@ -2580,6 +2582,24 @@ fun _term_printf(s, format, words)
         text = slice(text, 0, len(text) - 1)
     for line in strings.split(text, "\n")
         _term_reply(s, line)
+
+# A word for %b with its \n and \\ worked out, as printf does with the
+# format itself; any other backslash stays.
+fun _printf_escapes(word)
+    let out = ""
+    let i = 0
+    while i < len(word)
+        let pair = slice(word, i, math.min(len(word), i + 2))
+        if pair == "\\n"
+            out = out + "\n"
+            i = i + 2
+        else if pair == "\\\\"
+            out = out + "\\"
+            i = i + 2
+        else
+            out = out + word[i]
+            i = i + 1
+    return out
 
 # The flags and width after a % in a printf format, from at: left for -,
 # zeros for 0, the width (up to 3 digits) and how many characters they take.
