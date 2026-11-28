@@ -36,6 +36,7 @@ The status is one of:
 | Ctrl+L | selects the cursor's line with its newline; pressed again it takes in the next line too. With a selection, it takes in every line the selection is on, whichever way it was made |
 | Ctrl+D | puts a copy of the cursor's line, or of every line the selection is on (not a line it only ends at the start of, as after Ctrl+L), under it; the cursor goes to the same column in the copy, and a selection moves onto the copy, so Ctrl+D again copies it again. One Ctrl+Z takes it back |
 | Ctrl+J | joins the next line onto the cursor's: the newline and the next line's leading spaces become one space (none when either side is empty), and the cursor goes to the join. With a selection on several lines, they all become one that way, in one undo step, and it stays selected |
+| Ctrl+U | the selection in capitals, or in small letters when its letters are all capitals already (A to Z; other characters stay as they are), as one undo step, and it stays selected. With no selection it does nothing |
 | Ctrl+Up, Ctrl+Down | moves the cursor's line above the line before it, or below the line after it, the cursor going with it (Alt+Up and Alt+Down in VS Code); with a selection, the lines it is on move together and stay selected; one Ctrl+Z puts it back |
 | Ctrl+K | removes the cursor's line, or every line the selection is on (as for Ctrl+D), with its newline (the last line takes the newline before it); the cursor goes to the start of what came after. One Ctrl+Z puts it back |
 | Esc | drops the selection; with none, Esc quits the desktop as usual |

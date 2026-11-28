@@ -5010,6 +5010,24 @@ fun _editor_key(s, k)
         _editor_set_pos(s, pos + len(block) + 1)
         if mark != none
             s.mark = len(s.text) - (mark + len(block) + 1)   # the same part of the copy stays selected
+    else if k == "ctrl+u"
+        # the selection in capitals, or in small letters when it is in
+        # capitals already; one undo step, and it stays selected
+        s.overwrite = false
+        let sel = _editor_selection(s)
+        if sel != none
+            let part = slice(s.text, sel[0], sel[1])
+            let changed = strings.upper(part)
+            if changed == part
+                changed = strings.lower(part)
+            if changed != part
+                let back = _editor_pos(s) == sel[0]
+                _editor_change(s, sel[0], sel[1] - sel[0], changed)
+                if back
+                    s.mark = len(s.text) - sel[1]
+                    _editor_set_pos(s, sel[0])
+                else
+                    s.mark = len(s.text) - sel[0]
     else if k == "ctrl+c" or k == "ctrl+x"
         s.overwrite = false
         let sel = _editor_selection(s)
