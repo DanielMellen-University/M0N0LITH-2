@@ -2479,8 +2479,12 @@ fun _term_run(s, line)
         if _term_args(s, parts, 1, "nl <path>")
             _term_nl(s, parts[1])
     else if cmd == "tac"
-        if _term_args(s, parts, 1, "tac <path>")
-            _term_tac(s, parts[1])
+        # several files, each last line first, the files in the order given
+        # as GNU tac does; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: tac <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_tac(s, path)
     else if cmd == "rev"
         if _term_args(s, parts, 1, "rev <path>")
             _term_rev(s, parts[1])
