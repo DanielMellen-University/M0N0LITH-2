@@ -1132,6 +1132,9 @@ fun _drop_word(text) = slice(text, 0, _word_left(text, len(text)))
 fun _notes_key(s, k)
     if k == "ctrl+v" and _clip_line() == ""
         return
+    if k == "ctrl+h"
+        _notes_key(s, "backspace")   # as in the Terminal
+        return
     let n = len(s.text)
     let left = _notes_left(s)
     # Do not save an undo step or reattach the suffix when nothing is removed.

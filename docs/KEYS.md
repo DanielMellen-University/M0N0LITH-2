@@ -46,7 +46,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes the word after the cursor |
 | Ctrl+K | removes the rest of the line after the cursor |
-| Backspace | removes the character before the cursor |
+| Backspace, Ctrl+H | removes the character before the cursor |
 | Ctrl+C, Ctrl+X | copies, or cuts, the whole line to the clipboard |
 | Ctrl+Backspace | removes the word before the cursor |
 | Ctrl+U | removes everything before the cursor (all of it at the end) |
