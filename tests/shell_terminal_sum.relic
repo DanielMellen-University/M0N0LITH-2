@@ -1,0 +1,23 @@
+# sum gives the BSD checksum of a file's bytes and its count of 1024-byte blocks, then its path, as GNU sum; an empty file is 00000 and 0 blocks; several files in turn
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("touch e")
+run("write b é€😀")
+run("sum a e b")
+run("sum nope a")
+run("sum /home")
+run("sum")
+vfs.write(t.fs, "/home/big", strings.repeat("x", 3000))
+run("sum big")
