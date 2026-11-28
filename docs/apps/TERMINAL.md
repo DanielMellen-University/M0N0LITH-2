@@ -37,7 +37,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `diff path path` | the lines that differ between two files: `-N text` for line N of the first that the second does not have, `+N text` for line N of the second, from a longest run of lines both share; `diff: same lines` when there are none. Past 250,000 line pairs (after the lines both start and end with) it gives only the first line that differs. Two folders instead name each file only in one of them (`only in first`, `only in second`) and each file whose bytes differ (`differ`), or `diff: same lines` when every file under both matches |
 | `cmp path path` | `cmp: same` when the lines are the same, or `cmp: line N` for the first line that differs. When one file ends first, N is the next line |
 | `stat path` | `file, N characters` (or `character`), or `folder, N entries` (or `entry`) for the names in that folder. The file is not changed |
-| `basename path` | the last part of the path, as written. The file does not have to exist. `/` stays `/` |
+| `basename path [suffix]` | the last part of the path, as written, with `suffix` taken off its end when it is there and is not the whole name (`basename notes.txt .txt` is `notes`). The file does not have to exist. `/` stays `/` |
 | `dirname path...` | the folder part of each path, one line each. A name with no folder is `.`, and `/` stays `/`. The file does not have to exist |
 | `grep text [path]` | the lines that have `text` in them: plain text, not a pattern, and case counts; quote it to look for words with spaces (`grep "old pond" poem.txt`). A file prints those lines. A folder, or no path, searches every file under that folder (the current one when the path is left out), in the order `ls` gives, and each line is `path:line` with the path quoted when it has a space. A folder with no match prints nothing |
 | `sort path` | the lines of a file in order, by character (capitals before small letters); the file is not changed |
@@ -52,7 +52,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `rmdir path...` | removes each empty folder, and only that: a file is `not a folder`, and a folder with anything in it is `folder not empty`. An error for one does not stop the rest. A Terminal in a folder that goes moves up to the nearest one left |
 | `mv from... to` | renames, or moves into `to` when it is a folder. With several paths, `to` must be a folder that is there, and each is moved into it in turn; an error for one does not stop the rest. the file the next Editor opens goes along with it, and so does the Terminal when it is in the folder moved |
 
-`clear`, `history`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch` and `dirname`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take a count after the path.
+`clear`, `history`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch` and `dirname`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take a count after the path, and `basename` a suffix.
 
 `workspace` reads the store state and notice without changing either. A finished command still gets the usual desktop snapshot.
 

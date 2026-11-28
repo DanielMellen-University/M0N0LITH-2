@@ -2089,12 +2089,16 @@ fun _term_stat(s, path)
     _term_reply(s, "file, " + str(n) + " " + word)
 
 # basename and dirname use the path as written. The file does not have to be there.
-fun _term_base(s, path)
+# A suffix comes off the end of the name unless it is the whole name.
+fun _term_base(s, path, suffix)
     let p = paths.normalize(path)
     if p == "/"
         _term_reply(s, "/")
         return
-    _term_reply(s, paths.base(p))
+    let name = paths.base(p)
+    if suffix != "" and len(suffix) < len(name) and strings.ends_with(name, suffix)
+        name = strings.remove_suffix(name, suffix)
+    _term_reply(s, name)
 
 fun _term_dir(s, path)
     let p = paths.normalize(path)
@@ -2495,8 +2499,13 @@ fun _term_run(s, line)
         if _term_args(s, parts, 1, "stat <path>")
             _term_stat(s, parts[1])
     else if cmd == "basename"
-        if _term_args(s, parts, 1, "basename <path>")
-            _term_base(s, parts[1])
+        # basename path [suffix], as Unix: the suffix comes off the end
+        if len(parts) == 2
+            _term_base(s, parts[1], "")
+        else if len(parts) == 3
+            _term_base(s, parts[1], parts[2])
+        else
+            _term_reply(s, "usage: basename <path> [suffix]")
     else if cmd == "dirname"
         # several paths, one line each, as GNU dirname
         if len(parts) < 2
