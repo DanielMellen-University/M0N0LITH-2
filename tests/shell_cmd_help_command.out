@@ -1,4 +1,4 @@
 ["/home> help cat", "usage: cat <path>..."]
 ["/home> help seq head nope", "usage: seq [first [step]] <last>", "usage: head <path>... [lines]", "help: not a command: nope"]
 ["/home> help help", "usage: help [command...]"]
-51 commands in help, without a usage line: []
+52 commands in help, without a usage line: []

@@ -1,0 +1,21 @@
+# xxd shows a file's bytes as xxd does: the offset, 16 bytes in hex in pairs, then the bytes as text with a dot outside printable ASCII; a short last line keeps the text in its column; an empty file shows nothing
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("xxd a")
+run("write b é€😀")
+run("xxd b")
+run("echo the quick brown fox jumps > c")
+run("xxd c")
+run("touch e")
+run("xxd e")
+run("xxd nope /home")
