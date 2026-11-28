@@ -3100,6 +3100,17 @@ fun _term_bang_match(s, prefix)
         i = i - 1
     return none
 
+# The old and new of "^old^new" (a last ^ may close it), or none.
+fun _term_caret(t)
+    if len(t) < 3 or t[0] != "^"
+        return none
+    let pieces = strings.split(slice(t, 1, len(t)), "^")
+    if len(pieces) == 3 and pieces[2] == ""
+        pieces = slice(pieces, 0, 2)
+    if len(pieces) != 2 or pieces[0] == ""
+        return none
+    return pieces
+
 # The N of "!-N" (a !, a minus and digits: N commands back), or none.
 fun _term_bang_back(t)
     if len(t) < 3 or len(t) > 6 or not strings.starts_with(t, "!-")
@@ -3257,6 +3268,22 @@ fun _term_edit(s, k)
                 s.input = ""
                 return
             line = found
+        else if _term_caret(strings.trim(line)) != none
+            # ^old^new: the command before with the first old changed to new
+            let swap = _term_caret(strings.trim(line))
+            let err = none
+            if len(s.past) == 0
+                err = "^: no command before"
+            else if not strings.contains(s.past[len(s.past) - 1], swap[0])
+                err = "^: not in the command before: " + swap[0]
+            if err != none
+                _term_reply(s, s.cwd + "> " + line)
+                _term_reply(s, err)
+                s.input = ""
+                return
+            let before = s.past[len(s.past) - 1]
+            let at = strings.find(before, swap[0])
+            line = slice(before, 0, at) + swap[1] + slice(before, at + len(swap[0]), len(before))
         if strings.contains(" " + line + " ", " !$ ")
             # !$: the last word of the command before, as in a Unix shell
             let last = _term_last_word(s)

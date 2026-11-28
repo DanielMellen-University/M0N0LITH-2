@@ -1,0 +1,21 @@
+# ^old^new runs the command before with the first old changed to new, shown as it runs; a closing ^ is fine; no command before, or old not in it, says so; ^ alone or with an empty old is an unknown command
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("^a^b")
+run("echo cat cat")
+run("^cat^dog")
+run("^dog^cow^")
+run("^zebra^x")
+run("^^x")
+run("^x")
+run("echo cow cat")
+run("^cow ^")
