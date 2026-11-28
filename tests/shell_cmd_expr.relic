@@ -1,0 +1,25 @@
+# expr works out one sum of two whole numbers.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("expr 2 + 3")
+run("expr 2 - 5")
+run("expr 6 * 7")
+run("expr 7 / 2")
+run("expr 7 % 2")
+run("expr 7 / 0")
+run("expr 7 % 0")
+run("expr 999999999 * 999999999")
+run("expr 1234567890 + 1")
+run("expr 1 ^ 2")
+run("expr x + 1")
+run("expr 1 +")
+run("expr 1+2")
