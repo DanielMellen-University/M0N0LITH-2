@@ -3626,14 +3626,42 @@ fun _term_key(s, k)
         s.input = s.input + after
         s.left = len(after)   # the cursor stays in front of the same text
 
-# The last word of the command before, in quotes when it has a space, or none.
-fun _term_last_word(s)
-    if len(s.past) == 0
-        return none
-    let split = _split_words(s.past[len(s.past) - 1])
-    if split.err != none or len(split.words) == 0
-        return none
-    return _term_name(split.words[len(split.words) - 1])
+# !$, !^ and !* as words of a line: the last word of the command before, its
+# first word after the command, or all of them, as in a Unix shell (each in
+# quotes when it has a space). Gives the line with them swapped in, or err.
+fun _term_word_refs(s, line)
+    let pieces = strings.split(line, " ")
+    let refs = ["!$", "!^", "!*"]
+    let found = none
+    for piece in pieces
+        if piece in refs and found == none
+            found = piece
+    if found == none
+        return {line: line, err: none}
+    let words = none
+    if len(s.past) > 0
+        let split = _split_words(s.past[len(s.past) - 1])
+        if split.err == none and len(split.words) > 0
+            words = split.words
+    if words == none
+        return {line: line, err: found + ": no command before"}
+    let names = []
+    for w in words
+        append(names, _term_name(w))
+    let swapped = []
+    for piece in pieces
+        if piece == "!$"
+            append(swapped, names[len(names) - 1])
+        else if piece == "!^"
+            if len(names) < 2
+                return {line: line, err: "!^: no word after the command before"}
+            append(swapped, names[1])
+        else if piece == "!*"
+            # nothing when the command before had no words after it, as in bash
+            append(swapped, strings.join(slice(names, 1, len(names)), " "))
+        else
+            append(swapped, piece)
+    return {line: strings.join(swapped, " "), err: none}
 
 fun _term_edit(s, k)
     if k == "return" or k == "enter"
@@ -3690,21 +3718,13 @@ fun _term_edit(s, k)
             let before = s.past[len(s.past) - 1]
             let at = strings.find(before, swap[0])
             line = slice(before, 0, at) + swap[1] + slice(before, at + len(swap[0]), len(before))
-        if strings.contains(" " + line + " ", " !$ ")
-            # !$: the last word of the command before, as in a Unix shell
-            let last = _term_last_word(s)
-            if last == none
-                _term_reply(s, s.cwd + "> " + line)
-                _term_reply(s, "!$: no command before")
-                s.input = ""
-                return
-            let swapped = []
-            for piece in strings.split(line, " ")
-                if piece == "!$"
-                    append(swapped, last)
-                else
-                    append(swapped, piece)
-            line = strings.join(swapped, " ")
+        let swap = _term_word_refs(s, line)
+        if swap.err != none
+            _term_reply(s, s.cwd + "> " + line)
+            _term_reply(s, swap.err)
+            s.input = ""
+            return
+        line = swap.line
         if strings.trim(line) != "" and (len(s.past) == 0 or s.past[len(s.past) - 1] != line)
             append(s.past, line)
             if len(s.past) > _term_recall_keep

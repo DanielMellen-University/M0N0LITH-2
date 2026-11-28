@@ -1,0 +1,21 @@
+# !^ is the first word after the command before and !* all of them, as !$ is its last, in quotes when they have a space; none before, or no word for !^, says so; !* of a lone command is nothing
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo !^")
+run("mkdir a b \"c d\"")
+run("ls !*")
+run("mkdir e f")
+run("ls !^")
+run("echo !$ and !^")
+run("pwd")
+run("echo !^")
+run("echo x !* y")
