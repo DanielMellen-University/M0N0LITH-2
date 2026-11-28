@@ -1,5 +1,5 @@
-["Terminal. Type help.", "help clear history echo apps date", "workspace pwd cd ls cat head tail", "mkdir touch write rm rmdir mv cp", "wc grep find sort uniq nl", "tree du diff cmp stat tac rev", "basename dirname seq realpath type", "fold expand expr cal factor look", "tr file fmt base64 sum cksum", "printf xxd join split paste comm", "pushd popd dirs tsort od alias", "unalias exit open md5sum sha1sum", "sha256sum cut column", "echo text > file, >> adds", "\"my file\": quotes keep spaces", "!! last, !N, !-N back, !text, !$"]
-70 commands in help
+["Terminal. Type help.", "help clear history echo apps date", "workspace pwd cd ls cat head tail", "mkdir touch write rm rmdir mv cp", "wc grep find sort uniq nl", "tree du diff cmp stat tac rev", "basename dirname seq realpath type", "fold expand expr cal factor look", "tr file fmt base64 sum cksum", "printf xxd join split paste comm", "pushd popd dirs tsort od alias", "unalias exit open md5sum sha1sum", "sha256sum cut column numfmt", "echo text > file, >> adds", "\"my file\": quotes keep spaces", "!! last, !N, !-N back, !text, !$"]
+71 commands in help
 unknown commands in help: []
 true Clicker, Notes, Terminal, Files, Editor, IDE, Paint, Snake
 true
