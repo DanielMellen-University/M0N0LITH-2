@@ -1381,7 +1381,11 @@ fun _term_reply(s, line)
     if len(s.buf) > term_history
         s.buf = slice(s.buf, len(s.buf) - term_history, len(s.buf))
 
-fun _term_path(s, p) = paths.normalize(paths.join(s.cwd, p))
+# A path that is ~ or starts with ~/ is from /home, as a shell's home folder.
+fun _term_path(s, p)
+    if p == "~" or strings.starts_with(p, "~/")
+        return paths.normalize("/home" + slice(p, 1, len(p)))
+    return paths.normalize(paths.join(s.cwd, p))
 
 # A word ending in / names a folder, but normalizing drops the slash, so without
 # this check `rm notes.txt/` removed the file and `touch new/` made one. True (after
