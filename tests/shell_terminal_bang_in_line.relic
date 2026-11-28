@@ -1,0 +1,19 @@
+# !! as a word of a longer line is the whole command before, as in bash (echo !! again); with no command before it says so; !! alone still runs the one before
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo !! x")
+run("echo hi")
+run("echo !! again")
+run("!!")
+run("help !!")
+run("wc")
+run("help !!")

@@ -3628,10 +3628,11 @@ fun _term_key(s, k)
 
 # !$, !^ and !* as words of a line: the last word of the command before, its
 # first word after the command, or all of them, as in a Unix shell (each in
-# quotes when it has a space). Gives the line with them swapped in, or err.
+# quotes when it has a space); !! in a longer line is that whole command
+# (sudo !! in bash). Gives the line with them swapped in, or err.
 fun _term_word_refs(s, line)
     let pieces = strings.split(line, " ")
-    let refs = ["!$", "!^", "!*"]
+    let refs = ["!$", "!^", "!*", "!!"]
     let found = none
     for piece in pieces
         if piece in refs and found == none
@@ -3656,6 +3657,8 @@ fun _term_word_refs(s, line)
             if len(names) < 2
                 return {line: line, err: "!^: no word after the command before"}
             append(swapped, names[1])
+        else if piece == "!!"
+            append(swapped, s.past[len(s.past) - 1])
         else if piece == "!*"
             # nothing when the command before had no words after it, as in bash
             append(swapped, strings.join(slice(names, 1, len(names)), " "))

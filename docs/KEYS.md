@@ -73,7 +73,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes on to the end of the next word |
 | Backspace, Ctrl+H | removes the character before the cursor |
-| Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$`, `!^` and `!*` are the last word of the one before, its first word after the command, and all of them |
+| Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$`, `!^` and `!*` are the last word of the one before, its first word after the command, and all of them; `!!` in a longer line is the whole command before |
 | Ctrl+V | adds the first line of the clipboard |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
 | Ctrl+C | gives up the line: shown with ^C, not run |
