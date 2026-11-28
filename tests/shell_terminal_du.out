@@ -16,6 +16,7 @@ du: not found: /home/missing
 /home> du proj/src/main.relic/
 du: not a folder: /home/proj/src/main.relic
 /home> du a b
-usage: du [path]
+du: not found: /home/a
+du: not found: /home/b
 /home> du -h
 du: no options, not even -h

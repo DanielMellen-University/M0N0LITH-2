@@ -1,0 +1,17 @@
+# du with several paths counts each one in turn, a folder after a line with its name.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir docs")
+run("write docs/a.txt hello")
+run("write b.txt hi")
+run("du docs b.txt")
+run("du missing docs /tmp")
