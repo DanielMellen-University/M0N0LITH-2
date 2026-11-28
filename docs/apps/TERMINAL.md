@@ -38,6 +38,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `cmp path path` | `cmp: same` when the lines are the same, or `cmp: line N` for the first line that differs. When one file ends first, N is the next line |
 | `stat path...` | `file, N characters` (or `character`), or `folder, N entries` (or `entry`) for the names in that folder. With several paths, each line starts with its path and `: `, the path in quotes when it has a space; an error for one does not stop the rest. The file is not changed |
 | `basename path [suffix]` | the last part of the path, as written, with `suffix` taken off its end when it is there and is not the whole name (`basename notes.txt .txt` is `notes`). The file does not have to exist. `/` stays `/` |
+| `type name...` | says of each word whether it is one of these commands: `cat is a command`, or `type: not a command: x` |
 | `realpath path...` | the path from `/` of each file or folder, with `.`, `..` and repeated slashes worked out. It has to be there |
 | `seq [first] last` | the whole numbers from `first` (1 when left out) up to `last`, one a line; none when `first` is past `last`. Digits only. A big `last` keeps the end, as any output does |
 | `dirname path...` | the folder part of each path, one line each. A name with no folder is `.`, and `/` stays `/`. The file does not have to exist |
