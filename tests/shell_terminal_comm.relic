@@ -1,0 +1,23 @@
+# comm compares two sorted files: lines only in the first, then one tab stop in for lines only in the second, two for lines in both; a missing file is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo apple > a")
+run("echo banana >> a")
+run("echo cherry >> a")
+run("echo banana > b")
+run("echo cherry >> b")
+run("echo date >> b")
+run("comm a b")
+run("comm b a")
+run("comm a a")
+run("comm a nope")
+run("comm a")
