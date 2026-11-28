@@ -1,0 +1,44 @@
+# Ctrl+B and Ctrl+F move the cursor back and forward a character, as Left and Right do.
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+typed("echo hi")
+show("'echo hi")
+wm.terminal.on_key(t, "ctrl+b")
+show("ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+wm.terminal.on_key(t, "ctrl+b")
+show("ctrl+b ctrl+b ctrl+b ctrl+b ctrl+b ctrl+b ctrl+b")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+show("ctrl+f ctrl+f")
+typed("X")
+show("'X")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+wm.terminal.on_key(t, "ctrl+f")
+show("ctrl+f ctrl+f ctrl+f ctrl+f ctrl+f ctrl+f ctrl+f ctrl+f")
+wm.terminal.on_key(t, "return")
+show("return")

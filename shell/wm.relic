@@ -2913,9 +2913,9 @@ fun _term_key(s, k)
     s.scroll = 0
     let n = len(s.input)
     let left = _term_left(s)
-    if k == "left"
-        s.left = math.min(n, left + 1)
-    else if k == "right"
+    if k == "left" or k == "ctrl+b"
+        s.left = math.min(n, left + 1)   # Ctrl+B and Ctrl+F as in a shell
+    else if k == "right" or k == "ctrl+f"
         s.left = math.max(0, left - 1)
     else if k == "home" or k == "ctrl+a"
         s.left = n   # Ctrl+A and Ctrl+E as in a shell
