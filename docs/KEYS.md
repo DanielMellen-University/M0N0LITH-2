@@ -36,7 +36,8 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Up, Down | adds one, or takes one off (not below 0) |
 | Page Up, Page Down | adds ten, or takes ten off (not below 0) |
 | Delete | sets the count back to 0 |
-| Ctrl+Z | right after a Delete or a Ctrl+V, brings the count back (once) |
+| Ctrl+X | copies the count as Ctrl+C does and sets it back to 0 |
+| Ctrl+Z | right after a Delete, a Ctrl+X or a Ctrl+V, brings the count back (once) |
 | Ctrl+C | copies the count, as a number, to the clipboard |
 | Ctrl+V | sets the count to the whole number (up to 9 digits) on the first line of the clipboard; anything else is left alone. Ctrl+Z right after brings the count before it back |
 

@@ -1059,7 +1059,7 @@ fun _clicker_click(s, x, y)
     s.before = none
     s.count = s.count + 1
 fun _clicker_key(s, k)
-    let before = s.before   # what the last key, if a Delete, cleared
+    let before = s.before   # what the last key, if a Delete or Ctrl+X, cleared
     s.before = none
     if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
         s.count = s.count + 1   # + (or = without Shift) pairs with -, Up with Down
@@ -1074,11 +1074,18 @@ fun _clicker_key(s, k)
             s.before = s.count   # for a Ctrl+Z next
         s.count = 0   # starts the count again
     else if k == "ctrl+z"
-        # takes back the last Delete, once
+        # takes back the last Delete or Ctrl+X, once
         if before != none
             s.count = before
     else if k == "ctrl+c"
         _clip.text = str(s.count)   # the number alone, to paste into Notes or the Editor
+    else if k == "ctrl+x"
+        # copies the count as Ctrl+C does and starts it again from 0, as a
+        # Delete; Ctrl+Z next brings it back
+        _clip.text = str(s.count)
+        if s.count > 0
+            s.before = s.count
+        s.count = 0
     else if k == "ctrl+v"
         # a count copied back in: the first line of the clipboard, when it is a
         # whole number of up to 9 digits; Ctrl+Z next brings the old count back
