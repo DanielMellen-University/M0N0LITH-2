@@ -1235,6 +1235,26 @@ fun _notes_edit(s, k)
     else
         s.text = _typed(s.text, k)
 
+# date +format: the text with %Y, %m, %d, %H, %M and %S taken from a time as
+# format_time gives it, %F for the date and %T for the time, %Z for UTC and
+# %% for %; any other % stays as it is, as GNU date leaves it.
+fun _date_format(stamp, format)
+    let parts = {Y: slice(stamp, 0, 4), m: slice(stamp, 5, 7), d: slice(stamp, 8, 10), H: slice(stamp, 11, 13), M: slice(stamp, 14, 16), S: slice(stamp, 17, 19), F: slice(stamp, 0, 10), T: slice(stamp, 11, 19), Z: "UTC"}
+    let out = []
+    let i = 0
+    while i < len(format)
+        let c = format[i]
+        if c == "%" and i + 1 < len(format) and (format[i + 1] in parts or format[i + 1] == "%")
+            if format[i + 1] == "%"
+                append(out, "%")
+            else
+                append(out, parts[format[i + 1]])
+            i = i + 2
+        else
+            append(out, c)
+            i = i + 1
+    return strings.join(out, "")
+
 # Seconds since 1970 as "2026-10-27 05:12:16 UTC" (days to a date by Howard Hinnant's civil_from_days).
 fun format_time(secs)
     let total = math.max(0, int(secs))
@@ -2878,7 +2898,9 @@ fun _term_run(s, line)
                 append(names, app.name)
             _term_reply(s, strings.join(names, ", "))
     else if cmd == "date"
-        if _term_args(s, parts, 0, "date")
+        if len(parts) == 2 and strings.starts_with(parts[1], "+")
+            _term_reply(s, _date_format(format_time(time.now()), slice(parts[1], 1, len(parts[1]))))
+        else if _term_args(s, parts, 0, "date [+format]")
             _term_reply(s, format_time(time.now()))
     else if cmd == "workspace"
         if _term_args(s, parts, 0, "workspace")
@@ -3225,7 +3247,7 @@ let _term_recall_keep = 50
 let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

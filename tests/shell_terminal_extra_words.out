@@ -1,6 +1,6 @@
 ["/home> pwd x", "usage: pwd"]
 ["/home> apps all", "usage: apps"]
-["/home> date now", "usage: date"]
+["/home> date now", "usage: date [+format]"]
 []
 ["/home> echo kept", "kept", "/home> clear screen", "usage: clear"]
 ["/home> pwd", "/home"]

@@ -21,7 +21,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `echo text > path` | replaces the file with the text and a newline |
 | `echo text >> path` | adds the text and a newline to the end of the file |
 | `apps` | lists the apps the Start menu has |
-| `date` | the current time in UTC, as `2026-10-27 05:12:16 UTC` |
+| `date [+format]` | the current time in UTC, as `2026-10-27 05:12:16 UTC`. After a `+`, the text with `%Y`, `%m`, `%d`, `%H`, `%M` and `%S` filled in, `%F` the date, `%T` the time, `%Z` `UTC` and `%%` a `%`, as in Unix `date` (`date +%F` is `2026-10-27`); any other `%` stays as it is |
 | `workspace` | the open store directory, committed and backup generations, held state and any notice; with no store, says this run is not saved |
 | `pwd` | the current folder |
 | `cd [path]` | changes folder; without a path, goes to `/home`. `cd -` goes back to the folder before the last change and prints it; a new or restarted Terminal has none |
@@ -67,7 +67,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `rmdir path...` | removes each empty folder, and only that: a file is `not a folder`, and a folder with anything in it is `folder not empty`. An error for one does not stop the rest. A Terminal in a folder that goes moves up to the nearest one left |
 | `mv from... to` | renames, or moves into `to` when it is a folder. With several paths, `to` must be a folder that is there, and each is moved into it in turn; an error for one does not stop the rest. the file the next Editor opens goes along with it, and so does the Terminal when it is in the folder moved |
 
-`clear`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort`, `nl`, `ls`, `tree`, `realpath`, `du`, `expand`, `file`, `base64`, `sum` and `cksum`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take several paths and a count after them, `basename` a suffix, and `find` a folder after the text, `history` a count, `seq` a first number and a step, `fold` and `fmt` a width, and `grep` and `look` several paths after the text, `tr` several paths after two words; `help` and `type` take several names, `factor` several numbers, `expr` a sum of three words and `cal` a month and a year.
+`clear`, `apps`, `workspace` and `pwd` take no words, `date` only a `+format`, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort`, `nl`, `ls`, `tree`, `realpath`, `du`, `expand`, `file`, `base64`, `sum` and `cksum`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take several paths and a count after them, `basename` a suffix, and `find` a folder after the text, `history` a count, `seq` a first number and a step, `fold` and `fmt` a width, and `grep` and `look` several paths after the text, `tr` several paths after two words; `help` and `type` take several names, `factor` several numbers, `expr` a sum of three words and `cal` a month and a year.
 
 `workspace` reads the store state and notice without changing either. A finished command still gets the usual desktop snapshot.
 

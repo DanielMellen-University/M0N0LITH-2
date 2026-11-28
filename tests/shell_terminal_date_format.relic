@@ -1,0 +1,26 @@
+# date +format: %Y %m %d %H %M %S %F %T %Z and %% as GNU date; other text and
+# an unknown % stay as they are; without + a word is an error.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    return t.buf
+let now = run("date")[1]
+let f = run("date +%F")[1]
+print("%F is the date of date", f == slice(now, 0, 10), len(f))
+let parts = run("date +%Y/%m/%d-%H:%M:%S")[1]
+print("parts", len(parts), slice(parts, 0, 4) == slice(now, 0, 4), parts[4], parts[7], parts[10], parts[13], parts[16])
+print(run("date +%T")[1][2], run("date +%T")[1][5])
+print(run("date +%Z")[1])
+print(run("date +100%%")[1])
+print(run("date +%q%")[1])
+print(run("date +plain")[1])
+print(run("date \"+%Y %Z\"")[1][4] == " ", slice(run("date \"+%Y %Z\"")[1], 5, 8))
+print(run("date x"))
+print(run("help date"))

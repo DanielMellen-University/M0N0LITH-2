@@ -1,2 +1,2 @@
-["/home> date -u", "usage: date"]
-["/home> date --iso", "usage: date"]
+["/home> date -u", "usage: date [+format]"]
+["/home> date --iso", "usage: date [+format]"]

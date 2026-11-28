@@ -1,0 +1,10 @@
+%F is the date of date true 10
+parts 19 true / / - : :
+: :
+UTC
+100%
+%q%
+plain
+true UTC
+["/home> date x", "usage: date [+format]"]
+["/home> help date", "usage: date [+format]"]
