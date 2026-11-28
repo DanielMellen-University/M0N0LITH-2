@@ -2151,13 +2151,23 @@ fun _term_seq(s, parts)
             _term_reply(s, "seq: not a whole number: " + word)
             return
     let first = 1
+    let step = 1
     let last = int(parts[len(parts) - 1])
-    if len(parts) == 3
+    if len(parts) >= 3
         first = int(parts[1])
-    let i = math.max(first, last - term_history + 1)
+    if len(parts) == 4
+        step = int(parts[2])   # seq first step last, as Unix seq takes it
+        if step == 0
+            _term_reply(s, "seq: the step is 0")
+            return
+    if last < first
+        return
+    # as many as the output keeps, from the end, still on the steps from first
+    let count = int((last - first) / step) + 1
+    let i = first + math.max(0, count - term_history) * step
     while i <= last
         _term_reply(s, str(i))
-        i = i + 1
+        i = i + step
 
 # find: every file and folder under the current folder whose name has the
 # text in it (the name, not the path), as paths from there, in the order ls
@@ -2933,10 +2943,10 @@ fun _term_run(s, line)
         for path in slice(parts, 1, len(parts))
             _term_realpath(s, path)
     else if cmd == "seq"
-        if len(parts) == 2 or len(parts) == 3
+        if len(parts) >= 2 and len(parts) <= 4
             _term_seq(s, parts)
         else
-            _term_reply(s, "usage: seq [first] <last>")
+            _term_reply(s, "usage: seq [first [step]] <last>")
     else if cmd == "du"
         # several paths, one after another, each folder after a line with its
         # path and a colon as ls shows them
@@ -3004,7 +3014,7 @@ let _term_recall_keep = 50
 let _term_commands = ["apps", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

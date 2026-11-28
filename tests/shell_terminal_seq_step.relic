@@ -1,0 +1,29 @@
+# seq first step last counts from first in steps up to last, as Unix seq does; a step of 0 is an error; first past last prints nothing; a long run keeps its end, still on the steps
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("seq 1 3 10")
+run("seq 0 5 20")
+run("seq 2 2 2")
+run("seq 5 1 3")
+run("seq 1 0 4")
+run("seq 1 x 4")
+run("seq 1 2 3 4")
+run("help seq")
+# a long run keeps its end as the output does, still 1 more than a multiple of 7
+t.buf = []
+for c in "seq 1 7 7000"
+    if c == " "
+        wm.terminal.on_key(t, "space")
+    else
+        wm.terminal.on_key(t, c)
+wm.terminal.on_key(t, "return")
+print(len(t.buf), t.buf[1], t.buf[len(t.buf) - 1])
