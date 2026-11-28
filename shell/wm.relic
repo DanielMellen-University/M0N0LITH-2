@@ -2455,6 +2455,40 @@ fun _term_join(s, a, b)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
+# split: a file cut into pieces of so many lines (1000 when left out), as
+# files xaa, xab and on in the current folder, as Unix split makes them; a
+# file there with that name is replaced. Up to xzz, 676 pieces.
+fun _term_split(s, parts)
+    let size = 1000
+    if len(parts) == 3
+        if not strings.is_digits(parts[2]) or len(parts[2]) > 6 or int(parts[2]) == 0
+            _term_reply(s, "split: not a count of lines: " + parts[2])
+            return
+        size = int(parts[2])
+    let lines = _term_file_lines(s, "split", parts[1])
+    if lines == none
+        return
+    if len(lines) > 0 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    let count = int((len(lines) + size - 1) / size)
+    if count > 676
+        _term_reply(s, "split: more than 676 pieces")
+        return
+    let letters = "abcdefghijklmnopqrstuvwxyz"
+    let names = []
+    for i in 0..count
+        let name = "x" + letters[int(i / 26)] + letters[i % 26]
+        if vfs.is_dir(s.fs, _term_path(s, name))
+            _term_reply(s, "split: is a folder: " + _term_path(s, name))
+            return
+        append(names, name)
+    for i in 0..count
+        let piece = slice(lines, i * size, math.min(len(lines), (i + 1) * size))
+        vfs.write(s.fs, _term_path(s, names[i]), strings.join(piece, "\n") + "\n")
+    let saved = _fs_commit()
+    if saved != ""
+        _term_reply(s, saved)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2936,7 +2970,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["join", "xxd", "cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["split", "join", "xxd", "cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2979,7 +3013,7 @@ fun _term_run(s, line)
         _term_reply(s, "basename dirname seq realpath type")
         _term_reply(s, "fold expand expr cal factor look")
         _term_reply(s, "tr file fmt base64 sum cksum")
-        _term_reply(s, "printf xxd join")
+        _term_reply(s, "printf xxd join split")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -3293,6 +3327,11 @@ fun _term_run(s, line)
             _term_join(s, parts[1], parts[2])
         else
             _term_reply(s, "usage: join <path> <path>")
+    else if cmd == "split"
+        if len(parts) == 2 or len(parts) == 3
+            _term_split(s, parts)
+        else
+            _term_reply(s, "usage: split <path> [lines]")
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -3377,10 +3416,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "printf", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write", "xxd"]
+let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "printf", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write", "xxd"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
