@@ -1,0 +1,23 @@
+# Notes: Ctrl+D removes the character after the cursor, as Delete does.
+use ../shell/wm
+let n = wm.notes.init()
+fun typed(t)
+    for ch in t
+        if ch == " "
+            wm.notes.on_key(n, "space")
+        else
+            wm.notes.on_key(n, ch)
+fun show(step)
+    print(step + ": " + wm.notes.lines(n)[1])
+wm.notes.on_key(n, "ctrl+d")
+show("ctrl+d")
+typed("abc")
+show("'abc")
+wm.notes.on_key(n, "ctrl+d")
+show("ctrl+d")
+wm.notes.on_key(n, "home")
+wm.notes.on_key(n, "ctrl+d")
+show("home ctrl+d")
+wm.notes.on_key(n, "right")
+wm.notes.on_key(n, "ctrl+d")
+show("right ctrl+d")

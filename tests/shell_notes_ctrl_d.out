@@ -1,0 +1,5 @@
+ctrl+d: _
+'abc: abc_
+ctrl+d: abc_
+home ctrl+d: _bc
+right ctrl+d: b_

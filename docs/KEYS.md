@@ -43,7 +43,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 |---|---|
 | Typing | adds to the one line of text at the cursor |
 | Left, Right, Home, End, Ctrl+Left, Ctrl+Right | move the cursor (Ctrl+B and Ctrl+F too, a character, and Ctrl+A and Ctrl+E, to the start and the end, as in the Terminal) |
-| Delete | removes the character after the cursor |
+| Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes the word after the cursor |
 | Ctrl+K | removes the rest of the line after the cursor |
 | Backspace | removes the character before the cursor |

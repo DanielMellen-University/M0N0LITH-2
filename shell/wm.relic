@@ -1162,7 +1162,8 @@ fun _notes_key(s, k)
             s.before = s.text
             s.text = slice(s.text, 0, n - left) + slice(s.text, to, n)
             s.left = n - to
-    else if k == "delete"
+    else if k == "delete" or k == "ctrl+d"
+        # Ctrl+D as in the Terminal; it does not close the window
         if left > 0
             s.text = slice(s.text, 0, n - left) + slice(s.text, n - left + 1, n)
             s.left = left - 1
