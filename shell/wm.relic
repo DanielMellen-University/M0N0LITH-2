@@ -3330,6 +3330,24 @@ fun _files_up(s)
         if names[i] == child
             s.sel = i
 
+# Go to folder to (/ or /home). When the folder left is inside it, the folder
+# the way back goes through is selected, as going up selects where you were.
+fun _files_jump(s, to)
+    if s.path == to or s.recovered or not vfs.is_dir(s.fs, to)
+        return
+    let old = s.path
+    s.path = to
+    s.sel = 0
+    let inside = to
+    if to != "/"
+        inside = to + "/"
+    if strings.starts_with(old, inside)
+        let child = strings.split(slice(old, len(inside), len(old)), "/")[0]
+        let names = _files_names(s)
+        for i in 0..len(names)
+            if names[i] == child
+                s.sel = i
+
 fun _files_open(s, name)
     let full = _files_full(s, name)
     if name == ".."
@@ -3623,15 +3641,9 @@ fun _files_key(s, k)
         else
             s.sel = math.max(0, math.min(len(names) - 1, s.sel + page))
     else if k == "/"
-        # to the root, with the folder the way back goes through selected
-        if s.path != "/" and not s.recovered
-            let top = strings.split(slice(s.path, 1, len(s.path)), "/")[0]
-            s.path = "/"
-            s.sel = 0
-            let names_root = _files_names(s)
-            for i in 0..len(names_root)
-                if names_root[i] == top
-                    s.sel = i
+        _files_jump(s, "/")   # the root
+    else if k == "~"
+        _files_jump(s, "/home")   # home, as ~ is in the Terminal
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)

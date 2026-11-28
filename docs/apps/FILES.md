@@ -28,6 +28,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Ctrl+D | duplicates the selected file or folder in the folder shown under a free name, as a paste onto a taken name does (`notes copy.txt`), and selects the copy. The clipboard is left as it is. On `..`, or on a row another app changed since the last draw, it does nothing. Cmd+D on macOS |
 | Right | goes into the selected folder, as in a folder tree; on a file or `..` it does nothing |
 | / | goes to the root folder `/`, with the folder the way back goes through selected (`home` from `/home/docs`); at `/` it does nothing |
+| ~ | goes to `/home` the same way (`docs` selected when you were in `/home/docs/old`), as `~` is in the Terminal; so `~` does not jump to a name starting with it |
 | Click a row | selects and opens it |
 
 Opening a folder enters it. Opening `..` is the same as Backspace. Opening a file does not show it: it sets the file the next Editor window opens. Renaming that file, or its folder, here or with `mv` in the Terminal, takes it along.
