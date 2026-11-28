@@ -45,7 +45,7 @@ The status is one of:
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (nothing without a selection) |
 | Ctrl+V | pastes the clipboard at the cursor, over any selection; a cut and a paste are one undo step each |
 | Ctrl+Z | undoes the last edit |
-| Ctrl+Y | does again what Ctrl+Z undid, until the next edit |
+| Ctrl+Y, Ctrl+Shift+Z | does again what Ctrl+Z undid, until the next edit (Cmd+Shift+Z on macOS). In Notes and the Clicker, which have no redo, Ctrl+Shift+Z is Ctrl+Z |
 | Ctrl+S | saves |
 | Ctrl+O | opens a path prompt: type a VFS path, Backspace edits, Return opens, Esc cancels. Unsaved text needs Return again on the same path |
 | Ctrl+F | finds: type the text (the title shows `find: text_`), and Return selects the next place it is after the cursor, going round to the start; `(not found)` when it is nowhere. With no text yet, Return waits for some. A text too long for the title shows its end, `find: ...end_`. Every match on screen is highlighted. Case counts until Ctrl+I, which toggles it; the title then says `find (any):` and `Two` matches `two`. Ctrl+I again makes case count. With a selection on one line, Ctrl+F starts with it as the text, and typing replaces it (Backspace edits it). Backspace, Ctrl+Backspace, Ctrl+U and Ctrl+V edit the text; Esc, or any other key, stops finding, and that key then does what it always does; so does a click. Highlights stay until the next edit |

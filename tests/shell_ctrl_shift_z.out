@@ -1,0 +1,9 @@
+ctrl+shift+z
+ctrl+shift+z
+ctrl+z
+editor undo ["Welcome to Relic.\na"]
+editor redo ["Welcome to Relic.\nab"]
+paint undo 3 0
+paint redo 0 3
+notes [""]
+notes ctrl+shift+z undoes ["hi"]

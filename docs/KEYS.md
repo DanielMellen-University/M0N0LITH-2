@@ -146,7 +146,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |
 | Ctrl+V | pastes it, over any selection |
 | Ctrl+Z | undoes the last edit (a cut or a paste is one), up to 500 |
-| Ctrl+Y | redoes what Ctrl+Z undid, newest first; a new edit ends it |
+| Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, newest first; a new edit ends it |
 | Ctrl+O | open by path in this window: absolute, or relative to the edited file's folder (`/home` with no filename). Backspace edits, Ctrl+Backspace a word, Ctrl+U clears, Ctrl+V pastes the first line, Return opens, Esc cancels. Unsaved text requires Return again on the unchanged path; any intervening key or click disarms it. Missing files and folders keep the buffer. Other app shortcuts and text clicks wait while the prompt is open |
 | Ctrl+S | saves. If another app changed the file since it was opened or saved, the first Ctrl+S warns and writes nothing, and a second one right after overwrites. Any other key, or a click or a drag, cancels that |
 | Ctrl+F | find: type the text, Return selects the next match after the cursor (going round to the start); every match on screen is highlighted. Esc, another key or a click stops. With a selection on one line it starts with that, and typing replaces it |
@@ -202,7 +202,7 @@ While a run waits for input:
 | h, v | mirrors the picture left to right, or top to bottom |
 | Left, Right, Up, Down | moves the picture one cell that way; what goes off one side comes back on the other |
 | Ctrl+Z | undoes the last stroke, fill, shape, clear, mirror or move, up to 20 |
-| Ctrl+Y | redoes what Ctrl+Z undid, until the next change |
+| Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, until the next change |
 | Ctrl+S | saves the picture |
 | n | save as: type a name on the status line, Return saves, Backspace deletes, Ctrl+Backspace a word, Ctrl+U all of it, Ctrl+V pastes, Esc or a click gives up |
 

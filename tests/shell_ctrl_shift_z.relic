@@ -1,0 +1,29 @@
+# Ctrl+Shift+Z (Cmd+Shift+Z on macOS) redoes in the Editor, the IDE and
+# Paint, as Ctrl+Y does there; in Notes and the Clicker, which have no redo,
+# it is still Ctrl+Z.
+use ../shell/wm
+print(wm.key_of_event({type: "key_down", key: "z", ctrl: true, alt: false, shift: true}))
+print(wm.key_of_event({type: "key_down", key: "z", ctrl: false, alt: false, shift: true, gui: true}))
+print(wm.key_of_event({type: "key_down", key: "z", ctrl: true, alt: false, shift: false}))
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+wm.key(d, "a")
+wm.key(d, "b")
+wm.key(d, "ctrl+z")
+print("editor undo", [e.state.text])
+wm.key(d, "ctrl+shift+z")
+print("editor redo", [e.state.text])
+let p = wm.launch(d, wm.paint_app)
+p.state.cells[0] = 3
+wm.key(d, "h")
+wm.key(d, "ctrl+z")
+print("paint undo", p.state.cells[0], p.state.cells[59])
+wm.key(d, "ctrl+shift+z")
+print("paint redo", p.state.cells[0], p.state.cells[59])
+let n = wm.launch(d, wm.notes)
+for c in "hi"
+    wm.key(d, c)
+wm.key(d, "ctrl+u")
+print("notes", [n.state.text])
+wm.key(d, "ctrl+shift+z")
+print("notes ctrl+shift+z undoes", [n.state.text])
