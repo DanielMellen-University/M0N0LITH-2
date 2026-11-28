@@ -1,0 +1,44 @@
+# Tab after help or type completes a command name, not a file name.
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+typed("touch realthing.txt")
+show("'touch realthing.txt")
+wm.terminal.on_key(t, "return")
+show("return")
+typed("help rea")
+show("'help rea")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "ctrl+u")
+show("ctrl+u")
+typed("type ex")
+show("'type ex")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "ctrl+u")
+show("ctrl+u")
+typed("help cat t")
+show("'help cat t")
+wm.terminal.on_key(t, "tab")
+show("tab")
+wm.terminal.on_key(t, "ctrl+u")
+show("ctrl+u")
+typed("cat rea")
+show("'cat rea")
+wm.terminal.on_key(t, "tab")
+show("tab")

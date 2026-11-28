@@ -1,0 +1,41 @@
+# help with a command's name says what it takes; every command has a line.
+use ../shell/wm
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("help cat")
+run("help seq head nope")
+run("help help")
+# every command help lists has a usage line, and help of each one gives it
+t.buf = []
+wm.terminal.on_key(t, "return")
+let names = []
+for c in "help"
+    wm.terminal.on_key(t, c)
+t.buf = []
+wm.terminal.on_key(t, "return")
+for line in slice(t.buf, 1, len(t.buf))
+    if strings.starts_with(line, "echo text")
+        break
+    for w in strings.split(line, " ")
+        append(names, w)
+let missing = []
+for name in names
+    t.buf = []
+    for c in "help " + name
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    if len(t.buf) != 2 or not strings.starts_with(t.buf[1], "usage: " + name)
+        append(missing, name)
+print(len(names), "commands in help, without a usage line:", missing)

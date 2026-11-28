@@ -8,6 +8,6 @@ same true
 ["/home> rev /tmp", "rev: is a folder: /tmp"]
 ["/home> rev missing.txt", "rev: not found: /home/missing.txt"]
 ["/home> rev a.txt/", "rev: not a folder: /home/a.txt"]
-["/home> rev a.txt b.txt", "usage: rev <path>"]
-["/home> rev", "usage: rev <path>"]
+["/home> rev a.txt b.txt", "cba", "", "dlrow olleh", "eno", "owt"]
+["/home> rev", "usage: rev <path>..."]
 ["/home> rev -x", "rev: no options, not even -x"]

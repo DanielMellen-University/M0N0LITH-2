@@ -1,0 +1,21 @@
+# basename with a suffix takes it off the end of the name, unless it is the whole name.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("basename notes.txt .txt")
+run("basename /home/docs/plan.md .md")
+run("basename notes.txt .md")
+run("basename .txt .txt")
+run("basename \"my notes.txt\" \" notes.txt\"")
+run("basename /home/a.tar.gz .gz")
+run("basename docs/ s")
+run("basename / x")
+run("basename a b c")

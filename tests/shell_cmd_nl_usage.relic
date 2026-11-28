@@ -1,4 +1,4 @@
-# nl needs exactly one path.
+# nl needs a path; a second path is numbered on after the first.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()

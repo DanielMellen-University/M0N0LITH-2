@@ -1,0 +1,30 @@
+# Ctrl+H removes the character before the cursor, as Backspace does.
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+wm.terminal.on_key(t, "ctrl+h")
+show("ctrl+h")
+typed("echo abc")
+show("'echo abc")
+wm.terminal.on_key(t, "ctrl+h")
+show("ctrl+h")
+wm.terminal.on_key(t, "left")
+wm.terminal.on_key(t, "ctrl+h")
+show("left ctrl+h")
+wm.terminal.on_key(t, "home")
+wm.terminal.on_key(t, "ctrl+h")
+show("home ctrl+h")
+wm.terminal.on_key(t, "return")
+show("return")

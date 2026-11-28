@@ -1,0 +1,24 @@
+# head and tail with several files show each after a line with its name.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("seq 3")
+run("write a.txt one")
+run("echo two >> a.txt")
+run("echo three >> a.txt")
+run("write \"b c.txt\" four")
+run("head a.txt \"b c.txt\"")
+run("head a.txt \"b c.txt\" 1")
+run("tail a.txt \"b c.txt\" 2")
+run("tail a.txt missing 1")
+run("head a.txt 0")
+run("head a.txt 1234567")
+run("head 5")

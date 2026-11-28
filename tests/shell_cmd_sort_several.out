@@ -1,0 +1,8 @@
+["/home> write a.txt pear"]
+["/home> echo Apple >> a.txt"]
+["/home> write b.txt fig"]
+["/home> echo banana >> b.txt"]
+["/home> sort a.txt b.txt", "Apple", "banana", "fig", "pear"]
+["/home> sort b.txt missing a.txt", "sort: not found: /home/missing", "Apple", "banana", "fig", "pear"]
+["/home> sort a.txt a.txt", "Apple", "Apple", "pear", "pear"]
+["/home> sort /tmp", "sort: is a folder: /tmp"]

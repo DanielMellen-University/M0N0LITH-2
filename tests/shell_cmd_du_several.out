@@ -1,0 +1,5 @@
+["/home> mkdir docs"]
+["/home> write docs/a.txt hello"]
+["/home> write b.txt hi"]
+["/home> du docs b.txt", "docs:", "6 a.txt", "6 characters, 1 file", "3 b.txt"]
+["/home> du missing docs /tmp", "du: not found: /home/missing", "docs:", "6 a.txt", "6 characters, 1 file", "/tmp:", "0 characters, 0 files"]

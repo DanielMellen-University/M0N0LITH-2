@@ -1,0 +1,25 @@
+# find with a folder looks under that folder, and shows paths from it as written.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir docs/old")
+run("touch docs/plan.txt docs/old/plan2.txt")
+run("touch plan.txt")
+run("cd /tmp")
+run("find plan /home/docs")
+run("find plan ../home/docs/")
+run("find old /")
+run("find plan /home/plan.txt")
+run("find plan missing")
+run("find plan /home/plan.txt/")
+run("find plan -x")
+run("find x y z")
+run("find nothing /home")

@@ -1,0 +1,19 @@
+# stat with several paths names each before its line; an error for one does not stop the rest.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir docs")
+run("echo hi > a.txt")
+run("echo \"x y\" > \"my notes.txt\"")
+run("stat a.txt docs")
+run("stat missing a.txt \"my notes.txt\" /")
+run("stat a.txt/ docs")
+run("stat a.txt")

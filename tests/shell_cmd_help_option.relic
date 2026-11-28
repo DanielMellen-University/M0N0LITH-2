@@ -1,4 +1,4 @@
-# help -h is not a flag: extra words are ignored and the full help is printed.
+# help -h is not a flag: it is a word, and not the name of a command.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()

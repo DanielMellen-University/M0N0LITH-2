@@ -1,4 +1,4 @@
-# find needs exactly one word of text.
+# find needs the text; a second word is the folder to look in.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()

@@ -1,0 +1,28 @@
+# cal shows a month, weeks from Sunday.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("cal 11 2026")
+run("cal 2 2024")
+run("cal 2 1900")
+run("cal 2 2000")
+run("cal 9 1752")
+run("cal 13 2026")
+run("cal 0 2026")
+run("cal 1 0")
+run("cal 1 10000")
+run("cal 2026")
+# with no words, this month: its title and the weekday line, then its weeks
+t.buf = []
+for c in "cal"
+    wm.terminal.on_key(t, c)
+wm.terminal.on_key(t, "return")
+print(t.buf[2], len(t.buf) >= 7 and len(t.buf) <= 9)

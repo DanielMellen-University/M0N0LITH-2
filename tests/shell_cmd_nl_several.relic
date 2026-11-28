@@ -1,0 +1,18 @@
+# nl with several files numbers on from one file to the next.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a.txt one")
+run("echo two >> a.txt")
+run("write b.txt three")
+run("nl a.txt b.txt")
+run("nl b.txt missing a.txt")
+run("nl /tmp b.txt")

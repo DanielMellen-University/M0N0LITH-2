@@ -1,0 +1,22 @@
+# !$ stands for the last word of the command before, as in a Unix shell.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("cat !$")
+run("write notes.txt hello")
+run("cat notes.txt")
+run("wc !$")
+run("echo \"my file.txt\"")
+run("touch !$")
+run("ls")
+run("echo a!$b !$")
+run("!!")
+run("history")

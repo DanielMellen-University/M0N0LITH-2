@@ -1,0 +1,20 @@
+# expand turns each tab into spaces up to the next stop, every 8 characters.
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/t.txt", "a\tb\n\tc\nabcdefgh\tx\nabcdefg\ty\nno tabs\n")
+vfs.write(t.fs, "/home/u.txt", "é\tz\n")
+run("expand t.txt")
+run("expand u.txt missing t.txt/ /tmp")
+run("expand")
+run("expand -t")
+print("unchanged", vfs.read(t.fs, "/home/t.txt") == "a\tb\n\tc\nabcdefgh\tx\nabcdefg\ty\nno tabs\n")

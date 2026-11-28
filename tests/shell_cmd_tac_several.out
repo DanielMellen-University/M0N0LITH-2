@@ -1,0 +1,7 @@
+["/home> write a.txt one"]
+["/home> echo two >> a.txt"]
+["/home> write b.txt three"]
+["/home> echo four >> b.txt"]
+["/home> tac a.txt b.txt", "two", "one", "four", "three"]
+["/home> tac b.txt missing a.txt", "four", "three", "tac: not found: /home/missing", "two", "one"]
+["/home> tac a.txt /tmp a.txt", "two", "one", "tac: is a folder: /tmp", "two", "one"]

@@ -1,0 +1,18 @@
+ctrl+y: |
+'echo hello world: echo hello world|
+ctrl+left ctrl+k: echo hello |
+ctrl+y: echo hello world|
+ctrl+y: echo hello worldworld|
+ctrl+u: |
+ctrl+y: echo hello worldworld|
+ctrl+u: |
+'cat a.txt: cat a.txt|
+ctrl+left ctrl+u: |txt
+end: txt|
+'echo: txtecho|
+ctrl+y: txtechocat a.|
+end ctrl+k: txtechocat a.|
+ctrl+y: txtechocat a.cat a.|
+return: |
+  out: ["/home> txtechocat a.cat a.", "unknown: txtechocat"]
+ctrl+y: cat a.|

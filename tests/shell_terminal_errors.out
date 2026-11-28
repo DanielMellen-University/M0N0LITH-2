@@ -49,7 +49,10 @@ cat: not found: /home/b.txt
 /home> cd /tmp /home
 usage: cd [path]
 /home> ls /tmp /home
-usage: ls [path]
+/tmp:
+/home:
+new/  p  q  sub/  welcome.txt  x/
+y/
 /home> mv a.txt b.txt c.txt
 mv: not found: /home/c.txt
 /home> ls
@@ -64,7 +67,7 @@ cat: no options, not even -n
 /home> mkdir -p x/y
 mkdir: no options, not even -p
 /home> cd -
-cd: no options, not even -
+cd: no folder before this one
 /home> echo -n hi
 -n hi
 /home> touch ./-odd

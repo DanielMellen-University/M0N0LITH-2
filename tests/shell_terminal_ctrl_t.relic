@@ -1,0 +1,46 @@
+# Ctrl+T swaps the two characters around the cursor, as in a shell.
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+wm.terminal.on_key(t, "ctrl+t")
+show("ctrl+t")
+typed("a")
+show("'a")
+wm.terminal.on_key(t, "ctrl+t")
+show("ctrl+t")
+typed("b")
+show("'b")
+wm.terminal.on_key(t, "ctrl+t")
+show("ctrl+t")
+wm.terminal.on_key(t, "ctrl+u")
+show("ctrl+u")
+typed("ehco")
+show("'ehco")
+wm.terminal.on_key(t, "home")
+wm.terminal.on_key(t, "right")
+wm.terminal.on_key(t, "ctrl+t")
+show("home right ctrl+t")
+wm.terminal.on_key(t, "ctrl+t")
+show("ctrl+t")
+wm.terminal.on_key(t, "home")
+wm.terminal.on_key(t, "ctrl+t")
+show("home ctrl+t")
+wm.terminal.on_key(t, "end")
+show("end")
+typed("é")
+show("'é")
+wm.terminal.on_key(t, "left")
+wm.terminal.on_key(t, "ctrl+t")
+show("left ctrl+t")

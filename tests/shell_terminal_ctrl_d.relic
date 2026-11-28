@@ -1,0 +1,34 @@
+# Ctrl+D removes the character after the cursor, as Delete does, and does nothing at the end or on an empty line.
+use ../shell/wm
+let t = wm.terminal.init()
+fun typed(text)
+    for c in text
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+fun show(step)
+    let n = len(t.input)
+    print(step + ": " + slice(t.input, 0, n - t.left) + "|" + slice(t.input, n - t.left, n))
+    if len(t.buf) > 0
+        print("  out: " + str(t.buf))
+    t.buf = []
+t.buf = []
+wm.terminal.on_key(t, "ctrl+d")
+show("ctrl+d")
+typed("echo abc")
+show("'echo abc")
+wm.terminal.on_key(t, "ctrl+d")
+show("ctrl+d")
+wm.terminal.on_key(t, "home")
+wm.terminal.on_key(t, "ctrl+d")
+show("home ctrl+d")
+wm.terminal.on_key(t, "end")
+wm.terminal.on_key(t, "left")
+wm.terminal.on_key(t, "left")
+wm.terminal.on_key(t, "ctrl+d")
+wm.terminal.on_key(t, "ctrl+d")
+wm.terminal.on_key(t, "ctrl+d")
+show("end left left ctrl+d ctrl+d ctrl+d")
+wm.terminal.on_key(t, "return")
+show("return")

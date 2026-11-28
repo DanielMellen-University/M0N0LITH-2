@@ -1,0 +1,24 @@
+# fold cuts each line of a file into pieces of at most a width.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a.txt abcdefghij")
+run("echo >> a.txt")
+run("echo xyz >> a.txt")
+run("fold a.txt 4")
+run("fold a.txt")
+run("fold a.txt 1")
+run("fold a.txt 0")
+run("fold a.txt x")
+run("fold a.txt -3")
+run("fold missing")
+run("fold /tmp 3")
+run("fold")

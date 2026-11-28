@@ -1230,7 +1230,7 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
+fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -1381,7 +1381,11 @@ fun _term_reply(s, line)
     if len(s.buf) > term_history
         s.buf = slice(s.buf, len(s.buf) - term_history, len(s.buf))
 
-fun _term_path(s, p) = paths.normalize(paths.join(s.cwd, p))
+# A path that is ~ or starts with ~/ is from /home, as a shell's home folder.
+fun _term_path(s, p)
+    if p == "~" or strings.starts_with(p, "~/")
+        return paths.normalize("/home" + slice(p, 1, len(p)))
+    return paths.normalize(paths.join(s.cwd, p))
 
 # A word ending in / names a folder, but normalizing drops the slash, so without
 # this check `rm notes.txt/` removed the file and `touch new/` made one. True (after
@@ -1532,9 +1536,20 @@ fun _term_wc(s, path)
     _term_wc_say(s, path, counts)   # the path as typed, quoted like ls when it has a space
     return {counts: counts, files: 1, dir: false}
 
+# cd - goes back to the folder before the last cd, and says which it is, as a
+# Unix shell does. The folder before is not kept over a restart.
 fun _term_cd(s, parts)
     let p = _term_optional_path(s, parts, "/home")
+    if len(parts) == 2 and parts[1] == "-"
+        if s.prev == ""
+            _term_reply(s, "cd: no folder before this one")
+            return
+        p = s.prev
+        if vfs.is_dir(s.fs, p)
+            _term_reply(s, p)
     if vfs.is_dir(s.fs, p)
+        if p != s.cwd
+            s.prev = s.cwd
         s.cwd = p
     else if vfs.exists(s.fs, p)
         _term_reply(s, "cd: not a folder: " + p)
@@ -1717,19 +1732,15 @@ fun _term_mv(s, a, b)
 # as they go.
 let _head_lines = 10
 
-# The count of head and tail: 10 without one, else a whole number written in
-# digits (0 prints nothing); none after saying what is wrong with it.
+# The count of head and tail: the last word when it is all digits and there
+# is a path before it (0 prints nothing); -1 after saying a number is too long.
 fun _term_count(s, cmd, parts)
-    if len(parts) < 3
-        return _head_lines
-    let word = parts[2]
-    let digits = len(word) > 0 and len(word) <= 6
-    for c in word
-        if c < "0" or c > "9"
-            digits = false
-    if not digits
-        _term_reply(s, cmd + ": not a count of lines: " + word)
+    let word = parts[len(parts) - 1]
+    if len(parts) < 3 or not strings.is_digits(word)
         return none
+    if len(word) > 6
+        _term_reply(s, cmd + ": not a count of lines: " + word)
+        return -1
     return int(word)
 
 fun _term_head(s, path, count)
@@ -1801,8 +1812,9 @@ fun _term_grep_tree(s, word, dir, found)
 # grep: the lines that have the text in them (plain text, case counts, no
 # patterns). A file is that file. A folder is every file under it, in the
 # order ls shows, each folder followed by what is in it. No path searches
-# the current folder. As many lines as the output keeps, from the end.
-fun _term_grep(s, word, path)
+# the current folder. With several paths (many), a file's lines start with its
+# path too, as a folder's do. As many lines as the output keeps, from the end.
+fun _term_grep(s, word, path, many)
     if path != none and _term_not_folder(s, "grep", path, false)
         return
     let p = s.cwd
@@ -1815,7 +1827,7 @@ fun _term_grep(s, word, path)
     if vfs.is_dir(s.fs, p)
         _term_grep_tree(s, word, p, found)
     else
-        _term_grep_file(s, word, p, false, found)
+        _term_grep_file(s, word, p, many, found)
     for line in slice(found, math.max(0, len(found) - term_history), len(found))
         _term_reply(s, line)
 
@@ -1833,12 +1845,16 @@ fun _term_file_lines(s, cmd, path)
         return none
     return strings.lines(vfs.read(s.fs, p))
 
-# sort: the lines of a file in order (by character, so capitals come first),
-# the file left as it is; as many as the output keeps, from the end.
-fun _term_sort(s, path)
-    let lines = _term_file_lines(s, "sort", path)
-    if lines == none
-        return
+# sort: the lines of the files in order (by character, so capitals come
+# first), the files left as they are; as many as the output keeps, from the end.
+# Errors come first, before the sorted lines.
+fun _term_sort(s, names)
+    let lines = []
+    for path in names
+        let some = _term_file_lines(s, "sort", path)
+        if some != none
+            for line in some
+                append(lines, line)
     let sorted = lists.sort(lines)
     for line in slice(sorted, math.max(0, len(sorted) - term_history), len(sorted))
         _term_reply(s, line)
@@ -1890,12 +1906,148 @@ fun _term_rev(s, path)
 
 # nl: the lines of a file numbered from 1, the way history numbers commands;
 # as many as the output keeps, from the end, still with their own numbers.
-fun _term_nl(s, path)
+# The numbers start after from, and the last number used comes back.
+fun _term_nl(s, path, from)
     let lines = _term_file_lines(s, "nl", path)
     if lines == none
-        return
+        return from
     for i in math.max(0, len(lines) - term_history)..len(lines)
-        _term_reply(s, strings.pad_left(str(i + 1), 3, " ") + "  " + lines[i])
+        _term_reply(s, strings.pad_left(str(from + i + 1), 3, " ") + "  " + lines[i])
+    return from + len(lines)
+
+# fold: each line of a file cut into pieces of at most width characters (80
+# when left out), as Unix fold does without options; the file is not changed.
+fun _term_fold(s, parts)
+    let width = 80
+    if len(parts) == 3
+        if not strings.is_digits(parts[2]) or len(parts[2]) > 6 or int(parts[2]) == 0
+            _term_reply(s, "fold: not a width: " + parts[2])
+            return
+        width = int(parts[2])
+    let lines = _term_file_lines(s, "fold", parts[1])
+    if lines == none
+        return
+    let out = []
+    for line in lines
+        if line == ""
+            append(out, "")
+        let i = 0
+        while i < len(line)
+            append(out, slice(line, i, math.min(len(line), i + width)))
+            i = i + width
+    for line in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, line)
+
+# expand: a file with each tab turned into spaces up to the next stop, every
+# 8 characters, as Unix expand does; the file is not changed.
+fun _term_expand(s, path)
+    let lines = _term_file_lines(s, "expand", path)
+    if lines == none
+        return
+    let out = []
+    for line in lines
+        let done = ""
+        let col = 0
+        for c in line
+            if c == "\t"
+                let pad = 8 - col % 8
+                done = done + strings.repeat(" ", pad)
+                col = col + pad
+            else
+                done = done + c
+                col = col + 1
+        append(out, done)
+    for line in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, line)
+
+# expr: one sum of two whole numbers written in digits, as Unix expr a + b;
+# / and % round toward zero as Unix does. Up to 9 digits each, so even a
+# product fits without overflow.
+fun _term_expr(s, a, op, b)
+    for word in [a, b]
+        if not strings.is_digits(word) or len(word) > 9
+            _term_reply(s, "expr: not a whole number of up to 9 digits: " + word)
+            return
+    let x = int(a)
+    let y = int(b)
+    if op == "+"
+        _term_reply(s, str(x + y))
+    else if op == "-"
+        _term_reply(s, str(x - y))
+    else if op == "*"
+        _term_reply(s, str(x * y))
+    else if op == "/" or op == "%"
+        if y == 0
+            _term_reply(s, "expr: division by zero")
+        else if op == "/"
+            _term_reply(s, str(int(x / y)))
+        else
+            _term_reply(s, str(x % y))
+    else
+        _term_reply(s, "expr: not + - * / or %: " + op)
+
+let _cal_months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+# cal: a month as Unix cal shows it, weeks from Sunday, the title centred.
+fun _term_cal(s, m, y)
+    if not strings.is_digits(m) or len(m) > 2 or int(m) < 1 or int(m) > 12
+        _term_reply(s, "cal: not a month from 1 to 12: " + m)
+        return
+    if not strings.is_digits(y) or len(y) > 4 or int(y) < 1
+        _term_reply(s, "cal: not a year from 1 to 9999: " + y)
+        return
+    let month = int(m)
+    let year = int(y)
+    let title = _cal_months[month - 1] + " " + str(year)
+    _term_reply(s, strings.repeat(" ", int((20 - len(title)) / 2)) + title)
+    _term_reply(s, "Su Mo Tu We Th Fr Sa")
+    # the weekday of the 1st, 0 for Sunday (Sakamoto's method)
+    let shift = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+    let yy = year
+    if month < 3
+        yy = yy - 1
+    let day = (yy + int(yy / 4) - int(yy / 100) + int(yy / 400) + shift[month - 1] + 1) % 7
+    let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+    if month == 2 and (year % 4 == 0 and (year % 100 != 0 or year % 400 == 0))
+        days = 29
+    let row = strings.repeat("   ", day)
+    for d in 1..days + 1
+        row = row + strings.pad_left(str(d), 2, " ")
+        day = day + 1
+        if day == 7 or d == days
+            _term_reply(s, row)
+            row = ""
+            day = 0
+        else
+            row = row + " "
+
+# realpath: the path from / with . and .. worked out, for a file or folder
+# that is there.
+fun _term_realpath(s, path)
+    if _term_not_folder(s, "realpath", path, false)
+        return
+    let p = _term_path(s, path)
+    if not vfs.exists(s.fs, p)
+        _term_reply(s, "realpath: " + _term_missing(s, p))
+        return
+    _term_reply(s, p)
+
+# seq: the whole numbers from first (1 when left out) up to last, one a line.
+# Only as many as the output keeps are made, from the end, so a big last is
+# quick. Digits only: there are no options, so no minus sign either.
+fun _term_seq(s, parts)
+    for word in slice(parts, 1, len(parts))
+        if not strings.is_digits(word) or len(word) > 15
+            _term_reply(s, "seq: not a whole number: " + word)
+            return
+    let first = 1
+    let last = int(parts[len(parts) - 1])
+    if len(parts) == 3
+        first = int(parts[1])
+    let i = math.max(first, last - term_history + 1)
+    while i <= last
+        _term_reply(s, str(i))
+        i = i + 1
 
 # find: every file and folder under the current folder whose name has the
 # text in it (the name, not the path), as paths from there, in the order ls
@@ -1903,7 +2055,9 @@ fun _term_nl(s, path)
 fun _term_find_in(s, dir, rel, word, out)
     for e in vfs.entries(s.fs, dir)
         let shown = e[0]
-        if rel != ""
+        if strings.ends_with(rel, "/")
+            shown = rel + e[0]
+        else if rel != ""
             shown = rel + "/" + e[0]
         if strings.contains(e[0], word)
             if e[1]
@@ -2068,7 +2222,7 @@ fun _term_cmp(s, pa, pb)
     _term_reply(s, "cmp: same")
 
 # stat: a file's length, or how many names are in a folder.
-fun _term_stat(s, path)
+fun _term_stat(s, path, label)
     if _term_not_folder(s, "stat", path, false)
         return
     let p = _term_path(s, path)
@@ -2080,21 +2234,25 @@ fun _term_stat(s, path)
         let word = "entries"
         if n == 1
             word = "entry"
-        _term_reply(s, "folder, " + str(n) + " " + word)
+        _term_reply(s, label + "folder, " + str(n) + " " + word)
         return
     let n = len(vfs.read(s.fs, p))
     let word = "characters"
     if n == 1
         word = "character"
-    _term_reply(s, "file, " + str(n) + " " + word)
+    _term_reply(s, label + "file, " + str(n) + " " + word)
 
 # basename and dirname use the path as written. The file does not have to be there.
-fun _term_base(s, path)
+# A suffix comes off the end of the name unless it is the whole name.
+fun _term_base(s, path, suffix)
     let p = paths.normalize(path)
     if p == "/"
         _term_reply(s, "/")
         return
-    _term_reply(s, paths.base(p))
+    let name = paths.base(p)
+    if suffix != "" and len(suffix) < len(name) and strings.ends_with(name, suffix)
+        name = strings.remove_suffix(name, suffix)
+    _term_reply(s, name)
 
 fun _term_dir(s, path)
     let p = paths.normalize(path)
@@ -2173,9 +2331,25 @@ fun _term_diff(s, pa, pb)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
-fun _term_find(s, word)
+# With a folder, the paths start with that folder as it was written.
+fun _term_find(s, word, path)
     let out = []
-    _term_find_in(s, s.cwd, "", word, out)
+    if path == none
+        _term_find_in(s, s.cwd, "", word, out)
+    else
+        if _term_not_folder(s, "find", path, false)
+            return
+        let p = _term_path(s, path)
+        if not vfs.exists(s.fs, p)
+            _term_reply(s, "find: " + _term_missing(s, p))
+            return
+        if not vfs.is_dir(s.fs, p)
+            _term_reply(s, "find: not a folder: " + p)
+            return
+        let rel = path
+        while len(rel) > 1 and strings.ends_with(rel, "/")
+            rel = strings.remove_suffix(rel, "/")
+        _term_find_in(s, p, rel, word, out)
     if len(out) == 0
         _term_reply(s, "find: nothing named like " + word)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
@@ -2318,7 +2492,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2337,7 +2511,7 @@ fun _term_run(s, line)
     let cmd = parts[0]
     if cmd in _path_commands
         for word in slice(parts, 1, len(parts))
-            if strings.starts_with(word, "-")
+            if strings.starts_with(word, "-") and not (cmd == "cd" and word == "-")
                 _term_reply(s, cmd + ": no options, not even " + word)
                 return
     # write's first word is a path too (the rest is text): a file named -x could
@@ -2345,27 +2519,47 @@ fun _term_run(s, line)
     if cmd == "write" and len(parts) > 1 and strings.starts_with(parts[1], "-")
         _term_reply(s, "write: no options, not even " + parts[1])
         return
-    if cmd == "help"
+    if cmd == "help" and len(parts) > 1
+        # help cat: what that command takes, as its usage line says
+        for name in slice(parts, 1, len(parts))
+            if name in _term_usage
+                _term_reply(s, "usage: " + _term_usage[name])
+            else
+                _term_reply(s, "help: not a command: " + name)
+    else if cmd == "help"
         _term_reply(s, "help clear history echo apps date")
         _term_reply(s, "workspace pwd cd ls cat head tail")
         _term_reply(s, "mkdir touch write rm rmdir mv cp")
         _term_reply(s, "wc grep find sort uniq nl")
         _term_reply(s, "tree du diff cmp stat tac rev")
-        _term_reply(s, "basename dirname")
+        _term_reply(s, "basename dirname seq realpath type")
+        _term_reply(s, "fold expand expr cal")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
-        _term_reply(s, "!! last, !N number, !text")
+        _term_reply(s, "!! last, !N number, !text, !$")
     else if cmd == "clear"
         if _term_args(s, parts, 0, "clear")
             s.buf = []
     else if cmd == "history"
         # the commands Up brings back, numbered from the oldest; this one is
         # kept already, so it is the last
-        if _term_args(s, parts, 0, "history")
-            let i = 1
-            for line in s.past
-                _term_reply(s, strings.pad_left(str(i), 3, " ") + "  " + line)
-                i = i + 1
+        # history N shows only the newest N, still with their own numbers
+        let from = 0
+        let ok = true
+        if len(parts) == 2 and strings.is_digits(parts[1]) and len(parts[1]) <= 6
+            from = math.max(0, len(s.past) - int(parts[1]))
+        else if len(parts) == 2 and strings.starts_with(parts[1], "-")
+            _term_reply(s, "history: no options, not even " + parts[1])
+            ok = false
+        else if len(parts) == 2
+            _term_reply(s, "history: not a count: " + parts[1])
+            ok = false
+        else if len(parts) > 2
+            _term_reply(s, "usage: history [count]")
+            ok = false
+        if ok
+            for i in from..len(s.past)
+                _term_reply(s, strings.pad_left(str(i + 1), 3, " ") + "  " + s.past[i])
     else if cmd == "echo"
         _term_echo(s, parts)
     else if cmd == "apps"
@@ -2408,10 +2602,17 @@ fun _term_run(s, line)
         else
             _term_cd(s, parts)
     else if cmd == "ls"
-        if len(parts) > 2
-            _term_reply(s, "usage: ls [path]")
-        else
+        # several paths: each folder's names after a line with its path and
+        # a colon, as Unix ls; a file is its name, and an error does not stop
+        # the rest
+        if len(parts) <= 2
             _term_ls(s, parts)
+        else
+            for path in slice(parts, 1, len(parts))
+                let p = _term_path(s, path)
+                if vfs.is_dir(s.fs, p)
+                    _term_reply(s, _term_name(path) + ":")
+                _term_ls(s, ["ls", path])
     else if cmd == "cat"
         # one file after another, as Unix cat; an error for one does not stop the rest
         if len(parts) < 2
@@ -2436,24 +2637,47 @@ fun _term_run(s, line)
         else
             _term_reply(s, "usage: write <path> <text>")
     else if cmd == "head" or cmd == "tail"
-        if len(parts) < 2 or len(parts) > 3
-            _term_reply(s, "usage: " + cmd + " <path> [lines]")
+        # several files, each after a ==> path <== line as in Unix; a count
+        # at the end goes for all of them
+        let count = none
+        if len(parts) >= 2
+            count = _term_count(s, cmd, parts)
+        let names = slice(parts, 1, len(parts))
+        if count != none
+            names = slice(parts, 1, len(parts) - 1)
         else
-            let count = _term_count(s, cmd, parts)
-            if count != none and cmd == "head"
-                _term_head(s, parts[1], count)
-            else if count != none
-                _term_tail(s, parts[1], count)
+            count = _head_lines
+        if len(parts) < 2
+            _term_reply(s, "usage: " + cmd + " <path>... [lines]")
+        else if count >= 0
+            for path in names
+                if len(names) > 1
+                    _term_reply(s, "==> " + _term_name(path) + " <==")
+                if cmd == "head"
+                    _term_head(s, path, count)
+                else
+                    _term_tail(s, path, count)
     else if cmd == "grep"
         if len(parts) == 2
-            _term_grep(s, parts[1], none)
+            _term_grep(s, parts[1], none, false)
         else if len(parts) == 3
-            _term_grep(s, parts[1], parts[2])
+            _term_grep(s, parts[1], parts[2], false)
+        else if len(parts) > 3
+            # several paths, each in turn, every line after its path as Unix
+            # grep shows them; an error for one does not stop the rest
+            for path in slice(parts, 2, len(parts))
+                _term_grep(s, parts[1], path, true)
         else
-            _term_reply(s, "usage: grep <text> [path]")
+            _term_reply(s, "usage: grep <text> [path...]")
     else if cmd == "find"
-        if _term_args(s, parts, 1, "find <text>")
-            _term_find(s, parts[1])
+        if len(parts) == 2
+            _term_find(s, parts[1], none)
+        else if len(parts) == 3 and strings.starts_with(parts[2], "-")
+            _term_reply(s, "find: no options, not even " + parts[2])
+        else if len(parts) == 3
+            _term_find(s, parts[1], parts[2])
+        else
+            _term_reply(s, "usage: find <text> [folder]")
     else if cmd == "cp"
         # cp a b, or several into a folder: cp a b c folder copies each in
         # turn, and an error for one does not stop the rest
@@ -2466,25 +2690,43 @@ fun _term_run(s, line)
             for path in slice(parts, 1, n - 1)
                 _term_cp(s, path, parts[n - 1])
     else if cmd == "sort"
-        if _term_args(s, parts, 1, "sort <path>")
-            _term_sort(s, parts[1])
+        # several files are sorted together, as Unix sort does; an error for
+        # one leaves it out and the rest are still sorted
+        if len(parts) < 2
+            _term_reply(s, "usage: sort <path>...")
+        else
+            _term_sort(s, slice(parts, 1, len(parts)))
     else if cmd == "uniq"
         if _term_args(s, parts, 1, "uniq <path>")
             _term_uniq(s, parts[1])
     else if cmd == "nl"
-        if _term_args(s, parts, 1, "nl <path>")
-            _term_nl(s, parts[1])
+        # several files are numbered on from one to the next, as GNU nl
+        # does; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: nl <path>...")
+        let from = 0
+        for path in slice(parts, 1, len(parts))
+            from = _term_nl(s, path, from)
     else if cmd == "tac"
-        if _term_args(s, parts, 1, "tac <path>")
-            _term_tac(s, parts[1])
+        # several files, each last line first, the files in the order given
+        # as GNU tac does; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: tac <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_tac(s, path)
     else if cmd == "rev"
-        if _term_args(s, parts, 1, "rev <path>")
-            _term_rev(s, parts[1])
+        # several files, each in turn as for tac; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: rev <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_rev(s, path)
     else if cmd == "tree"
-        if len(parts) > 2
-            _term_reply(s, "usage: tree [path]")
-        else
+        # several paths, one tree after another; an error does not stop the rest
+        if len(parts) <= 2
             _term_tree(s, parts)
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_tree(s, ["tree", path])
     else if cmd == "diff"
         if _term_args(s, parts, 2, "diff <path> <path>")
             _term_diff(s, parts[1], parts[2])
@@ -2492,19 +2734,84 @@ fun _term_run(s, line)
         if _term_args(s, parts, 2, "cmp <path> <path>")
             _term_cmp(s, parts[1], parts[2])
     else if cmd == "stat"
-        if _term_args(s, parts, 1, "stat <path>")
-            _term_stat(s, parts[1])
-    else if cmd == "basename"
-        if _term_args(s, parts, 1, "basename <path>")
-            _term_base(s, parts[1])
-    else if cmd == "dirname"
-        if _term_args(s, parts, 1, "dirname <path>")
-            _term_dir(s, parts[1])
-    else if cmd == "du"
-        if len(parts) > 2
-            _term_reply(s, "usage: du [path]")
+        # several paths, each line after its path as wc names it; one path
+        # alone keeps the plain line
+        if len(parts) < 2
+            _term_reply(s, "usage: stat <path>...")
+        else if len(parts) == 2
+            _term_stat(s, parts[1], "")
         else
+            for path in slice(parts, 1, len(parts))
+                _term_stat(s, path, _term_name(path) + ": ")
+    else if cmd == "basename"
+        # basename path [suffix], as Unix: the suffix comes off the end
+        if len(parts) == 2
+            _term_base(s, parts[1], "")
+        else if len(parts) == 3
+            _term_base(s, parts[1], parts[2])
+        else
+            _term_reply(s, "usage: basename <path> [suffix]")
+    else if cmd == "dirname"
+        # several paths, one line each, as GNU dirname
+        if len(parts) < 2
+            _term_reply(s, "usage: dirname <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_dir(s, path)
+    else if cmd == "fold"
+        if len(parts) == 2 or len(parts) == 3
+            _term_fold(s, parts)
+        else
+            _term_reply(s, "usage: fold <path> [width]")
+    else if cmd == "expand"
+        # several files, one after another as for cat
+        if len(parts) < 2
+            _term_reply(s, "usage: expand <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_expand(s, path)
+    else if cmd == "expr"
+        if len(parts) == 4
+            _term_expr(s, parts[1], parts[2], parts[3])
+        else
+            _term_reply(s, "usage: expr <number> <+ - * / %> <number>")
+    else if cmd == "cal"
+        if len(parts) == 1
+            # this month, in UTC as date shows it
+            let today = format_time(time.now())
+            _term_cal(s, slice(today, 5, 7), slice(today, 0, 4))
+        else if len(parts) == 3
+            _term_cal(s, parts[1], parts[2])
+        else
+            _term_reply(s, "usage: cal [month year]")
+    else if cmd == "type"
+        # whether each word is a command, as a shell's type says
+        if len(parts) < 2
+            _term_reply(s, "usage: type <name>...")
+        for name in slice(parts, 1, len(parts))
+            if name in _term_commands
+                _term_reply(s, name + " is a command")
+            else
+                _term_reply(s, "type: not a command: " + name)
+    else if cmd == "realpath"
+        # several paths, one line each; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: realpath <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_realpath(s, path)
+    else if cmd == "seq"
+        if len(parts) == 2 or len(parts) == 3
+            _term_seq(s, parts)
+        else
+            _term_reply(s, "usage: seq [first] <last>")
+    else if cmd == "du"
+        # several paths, one after another, each folder after a line with its
+        # path and a colon as ls shows them
+        if len(parts) <= 2
             _term_du(s, parts)
+        else
+            for path in slice(parts, 1, len(parts))
+                if vfs.is_dir(s.fs, _term_path(s, path))
+                    _term_reply(s, _term_name(path) + ":")
+                _term_du(s, ["du", path])
     else if cmd == "wc"
         # several paths, one after another as for cat, then a total line
         if len(parts) < 2
@@ -2559,7 +2866,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "rev", "rm", "rmdir", "sort", "stat", "tac", "tail", "touch", "tree", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "find", "fold", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
+
+# What each command takes, for help with a command's name.
+let _term_usage = {cal: "cal [month year]", expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
@@ -2604,8 +2914,11 @@ fun _term_complete(s)
     let folder = ""
     let names = []
     let dirs = []
+    let first = _split_words(head).words
     if strings.trim(head) == ""
         names = _term_commands
+    else if len(first) > 0 and (first[0] == "help" or first[0] == "type")
+        names = _term_commands   # help and type take command names, not files
     else
         folder = slice(word, 0, _after_last(word, "/"))
         let where = s.cwd
@@ -2718,6 +3031,10 @@ fun _term_wheel(s, dy)
 # Tab and the other editing keys work at it, on the part before it. Return,
 # Up, Down and Ctrl+C take the whole line and put the cursor back at the end.
 fun _term_key(s, k)
+    if k == "ctrl+p" or k == "ctrl+n" or k == "ctrl+h"
+        # the command before or after, as Up and Down, and Backspace, as in a shell
+        _term_key(s, {"ctrl+p": "up", "ctrl+n": "down", "ctrl+h": "backspace"}[k])
+        return
     if k == "pageup" or k == "shift+pageup" or k == "pagedown" or k == "shift+pagedown"
         # a page of output back or forward, one row kept from the page before
         let page = 1
@@ -2739,15 +3056,17 @@ fun _term_key(s, k)
     s.scroll = 0
     let n = len(s.input)
     let left = _term_left(s)
-    if k == "left"
-        s.left = math.min(n, left + 1)
-    else if k == "right"
+    if k == "left" or k == "ctrl+b"
+        s.left = math.min(n, left + 1)   # Ctrl+B and Ctrl+F as in a shell
+    else if k == "right" or k == "ctrl+f"
         s.left = math.max(0, left - 1)
     else if k == "home" or k == "ctrl+a"
         s.left = n   # Ctrl+A and Ctrl+E as in a shell
     else if k == "end" or k == "ctrl+e"
         s.left = 0
     else if k == "ctrl+k"
+        if left > 0
+            s.cut = slice(s.input, n - left, n)   # for Ctrl+Y
         s.input = slice(s.input, 0, n - left)   # the rest of the line, as in a shell
         s.left = 0
     else if k == "ctrl+left"
@@ -2759,8 +3078,18 @@ fun _term_key(s, k)
         let to = _word_right(s.input, n - left)
         s.input = slice(s.input, 0, n - left) + slice(s.input, to, n)
         s.left = n - to
-    else if k == "delete"
-        # the character after the cursor (none at the end)
+    else if k == "ctrl+t"
+        # swaps the character before the cursor with the one at it and moves
+        # on, as in a shell; at the end of the line, the last two
+        let at = n - left
+        if at == n
+            at = n - 1
+        if at >= 1 and n >= 2
+            s.input = slice(s.input, 0, at - 1) + slice(s.input, at, at + 1) + slice(s.input, at - 1, at) + slice(s.input, at + 1, n)
+            s.left = n - (at + 1)
+    else if k == "delete" or k == "ctrl+d"
+        # the character after the cursor (none at the end); Ctrl+D as in a
+        # shell, which does not close the Terminal
         if left > 0
             s.input = slice(s.input, 0, n - left) + slice(s.input, n - left + 1, n)
             s.left = left - 1
@@ -2773,6 +3102,15 @@ fun _term_key(s, k)
         _term_edit(s, k)
         s.input = s.input + after
         s.left = len(after)   # the cursor stays in front of the same text
+
+# The last word of the command before, in quotes when it has a space, or none.
+fun _term_last_word(s)
+    if len(s.past) == 0
+        return none
+    let split = _split_words(s.past[len(s.past) - 1])
+    if split.err != none or len(split.words) == 0
+        return none
+    return _term_name(split.words[len(split.words) - 1])
 
 fun _term_edit(s, k)
     if k == "return" or k == "enter"
@@ -2804,6 +3142,21 @@ fun _term_edit(s, k)
                 s.input = ""
                 return
             line = found
+        if strings.contains(" " + line + " ", " !$ ")
+            # !$: the last word of the command before, as in a Unix shell
+            let last = _term_last_word(s)
+            if last == none
+                _term_reply(s, s.cwd + "> " + line)
+                _term_reply(s, "!$: no command before")
+                s.input = ""
+                return
+            let swapped = []
+            for piece in strings.split(line, " ")
+                if piece == "!$"
+                    append(swapped, last)
+                else
+                    append(swapped, piece)
+            line = strings.join(swapped, " ")
         if strings.trim(line) != "" and (len(s.past) == 0 or s.past[len(s.past) - 1] != line)
             append(s.past, line)
             if len(s.past) > _term_recall_keep
@@ -2840,7 +3193,11 @@ fun _term_edit(s, k)
     else if k == "tab"
         _term_complete(s)
     else if k == "ctrl+u"
+        if s.input != ""
+            s.cut = s.input   # for Ctrl+Y
         s.input = ""   # empties the line, as in most shells; nothing is shown
+    else if k == "ctrl+y"
+        s.input = s.input + s.cut   # what Ctrl+K or Ctrl+U last took, as in a shell
     else
         s.input = _typed(s.input, k)
 
@@ -6044,7 +6401,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
     if w.app == "Editor"

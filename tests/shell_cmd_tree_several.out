@@ -1,0 +1,5 @@
+["/home> mkdir docs/old"]
+["/home> touch docs/a.txt"]
+["/home> touch b.txt"]
+["/home> tree docs /tmp", "/home/docs", "  a.txt", "  old/", "1 folder, 1 file", "/tmp", "0 folders, 0 files"]
+["/home> tree b.txt missing docs/old", "b.txt", "tree: not found: /home/missing", "/home/docs/old", "0 folders, 0 files"]

@@ -1,5 +1,5 @@
 # ls of a file prints its base name. A name with a space has to be quoted;
-# without the quotes it is two words and ls rejects it. A missing path is named.
+# without the quotes it is two words, and ls looks for each. A missing path is named.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
