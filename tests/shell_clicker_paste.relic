@@ -1,0 +1,36 @@
+# Clicker: Ctrl+V sets the count to a whole number on the clipboard, and
+# Ctrl+Z right after brings the old count back. Anything else on the
+# clipboard leaves the count alone.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let c = w.state
+fun copy(text)
+    # a Notes window copies its whole line and closes, and focus goes back
+    # to the Clicker
+    let n = wm.launch(d, wm.notes)
+    wm.handle(d, {type: "text", text: text})
+    wm.key(d, "ctrl+c")
+    wm.close(d, n.id)
+fun show(label)
+    print(label + ": " + str(c.count))
+wm.key(d, "up")
+wm.key(d, "up")
+copy("42")
+wm.key(d, "ctrl+v")
+show("pasted 42")
+wm.key(d, "ctrl+z")
+show("ctrl+z")
+wm.key(d, "ctrl+z")
+show("ctrl+z again")
+copy(" 7 ")
+wm.key(d, "ctrl+v")
+show("pasted 7 with spaces")
+for text in ["x", "-3", "1.5", "1234567890", "", "2 3"]
+    copy(text)
+    wm.key(d, "ctrl+v")
+    show("pasted [" + text + "]")
+copy("7")
+wm.key(d, "ctrl+v")
+wm.key(d, "ctrl+z")
+show("the same count again, then ctrl+z")

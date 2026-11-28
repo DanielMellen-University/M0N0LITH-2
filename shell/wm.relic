@@ -1079,6 +1079,13 @@ fun _clicker_key(s, k)
             s.count = before
     else if k == "ctrl+c"
         _clip.text = str(s.count)   # the number alone, to paste into Notes or the Editor
+    else if k == "ctrl+v"
+        # a count copied back in: the first line of the clipboard, when it is a
+        # whole number of up to 9 digits; Ctrl+Z next brings the old count back
+        let line = strings.trim(_clip_line())
+        if strings.is_digits(line) and len(line) <= 9 and int(line) != s.count
+            s.before = s.count
+            s.count = int(line)
 
 # What typing key k does to text: backspace drops the last character, space and
 # any single character except a newline are added. Return is handled separately

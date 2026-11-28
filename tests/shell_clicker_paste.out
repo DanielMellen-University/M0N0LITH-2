@@ -1,0 +1,11 @@
+pasted 42: 42
+ctrl+z: 2
+ctrl+z again: 2
+pasted 7 with spaces: 7
+pasted [x]: 7
+pasted [-3]: 7
+pasted [1.5]: 7
+pasted [1234567890]: 7
+pasted []: 7
+pasted [2 3]: 7
+the same count again, then ctrl+z: 7
