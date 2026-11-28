@@ -1,0 +1,8 @@
+( at 1 16 [")\nx"] open 0
+back 1 ["(a[1], {b: (2)})\nx"] open 0
+curly at 8 15 ["})\nx"] open 0
+just after the last ) 1 ["(a[1], {b: (2)})\nx"] open 0
+on a 1 after [ 5 ["], {b: (2)})\nx"] open 0
+no bracket 0 ["f(a[1], {b: (2)})\nx"] no bracket to match 0
+unmatched 0 ["(()"] no bracket to match 0
+long 200001 true

@@ -1,0 +1,39 @@
+# Editor: Ctrl+T swaps the character before the cursor with the one at it and
+# moves past them; at the end of a line the last two; never across a newline;
+# nothing with a selection; each swap is one undo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun at(i)
+    s.back = len(s.text) - i
+    s.mark = none
+fun show(label)
+    let p = len(s.text) - s.back
+    print(label, p, [s.text], len(s.undo))
+s.text = "tehn\nab\nx"
+s.undo = []
+at(2)
+wm.key(d, "ctrl+t")
+show("te|hn")
+wm.key(d, "ctrl+t")
+show("again")
+at(7)
+wm.key(d, "ctrl+t")
+show("end of ab")
+at(5)
+wm.key(d, "ctrl+t")
+show("start of a line")
+at(9)
+wm.key(d, "ctrl+t")
+show("one-character last line")
+at(0)
+wm.key(d, "ctrl+t")
+show("start of the file")
+at(1)
+s.mark = len(s.text) - 3
+wm.key(d, "ctrl+t")
+show("with a selection")
+s.mark = none
+wm.key(d, "ctrl+z")
+show("undo")

@@ -33,24 +33,30 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 |---|---|
 | Click inside, Space, Return or + (or =) | adds one to the count |
 | Backspace or - | takes one off, not below 0 |
+| Up, Down | adds one, or takes one off (not below 0) |
+| Page Up, Page Down | adds ten, or takes ten off (not below 0) |
 | Delete | sets the count back to 0 |
-| Ctrl+Z | right after a Delete, brings the count back (once) |
+| Ctrl+X | copies the count as Ctrl+C does and sets it back to 0 |
+| Ctrl+Z | right after a Delete, a Ctrl+X or a Ctrl+V, brings the count back (once) |
 | Ctrl+C | copies the count, as a number, to the clipboard |
+| Ctrl+V | sets the count to the whole number (up to 9 digits) on the first line of the clipboard; anything else is left alone. Ctrl+Z right after brings the count before it back |
 
 ## Notes
 
 | Input | What it does |
 |---|---|
 | Typing | adds to the one line of text at the cursor |
-| Left, Right, Home, End, Ctrl+Left, Ctrl+Right | move the cursor |
-| Delete | removes the character after the cursor |
+| Left, Right, Home, End, Ctrl+Left, Ctrl+Right | move the cursor (Ctrl+B and Ctrl+F too, a character, and Ctrl+A and Ctrl+E, to the start and the end, as in the Terminal) |
+| Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes the word after the cursor |
 | Ctrl+K | removes the rest of the line after the cursor |
-| Backspace | removes the character before the cursor |
+| Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept with a workspace); Ctrl+Z takes it out |
+| Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
+| Backspace, Ctrl+H | removes the character before the cursor |
 | Ctrl+C, Ctrl+X | copies, or cuts, the whole line to the clipboard |
 | Ctrl+Backspace | removes the word before the cursor |
 | Ctrl+U | removes everything before the cursor (all of it at the end) |
-| Ctrl+Z | brings back the line from before the last Ctrl+U, Ctrl+X, Ctrl+Backspace, Ctrl+Delete, Ctrl+K or Ctrl+V; again puts it back |
+| Ctrl+Z | brings back the line from before the last Ctrl+U, Ctrl+X, Ctrl+Backspace, Ctrl+Delete, Ctrl+K, Ctrl+Y or Ctrl+V; again puts it back |
 | Ctrl+V | adds the first line of the clipboard; a path with a space that is there goes in quotes |
 
 ## Terminal
@@ -67,10 +73,11 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes on to the end of the next word |
 | Backspace, Ctrl+H | removes the character before the cursor |
-| Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, and `!$` is the last word of the one before |
+| Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$` is the last word of the one before |
 | Ctrl+V | adds the first line of the clipboard |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
 | Ctrl+C | gives up the line: shown with ^C, not run |
+| Ctrl+R | searches back through the remembered commands: type some text and the line shows `search: text_` and the newest command with it in. Ctrl+R again finds an older one, Backspace shortens the text, Return runs the one found, another key puts it on the line to edit, and Ctrl+C, Ctrl+G or Esc gives up with the line as it was |
 | Ctrl+Backspace | removes the last word |
 | Ctrl+L | empties the output, like `clear` |
 | Ctrl+U | removes everything before the cursor, as in a shell (all of it at the end) |
@@ -97,7 +104,10 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+Shift+N (Cmd+Shift+N) | a new empty folder there, the same way |
 | Backspace or Left | goes up a folder, with the folder you were in selected |
 | Right | goes into the selected folder (a file or `..` stays put) |
+| / | goes to the root folder, with the folder the way back goes through selected |
+| ~ | goes to `/home` the same way, as `~` is in the Terminal |
 | Ctrl+C | copies the selected row's full path to the clipboard (not for `..`) |
+| Ctrl+X | the same, and the next Ctrl+V in Files moves the file or folder instead of copying it |
 | Ctrl+V | pastes a copy of the file or folder whose path is on the clipboard into the folder shown and selects it; a name that is taken becomes `name copy.txt`, then `name copy 2.txt`; not a folder into itself |
 | Ctrl+D | duplicates the selected file or folder in the same folder under a free name (`name copy.txt`) and selects it; not on `..` |
 | Delete, Delete | removes the selected file or empty folder: the first asks in the title, the second removes, any other key gives up |
@@ -129,6 +139,9 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+D | puts a copy of the line, or of the selected lines, under it |
 | Ctrl+K | removes the line, or the selected lines, with the newline |
 | Ctrl+J | joins the next line onto this one with a space, or all the selected lines into one |
+| Ctrl+T | swaps the character before the cursor with the one at it and moves past them, or the last two at the end of a line; it does not swap a newline, and does nothing with a selection |
+| Ctrl+B | goes to the bracket that matches the one at the cursor, or the one just before it: `(`, `[` or a curly one, counting the pairs in between |
+| Ctrl+U | puts the selected letters A to Z in capitals, or in small letters when they are all capitals already; one undo step, and the selection stays |
 | Ctrl+Up, Ctrl+Down | moves the line, or the selected lines, above the one before or below the one after |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |
 | Ctrl+V | pastes it, over any selection |
@@ -186,7 +199,9 @@ While a run waits for input:
 | l, r, o | the line, rectangle and ellipse tools: press at one end or corner, drag to the other |
 | R, O | the filled rectangle and filled ellipse |
 | c | clears the canvas |
-| Ctrl+Z | undoes the last stroke, fill, shape or clear, up to 20 |
+| h, v | mirrors the picture left to right, or top to bottom |
+| Left, Right, Up, Down | moves the picture one cell that way; what goes off one side comes back on the other |
+| Ctrl+Z | undoes the last stroke, fill, shape, clear, mirror or move, up to 20 |
 | Ctrl+Y | redoes what Ctrl+Z undid, until the next change |
 | Ctrl+S | saves the picture |
 | n | save as: type a name on the status line, Return saves, Backspace deletes, Ctrl+Backspace a word, Ctrl+U all of it, Ctrl+V pastes, Esc or a click gives up |

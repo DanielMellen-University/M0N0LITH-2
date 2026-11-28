@@ -1,0 +1,21 @@
+# expr compares two whole numbers with = != < <= > or >=, giving 1 when it holds and 0 when not; another word between them is an error that names the ops
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("expr 3 = 3")
+run("expr 3 != 3")
+run("expr 2 < 10")
+run("expr 10 < 2")
+run("expr 5 <= 5")
+run("expr 6 > 5")
+run("expr 5 >= 6")
+run("expr 1 == 1")
+run("expr 1 < x")

@@ -1,0 +1,5 @@
+ctrl+h: _
+'abcd: abcd_
+ctrl+h: abc_
+left ctrl+h: a_c
+home ctrl+h: _ac

@@ -1,0 +1,22 @@
+# !-N runs the command N back again, shown as it runs (!-1 is the one before); too far back, or !-0, is not in history; a long run of digits is not a history number
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("!-1")
+run("echo one")
+run("echo two")
+run("echo three")
+run("!-1")
+run("!-3")
+run("!-9")
+run("!-0")
+run("!-12345")
+run("history")

@@ -4,7 +4,7 @@
 ["rm ../draft.txt ", "rm plan", "rm ./plans.txt "]
 ["sort ", "uniq ", "nl "]
 ["rm"] rm  rmdir ["rmdir "]
-7 help lines of commands
+9 help lines of commands
 help commands Tab misses: []
 ["cat \"old stuff/", "cat \"old stuff/", "cat 'old stuff/", "cat \"old stuff/a b.txt\" ", "cat don't.txt ", "cat \"my notes"]
 ["cat \"my notes.txt\" draft.txt ", "echo \"a b\" > draft.txt "]

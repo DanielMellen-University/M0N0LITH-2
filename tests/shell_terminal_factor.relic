@@ -1,0 +1,19 @@
+# factor prints the prime factors of each number, smallest first; 0 and 1 have none; a prime is its own; words that are not whole numbers of up to 9 digits are refused, the rest still print
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("factor 12")
+run("factor 1 0 2 97")
+run("factor 999999937 600851475")
+run("factor 360 x 12")
+run("factor 1234567890")
+run("factor")
+run("help factor")

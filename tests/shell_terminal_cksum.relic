@@ -1,0 +1,23 @@
+# cksum gives the POSIX CRC of a file's bytes, its count of bytes and its path, as Unix cksum; an empty file is 4294967295 0; several files in turn, an error for one does not stop the rest
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("touch e")
+run("write b é€😀")
+run("cksum a e b")
+run("cksum nope a")
+run("cksum /home")
+run("cksum")
+vfs.write(t.fs, "/home/big", strings.repeat("x", 3000))
+run("cksum big")

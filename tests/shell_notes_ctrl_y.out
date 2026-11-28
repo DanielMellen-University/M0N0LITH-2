@@ -1,0 +1,9 @@
+ctrl+y: _
+'hello world: hello world_
+ctrl+left ctrl+k: hello _
+ctrl+y: hello world_
+home ctrl+y: world_hello world
+ctrl+z: hello world_
+end ctrl+u: _
+'say : say _
+ctrl+y: say hello world_

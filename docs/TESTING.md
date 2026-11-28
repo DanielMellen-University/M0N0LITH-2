@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 568 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 602 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -108,6 +108,16 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_notes_noop_delete_undo` | Notes: Ctrl+U, Ctrl+Backspace, Ctrl+Delete, Ctrl+K and Ctrl+X removing nothing preserve the one-step undo |
 | `shell_clicker_two_windows` | Clicker: two windows count on their own, and undoing one leaves the other alone |
 | `shell_clicker_title_click` | Clicker: a click on its title bar or on the empty desktop counts nothing; only a click inside the window does |
+| `shell_notes_ctrl_a_e` | Notes: Ctrl+A and Ctrl+E go to the start and the end of the line as Home and End do, on an empty line and pressed twice, and typing goes in there |
+| `shell_notes_ctrl_b_f` | Notes: Ctrl+B and Ctrl+F move the cursor a character as Left and Right do, stop at the start and the end, and typing goes in at the cursor |
+| `shell_notes_ctrl_d` | Notes: Ctrl+D removes the character after the cursor as Delete does; nothing on an empty line or at the end |
+| `shell_notes_ctrl_h` | Notes: Ctrl+H removes the character before the cursor as Backspace does, at the end and in the middle; nothing at the start or on an empty line |
+| `shell_notes_ctrl_t` | Notes: Ctrl+T swaps the characters around the cursor, the last two at the end; nothing on an empty line, with one character or at the start |
+| `shell_clicker_arrows` | Clicker: Up adds one and Down takes one off, stopping at 0 |
+| `shell_clicker_page` | Clicker: Page Up adds ten and Page Down takes ten off, stopping at 0 from a count under ten |
+| `shell_clicker_paste` | Clicker: Ctrl+V sets the count to a whole number on the clipboard, spaces around it allowed, and Ctrl+Z right after brings the old count back once; a word, a minus, a fraction, ten digits and two numbers leave it alone |
+| `shell_notes_ctrl_y` | Notes: Ctrl+Y puts back what Ctrl+K or Ctrl+U last removed, at the cursor, and Ctrl+Z takes it out; with nothing removed yet it does nothing |
+| `shell_clicker_ctrl_x` | Clicker: Ctrl+X copies the count and starts it again from 0, and Ctrl+Z next brings it back; the copy pastes back with Ctrl+V; Ctrl+X at 0 copies 0 and leaves nothing to undo |
 
 ### Terminal
 
@@ -226,7 +236,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_cmd_find_folder` | find with a folder looks only under it and shows paths starting with the folder as written, `/` and a trailing slash included; a file, a missing folder and an option are errors, and three words is a usage error |
 | `shell_cmd_grep_several` | grep with several paths names the file before each line found, quoted when it has a space; a file and a folder mixed; a missing path and a file with a slash are errors that do not stop the rest |
 | `shell_cmd_history_count` | history with a count shows only the newest commands, keeping their numbers; 0 shows none, a count past the list shows all; a word that is not a count, an option and two words are errors |
-| `shell_cmd_seq` | seq counts from 1 or from a first number up to the last, one a line; first past last prints nothing; a huge last is quick and keeps the end; words that are not digits and three numbers are errors |
+| `shell_cmd_seq` | seq counts from 1 or from a first number up to the last, one a line; first past last prints nothing; a huge last is quick and keeps the end; words that are not digits and four numbers are errors |
 | `shell_cmd_realpath` | realpath gives the path from / of a file or folder, working out `.`, `..`, a repeated slash and a quoted space, several paths one line each; a missing path, a file with a slash and an option are errors |
 | `shell_cmd_type` | type says of each word whether it is a Terminal command, `type` included; `!!` and a made-up word are not; no word is a usage error |
 | `shell_cmd_head_tail_several` | head and tail with several files put a `==> path <==` line before each, quoted when it has a space; the count goes for all; a missing file is an error under its line; a count over six digits is an error and a lone number is a path |
@@ -246,6 +256,22 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_complete_help` | Tab after help or type completes a command name, lists the choices when several start the same, and after another command still completes a file name |
 | `shell_terminal_bang_last` | a word that is only !$ becomes the last word of the command before, quoted when it has a space, and is kept that way in history; with nothing before it is an error; !$ inside a word is text |
 | `shell_terminal_tilde` | a path that is ~ or starts with ~/ is from /home for cd, mkdir, touch, ls, cat and realpath; ./~ names a file called ~, and ~x is an ordinary name |
+| `shell_terminal_factor` | factor prints the prime factors of each number, smallest first; 0 and 1 have none; a prime is its own; a word that is not a whole number of up to 9 digits is refused and the rest still print |
+| `shell_terminal_look` | look prints the lines that start with the text, from one file or several in turn; a line with the text later on is left out; a missing file or a folder is an error and the rest still print |
+| `shell_terminal_word_counts` | the words each command takes beyond paths, as the Terminal page lists them: several names for help and type, several numbers for factor, three words for expr, a month and year for cal, paths after the text for look; a word too many for the rest is a usage line |
+| `shell_terminal_tr` | tr changes each character of the first word to the one at its place in the second, the last one when the second is shorter; the file stays as it was; several files in turn, an error for one does not stop the rest |
+| `shell_terminal_bang_back` | !-N runs the command N back again, shown as it runs (!-1 is the one before); too far back, or !-0, is not in history; a long run of digits is not a history number |
+| `shell_terminal_caret` | ^old^new runs the command before with the first old changed to new, shown as it runs; a closing ^ is fine and new may be empty; no command before, or old not in it, says so; ^ alone or with an empty old is an unknown command |
+| `shell_terminal_file` | file says what each path is: a folder, an empty file, or text and its count of lines (a last line without a newline counts); a missing path is an error and the rest still print |
+| `shell_terminal_seq_step` | seq first step last counts from first in steps up to last, as Unix seq does; a step of 0 is an error; first past last prints nothing; a long run keeps its end, still on the steps |
+| `shell_terminal_fmt` | fmt fills each paragraph with words up to the width (75 when left out), one space between words; blank lines stay between paragraphs; a long word has its own line; the file is unchanged; a bad width, a missing file or a folder is an error |
+| `shell_terminal_ctrl_r` | Ctrl+R searches back through the remembered commands as text is typed; Ctrl+R again finds an older one; Backspace shortens the text; Return runs the one found; another key puts it on the line to edit; Ctrl+C, Ctrl+G or Esc gives up and leaves the line as it was |
+| `shell_terminal_expr_compare` | expr compares two whole numbers with = != < <= > or >=, giving 1 when it holds and 0 when not; another word between them is an error that names the ops |
+| `shell_terminal_base64` | base64 writes a file's UTF-8 bytes in base64, padded with =, 76 characters a line, as GNU base64; an empty file gives nothing; several files in turn, an error for one does not stop the rest |
+| `shell_terminal_sum` | sum gives the BSD checksum of a file's bytes and its count of 1024-byte blocks, then its path, as GNU sum; an empty file is 00000 and 0 blocks; a 3000-byte file is 3 blocks; several files in turn |
+| `shell_terminal_cksum` | cksum gives the POSIX CRC of a file's bytes, its count of bytes and its path, as Unix cksum, for ASCII, accented and emoji text and a 3000-byte file; an empty file is 4294967295 0; several files in turn |
+| `shell_terminal_date_format` | date +format fills in %Y %m %d %H %M %S, %F and %T from the time date shows, %Z as UTC and %% as %; other text and an unknown % stay; a word without + is an error |
+| `shell_terminal_printf` | printf fills %s with words and %d with whole numbers, %% is % and \\n a new line; words left over go through the format again, missing ones are empty or 0; a word that is not a number for %d is an error |
 
 ### Files
 
@@ -298,6 +324,9 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_delete_last` | deleting the last row leaves the selection on the row before it |
 | `shell_files_rename_title_click` | a click on the title gives up a rename and does not open a row |
 | `shell_files_note_next` | the already-there note from a rename clears on the next key |
+| `shell_files_slash_root` | / goes to the root with the folder the way back goes through selected, from deep down and from /tmp; at the root it does nothing |
+| `shell_files_tilde_home` | ~ goes to /home from /tmp, and from inside /home with the folder the way back goes through selected; in /home it does nothing, even with a name starting with ~ |
+| `shell_files_cut_move` | Ctrl+X then Ctrl+V moves a file and a folder into the folder shown and selects it, and a second Ctrl+V pastes a copy; not in the same folder, over a name or a folder into itself; Ctrl+C after Ctrl+X makes Ctrl+V copy |
 
 ### Editor
 
@@ -373,6 +402,9 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_word_start` | Ctrl+Backspace at the start of the file removes nothing |
 | `shell_editor_join_space` | Ctrl+J turns the next line's newline and indent into one space |
 | `shell_editor_move_undo` | Ctrl+Down moves the line and one Ctrl+Z puts it back |
+| `shell_editor_case` | Ctrl+U puts the selection in capitals, then back in small letters, one undo step each with the selection kept; nothing with no selection or no letters; only A to Z change |
+| `shell_editor_bracket` | Ctrl+B goes to the matching bracket forward and back, round, square and curly, nested pairs counted, from the bracket before the cursor too; no bracket or no match keeps the cursor and says so; a far match is quick |
+| `shell_editor_transpose` | Ctrl+T swaps the characters around the cursor and moves past them, the last two at the end of a line; never a newline; nothing with a selection; one undo each |
 
 ### IDE
 
@@ -435,6 +467,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_paint_large_picture` | Paint: a picture bigger than the canvas opens with only the part that fits |
 | `shell_paint_pick_white` | Paint: the picker on a white cell picks the eraser, with the tool before back and no undo step |
 | `shell_paint_line_thick` | Paint: a line with a bigger brush is that many cells thick, still one undo step |
+| `shell_paint_flip` | h mirrors the picture left to right and v top to bottom, Shift works the same, each one undo step that Ctrl+Z and Ctrl+Y take back and redo; a blank canvas mirrored is not a change |
+| `shell_paint_shift` | the arrow keys move the picture one cell, what goes off one side coming back on the other, through the desktop too; one undo step a press; a blank canvas is not changed |
 
 ### Snake
 

@@ -1,0 +1,22 @@
+# tr changes each character of the first word to the one at its place in the second, the last one when the second is shorter; the file stays as it was; several files in turn, an error for one does not stop the rest
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello world > f")
+run("echo abc >> f")
+run("tr lo LO f")
+run("tr abc x f")
+run("tr a- -a f")
+run("cat f")
+run("echo aa > g")
+run("tr a b f nope g")
+run("tr a b /home")
+run("tr a b")

@@ -1059,22 +1059,40 @@ fun _clicker_click(s, x, y)
     s.before = none
     s.count = s.count + 1
 fun _clicker_key(s, k)
-    let before = s.before   # what the last key, if a Delete, cleared
+    let before = s.before   # what the last key, if a Delete or Ctrl+X, cleared
     s.before = none
-    if k == "space" or k == "return" or k == "+" or k == "="
-        s.count = s.count + 1   # + (or = without Shift) pairs with -
-    else if k == "backspace" or k == "-"
+    if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
+        s.count = s.count + 1   # + (or = without Shift) pairs with -, Up with Down
+    else if k == "backspace" or k == "-" or k == "down"
         s.count = math.max(0, s.count - 1)   # a miscount taken back, never below 0
+    else if k == "pageup"
+        s.count = s.count + 10   # ten at a time, for a count kept elsewhere
+    else if k == "pagedown"
+        s.count = math.max(0, s.count - 10)
     else if k == "delete"
         if s.count > 0
             s.before = s.count   # for a Ctrl+Z next
         s.count = 0   # starts the count again
     else if k == "ctrl+z"
-        # takes back the last Delete, once
+        # takes back the last Delete or Ctrl+X, once
         if before != none
             s.count = before
     else if k == "ctrl+c"
         _clip.text = str(s.count)   # the number alone, to paste into Notes or the Editor
+    else if k == "ctrl+x"
+        # copies the count as Ctrl+C does and starts it again from 0, as a
+        # Delete; Ctrl+Z next brings it back
+        _clip.text = str(s.count)
+        if s.count > 0
+            s.before = s.count
+        s.count = 0
+    else if k == "ctrl+v"
+        # a count copied back in: the first line of the clipboard, when it is a
+        # whole number of up to 9 digits; Ctrl+Z next brings the old count back
+        let line = strings.trim(_clip_line())
+        if strings.is_digits(line) and len(line) <= 9 and int(line) != s.count
+            s.before = s.count
+            s.count = int(line)
 
 # What typing key k does to text: backspace drops the last character, space and
 # any single character except a newline are added. Return is handled separately
@@ -1083,7 +1101,7 @@ fun _clicker_key(s, k)
 # Editor and the IDE put the selection in it, and Ctrl+V pastes it there, or
 # its first line in Notes, the Terminal and the IDE's input line. It is not
 # the system's clipboard.
-let _clip = {text: ""}
+let _clip = {text: "", cut: none}   # cut: the path Files' Ctrl+X put there, to move on Ctrl+V
 
 fun _clip_line()
     let i = strings.find(_clip.text, "\n")
@@ -1100,7 +1118,7 @@ fun _typed(text, k)
         return text + k
     return text
 
-fun _notes_init() = {text: "", before: none, left: 0}
+fun _notes_init() = {text: "", before: none, left: 0, cut: ""}
 # The cursor is s.left characters before the end of the line (0: at the end).
 # A one-line input with its cursor at `at`, cut to cols so the cursor is in
 # view: a line wider than the window scrolls, as the Editor's does.
@@ -1132,18 +1150,23 @@ fun _drop_word(text) = slice(text, 0, _word_left(text, len(text)))
 fun _notes_key(s, k)
     if k == "ctrl+v" and _clip_line() == ""
         return
+    if k == "ctrl+h"
+        _notes_key(s, "backspace")   # as in the Terminal
+        return
     let n = len(s.text)
     let left = _notes_left(s)
     # Do not save an undo step or reattach the suffix when nothing is removed.
     if (k in ["ctrl+u", "ctrl+backspace"] and left == n) or (k == "ctrl+x" and n == 0)
         return
-    if k == "left"
-        s.left = math.min(n, left + 1)
-    else if k == "right"
+    if k == "ctrl+u"
+        s.cut = slice(s.text, 0, n - left)   # for Ctrl+Y
+    if k == "left" or k == "ctrl+b"
+        s.left = math.min(n, left + 1)   # Ctrl+B and Ctrl+F as in the Terminal
+    else if k == "right" or k == "ctrl+f"
         s.left = math.max(0, left - 1)
-    else if k == "home"
-        s.left = n
-    else if k == "end"
+    else if k == "home" or k == "ctrl+a"
+        s.left = n   # Ctrl+A and Ctrl+E as in the Terminal
+    else if k == "end" or k == "ctrl+e"
         s.left = 0
     else if k == "ctrl+left"
         s.left = n - _word_left(s.text, n - left)
@@ -1153,8 +1176,15 @@ fun _notes_key(s, k)
         # the rest of the line, as in the Terminal; Ctrl+Z brings it back
         if left > 0
             s.before = s.text
+            s.cut = slice(s.text, n - left, n)
             s.text = slice(s.text, 0, n - left)
             s.left = 0
+    else if k == "ctrl+y"
+        # puts back what Ctrl+K or Ctrl+U last removed, at the cursor, as in
+        # the Terminal; Ctrl+Z takes it out again
+        if s.cut != ""
+            s.before = s.text
+            s.text = slice(s.text, 0, n - left) + s.cut + slice(s.text, n - left, n)
     else if k == "ctrl+delete"
         # the word after the cursor, as in the Editor; Ctrl+Z brings it back
         let to = _word_right(s.text, n - left)
@@ -1162,7 +1192,16 @@ fun _notes_key(s, k)
             s.before = s.text
             s.text = slice(s.text, 0, n - left) + slice(s.text, to, n)
             s.left = n - to
-    else if k == "delete"
+    else if k == "ctrl+t"
+        # swaps the two characters at the cursor, as in the Terminal
+        let at = n - left
+        if at == n
+            at = n - 1
+        if at >= 1 and n >= 2
+            s.text = slice(s.text, 0, at - 1) + slice(s.text, at, at + 1) + slice(s.text, at - 1, at) + slice(s.text, at + 1, n)
+            s.left = n - (at + 1)
+    else if k == "delete" or k == "ctrl+d"
+        # Ctrl+D as in the Terminal; it does not close the window
         if left > 0
             s.text = slice(s.text, 0, n - left) + slice(s.text, n - left + 1, n)
             s.left = left - 1
@@ -1203,6 +1242,26 @@ fun _notes_edit(s, k)
     else
         s.text = _typed(s.text, k)
 
+# date +format: the text with %Y, %m, %d, %H, %M and %S taken from a time as
+# format_time gives it, %F for the date and %T for the time, %Z for UTC and
+# %% for %; any other % stays as it is, as GNU date leaves it.
+fun _date_format(stamp, format)
+    let parts = {Y: slice(stamp, 0, 4), m: slice(stamp, 5, 7), d: slice(stamp, 8, 10), H: slice(stamp, 11, 13), M: slice(stamp, 14, 16), S: slice(stamp, 17, 19), F: slice(stamp, 0, 10), T: slice(stamp, 11, 19), Z: "UTC"}
+    let out = []
+    let i = 0
+    while i < len(format)
+        let c = format[i]
+        if c == "%" and i + 1 < len(format) and (format[i + 1] in parts or format[i + 1] == "%")
+            if format[i + 1] == "%"
+                append(out, "%")
+            else
+                append(out, parts[format[i + 1]])
+            i = i + 2
+        else
+            append(out, c)
+            i = i + 1
+    return strings.join(out, "")
+
 # Seconds since 1970 as "2026-10-27 05:12:16 UTC" (days to a date by Howard Hinnant's civil_from_days).
 fun format_time(secs)
     let total = math.max(0, int(secs))
@@ -1230,7 +1289,7 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
+fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -1300,6 +1359,14 @@ fun _term_room(s)
 fun _term_max_scroll(s, prompt) = math.max(0, _term_row_count(s, prompt) - _term_room(s))
 
 fun _term_prompt(s)
+    if "find" in s and s.find != none
+        # Ctrl+R: the text searched for and the command it finds
+        let match = ""
+        if s.found < len(s.past)
+            match = s.past[s.found]
+        else if s.find != ""
+            match = "(none)"
+        return "search: " + s.find + "_  " + match
     let at = len(s.input) - _term_left(s)
     return s.cwd + "> " + slice(s.input, 0, at) + "_" + slice(s.input, at, len(s.input))
 
@@ -1352,6 +1419,8 @@ fun _term_lines(s)
 # A click on the line being typed puts the cursor at the character clicked
 # (past its end: at the end); a click on the output does nothing.
 fun _term_click(s, x, y)
+    if "find" in s and s.find != none
+        _term_search_done(s)   # a click takes the command found, as another key does
     if y < text_top or not "rows" in s or s.rows <= 0 or _term_scroll(s) > 0
         return none
     let lines = _term_lines(s)
@@ -1983,8 +2052,15 @@ fun _term_expr(s, a, op, b)
             _term_reply(s, str(int(x / y)))
         else
             _term_reply(s, str(x % y))
+    else if op in ["=", "!=", "<", "<=", ">", ">="]
+        # a comparison is 1 when it holds and 0 when not, as in Unix expr
+        let holds = {"=": x == y, "!=": x != y, "<": x < y, "<=": x <= y, ">": x > y, ">=": x >= y}[op]
+        if holds
+            _term_reply(s, "1")
+        else
+            _term_reply(s, "0")
     else
-        _term_reply(s, "expr: not + - * / or %: " + op)
+        _term_reply(s, "expr: not + - * / % or a comparison: " + op)
 
 let _cal_months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
@@ -2021,6 +2097,305 @@ fun _term_cal(s, m, y)
         else
             row = row + " "
 
+# factor: a whole number and the primes that multiply to it, smallest first,
+# the way `12: 2 2 3` reads. Up to 9 digits, so the search stays quick.
+fun _term_factor(s, word)
+    if not strings.is_digits(word) or len(word) > 9
+        _term_reply(s, "factor: not a whole number of up to 9 digits: " + word)
+        return
+    let n = int(word)
+    let out = str(n) + ":"
+    let p = 2
+    while p * p <= n
+        while n % p == 0
+            out = out + " " + str(p)
+            n = int(n / p)
+        p = p + 1
+    if n > 1
+        out = out + " " + str(n)
+    _term_reply(s, out)
+
+# look: the lines of a file that start with the text, as Unix look finds
+# words in a list; as many as the output keeps, from the end.
+fun _term_look(s, text, path)
+    let lines = _term_file_lines(s, "look", path)
+    if lines == none
+        return
+    let found = []
+    for line in lines
+        if strings.starts_with(line, text)
+            append(found, line)
+    for line in slice(found, math.max(0, len(found) - term_history), len(found))
+        _term_reply(s, line)
+
+# tr: the lines of a file with each character of from changed to the one at
+# the same place in to (its last one when to is shorter), as Unix tr does;
+# the file stays as it is. As many lines as the output keeps, from the end.
+fun _term_tr(s, from, to, path)
+    let lines = _term_file_lines(s, "tr", path)
+    if lines == none
+        return
+    let swap = {}
+    let i = 0
+    for c in from
+        if not c in swap
+            swap[c] = to[math.min(i, len(to) - 1)]
+        i = i + 1
+    if len(lines) > 1 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    for line in slice(lines, math.max(0, len(lines) - term_history), len(lines))
+        let out = ""
+        for c in line
+            if c in swap
+                out = out + swap[c]
+            else
+                out = out + c
+        _term_reply(s, out)
+
+# file: what each path is, as Unix file says it: a folder, an empty file, or
+# text and how many lines it has (a last line without a newline counts).
+fun _term_file(s, path)
+    if _term_not_folder(s, "file", path, false)
+        return
+    let p = _term_path(s, path)
+    if not vfs.exists(s.fs, p)
+        _term_reply(s, "file: " + _term_missing(s, p))
+    else if vfs.is_dir(s.fs, p)
+        _term_reply(s, path + ": folder")
+    else
+        let text = vfs.read(s.fs, p)
+        if text == ""
+            _term_reply(s, path + ": empty")
+        else
+            let n = strings.count(text, "\n")
+            if not strings.ends_with(text, "\n")
+                n = n + 1
+            let word = " lines"
+            if n == 1
+                word = " line"
+            _term_reply(s, path + ": text, " + str(n) + word)
+
+# fmt: a file's paragraphs (runs of lines between blank ones) filled with
+# words up to width characters a line (75 when left out, as Unix fmt), one
+# space between words; a word longer than the width has a line of its own.
+# The file is not changed. As many lines as the output keeps, from the end.
+fun _term_fmt(s, parts)
+    let width = 75
+    if len(parts) == 3
+        if not strings.is_digits(parts[2]) or len(parts[2]) > 6 or int(parts[2]) == 0
+            _term_reply(s, "fmt: not a width: " + parts[2])
+            return
+        width = int(parts[2])
+    let lines = _term_file_lines(s, "fmt", parts[1])
+    if lines == none
+        return
+    if len(lines) > 1 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    let out = []
+    let line = ""
+    for text in lines
+        let words = strings.words(text)
+        if len(words) == 0
+            if line != ""
+                append(out, line)
+                line = ""
+            append(out, "")
+        for word in words
+            if line == ""
+                line = word
+            else if len(line) + 1 + len(word) <= width
+                line = line + " " + word
+            else
+                append(out, line)
+                line = word
+    if line != ""
+        append(out, line)
+    for kept in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, kept)
+
+# The UTF-8 bytes of text, as numbers.
+fun _utf8_bytes(text)
+    let out = []
+    for c in text
+        let n = ord(c)
+        if n < 128
+            append(out, n)
+        else if n < 2048
+            append(out, 192 + int(n / 64))
+            append(out, 128 + n % 64)
+        else if n < 65536
+            append(out, 224 + int(n / 4096))
+            append(out, 128 + int(n / 64) % 64)
+            append(out, 128 + n % 64)
+        else
+            append(out, 240 + int(n / 262144))
+            append(out, 128 + int(n / 4096) % 64)
+            append(out, 128 + int(n / 64) % 64)
+            append(out, 128 + n % 64)
+    return out
+
+let _base64_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+# base64: a file's bytes (UTF-8) in base64, 76 characters a line, as GNU
+# base64 writes them; the file is not changed. As many lines as the output keeps.
+fun _term_base64(s, path)
+    let lines = _term_file_lines(s, "base64", path)
+    if lines == none
+        return
+    let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    let pieces = []
+    let i = 0
+    while i < len(bytes)
+        let a = bytes[i]
+        let b = 0
+        let c = 0
+        if i + 1 < len(bytes)
+            b = bytes[i + 1]
+        if i + 2 < len(bytes)
+            c = bytes[i + 2]
+        let n = a * 65536 + b * 256 + c
+        append(pieces, _base64_letters[int(n / 262144)])
+        append(pieces, _base64_letters[int(n / 4096) % 64])
+        if i + 1 < len(bytes)
+            append(pieces, _base64_letters[int(n / 64) % 64])
+        else
+            append(pieces, "=")
+        if i + 2 < len(bytes)
+            append(pieces, _base64_letters[n % 64])
+        else
+            append(pieces, "=")
+        i = i + 3
+    let text = strings.join(pieces, "")
+    let out = []
+    let at = 0
+    while at < len(text)
+        append(out, slice(text, at, math.min(len(text), at + 76)))
+        at = at + 76
+    for line in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, line)
+
+# sum: the BSD checksum of a file's bytes (UTF-8) and its count of 1024-byte
+# blocks, then its path, as GNU sum shows them.
+fun _term_sum(s, path)
+    if _term_file_lines(s, "sum", path) == none
+        return
+    let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    let check = 0
+    for b in bytes
+        # rotate the 16 bits right by one, then add the byte
+        check = (int(check / 2) + (check % 2) * 32768 + b) % 65536
+    let blocks = int((len(bytes) + 1023) / 1024)
+    _term_reply(s, strings.pad_left(str(check), 5, "0") + " " + strings.pad_left(str(blocks), 5, " ") + " " + path)
+
+# Relic has no bit operators, so cksum works a byte at a time from tables:
+# _xor8 holds a ^ b for two bytes (at a * 256 + b), and _crc_table the
+# POSIX CRC-32 of each byte. Both are made on the first cksum.
+let _xor8 = []
+let _crc_table = []
+
+fun _xor_byte(a, b)
+    let out = 0
+    let bit = 1
+    for i in 0..8
+        if int(a / bit) % 2 != int(b / bit) % 2
+            out = out + bit
+        bit = bit * 2
+    return out
+
+# a ^ b for two 32-bit numbers, a byte at a time
+fun _xor32(a, b)
+    let out = 0
+    let at = 1
+    for i in 0..4
+        out = out + _xor8[(int(a / at) % 256) * 256 + int(b / at) % 256] * at
+        at = at * 256
+    return out
+
+fun _crc_tables()
+    if len(_crc_table) > 0
+        return
+    for a in 0..256
+        for b in 0..256
+            append(_xor8, _xor_byte(a, b))
+    # the POSIX polynomial 0x04C11DB7, most significant bit first
+    for i in 0..256
+        let c = i * 16777216
+        for k in 0..8
+            if c >= 2147483648
+                c = _xor32((c - 2147483648) * 2, 79764919)
+            else
+                c = c * 2
+        append(_crc_table, c)
+
+# cksum: the POSIX CRC of a file's bytes (UTF-8), its count of bytes and its
+# path, as Unix cksum shows them.
+fun _term_cksum(s, path)
+    if _term_file_lines(s, "cksum", path) == none
+        return
+    _crc_tables()
+    let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    let size = len(bytes)
+    # then the count itself, its low byte first, as few bytes as it needs
+    let n = size
+    while n > 0
+        append(bytes, n % 256)
+        n = int(n / 256)
+    let crc = 0
+    for b in bytes
+        let top = int(crc / 16777216)
+        crc = _xor32((crc % 16777216) * 256, _crc_table[_xor8[top * 256 + b]])
+    _term_reply(s, str(4294967295 - crc) + " " + str(size) + " " + path)
+
+# printf: the format with each %s taken by the next word, %d by the next
+# whole number, %% as %, and \n as a new line, as Unix printf. Words left
+# over go through the format again; missing ones are empty (0 for %d).
+fun _term_printf(s, format, words)
+    let out = []
+    let taken = 0
+    while true
+        let used = false
+        let i = 0
+        while i < len(format)
+            let c = format[i]
+            let d = ""
+            if i + 1 < len(format)
+                d = format[i + 1]
+            if c == "%" and (d == "s" or d == "d")
+                let word = ""
+                if taken < len(words)
+                    word = words[taken]
+                    used = true
+                taken = taken + 1
+                if d == "d"
+                    if word == ""
+                        word = "0"
+                    else if not strings.is_digits(word) or len(word) > 15
+                        _term_reply(s, "printf: not a whole number: " + word)
+                        return
+                    else
+                        word = str(int(word))
+                append(out, word)
+                i = i + 2
+            else if c == "%" and d == "%"
+                append(out, "%")
+                i = i + 2
+            else if c == "\\" and d == "n"
+                append(out, "\n")
+                i = i + 2
+            else if c == "\\" and d == "\\"
+                append(out, "\\")
+                i = i + 2
+            else
+                append(out, c)
+                i = i + 1
+        if not used or taken >= len(words)
+            break
+    let text = strings.join(out, "")
+    if strings.ends_with(text, "\n")
+        text = slice(text, 0, len(text) - 1)
+    for line in strings.split(text, "\n")
+        _term_reply(s, line)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2041,13 +2416,23 @@ fun _term_seq(s, parts)
             _term_reply(s, "seq: not a whole number: " + word)
             return
     let first = 1
+    let step = 1
     let last = int(parts[len(parts) - 1])
-    if len(parts) == 3
+    if len(parts) >= 3
         first = int(parts[1])
-    let i = math.max(first, last - term_history + 1)
+    if len(parts) == 4
+        step = int(parts[2])   # seq first step last, as Unix seq takes it
+        if step == 0
+            _term_reply(s, "seq: the step is 0")
+            return
+    if last < first
+        return
+    # as many as the output keeps, from the end, still on the steps from first
+    let count = int((last - first) / step) + 1
+    let i = first + math.max(0, count - term_history) * step
     while i <= last
         _term_reply(s, str(i))
-        i = i + 1
+        i = i + step
 
 # find: every file and folder under the current folder whose name has the
 # text in it (the name, not the path), as paths from there, in the order ls
@@ -2492,7 +2877,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2533,10 +2918,12 @@ fun _term_run(s, line)
         _term_reply(s, "wc grep find sort uniq nl")
         _term_reply(s, "tree du diff cmp stat tac rev")
         _term_reply(s, "basename dirname seq realpath type")
-        _term_reply(s, "fold expand expr cal")
+        _term_reply(s, "fold expand expr cal factor look")
+        _term_reply(s, "tr file fmt base64 sum cksum")
+        _term_reply(s, "printf")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
-        _term_reply(s, "!! last, !N number, !text, !$")
+        _term_reply(s, "!! last, !N, !-N back, !text, !$")
     else if cmd == "clear"
         if _term_args(s, parts, 0, "clear")
             s.buf = []
@@ -2569,7 +2956,9 @@ fun _term_run(s, line)
                 append(names, app.name)
             _term_reply(s, strings.join(names, ", "))
     else if cmd == "date"
-        if _term_args(s, parts, 0, "date")
+        if len(parts) == 2 and strings.starts_with(parts[1], "+")
+            _term_reply(s, _date_format(format_time(time.now()), slice(parts[1], 1, len(parts[1]))))
+        else if _term_args(s, parts, 0, "date [+format]")
             _term_reply(s, format_time(time.now()))
     else if cmd == "workspace"
         if _term_args(s, parts, 0, "workspace")
@@ -2772,7 +3161,7 @@ fun _term_run(s, line)
         if len(parts) == 4
             _term_expr(s, parts[1], parts[2], parts[3])
         else
-            _term_reply(s, "usage: expr <number> <+ - * / %> <number>")
+            _term_reply(s, "usage: expr <number> <op> <number>")
     else if cmd == "cal"
         if len(parts) == 1
             # this month, in UTC as date shows it
@@ -2782,6 +3171,58 @@ fun _term_run(s, line)
             _term_cal(s, parts[1], parts[2])
         else
             _term_reply(s, "usage: cal [month year]")
+    else if cmd == "factor"
+        if len(parts) < 2
+            _term_reply(s, "usage: factor <number>...")
+        else
+            for word in slice(parts, 1, len(parts))
+                _term_factor(s, word)
+    else if cmd == "look"
+        if len(parts) < 3
+            _term_reply(s, "usage: look <text> <path>...")
+        else
+            for path in slice(parts, 2, len(parts))
+                _term_look(s, parts[1], path)
+    else if cmd == "tr"
+        if len(parts) < 4
+            _term_reply(s, "usage: tr <from> <to> <path>...")
+        else
+            for path in slice(parts, 3, len(parts))
+                _term_tr(s, parts[1], parts[2], path)
+    else if cmd == "file"
+        if len(parts) < 2
+            _term_reply(s, "usage: file <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_file(s, path)
+    else if cmd == "fmt"
+        if len(parts) == 2 or len(parts) == 3
+            _term_fmt(s, parts)
+        else
+            _term_reply(s, "usage: fmt <path> [width]")
+    else if cmd == "base64"
+        if len(parts) < 2
+            _term_reply(s, "usage: base64 <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_base64(s, path)
+    else if cmd == "sum"
+        if len(parts) < 2
+            _term_reply(s, "usage: sum <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_sum(s, path)
+    else if cmd == "cksum"
+        if len(parts) < 2
+            _term_reply(s, "usage: cksum <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_cksum(s, path)
+    else if cmd == "printf"
+        if len(parts) < 2
+            _term_reply(s, "usage: printf <format> [word...]")
+        else
+            _term_printf(s, parts[1], slice(parts, 2, len(parts)))
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -2798,10 +3239,10 @@ fun _term_run(s, line)
         for path in slice(parts, 1, len(parts))
             _term_realpath(s, path)
     else if cmd == "seq"
-        if len(parts) == 2 or len(parts) == 3
+        if len(parts) >= 2 and len(parts) <= 4
             _term_seq(s, parts)
         else
-            _term_reply(s, "usage: seq [first] <last>")
+            _term_reply(s, "usage: seq [first [step]] <last>")
     else if cmd == "du"
         # several paths, one after another, each folder after a line with its
         # path and a colon as ls shows them
@@ -2866,10 +3307,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "find", "fold", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "printf", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {cal: "cal [month year]", expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
@@ -2979,7 +3420,7 @@ fun _term_paste(s)
 fun _term_bang_prefix(t)
     if len(t) < 2 or t[0] != "!" or t == "!!"
         return none
-    if _term_bang_number(t) != none
+    if _term_bang_number(t) != none or _term_bang_back(t) != none
         return none
     let rest = strings.trim(slice(t, 1, len(t)))
     if rest == ""
@@ -3002,6 +3443,26 @@ fun _term_bang_match(s, prefix)
             return s.past[i]
         i = i - 1
     return none
+
+# The old and new of "^old^new" (a last ^ may close it), or none.
+fun _term_caret(t)
+    if len(t) < 3 or t[0] != "^"
+        return none
+    let pieces = strings.split(slice(t, 1, len(t)), "^")
+    if len(pieces) == 3 and pieces[2] == ""
+        pieces = slice(pieces, 0, 2)
+    if len(pieces) != 2 or pieces[0] == ""
+        return none
+    return pieces
+
+# The N of "!-N" (a !, a minus and digits: N commands back), or none.
+fun _term_bang_back(t)
+    if len(t) < 3 or len(t) > 6 or not strings.starts_with(t, "!-")
+        return none
+    for c in slice(t, 2, len(t))
+        if c < "0" or c > "9"
+            return none
+    return int(slice(t, 2, len(t)))
 
 # The N of "!N" (a ! and digits), or none for any other line.
 fun _term_bang_number(t)
@@ -3030,7 +3491,69 @@ fun _term_wheel(s, dy)
 # the word); typing, Backspace,
 # Tab and the other editing keys work at it, on the part before it. Return,
 # Up, Down and Ctrl+C take the whole line and put the cursor back at the end.
+# Ctrl+R: the newest remembered command before index from with the text in
+# it, or len(s.past) when there is none.
+fun _term_search(s, from)
+    let i = from - 1
+    while i >= 0
+        if strings.contains(s.past[i], s.find)
+            return i
+        i = i - 1
+    return len(s.past)
+
+# Ctrl+R ends: the command found goes on the line (none found: the line stays).
+fun _term_search_done(s)
+    if s.found < len(s.past)
+        s.input = s.past[s.found]
+        s.left = 0
+    s.find = none
+
+# Esc gives up a Ctrl+R search, leaving the line as it was.
+fun _term_escape(s)
+    if not "find" in s or s.find == none
+        return false
+    s.find = none
+    return true
+
+# A key during a Ctrl+R search. True when it was used up; false when the
+# search ended and the key still has to do its own work.
+fun _term_search_key(s, k)
+    if k == "ctrl+r"
+        # again: the next older command with the text
+        if s.find != "" and s.found > 0
+            let older = _term_search(s, s.found)
+            if older < len(s.past)
+                s.found = older
+        return true
+    if k == "ctrl+c" or k == "ctrl+g"
+        s.find = none   # as Esc
+        return true
+    if k == "backspace" or k == "ctrl+h"
+        if s.find != ""
+            s.find = slice(s.find, 0, len(s.find) - 1)
+            s.found = len(s.past)
+            if s.find != ""
+                s.found = _term_search(s, len(s.past))
+        return true
+    if len(k) == 1 or k == "space"
+        let c = k
+        if k == "space"
+            c = " "
+        s.find = s.find + c
+        s.found = _term_search(s, len(s.past))
+        return true
+    _term_search_done(s)
+    return false
+
 fun _term_key(s, k)
+    if "find" in s and s.find != none and _term_search_key(s, k)
+        return
+    if k == "ctrl+r"
+        # searches back through the remembered commands as the text is typed
+        s.find = ""
+        s.found = len(s.past)
+        s.scroll = 0
+        return
     if k == "ctrl+p" or k == "ctrl+n" or k == "ctrl+h"
         # the command before or after, as Up and Down, and Backspace, as in a shell
         _term_key(s, {"ctrl+p": "up", "ctrl+n": "down", "ctrl+h": "backspace"}[k])
@@ -3132,6 +3655,15 @@ fun _term_edit(s, k)
                 s.input = ""
                 return
             line = s.past[n - 1]
+        else if _term_bang_back(strings.trim(line)) != none
+            # !-N: the command N back (!-1 is !!), shown as it runs
+            let n = _term_bang_back(strings.trim(line))
+            if n < 1 or n > len(s.past)
+                _term_reply(s, s.cwd + "> " + line)
+                _term_reply(s, strings.trim(line) + ": not in history")
+                s.input = ""
+                return
+            line = s.past[len(s.past) - n]
         else if _term_bang_prefix(strings.trim(line)) != none
             # !text: the newest command that starts with that text
             let prefix = _term_bang_prefix(strings.trim(line))
@@ -3142,6 +3674,22 @@ fun _term_edit(s, k)
                 s.input = ""
                 return
             line = found
+        else if _term_caret(strings.trim(line)) != none
+            # ^old^new: the command before with the first old changed to new
+            let swap = _term_caret(strings.trim(line))
+            let err = none
+            if len(s.past) == 0
+                err = "^: no command before"
+            else if not strings.contains(s.past[len(s.past) - 1], swap[0])
+                err = "^: not in the command before: " + swap[0]
+            if err != none
+                _term_reply(s, s.cwd + "> " + line)
+                _term_reply(s, err)
+                s.input = ""
+                return
+            let before = s.past[len(s.past) - 1]
+            let at = strings.find(before, swap[0])
+            line = slice(before, 0, at) + swap[1] + slice(before, at + len(swap[0]), len(before))
         if strings.contains(" " + line + " ", " !$ ")
             # !$: the last word of the command before, as in a Unix shell
             let last = _term_last_word(s)
@@ -3307,6 +3855,24 @@ fun _files_up(s)
         if names[i] == child
             s.sel = i
 
+# Go to folder to (/ or /home). When the folder left is inside it, the folder
+# the way back goes through is selected, as going up selects where you were.
+fun _files_jump(s, to)
+    if s.path == to or s.recovered or not vfs.is_dir(s.fs, to)
+        return
+    let old = s.path
+    s.path = to
+    s.sel = 0
+    let inside = to
+    if to != "/"
+        inside = to + "/"
+    if strings.starts_with(old, inside)
+        let child = strings.split(slice(old, len(inside), len(old)), "/")[0]
+        let names = _files_names(s)
+        for i in 0..len(names)
+            if names[i] == child
+                s.sel = i
+
 fun _files_open(s, name)
     let full = _files_full(s, name)
     if name == ".."
@@ -3446,6 +4012,37 @@ fun _files_copy_in(s, from)
         return
     _files_added(s, name)
 
+# Ctrl+V after Ctrl+X: moves from (a full path) into the folder shown, under
+# its own name, and selects it. Not over a name that is there, and a folder not
+# into itself. The clipboard then holds the new path, to paste a copy of.
+fun _files_move_in(s, from)
+    let name = paths.base(from)
+    let to = _files_full(s, name)
+    if not vfs.exists(s.fs, from)
+        s.note = "not found: " + name
+        return
+    if not vfs.is_dir(s.fs, s.path)
+        s.note = "gone: " + s.path
+        return
+    if paths.dir(from) == s.path
+        s.note = "already here: " + name
+        return
+    if vfs.is_dir(s.fs, from) and _term_inside(from, s.path)
+        s.note = "not into itself: " + name
+        return
+    if vfs.exists(s.fs, to)
+        s.note = "already there: " + name
+        return
+    try
+        vfs.rename(s.fs, from, to)
+    catch err
+        s.note = err.message
+        return
+    _follow_rename(from, to)
+    _clip.text = to
+    _clip.cut = none
+    _files_added(s, name)
+
 fun _files_rename_key(s, k)
     let r = s.renaming
     if (k == "return" or k == "enter") and "kind" in r and r.kind != "rename"
@@ -3580,12 +4177,19 @@ fun _files_key(s, k)
         # Right goes into the selected folder; on a file or .. it does nothing
         if len(names) > 0 and not s.stale and names[s.sel] != ".." and vfs.is_dir(s.fs, _files_full(s, names[s.sel]))
             _files_open(s, names[s.sel])
-    else if k == "ctrl+c"
-        # the selected row's full path, to paste into the Terminal or a note
+    else if k == "ctrl+c" or k == "ctrl+x"
+        # the selected row's full path, to paste into the Terminal or a note;
+        # after Ctrl+X, Ctrl+V here moves it instead of copying it
         if len(names) > 0 and names[s.sel] != ".."
             _clip.text = _files_full(s, names[s.sel])
+            _clip.cut = none
+            if k == "ctrl+x"
+                _clip.cut = _clip.text
     else if k == "ctrl+v"
-        _files_paste(s)
+        if _clip.cut != none and _clip_line() == _clip.cut
+            _files_move_in(s, _clip.cut)
+        else
+            _files_paste(s)
     else if k == "ctrl+d"
         _files_duplicate(s, names)
     else if k == "home" or k == "ctrl+home"
@@ -3599,7 +4203,11 @@ fun _files_key(s, k)
             s.sel = math.max(0, s.sel - page)
         else
             s.sel = math.max(0, math.min(len(names) - 1, s.sel + page))
-    else if len(k) == 1 and k != "." and k != "/"
+    else if k == "/"
+        _files_jump(s, "/")   # the root
+    else if k == "~"
+        _files_jump(s, "/home")   # home, as ~ is in the Terminal
+    else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)
         for step in 1..len(names) + 1
@@ -4721,6 +5329,51 @@ fun _editor_goto_key(s, k)
     s.status = "line: " + s.goto + "_"
     return true
 
+# Where the bracket matching the one at pos (or else just before it) is, or
+# none. Brackets in strings and comments count too: the scan is plain text.
+# The curly ones are made with chr, as a { in a string starts a {name} in it.
+let _open_brackets = ["(", "[", chr(123)]
+let _close_brackets = [")", "]", chr(125)]
+
+fun _editor_bracket(text, pos)
+    let at = pos
+    if at >= len(text) or not (text[at] in _open_brackets or text[at] in _close_brackets)
+        at = pos - 1
+    if at < 0 or at >= len(text) or not (text[at] in _open_brackets or text[at] in _close_brackets)
+        return none
+    let c = text[at]
+    let step = 1
+    let other = ""
+    for i in 0..3
+        if _open_brackets[i] == c
+            other = _close_brackets[i]
+        else if _close_brackets[i] == c
+            other = _open_brackets[i]
+            step = -1
+    # one pass over the characters (indexing a long text one by one is slow)
+    let cs = []
+    if step == 1
+        for ch in slice(text, at, len(text))
+            append(cs, ch)
+    else
+        for ch in slice(text, 0, at + 1)
+            append(cs, ch)
+    let depth = 0
+    let i = 0
+    if step == -1
+        i = len(cs) - 1
+    while i >= 0 and i < len(cs)
+        if cs[i] == c
+            depth = depth + 1
+        else if cs[i] == other
+            depth = depth - 1
+            if depth == 0
+                if step == 1
+                    return at + i
+                return i
+        i = i + step
+    return none
+
 fun _editor_key(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
     if _editor_opening(s)
@@ -4927,6 +5580,48 @@ fun _editor_key(s, k)
         _editor_set_pos(s, pos + len(block) + 1)
         if mark != none
             s.mark = len(s.text) - (mark + len(block) + 1)   # the same part of the copy stays selected
+    else if k == "ctrl+t"
+        # swaps the character before the cursor with the one at it and moves
+        # past them, as in a shell; at the end of a line, the last two. It
+        # stays in the line, and does nothing with a selection; one undo.
+        s.overwrite = false
+        if _editor_selection(s) != none
+            return
+        let pos = _editor_pos(s)
+        let at = pos
+        if at == len(s.text) or s.text[at] == "\n"
+            at = at - 1
+        if at >= 1 and s.text[at] != "\n" and s.text[at - 1] != "\n"
+            _editor_change(s, at - 1, 2, s.text[at] + s.text[at - 1])
+            _editor_set_pos(s, at + 1)
+    else if k == "ctrl+b"
+        # to the bracket that matches the one at the cursor, or the one just
+        # before it: ( ) [ ] { }, counting the pairs in between
+        s.overwrite = false
+        let to = _editor_bracket(s.text, _editor_pos(s))
+        if to == none
+            s.status = "no bracket to match"
+        else
+            s.mark = none
+            _editor_set_pos(s, to)
+    else if k == "ctrl+u"
+        # the selection in capitals, or in small letters when it is in
+        # capitals already; one undo step, and it stays selected
+        s.overwrite = false
+        let sel = _editor_selection(s)
+        if sel != none
+            let part = slice(s.text, sel[0], sel[1])
+            let changed = strings.upper(part)
+            if changed == part
+                changed = strings.lower(part)
+            if changed != part
+                let back = _editor_pos(s) == sel[0]
+                _editor_change(s, sel[0], sel[1] - sel[0], changed)
+                if back
+                    s.mark = len(s.text) - sel[1]
+                    _editor_set_pos(s, sel[0])
+                else
+                    s.mark = len(s.text) - sel[0]
     else if k == "ctrl+c" or k == "ctrl+x"
         s.overwrite = false
         let sel = _editor_selection(s)
@@ -5921,6 +6616,21 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = _paint_blank()
             s.status = "edited"
+    else if k == "h" or k == "v"
+        # mirrors the picture left to right, or top to bottom, as one undo step
+        let flipped = _paint_flip(s.cells, k == "h")
+        if flipped != s.cells
+            _paint_snapshot(s)
+            s.cells = flipped
+            s.status = "edited"
+    else if k in ["left", "right", "up", "down"]
+        # moves the picture one cell that way, what goes off one side coming
+        # back on the other, so nothing is lost; one undo step a press
+        let moved = _paint_shift(s.cells, {left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1]}[k])
+        if moved != s.cells
+            _paint_snapshot(s)
+            s.cells = moved
+            s.status = "edited"
     else if k == "ctrl+z"
         if len(s.undo) > 0
             append(s.redo, s.cells)
@@ -5934,6 +6644,26 @@ fun _paint_key(s, k)
             s.status = "edited"
     else if k == "ctrl+s"
         _paint_save(s)
+
+# The cells moved one cell, wrapping round: each new cell takes the one at
+# from (dx, dy) away from it.
+fun _paint_shift(cells, from)
+    let out = []
+    for y in 0.._paint_h
+        for x in 0.._paint_w
+            append(out, cells[((y + from[1] + _paint_h) % _paint_h) * _paint_w + (x + from[0] + _paint_w) % _paint_w])
+    return out
+
+# The cells mirrored left to right (across), or top to bottom.
+fun _paint_flip(cells, across)
+    let out = []
+    for y in 0.._paint_h
+        for x in 0.._paint_w
+            if across
+                append(out, cells[y * _paint_w + _paint_w - 1 - x])
+            else
+                append(out, cells[(_paint_h - 1 - y) * _paint_w + x])
+    return out
 
 fun _paint_lines(s)
     if s.naming != none
@@ -6168,7 +6898,7 @@ fun _snake_paint(s)
 
 let clicker = {name: "Clicker", width: 180, height: 60, init: _clicker_init, lines: _clicker_lines, on_click: _clicker_click, on_key: _clicker_key}
 let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _notes_lines, on_click: _notes_click, on_key: _notes_key, tail: true, pinned: 1}
-let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, tail: true, pinned: 0}
+let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
 let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
@@ -6401,7 +7131,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
     if w.app == "Editor"
@@ -6424,7 +7154,7 @@ fun _restore_state(w)
                     break
         return s
     if w.app == "Notes"
-        return {text: f.text, before: none, left: int(f.left)}
+        return {text: f.text, before: none, left: int(f.left), cut: ""}
     if w.app == "Clicker"
         return {count: int(f.count), before: none}
     if w.app == "Paint"

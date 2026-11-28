@@ -1,0 +1,10 @@
+same folder /home plan.txt already here: plan.txt ["docs", "plan.txt", "welcome.txt"]
+moved /home/docs plan.txt none ["docs", "welcome.txt"]
+in docs plan false
+again copies /home/docs plan copy.txt none ["docs", "welcome.txt"]
+into itself /home/docs/inner .. not into itself: inner ["docs", "welcome.txt"]
+folder moved /tmp docs none ["welcome.txt"]
+tmp ["docs", "plan.txt"] ["inner", "plan copy.txt", "plan.txt"]
+name taken /home .. already there: plan.txt ["plan.txt", "welcome.txt"]
+ctrl+c after ctrl+x copies /home plan.txt none ["plan.txt", "welcome.txt"]
+tmp kept true

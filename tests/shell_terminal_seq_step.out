@@ -1,0 +1,9 @@
+["/home> seq 1 3 10", "1", "4", "7", "10"]
+["/home> seq 0 5 20", "0", "5", "10", "15", "20"]
+["/home> seq 2 2 2", "2"]
+["/home> seq 5 1 3"]
+["/home> seq 1 0 4", "seq: the step is 0"]
+["/home> seq 1 x 4", "seq: not a whole number: x"]
+["/home> seq 1 2 3 4", "usage: seq [first [step]] <last>"]
+["/home> help seq", "usage: seq [first [step]] <last>"]
+200 5608 6994

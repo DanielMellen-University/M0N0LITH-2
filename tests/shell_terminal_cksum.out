@@ -1,0 +1,8 @@
+["/home> echo hello > a"]
+["/home> touch e"]
+["/home> write b é€😀"]
+["/home> cksum a e b", "3015617425 6 a", "4294967295 0 e", "141826864 10 b"]
+["/home> cksum nope a", "cksum: not found: /home/nope", "3015617425 6 a"]
+["/home> cksum /home", "cksum: is a folder: /home"]
+["/home> cksum", "usage: cksum <path>..."]
+["/home> cksum big", "1370179171 3000 big"]

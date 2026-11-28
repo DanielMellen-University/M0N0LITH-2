@@ -1,0 +1,7 @@
+no selection ["hello World\nnext"] selected: ["none"] undo: 0
+ctrl+u ["HELLO WORLD\nnext"] selected: ["HELLO WORLD"] undo: 1
+again ["hello world\nnext"] selected: ["hello world"] undo: 2
+ctrl+z ["HELLO WORLD\nnext"] selected: ["none"] undo: 1
+all ["HELLO WORLD\nNEXT"] selected: ["HELLO WORLD\nNEXT"] undo: 2
+no letters ["123 ?!"] selected: ["123 ?!"] undo: 0
+past ASCII ["STRAßE é"] selected: ["STRAßE é"] undo: 1

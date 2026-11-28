@@ -1,0 +1,7 @@
+ctrl+t: _
+'x: x_
+ctrl+t: x_
+'y: xy_
+ctrl+t: yx_
+home right ctrl+t: xy_
+home ctrl+t: _xy

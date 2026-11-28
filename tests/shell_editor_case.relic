@@ -1,0 +1,41 @@
+# Editor: Ctrl+U puts the selection in capitals, or in small letters when it
+# is in capitals already, as one undo step, and it stays selected. With no
+# selection, or nothing to change, it is not an edit.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [s.text], "selected:", [sel], "undo:", len(s.undo))
+s.text = "hello World\nnext"
+s.back = len(s.text)
+s.undo = []
+wm.key(d, "ctrl+u")
+show("no selection")
+wm.key(d, "shift+end")
+wm.key(d, "ctrl+u")
+show("ctrl+u")
+wm.key(d, "ctrl+u")
+show("again")
+wm.key(d, "ctrl+z")
+show("ctrl+z")
+wm.key(d, "ctrl+a")
+wm.key(d, "ctrl+u")
+show("all")
+s.text = "123 ?!"
+s.back = 0
+s.undo = []
+wm.key(d, "ctrl+a")
+wm.key(d, "ctrl+u")
+show("no letters")
+s.text = "straße é"
+s.back = 0
+wm.key(d, "ctrl+a")
+wm.key(d, "ctrl+u")
+show("past ASCII")

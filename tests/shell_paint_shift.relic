@@ -1,0 +1,39 @@
+# Paint: the arrow keys move the picture one cell, what goes off one side
+# coming back on the other; one undo step a press, and a blank canvas does
+# not change.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.paint_app)
+let s = w.state
+fun at(cx, cy) = s.cells[cy * 60 + cx]
+fun where()
+    let out = []
+    for i in 0..len(s.cells)
+        if s.cells[i] != 0
+            append(out, [i % 60, int(i / 60), s.cells[i]])
+    return out
+fun show(label)
+    print(label, where(), len(s.undo), s.status)
+s.cells[0] = 2
+s.cells[5 * 60 + 10] = 3
+show("start")
+w.app.on_key(s, "right")
+show("right")
+w.app.on_key(s, "left")
+w.app.on_key(s, "left")
+show("left twice: wraps")
+w.app.on_key(s, "down")
+show("down")
+w.app.on_key(s, "up")
+w.app.on_key(s, "up")
+show("up twice: wraps")
+w.app.on_key(s, "ctrl+z")
+show("ctrl+z")
+w.app.on_key(s, "c")
+let n = len(s.undo)
+w.app.on_key(s, "left")
+w.app.on_key(s, "down")
+print("blank canvas moved is not a change", len(s.undo) == n)
+s.cells[0] = 4
+wm.key(d, "right")
+print("through the desktop", where())

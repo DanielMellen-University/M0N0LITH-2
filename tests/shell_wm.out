@@ -47,10 +47,12 @@ mkdir touch write rm rmdir mv cp
 wc grep find sort uniq nl
 tree du diff cmp stat tac rev
 basename dirname seq realpath type
-fold expand expr cal
+fold expand expr cal factor look
+tr file fmt base64 sum cksum
+printf
 echo text > file, >> adds
 "my file": quotes keep spaces
-!! last, !N number, !text, !$
+!! last, !N, !-N back, !text, !$
 /home> pwd
 /home
 /home> ls

@@ -1,0 +1,7 @@
+["/home> factor 12", "12: 2 2 3"]
+["/home> factor 1 0 2 97", "1:", "0:", "2: 2", "97: 97"]
+["/home> factor 999999937 600851475", "999999937: 999999937", "600851475: 3 3 5 5 7 7 54499"]
+["/home> factor 360 x 12", "360: 2 2 2 3 3 5", "factor: not a whole number of up to 9 digits: x", "12: 2 2 3"]
+["/home> factor 1234567890", "factor: not a whole number of up to 9 digits: 1234567890"]
+["/home> factor", "usage: factor <number>..."]
+["/home> help factor", "usage: factor <number>..."]

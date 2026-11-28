@@ -1,0 +1,44 @@
+# Editor: Ctrl+B goes to the bracket matching the one at the cursor, or the
+# one just before it, counting the pairs in between; with none, the status
+# says so and the cursor stays.
+use ../shell/wm
+use std/strings
+use std/time
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun at(i)
+    s.back = len(s.text) - i
+fun show(label)
+    let p = len(s.text) - s.back
+    print(label, p, [slice(s.text, p, len(s.text))], s.status, len(s.undo))
+s.text = "f(a[1], " + chr(123) + "b: (2)" + chr(125) + ")\nx"
+s.undo = []
+at(1)
+wm.key(d, "ctrl+b")
+show("( at 1")
+wm.key(d, "ctrl+b")
+show("back")
+at(8)
+wm.key(d, "ctrl+b")
+show("curly at 8")
+at(17)
+wm.key(d, "ctrl+b")
+show("just after the last )")
+at(4)
+wm.key(d, "ctrl+b")
+show("on a 1 after [")
+at(0)
+s.status = "edited"
+wm.key(d, "ctrl+b")
+show("no bracket")
+s.text = "(()"
+at(0)
+wm.key(d, "ctrl+b")
+show("unmatched")
+# a long file stays quick: the match is 200,000 characters on
+s.text = "(" + strings.repeat("x", 200000) + ")"
+at(0)
+let started = time.clock()
+wm.key(d, "ctrl+b")
+print("long", len(s.text) - s.back, time.clock() - started < 2)

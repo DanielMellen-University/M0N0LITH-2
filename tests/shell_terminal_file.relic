@@ -1,0 +1,21 @@
+# file says what each path is: a folder, an empty file, or text and its count of lines (a last line without a newline counts); a missing path is an error and the rest still print
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir d")
+run("touch e")
+run("echo one > a")
+run("echo two >> a")
+run("write b no newline")
+run("echo x > c")
+run("file d e a b c nope /")
+run("file a/")
+run("file")
