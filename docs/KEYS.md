@@ -136,6 +136,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+D | puts a copy of the line, or of the selected lines, under it |
 | Ctrl+K | removes the line, or the selected lines, with the newline |
 | Ctrl+J | joins the next line onto this one with a space, or all the selected lines into one |
+| Ctrl+B | goes to the bracket that matches the one at the cursor, or the one just before it: `(`, `[` or a curly one, counting the pairs in between |
 | Ctrl+U | puts the selected letters A to Z in capitals, or in small letters when they are all capitals already; one undo step, and the selection stays |
 | Ctrl+Up, Ctrl+Down | moves the line, or the selected lines, above the one before or below the one after |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |

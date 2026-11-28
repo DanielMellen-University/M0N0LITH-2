@@ -4804,6 +4804,51 @@ fun _editor_goto_key(s, k)
     s.status = "line: " + s.goto + "_"
     return true
 
+# Where the bracket matching the one at pos (or else just before it) is, or
+# none. Brackets in strings and comments count too: the scan is plain text.
+# The curly ones are made with chr, as a { in a string starts a {name} in it.
+let _open_brackets = ["(", "[", chr(123)]
+let _close_brackets = [")", "]", chr(125)]
+
+fun _editor_bracket(text, pos)
+    let at = pos
+    if at >= len(text) or not (text[at] in _open_brackets or text[at] in _close_brackets)
+        at = pos - 1
+    if at < 0 or at >= len(text) or not (text[at] in _open_brackets or text[at] in _close_brackets)
+        return none
+    let c = text[at]
+    let step = 1
+    let other = ""
+    for i in 0..3
+        if _open_brackets[i] == c
+            other = _close_brackets[i]
+        else if _close_brackets[i] == c
+            other = _open_brackets[i]
+            step = -1
+    # one pass over the characters (indexing a long text one by one is slow)
+    let cs = []
+    if step == 1
+        for ch in slice(text, at, len(text))
+            append(cs, ch)
+    else
+        for ch in slice(text, 0, at + 1)
+            append(cs, ch)
+    let depth = 0
+    let i = 0
+    if step == -1
+        i = len(cs) - 1
+    while i >= 0 and i < len(cs)
+        if cs[i] == c
+            depth = depth + 1
+        else if cs[i] == other
+            depth = depth - 1
+            if depth == 0
+                if step == 1
+                    return at + i
+                return i
+        i = i + step
+    return none
+
 fun _editor_key(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
     if _editor_opening(s)
@@ -5010,6 +5055,16 @@ fun _editor_key(s, k)
         _editor_set_pos(s, pos + len(block) + 1)
         if mark != none
             s.mark = len(s.text) - (mark + len(block) + 1)   # the same part of the copy stays selected
+    else if k == "ctrl+b"
+        # to the bracket that matches the one at the cursor, or the one just
+        # before it: ( ) [ ] { }, counting the pairs in between
+        s.overwrite = false
+        let to = _editor_bracket(s.text, _editor_pos(s))
+        if to == none
+            s.status = "no bracket to match"
+        else
+            s.mark = none
+            _editor_set_pos(s, to)
     else if k == "ctrl+u"
         # the selection in capitals, or in small letters when it is in
         # capitals already; one undo step, and it stays selected
