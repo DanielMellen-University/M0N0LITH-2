@@ -1296,7 +1296,7 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", stack: [], fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -2735,6 +2735,31 @@ fun _term_od(s, path)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
+# alias: alias name=words makes name stand for those words as the first word
+# of a line, as in a shell (alias up="cd .."); alias alone lists them in
+# order of name, and alias name shows one. Not kept over a restart.
+fun _term_alias(s, words)
+    if len(words) == 0
+        let names = lists.sort(s.aliases)
+        for name in names
+            _term_reply(s, "alias " + name + "=" + _term_name(s.aliases[name]))
+        return
+    for word in words
+        let at = strings.find(word, "=")
+        if at < 0
+            if word in s.aliases
+                _term_reply(s, "alias " + word + "=" + _term_name(s.aliases[word]))
+            else
+                _term_reply(s, "alias: not found: " + word)
+        else
+            let name = slice(word, 0, at)
+            if name == "" or strings.contains(name, "/") or strings.contains(name, " ") or strings.starts_with(name, "-")
+                _term_reply(s, "alias: not a name: " + name)
+            else if _split_words(slice(word, at + 1, len(word))).err != none
+                _term_reply(s, "alias: " + _split_words(slice(word, at + 1, len(word))).err)
+            else
+                s.aliases[name] = slice(word, at + 1, len(word))
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -3232,6 +3257,14 @@ fun _term_run(s, line)
     s.quoted = split.quoted
     if len(parts) == 0
         return
+    if "aliases" in s and parts[0] in s.aliases and not s.quoted[0]
+        # an alias: its words in place of the first one, once (not again for
+        # an alias inside it), as a shell does
+        let own = _split_words(s.aliases[parts[0]])
+        parts = own.words + slice(parts, 1, len(parts))
+        s.quoted = own.quoted + slice(s.quoted, 1, len(s.quoted))
+        if len(parts) == 0
+            return
     let cmd = parts[0]
     if cmd in _path_commands
         for word in slice(parts, 1, len(parts))
@@ -3260,7 +3293,7 @@ fun _term_run(s, line)
         _term_reply(s, "fold expand expr cal factor look")
         _term_reply(s, "tr file fmt base64 sum cksum")
         _term_reply(s, "printf xxd join split paste comm")
-        _term_reply(s, "pushd popd dirs tsort od")
+        _term_reply(s, "pushd popd dirs tsort od alias")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -3609,6 +3642,8 @@ fun _term_run(s, line)
         else
             for path in slice(parts, 1, len(parts))
                 _term_od(s, path)
+    else if cmd == "alias"
+        _term_alias(s, slice(parts, 1, len(parts)))
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -3693,10 +3728,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "comm", "cp", "date", "diff", "dirname", "dirs", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "od", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "uniq", "wc", "workspace", "write", "xxd"]
+let _term_commands = ["alias", "apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "comm", "cp", "date", "diff", "dirname", "dirs", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "od", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "uniq", "wc", "workspace", "write", "xxd"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
@@ -7542,7 +7577,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
     if w.app == "Editor"

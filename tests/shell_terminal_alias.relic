@@ -1,0 +1,29 @@
+# alias name=words makes the name stand for those words as the first word of a line, once; alias alone lists them by name, alias name shows one; a quoted first word is not an alias; a bad name is refused
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("alias")
+run("alias ll=ls \"up=cd ..\"")
+run("alias")
+run("alias up")
+run("alias nope")
+run("mkdir d")
+run("cd d")
+run("up")
+run("pwd")
+run("ll d")
+run("\"ll\"")
+run("alias ls=ll")
+run("ls")
+run("alias =x")
+run("alias a/b=x")
+run("alias \"e=echo one\"")
+run("e two")
