@@ -38,6 +38,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `cmp path path` | `cmp: same` when the lines are the same, or `cmp: line N` for the first line that differs. When one file ends first, N is the next line |
 | `stat path...` | `file, N characters` (or `character`), or `folder, N entries` (or `entry`) for the names in that folder. With several paths, each line starts with its path and `: `, the path in quotes when it has a space; an error for one does not stop the rest. The file is not changed |
 | `basename path [suffix]` | the last part of the path, as written, with `suffix` taken off its end when it is there and is not the whole name (`basename notes.txt .txt` is `notes`). The file does not have to exist. `/` stays `/` |
+| `fold path [width]` | each line of a file cut into pieces of at most `width` characters (80 when left out), a blank line kept; the file is not changed |
 | `type name...` | says of each word whether it is one of these commands: `cat is a command`, or `type: not a command: x` |
 | `realpath path...` | the path from `/` of each file or folder, with `.`, `..` and repeated slashes worked out. It has to be there |
 | `seq [first] last` | the whole numbers from `first` (1 when left out) up to `last`, one a line; none when `first` is past `last`. Digits only. A big `last` keeps the end, as any output does |
@@ -55,13 +56,13 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `rmdir path...` | removes each empty folder, and only that: a file is `not a folder`, and a folder with anything in it is `folder not empty`. An error for one does not stop the rest. A Terminal in a folder that goes moves up to the nearest one left |
 | `mv from... to` | renames, or moves into `to` when it is a folder. With several paths, `to` must be a folder that is there, and each is moved into it in turn; an error for one does not stop the rest. the file the next Editor opens goes along with it, and so does the Terminal when it is in the folder moved |
 
-`clear`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort`, `nl`, `ls`, `tree`, `realpath` and `du`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take several paths and a count after them, `basename` a suffix, and `find` a folder after the text, `history` a count, `seq` a first number, and `grep` several paths after it.
+`clear`, `apps`, `date`, `workspace` and `pwd` take no words, and a word too many is an error for every command but `cat`, `rm`, `rmdir`, `mkdir`, `touch`, `dirname`, `stat`, `tac`, `rev`, `sort`, `nl`, `ls`, `tree`, `realpath` and `du`, which take several paths and do each in turn (`rm a b` removes both), and `cp` and `mv`, which take several paths before a folder; `head` and `tail` take several paths and a count after them, `basename` a suffix, and `find` a folder after the text, `history` a count, `seq` a first number, `fold` a width, and `grep` several paths after it.
 
 `workspace` reads the store state and notice without changing either. A finished command still gets the usual desktop snapshot.
 
 ## Rules for paths
 
-- No command has options. `cd`, `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `sort`, `uniq`, `nl`, `tree`, `du`, `diff`, `cmp`, `stat`, `basename`, `dirname`, `realpath`, `tac`, `rev`, `mkdir`, `touch`, `rm`, `rmdir`, `mv` and `cp` refuse any word starting with `-`, and so do the paths of `write` and `echo >`. To name such a file, write `./-x`. `cd -` alone is not an option: it goes back.
+- No command has options. `cd`, `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `sort`, `uniq`, `nl`, `tree`, `du`, `diff`, `cmp`, `stat`, `basename`, `dirname`, `realpath`, `fold`, `tac`, `rev`, `mkdir`, `touch`, `rm`, `rmdir`, `mv` and `cp` refuse any word starting with `-`, and so do the paths of `write` and `echo >`. To name such a file, write `./-x`. `cd -` alone is not an option: it goes back.
 - A path ending in `/` must be a folder: `cat notes.txt/` and `rm notes.txt/` are errors, and `touch new/` makes nothing.
 - Errors say which part is wrong: `not found: /home/x`, `not a folder: /home/notes.txt` when a part of the path is a file, `no folder: /home/missing` when the folder to write into is not there.
 - If another app removes or moves the folder a Terminal is in, it moves up to the nearest folder that still exists.
