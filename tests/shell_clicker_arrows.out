@@ -1,0 +1,5 @@
+up: 1
+up up up: 4
+down: 3
+down down down down: 0
+up: 1

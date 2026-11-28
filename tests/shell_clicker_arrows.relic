@@ -1,0 +1,20 @@
+# Clicker: Up adds one and Down takes one off, not below 0.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let c = w.state
+wm.key(d, "up")
+print("up: " + str(c.count))
+wm.key(d, "up")
+wm.key(d, "up")
+wm.key(d, "up")
+print("up up up: " + str(c.count))
+wm.key(d, "down")
+print("down: " + str(c.count))
+wm.key(d, "down")
+wm.key(d, "down")
+wm.key(d, "down")
+wm.key(d, "down")
+print("down down down down: " + str(c.count))
+wm.key(d, "up")
+print("up: " + str(c.count))

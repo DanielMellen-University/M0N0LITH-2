@@ -6,7 +6,7 @@ for i in 0..100
     wm.key(d, "space")
     wm.click(d, c.x + 5, c.y + wm.title_height + 5)
 wm.handle(d, {type: "text", text: "  x "})
-for k in ["return", "backspace", "up", "ctrl+s"]
+for k in ["return", "backspace", "left", "ctrl+s"]
     wm.key(d, k)
 print("rapid", c.state.count, wm.visible_lines(c))
 wm.minimize(d, c.id)

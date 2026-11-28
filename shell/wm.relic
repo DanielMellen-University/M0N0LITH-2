@@ -1061,9 +1061,9 @@ fun _clicker_click(s, x, y)
 fun _clicker_key(s, k)
     let before = s.before   # what the last key, if a Delete, cleared
     s.before = none
-    if k == "space" or k == "return" or k == "+" or k == "="
-        s.count = s.count + 1   # + (or = without Shift) pairs with -
-    else if k == "backspace" or k == "-"
+    if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
+        s.count = s.count + 1   # + (or = without Shift) pairs with -, Up with Down
+    else if k == "backspace" or k == "-" or k == "down"
         s.count = math.max(0, s.count - 1)   # a miscount taken back, never below 0
     else if k == "delete"
         if s.count > 0
