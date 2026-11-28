@@ -1,0 +1,7 @@
+["/home> mkdir docs"]
+["/home> echo hi > a.txt"]
+["/home> echo \"x y\" > \"my notes.txt\""]
+["/home> stat a.txt docs", "a.txt: file, 3 characters", "docs: folder, 0 entries"]
+["/home> stat missing a.txt \"my notes.txt\" /", "stat: not found: /home/missing", "a.txt: file, 3 characters", "\"my notes.txt\": file, 4 characters", "/: folder, 2 entries"]
+["/home> stat a.txt/ docs", "stat: not a folder: /home/a.txt", "docs: folder, 0 entries"]
+["/home> stat a.txt", "file, 3 characters"]
