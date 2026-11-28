@@ -1717,19 +1717,15 @@ fun _term_mv(s, a, b)
 # as they go.
 let _head_lines = 10
 
-# The count of head and tail: 10 without one, else a whole number written in
-# digits (0 prints nothing); none after saying what is wrong with it.
+# The count of head and tail: the last word when it is all digits and there
+# is a path before it (0 prints nothing); -1 after saying a number is too long.
 fun _term_count(s, cmd, parts)
-    if len(parts) < 3
-        return _head_lines
-    let word = parts[2]
-    let digits = len(word) > 0 and len(word) <= 6
-    for c in word
-        if c < "0" or c > "9"
-            digits = false
-    if not digits
-        _term_reply(s, cmd + ": not a count of lines: " + word)
+    let word = parts[len(parts) - 1]
+    if len(parts) < 3 or not strings.is_digits(word)
         return none
+    if len(word) > 6
+        _term_reply(s, cmd + ": not a count of lines: " + word)
+        return -1
     return int(word)
 
 fun _term_head(s, path, count)
@@ -2512,14 +2508,26 @@ fun _term_run(s, line)
         else
             _term_reply(s, "usage: write <path> <text>")
     else if cmd == "head" or cmd == "tail"
-        if len(parts) < 2 or len(parts) > 3
-            _term_reply(s, "usage: " + cmd + " <path> [lines]")
+        # several files, each after a ==> path <== line as in Unix; a count
+        # at the end goes for all of them
+        let count = none
+        if len(parts) >= 2
+            count = _term_count(s, cmd, parts)
+        let names = slice(parts, 1, len(parts))
+        if count != none
+            names = slice(parts, 1, len(parts) - 1)
         else
-            let count = _term_count(s, cmd, parts)
-            if count != none and cmd == "head"
-                _term_head(s, parts[1], count)
-            else if count != none
-                _term_tail(s, parts[1], count)
+            count = _head_lines
+        if len(parts) < 2
+            _term_reply(s, "usage: " + cmd + " <path>... [lines]")
+        else if count >= 0
+            for path in names
+                if len(names) > 1
+                    _term_reply(s, "==> " + _term_name(path) + " <==")
+                if cmd == "head"
+                    _term_head(s, path, count)
+                else
+                    _term_tail(s, path, count)
     else if cmd == "grep"
         if len(parts) == 2
             _term_grep(s, parts[1], none, false)
