@@ -1,4 +1,5 @@
-# fold cuts each line of a file into pieces of at most a width.
+# fold cuts each line of a file into pieces of at most a width, several
+# files one after another.
 use ../shell/wm
 let t = wm.terminal.init()
 fun run(line)
@@ -22,3 +23,8 @@ run("fold a.txt -3")
 run("fold missing")
 run("fold /tmp 3")
 run("fold")
+run("write b.txt 123456")
+run("fold a.txt b.txt 5")
+run("fold a.txt missing b.txt")
+run("fold a.txt b.txt 0")
+run("fold a.txt 7 4")
