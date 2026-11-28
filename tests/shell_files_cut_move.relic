@@ -1,0 +1,61 @@
+# Files: Ctrl+X then Ctrl+V in another folder moves the file or folder there
+# and selects it; the clipboard then holds the new path, so a second Ctrl+V
+# pastes a copy. Not into the same folder, over a name, or a folder into
+# itself; a Ctrl+C or another copy after Ctrl+X makes Ctrl+V copy again.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let s = f.state
+let fs = s.fs
+vfs.make_dir(fs, "/home/docs")
+vfs.make_dir(fs, "/home/docs/inner")
+vfs.write(fs, "/home/plan.txt", "plan")
+vfs.write(fs, "/tmp/plan.txt", "other")
+fun pick(name)
+    wm.visible_lines(f)
+    for i in 0..len(s.names)
+        if s.names[i] == name
+            s.sel = i
+fun show(label)
+    let lines = wm.visible_lines(f)
+    print(label, s.path, s.names[s.sel], s.note, vfs.list(fs, "/home"))
+pick("plan.txt")
+wm.key(d, "ctrl+x")
+wm.key(d, "ctrl+v")
+show("same folder")
+pick("docs")
+wm.key(d, "return")
+wm.key(d, "ctrl+v")
+show("moved")
+print("in docs", vfs.read(fs, "/home/docs/plan.txt"), vfs.exists(fs, "/home/plan.txt"))
+wm.key(d, "ctrl+v")
+show("again copies")
+pick("inner")
+wm.key(d, "ctrl+x")
+wm.key(d, "return")
+wm.key(d, "ctrl+v")
+show("into itself")
+wm.key(d, "backspace")
+wm.key(d, "backspace")
+pick("docs")
+wm.key(d, "ctrl+x")
+s.path = "/tmp"
+wm.key(d, "ctrl+v")
+show("folder moved")
+print("tmp", vfs.list(fs, "/tmp"), vfs.list(fs, "/tmp/docs"))
+pick("plan.txt")
+wm.key(d, "ctrl+x")
+s.path = "/home"
+vfs.write(fs, "/home/plan.txt", "new")
+wm.key(d, "ctrl+v")
+show("name taken")
+s.path = "/tmp"
+pick("plan.txt")
+wm.key(d, "ctrl+x")
+wm.key(d, "ctrl+c")
+s.path = "/home"
+vfs.remove(fs, "/home/plan.txt")
+wm.key(d, "ctrl+v")
+show("ctrl+c after ctrl+x copies")
+print("tmp kept", vfs.exists(fs, "/tmp/plan.txt"))

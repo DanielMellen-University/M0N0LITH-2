@@ -104,6 +104,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | / | goes to the root folder, with the folder the way back goes through selected |
 | ~ | goes to `/home` the same way, as `~` is in the Terminal |
 | Ctrl+C | copies the selected row's full path to the clipboard (not for `..`) |
+| Ctrl+X | the same, and the next Ctrl+V in Files moves the file or folder instead of copying it |
 | Ctrl+V | pastes a copy of the file or folder whose path is on the clipboard into the folder shown and selects it; a name that is taken becomes `name copy.txt`, then `name copy 2.txt`; not a folder into itself |
 | Ctrl+D | duplicates the selected file or folder in the same folder under a free name (`name copy.txt`) and selects it; not on `..` |
 | Delete, Delete | removes the selected file or empty folder: the first asks in the title, the second removes, any other key gives up |

@@ -1094,7 +1094,7 @@ fun _clicker_key(s, k)
 # Editor and the IDE put the selection in it, and Ctrl+V pastes it there, or
 # its first line in Notes, the Terminal and the IDE's input line. It is not
 # the system's clipboard.
-let _clip = {text: ""}
+let _clip = {text: "", cut: none}   # cut: the path Files' Ctrl+X put there, to move on Ctrl+V
 
 fun _clip_line()
     let i = strings.find(_clip.text, "\n")
@@ -3487,6 +3487,37 @@ fun _files_copy_in(s, from)
         return
     _files_added(s, name)
 
+# Ctrl+V after Ctrl+X: moves from (a full path) into the folder shown, under
+# its own name, and selects it. Not over a name that is there, and a folder not
+# into itself. The clipboard then holds the new path, to paste a copy of.
+fun _files_move_in(s, from)
+    let name = paths.base(from)
+    let to = _files_full(s, name)
+    if not vfs.exists(s.fs, from)
+        s.note = "not found: " + name
+        return
+    if not vfs.is_dir(s.fs, s.path)
+        s.note = "gone: " + s.path
+        return
+    if paths.dir(from) == s.path
+        s.note = "already here: " + name
+        return
+    if vfs.is_dir(s.fs, from) and _term_inside(from, s.path)
+        s.note = "not into itself: " + name
+        return
+    if vfs.exists(s.fs, to)
+        s.note = "already there: " + name
+        return
+    try
+        vfs.rename(s.fs, from, to)
+    catch err
+        s.note = err.message
+        return
+    _follow_rename(from, to)
+    _clip.text = to
+    _clip.cut = none
+    _files_added(s, name)
+
 fun _files_rename_key(s, k)
     let r = s.renaming
     if (k == "return" or k == "enter") and "kind" in r and r.kind != "rename"
@@ -3621,12 +3652,19 @@ fun _files_key(s, k)
         # Right goes into the selected folder; on a file or .. it does nothing
         if len(names) > 0 and not s.stale and names[s.sel] != ".." and vfs.is_dir(s.fs, _files_full(s, names[s.sel]))
             _files_open(s, names[s.sel])
-    else if k == "ctrl+c"
-        # the selected row's full path, to paste into the Terminal or a note
+    else if k == "ctrl+c" or k == "ctrl+x"
+        # the selected row's full path, to paste into the Terminal or a note;
+        # after Ctrl+X, Ctrl+V here moves it instead of copying it
         if len(names) > 0 and names[s.sel] != ".."
             _clip.text = _files_full(s, names[s.sel])
+            _clip.cut = none
+            if k == "ctrl+x"
+                _clip.cut = _clip.text
     else if k == "ctrl+v"
-        _files_paste(s)
+        if _clip.cut != none and _clip_line() == _clip.cut
+            _files_move_in(s, _clip.cut)
+        else
+            _files_paste(s)
     else if k == "ctrl+d"
         _files_duplicate(s, names)
     else if k == "home" or k == "ctrl+home"
