@@ -1,0 +1,6 @@
+["/home> write a.txt abc"]
+["/home> write b.txt xyz"]
+["/home> echo 12 >> b.txt"]
+["/home> rev a.txt b.txt", "cba", "zyx", "21"]
+["/home> rev b.txt missing a.txt", "zyx", "21", "rev: not found: /home/missing", "cba"]
+["/home> rev a.txt a.txt/ /tmp", "cba", "rev: not a folder: /home/a.txt", "rev: is a folder: /tmp"]

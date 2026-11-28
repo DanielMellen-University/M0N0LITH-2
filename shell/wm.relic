@@ -2486,8 +2486,11 @@ fun _term_run(s, line)
         for path in slice(parts, 1, len(parts))
             _term_tac(s, path)
     else if cmd == "rev"
-        if _term_args(s, parts, 1, "rev <path>")
-            _term_rev(s, parts[1])
+        # several files, each in turn as for tac; an error for one does not stop the rest
+        if len(parts) < 2
+            _term_reply(s, "usage: rev <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_rev(s, path)
     else if cmd == "tree"
         if len(parts) > 2
             _term_reply(s, "usage: tree [path]")

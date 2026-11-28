@@ -1,0 +1,18 @@
+# rev with several files reverses the lines of each in turn.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a.txt abc")
+run("write b.txt xyz")
+run("echo 12 >> b.txt")
+run("rev a.txt b.txt")
+run("rev b.txt missing a.txt")
+run("rev a.txt a.txt/ /tmp")
