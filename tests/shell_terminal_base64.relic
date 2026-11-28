@@ -1,0 +1,24 @@
+# base64 writes a file's UTF-8 bytes in base64, padded with =, 76 characters a line, as GNU base64; an empty file gives nothing; several files in turn; the file is unchanged
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("base64 a")
+run("write b é€😀")
+run("base64 b")
+run("write c Ma")
+run("base64 c")
+run("touch e")
+run("base64 e")
+run("echo the quick brown fox jumps over the lazy dog and then some more words > n")
+run("base64 n")
+run("base64 nope a")
+run("base64 /home")

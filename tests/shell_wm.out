@@ -48,7 +48,7 @@ wc grep find sort uniq nl
 tree du diff cmp stat tac rev
 basename dirname seq realpath type
 fold expand expr cal factor look
-tr file fmt
+tr file fmt base64
 echo text > file, >> adds
 "my file": quotes keep spaces
 !! last, !N, !-N back, !text, !$

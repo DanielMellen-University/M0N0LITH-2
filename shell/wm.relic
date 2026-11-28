@@ -2186,6 +2186,67 @@ fun _term_fmt(s, parts)
     for kept in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, kept)
 
+# The UTF-8 bytes of text, as numbers.
+fun _utf8_bytes(text)
+    let out = []
+    for c in text
+        let n = ord(c)
+        if n < 128
+            append(out, n)
+        else if n < 2048
+            append(out, 192 + int(n / 64))
+            append(out, 128 + n % 64)
+        else if n < 65536
+            append(out, 224 + int(n / 4096))
+            append(out, 128 + int(n / 64) % 64)
+            append(out, 128 + n % 64)
+        else
+            append(out, 240 + int(n / 262144))
+            append(out, 128 + int(n / 4096) % 64)
+            append(out, 128 + int(n / 64) % 64)
+            append(out, 128 + n % 64)
+    return out
+
+let _base64_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+# base64: a file's bytes (UTF-8) in base64, 76 characters a line, as GNU
+# base64 writes them; the file is not changed. As many lines as the output keeps.
+fun _term_base64(s, path)
+    let lines = _term_file_lines(s, "base64", path)
+    if lines == none
+        return
+    let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    let pieces = []
+    let i = 0
+    while i < len(bytes)
+        let a = bytes[i]
+        let b = 0
+        let c = 0
+        if i + 1 < len(bytes)
+            b = bytes[i + 1]
+        if i + 2 < len(bytes)
+            c = bytes[i + 2]
+        let n = a * 65536 + b * 256 + c
+        append(pieces, _base64_letters[int(n / 262144)])
+        append(pieces, _base64_letters[int(n / 4096) % 64])
+        if i + 1 < len(bytes)
+            append(pieces, _base64_letters[int(n / 64) % 64])
+        else
+            append(pieces, "=")
+        if i + 2 < len(bytes)
+            append(pieces, _base64_letters[n % 64])
+        else
+            append(pieces, "=")
+        i = i + 3
+    let text = strings.join(pieces, "")
+    let out = []
+    let at = 0
+    while at < len(text)
+        append(out, slice(text, at, math.min(len(text), at + 76)))
+        at = at + 76
+    for line in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, line)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2667,7 +2728,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2709,7 +2770,7 @@ fun _term_run(s, line)
         _term_reply(s, "tree du diff cmp stat tac rev")
         _term_reply(s, "basename dirname seq realpath type")
         _term_reply(s, "fold expand expr cal factor look")
-        _term_reply(s, "tr file fmt")
+        _term_reply(s, "tr file fmt base64")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -2987,6 +3048,12 @@ fun _term_run(s, line)
             _term_fmt(s, parts)
         else
             _term_reply(s, "usage: fmt <path> [width]")
+    else if cmd == "base64"
+        if len(parts) < 2
+            _term_reply(s, "usage: base64 <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_base64(s, path)
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -3071,10 +3138,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "base64", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
