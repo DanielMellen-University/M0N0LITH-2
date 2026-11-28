@@ -198,7 +198,8 @@ While a run waits for input:
 | R, O | the filled rectangle and filled ellipse |
 | c | clears the canvas |
 | h, v | mirrors the picture left to right, or top to bottom |
-| Ctrl+Z | undoes the last stroke, fill, shape, clear or mirror, up to 20 |
+| Left, Right, Up, Down | moves the picture one cell that way; what goes off one side comes back on the other |
+| Ctrl+Z | undoes the last stroke, fill, shape, clear, mirror or move, up to 20 |
 | Ctrl+Y | redoes what Ctrl+Z undid, until the next change |
 | Ctrl+S | saves the picture |
 | n | save as: type a name on the status line, Return saves, Backspace deletes, Ctrl+Backspace a word, Ctrl+U all of it, Ctrl+V pastes, Esc or a click gives up |

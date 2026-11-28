@@ -6255,6 +6255,14 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = flipped
             s.status = "edited"
+    else if k in ["left", "right", "up", "down"]
+        # moves the picture one cell that way, what goes off one side coming
+        # back on the other, so nothing is lost; one undo step a press
+        let moved = _paint_shift(s.cells, {left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1]}[k])
+        if moved != s.cells
+            _paint_snapshot(s)
+            s.cells = moved
+            s.status = "edited"
     else if k == "ctrl+z"
         if len(s.undo) > 0
             append(s.redo, s.cells)
@@ -6268,6 +6276,15 @@ fun _paint_key(s, k)
             s.status = "edited"
     else if k == "ctrl+s"
         _paint_save(s)
+
+# The cells moved one cell, wrapping round: each new cell takes the one at
+# from (dx, dy) away from it.
+fun _paint_shift(cells, from)
+    let out = []
+    for y in 0.._paint_h
+        for x in 0.._paint_w
+            append(out, cells[((y + from[1] + _paint_h) % _paint_h) * _paint_w + (x + from[0] + _paint_w) % _paint_w])
+    return out
 
 # The cells mirrored left to right (across), or top to bottom.
 fun _paint_flip(cells, across)
