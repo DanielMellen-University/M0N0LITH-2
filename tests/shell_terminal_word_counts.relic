@@ -1,0 +1,24 @@
+# the words each command takes beyond paths, as TERMINAL.md lists them: help and type several names, factor several numbers, expr three words, cal a month and a year, look several paths after the text; and one too many for those that take a set number
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("help pwd cd")
+run("type ls cd nope")
+run("factor 6 10")
+run("expr 2 + 3")
+run("expr 2 + 3 4")
+run("cal 2 2026 x")
+run("echo a > f")
+run("look a f f")
+run("pwd x")
+run("seq 1 2 3")
+run("history 1 2")
+run("fold f 10 x")
