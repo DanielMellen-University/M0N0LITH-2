@@ -190,7 +190,8 @@ While a run waits for input:
 | l, r, o | the line, rectangle and ellipse tools: press at one end or corner, drag to the other |
 | R, O | the filled rectangle and filled ellipse |
 | c | clears the canvas |
-| Ctrl+Z | undoes the last stroke, fill, shape or clear, up to 20 |
+| h, v | mirrors the picture left to right, or top to bottom |
+| Ctrl+Z | undoes the last stroke, fill, shape, clear or mirror, up to 20 |
 | Ctrl+Y | redoes what Ctrl+Z undid, until the next change |
 | Ctrl+S | saves the picture |
 | n | save as: type a name on the status line, Return saves, Backspace deletes, Ctrl+Backspace a word, Ctrl+U all of it, Ctrl+V pastes, Esc or a click gives up |

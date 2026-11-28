@@ -5944,6 +5944,13 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = _paint_blank()
             s.status = "edited"
+    else if k == "h" or k == "v"
+        # mirrors the picture left to right, or top to bottom, as one undo step
+        let flipped = _paint_flip(s.cells, k == "h")
+        if flipped != s.cells
+            _paint_snapshot(s)
+            s.cells = flipped
+            s.status = "edited"
     else if k == "ctrl+z"
         if len(s.undo) > 0
             append(s.redo, s.cells)
@@ -5957,6 +5964,17 @@ fun _paint_key(s, k)
             s.status = "edited"
     else if k == "ctrl+s"
         _paint_save(s)
+
+# The cells mirrored left to right (across), or top to bottom.
+fun _paint_flip(cells, across)
+    let out = []
+    for y in 0.._paint_h
+        for x in 0.._paint_w
+            if across
+                append(out, cells[y * _paint_w + _paint_w - 1 - x])
+            else
+                append(out, cells[(_paint_h - 1 - y) * _paint_w + x])
+    return out
 
 fun _paint_lines(s)
     if s.naming != none

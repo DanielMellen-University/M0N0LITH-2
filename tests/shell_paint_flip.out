@@ -1,0 +1,8 @@
+start 2 0 0 0 3 0 0 0 0 ["Paint [new file] black 1 picture.paint"]
+h 0 2 0 0 0 3 0 0 1 ["Paint [edited] black 1 picture.paint"]
+v 0 0 0 2 0 0 0 3 2 ["Paint [edited] black 1 picture.paint"]
+H 0 0 2 0 0 0 3 0 3 ["Paint [edited] black 1 picture.paint"]
+ctrl+z 0 0 0 2 0 0 0 3 2 ["Paint [edited] black 1 picture.paint"]
+ctrl+z 0 2 0 0 0 3 0 0 1 ["Paint [edited] black 1 picture.paint"]
+ctrl+y 0 0 0 2 0 0 0 3 2 ["Paint [edited] black 1 picture.paint"]
+blank canvas flipped is not a change true

@@ -1,0 +1,29 @@
+# Paint: h mirrors the picture left to right and v top to bottom, each one
+# undo step; a picture the same both ways is not a change.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.paint_app)
+let s = w.state
+fun at(cx, cy) = s.cells[cy * 60 + cx]
+fun show(label)
+    print(label, at(0, 0), at(59, 0), at(0, 35), at(59, 35), at(10, 5), at(49, 5), at(10, 30), at(49, 30), len(s.undo), w.app.lines(s))
+s.cells[0] = 2
+s.cells[5 * 60 + 10] = 3
+show("start")
+w.app.on_key(s, "h")
+show("h")
+w.app.on_key(s, "v")
+show("v")
+w.app.on_key(s, "H")
+show("H")
+w.app.on_key(s, "ctrl+z")
+show("ctrl+z")
+w.app.on_key(s, "ctrl+z")
+show("ctrl+z")
+w.app.on_key(s, "ctrl+y")
+show("ctrl+y")
+w.app.on_key(s, "c")
+let n = len(s.undo)
+w.app.on_key(s, "h")
+w.app.on_key(s, "v")
+print("blank canvas flipped is not a change", len(s.undo) == n)
