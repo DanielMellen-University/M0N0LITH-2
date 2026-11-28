@@ -1,0 +1,24 @@
+# tsort reads pairs of words and puts them in an order that keeps every pair, the word seen first going first when several are free; a word paired with itself is just there; an odd number of words or a loop is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo shirt tie tie jacket > p")
+run("echo socks shoes >> p")
+run("echo pants shoes pants belt belt jacket >> p")
+run("echo shirt belt >> p")
+run("tsort p")
+run("echo a a b c > q")
+run("tsort q")
+run("echo a b c > r")
+run("tsort r")
+run("echo a b b a > l")
+run("tsort l")
+run("tsort nope")
