@@ -46,6 +46,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `cal [month year]` | a month as Unix `cal` shows it, weeks from Sunday; this month (in UTC, as `date`) when left out. Every year uses the calendar of today, so September 1752 has no gap |
 | `factor n...` | each whole number of up to 9 digits and the primes that multiply to it, smallest first (`factor 12` is `12: 2 2 3`); 0 and 1 have none |
 | `look text path...` | the lines of each file that start with the text (`look ap words` finds `apple`, not `grape`) |
+| `join path path` | for each line of the first file, every line of the second with the same first word, as one line: the word, then the rest of each, one space between words, as Unix `join` (`1 apple` and `1 green` give `1 apple green`). In the first file's order, sorted or not; lines without a match are left out |
 | `tr from to path...` | the lines of each file with every character of `from` changed to the one at its place in `to`, or the last one of `to` when it is shorter (`tr abc x` makes all three `x`); the file stays as it was |
 | `file path...` | what each path is: `folder`, `empty`, or `text` and its count of lines (`notes.txt: text, 3 lines`; a last line without a newline counts) |
 | `base64 path...` | each file's bytes (UTF-8) in base64, 76 characters a line, as GNU `base64` writes them (`hi` and a newline is `aGkK`); an empty file gives nothing, and the file stays as it was |

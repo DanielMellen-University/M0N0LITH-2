@@ -1,0 +1,23 @@
+# join puts together the lines of two files with the same first word, the word then the rest of each, in the first file's order; a word in two lines of the second gives two lines; lines without a match are left out
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo 1 apple > a")
+run("echo 2 banana >> a")
+run("echo 3   cherry   red >> a")
+run("echo 3 dark red > b")
+run("echo 1 green >> b")
+run("echo 1 sour >> b")
+run("echo 4 nothing >> b")
+run("join a b")
+run("join b a")
+run("join a nope")
+run("join a")
