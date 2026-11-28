@@ -1,0 +1,7 @@
+ctrl+h: |
+'echo abc: echo abc|
+ctrl+h: echo ab|
+left ctrl+h: echo |b
+home ctrl+h: |echo b
+return: |
+  out: ["/home> echo b", "b"]
