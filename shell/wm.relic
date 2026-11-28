@@ -2271,20 +2271,25 @@ fun _term_file(s, path)
                 word = " line"
             _term_reply(s, path + ": text, " + str(n) + word)
 
-# fmt: a file's paragraphs (runs of lines between blank ones) filled with
+# fmt: each file's paragraphs (runs of lines between blank ones) filled with
 # words up to width characters a line (75 when left out, as Unix fmt), one
 # space between words; a word longer than the width has a line of its own.
-# The file is not changed. As many lines as the output keeps, from the end.
+# Several files come one after another, and an error for one does not stop
+# the rest. The files are not changed. As many lines as the output keeps,
+# from the end of each.
 fun _term_fmt(s, parts)
-    let width = 75
-    if len(parts) == 3
-        if not strings.is_digits(parts[2]) or len(parts[2]) > 6 or int(parts[2]) == 0
-            _term_reply(s, "fmt: not a width: " + parts[2])
-            return
-        width = int(parts[2])
-    let lines = _term_file_lines(s, "fmt", parts[1])
-    if lines == none
+    let asked = _term_paths_width(s, "fmt", parts, 75)
+    if asked == none
         return
+    for path in asked.paths
+        let lines = _term_file_lines(s, "fmt", path)
+        if lines != none
+            let out = _fmt_lines(lines, asked.width)
+            for kept in slice(out, math.max(0, len(out) - term_history), len(out))
+                _term_reply(s, kept)
+
+# The lines of paragraphs filled up to width characters a line.
+fun _fmt_lines(lines, width)
     if len(lines) > 1 and lines[len(lines) - 1] == ""
         lines = slice(lines, 0, len(lines) - 1)
     let out = []
@@ -2306,8 +2311,7 @@ fun _term_fmt(s, parts)
                 line = word
     if line != ""
         append(out, line)
-    for kept in slice(out, math.max(0, len(out) - term_history), len(out))
-        _term_reply(s, kept)
+    return out
 
 # The UTF-8 bytes of text, as numbers.
 fun _utf8_bytes(text)
@@ -3649,10 +3653,10 @@ fun _term_run(s, line)
             for path in slice(parts, 1, len(parts))
                 _term_file(s, path)
     else if cmd == "fmt"
-        if len(parts) == 2 or len(parts) == 3
+        if len(parts) >= 2
             _term_fmt(s, parts)
         else
-            _term_reply(s, "usage: fmt <path> [width]")
+            _term_reply(s, "usage: fmt <path>... [width]")
     else if cmd == "base64"
         if len(parts) < 2
             _term_reply(s, "usage: base64 <path>...")
@@ -3837,7 +3841,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "comm", "cp", "date", "diff", "dirname", "dirs", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "unalias", "uniq", "wc", "workspace", "write", "xxd"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
