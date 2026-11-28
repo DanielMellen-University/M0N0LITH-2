@@ -4485,11 +4485,13 @@ fun _files_key(s, k)
     else if k == "down"
         if s.sel < len(names) - 1
             s.sel = s.sel + 1
-    else if k == "return" or k == "enter"
+    else if k == "return" or k == "enter" or k == "ctrl+down"
+        # Ctrl+Down too, as Cmd+Down opens in the Finder
         if len(names) > 0 and not s.stale
             _files_open(s, names[s.sel])
-    else if k == "backspace" or k == "left"
-        # Left as in a folder tree: up to the folder this one is in
+    else if k == "backspace" or k == "left" or k == "ctrl+up"
+        # Left as in a folder tree: up to the folder this one is in; Ctrl+Up
+        # too, as Cmd+Up in the Finder
         if s.path != "/" and not s.recovered
             _files_up(s)
     else if k == "right"

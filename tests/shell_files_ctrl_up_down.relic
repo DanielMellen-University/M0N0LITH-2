@@ -1,0 +1,27 @@
+# Files: Ctrl+Up goes up a folder with the one left selected, and Ctrl+Down
+# opens the selected row, as Cmd+Up and Cmd+Down do in the Finder.
+use ../shell/wm
+use std/vfs
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/home/docs")
+vfs.write(fs, "/home/docs/plan.txt", "x")
+fun show(label)
+    let picked = ""
+    for line in wm.visible_lines(f)
+        if strings.starts_with(line, "> ")
+            picked = line
+    print(label, f.state.path, picked)
+show("start")
+wm.key(d, "d")
+show("d")
+wm.key(d, "ctrl+down")
+show("ctrl+down")
+wm.key(d, "ctrl+up")
+show("ctrl+up")
+wm.key(d, "ctrl+up")
+show("ctrl+up")
+wm.key(d, "ctrl+up")
+show("ctrl+up at the root")

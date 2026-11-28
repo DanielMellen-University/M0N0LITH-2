@@ -98,11 +98,11 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Page Up, Page Down | a window of rows up or down, stopping at the ends |
 | Mouse wheel over the window | moves the selection a row a notch, without bringing the window to the front; nothing while a name is typed |
 | A letter or digit | the next name that starts with it, any case, going round |
-| Return | opens the selected row |
+| Return, Ctrl+Down | opens the selected row |
 | F2 | renames the selected row: type the name, Return renames, Esc, a click or another key gives up |
 | Ctrl+N (Cmd+N on macOS) | a new empty file in the folder shown: type the name, Return makes it and selects it, and the next Editor opens it; Esc, a click or another key gives up |
 | Ctrl+Shift+N (Cmd+Shift+N) | a new empty folder there, the same way |
-| Backspace or Left | goes up a folder, with the folder you were in selected |
+| Backspace, Left or Ctrl+Up | goes up a folder, with the folder you were in selected |
 | Right | goes into the selected folder (a file or `..` stays put) |
 | / | goes to the root folder, with the folder the way back goes through selected |
 | ~ | goes to `/home` the same way, as `~` is in the Terminal |
