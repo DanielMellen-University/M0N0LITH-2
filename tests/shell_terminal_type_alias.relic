@@ -1,0 +1,17 @@
+# type says a name is an alias, and for what, before saying it is a command, since the alias is what runs; after unalias it is a command again
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("alias ll=ls \"ls=echo not ls\"")
+run("type ll ls cd")
+run("ls")
+run("unalias ls")
+run("type ls")

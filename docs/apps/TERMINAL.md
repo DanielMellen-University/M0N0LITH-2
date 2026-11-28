@@ -61,7 +61,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `cksum path...` | the POSIX CRC of each file's bytes (UTF-8), its count of bytes and its path, as Unix `cksum` shows them (`3015617425 6 a` for `hello` and a newline) |
 | `xxd path...` | each file's bytes (UTF-8) as `xxd` shows them: the offset, 16 bytes in hex in pairs, then the same bytes as text with a `.` for any outside printable ASCII (`00000000: 6869 0a  hi.`, spaced to line up) |
 | `od path...` | each file's bytes (UTF-8) as Unix `od` shows them by default: the offset in octal, then 16 bytes as eight two-byte numbers in octal, low byte first; a line the same as the one before is one `*`, and the last line is the size in octal |
-| `type name...` | says of each word whether it is one of these commands: `cat is a command`, or `type: not a command: x` |
+| `type name...` | says of each word whether it is one of these commands: `cat is a command`, or `type: not a command: x`. An alias comes first, as it does when a line runs: `ll is an alias for ls` |
 | `realpath path...` | the path from `/` of each file or folder, with `.`, `..` and repeated slashes worked out. It has to be there |
 | `seq [first [step]] last` | the whole numbers from `first` (1 when left out) up to `last`, one a line, going up by `step` (1 when left out; `seq 1 3 10` is 1, 4, 7, 10, and a step of 0 is an error); none when `first` is past `last`. Digits only. A big `last` keeps the end, as any output does |
 | `dirname path...` | the folder part of each path, one line each. A name with no folder is `.`, and `/` stays `/`. The file does not have to exist |

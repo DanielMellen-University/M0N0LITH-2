@@ -3666,7 +3666,10 @@ fun _term_run(s, line)
         if len(parts) < 2
             _term_reply(s, "usage: type <name>...")
         for name in slice(parts, 1, len(parts))
-            if name in _term_commands
+            if name in s.aliases
+                # an alias comes first, as it does when a line runs
+                _term_reply(s, name + " is an alias for " + s.aliases[name])
+            else if name in _term_commands
                 _term_reply(s, name + " is a command")
             else
                 _term_reply(s, "type: not a command: " + name)
