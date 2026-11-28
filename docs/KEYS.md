@@ -43,12 +43,10 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 |---|---|
 | Typing | adds to the one line of text at the cursor |
 | Left, Right, Home, End, Ctrl+Left, Ctrl+Right | move the cursor |
-| Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
+| Delete | removes the character after the cursor |
 | Ctrl+Delete | removes the word after the cursor |
 | Ctrl+K | removes the rest of the line after the cursor |
-| Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept over a restart) |
-| Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
-| Backspace, Ctrl+H | removes the character before the cursor |
+| Backspace | removes the character before the cursor |
 | Ctrl+C, Ctrl+X | copies, or cuts, the whole line to the clipboard |
 | Ctrl+Backspace | removes the word before the cursor |
 | Ctrl+U | removes everything before the cursor (all of it at the end) |
@@ -63,10 +61,12 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Click the line being typed | puts the cursor there |
 | Left, Right, Home, End | move the cursor in the line (Ctrl+B, Ctrl+F, Ctrl+A and Ctrl+E too, as in a shell) |
 | Ctrl+K | removes the rest of the line after the cursor |
+| Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept over a restart) |
+| Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
 | Ctrl+Left, Ctrl+Right | move the cursor by words |
-| Delete | removes the character after the cursor |
+| Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes on to the end of the next word |
-| Backspace | removes the character before the cursor |
+| Backspace, Ctrl+H | removes the character before the cursor |
 | Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, and `!$` is the last word of the one before |
 | Ctrl+V | adds the first line of the clipboard |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
