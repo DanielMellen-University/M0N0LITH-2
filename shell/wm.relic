@@ -2532,7 +2532,7 @@ fun _term_run(s, line)
         _term_reply(s, "fold expand expr cal")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
-        _term_reply(s, "!! last, !N number, !text")
+        _term_reply(s, "!! last, !N number, !text, !$")
     else if cmd == "clear"
         if _term_args(s, parts, 0, "clear")
             s.buf = []

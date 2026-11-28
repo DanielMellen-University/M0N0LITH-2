@@ -14,7 +14,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 
 | Command | What it does |
 |---|---|
-| `help [command...]` | lists the commands, and how `>`, `>>`, quotes, `!!`, `!N` and `!text` work. With names, the usage line of each command (`help cp` gives `usage: cp <from>... <to>`), or `help: not a command: x` |
+| `help [command...]` | lists the commands, and how `>`, `>>`, quotes, `!!`, `!N`, `!text` and `!$` work. With names, the usage line of each command (`help cp` gives `usage: cp <from>... <to>`), or `help: not a command: x` |
 | `clear` | empties the output |
 | `history [count]` | the commands Up and Down go through (the last 50), numbered from the oldest; `history` itself is the last. With a count (digits), only the newest that many, with their own numbers |
 | `echo text` | prints the text |
