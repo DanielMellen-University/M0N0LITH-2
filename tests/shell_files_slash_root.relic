@@ -1,0 +1,23 @@
+# Files: / goes to the root folder with the folder the way back goes through
+# selected; at the root it does nothing.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/home/docs")
+vfs.make_dir(fs, "/home/docs/old")
+fun show(label)
+    wm.visible_lines(f)
+    print(label, f.state.path, f.state.names[f.state.sel])
+f.state.path = "/home/docs/old"
+show("in old")
+wm.key(d, "/")
+show("after /")
+wm.key(d, "/")
+show("again")
+wm.key(d, "return")
+show("return")
+f.state.path = "/tmp"
+wm.key(d, "/")
+show("from /tmp")

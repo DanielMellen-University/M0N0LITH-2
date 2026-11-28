@@ -3622,7 +3622,17 @@ fun _files_key(s, k)
             s.sel = math.max(0, s.sel - page)
         else
             s.sel = math.max(0, math.min(len(names) - 1, s.sel + page))
-    else if len(k) == 1 and k != "." and k != "/"
+    else if k == "/"
+        # to the root, with the folder the way back goes through selected
+        if s.path != "/" and not s.recovered
+            let top = strings.split(slice(s.path, 1, len(s.path)), "/")[0]
+            s.path = "/"
+            s.sel = 0
+            let names_root = _files_names(s)
+            for i in 0..len(names_root)
+                if names_root[i] == top
+                    s.sel = i
+    else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)
         for step in 1..len(names) + 1
