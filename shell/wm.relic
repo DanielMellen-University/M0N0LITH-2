@@ -1934,6 +1934,28 @@ fun _term_fold(s, parts)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
+# expand: a file with each tab turned into spaces up to the next stop, every
+# 8 characters, as Unix expand does; the file is not changed.
+fun _term_expand(s, path)
+    let lines = _term_file_lines(s, "expand", path)
+    if lines == none
+        return
+    let out = []
+    for line in lines
+        let done = ""
+        let col = 0
+        for c in line
+            if c == "\t"
+                let pad = 8 - col % 8
+                done = done + strings.repeat(" ", pad)
+                col = col + pad
+            else
+                done = done + c
+                col = col + 1
+        append(out, done)
+    for line in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, line)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2405,7 +2427,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -2446,7 +2468,7 @@ fun _term_run(s, line)
         _term_reply(s, "wc grep find sort uniq nl")
         _term_reply(s, "tree du diff cmp stat tac rev")
         _term_reply(s, "basename dirname seq realpath type")
-        _term_reply(s, "fold")
+        _term_reply(s, "fold expand")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N number, !text")
@@ -2675,6 +2697,12 @@ fun _term_run(s, line)
             _term_fold(s, parts)
         else
             _term_reply(s, "usage: fold <path> [width]")
+    else if cmd == "expand"
+        # several files, one after another as for cat
+        if len(parts) < 2
+            _term_reply(s, "usage: expand <path>...")
+        for path in slice(parts, 1, len(parts))
+            _term_expand(s, path)
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -2759,10 +2787,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "fold", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "find", "fold", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
