@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 553 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 554 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -154,7 +154,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_help` | Terminal help and app names match the available commands and apps; every command line of help is checked, not only the first three |
 | `shell_date` | the date command and its UTC format |
 | `shell_terminal_history_words` | history rejects a word that is not a count and a second word, while history itself still lists every kept command numbered |
-| `shell_terminal_help_words` | help ignores extra words and prints the full help |
+| `shell_terminal_help_words` | help with words gives each one's usage line or says it is not a command, and help alone prints the full help |
 | `shell_terminal_echo_bare` | echo with no text, or an empty quoted word, prints an empty line |
 | `shell_terminal_cp_folder_collision` | cp into a folder that already holds the name refuses and leaves it untouched |
 | `shell_terminal_mv_folder_into` | mv moves a folder inside a folder, and refuses when the folder already holds that name |
@@ -231,6 +231,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_cmd_type` | type says of each word whether it is a Terminal command, `type` included; `!!` and a made-up word are not; no word is a usage error |
 | `shell_cmd_head_tail_several` | head and tail with several files put a `==> path <==` line before each, quoted when it has a space; the count goes for all; a missing file is an error under its line; a count over six digits is an error and a lone number is a path |
 | `shell_cmd_cd_back` | cd - goes back to the folder before and prints it, and again goes forth; none before, a folder since removed, a `cd .` that changes nothing, a second word and `--` |
+| `shell_cmd_help_command` | help with a command's name gives its usage line, several names one line each, a made-up name is not a command; every command help lists has a usage line |
 
 ### Files
 

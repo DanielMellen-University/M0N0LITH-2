@@ -1,5 +1,5 @@
-# help takes no words either, but unlike clear, apps, date, pwd and history
-# it does not reject them: extra words are ignored and the full help prints.
+# help with words gives each one's usage line, or says it is not a command;
+# help alone prints the full help.
 use ../shell/wm
 let t = wm.terminal.init()
 fun run(line)

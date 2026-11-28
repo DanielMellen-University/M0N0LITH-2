@@ -2409,7 +2409,14 @@ fun _term_run(s, line)
     if cmd == "write" and len(parts) > 1 and strings.starts_with(parts[1], "-")
         _term_reply(s, "write: no options, not even " + parts[1])
         return
-    if cmd == "help"
+    if cmd == "help" and len(parts) > 1
+        # help cat: what that command takes, as its usage line says
+        for name in slice(parts, 1, len(parts))
+            if name in _term_usage
+                _term_reply(s, "usage: " + _term_usage[name])
+            else
+                _term_reply(s, "help: not a command: " + name)
+    else if cmd == "help"
         _term_reply(s, "help clear history echo apps date")
         _term_reply(s, "workspace pwd cd ls cat head tail")
         _term_reply(s, "mkdir touch write rm rmdir mv cp")
@@ -2719,6 +2726,9 @@ let _term_recall_keep = 50
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
 let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "find", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
+
+# What each command takes, for help with a command's name.
+let _term_usage = {apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
