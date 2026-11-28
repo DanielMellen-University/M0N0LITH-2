@@ -1,0 +1,22 @@
+# paste puts the lines of the files side by side, a tab between them shown as spaces to the next stop of 8; a file that ran out gives an empty part; a missing file shows nothing but its error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo 1 > a")
+run("echo 2 >> a")
+run("echo 3 >> a")
+run("echo one > b")
+run("echo two >> b")
+run("echo longer than eight > c")
+run("paste a b c")
+run("paste b a")
+run("paste a")
+run("paste a nope")
