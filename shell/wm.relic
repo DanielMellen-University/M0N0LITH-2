@@ -5203,6 +5203,20 @@ fun _editor_key(s, k)
         _editor_set_pos(s, pos + len(block) + 1)
         if mark != none
             s.mark = len(s.text) - (mark + len(block) + 1)   # the same part of the copy stays selected
+    else if k == "ctrl+t"
+        # swaps the character before the cursor with the one at it and moves
+        # past them, as in a shell; at the end of a line, the last two. It
+        # stays in the line, and does nothing with a selection; one undo.
+        s.overwrite = false
+        if _editor_selection(s) != none
+            return
+        let pos = _editor_pos(s)
+        let at = pos
+        if at == len(s.text) or s.text[at] == "\n"
+            at = at - 1
+        if at >= 1 and s.text[at] != "\n" and s.text[at - 1] != "\n"
+            _editor_change(s, at - 1, 2, s.text[at] + s.text[at - 1])
+            _editor_set_pos(s, at + 1)
     else if k == "ctrl+b"
         # to the bracket that matches the one at the cursor, or the one just
         # before it: ( ) [ ] { }, counting the pairs in between

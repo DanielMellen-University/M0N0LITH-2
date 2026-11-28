@@ -1,0 +1,8 @@
+te|hn 3 ["then\nab\nx"] 1
+again 4 ["thne\nab\nx"] 2
+end of ab 7 ["thne\nba\nx"] 3
+start of a line 5 ["thne\nba\nx"] 3
+one-character last line 9 ["thne\nba\nx"] 3
+start of the file 0 ["thne\nba\nx"] 3
+with a selection 1 ["thne\nba\nx"] 3
+undo 7 ["thne\nab\nx"] 2
