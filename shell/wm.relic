@@ -2025,8 +2025,15 @@ fun _term_expr(s, a, op, b)
             _term_reply(s, str(int(x / y)))
         else
             _term_reply(s, str(x % y))
+    else if op in ["=", "!=", "<", "<=", ">", ">="]
+        # a comparison is 1 when it holds and 0 when not, as in Unix expr
+        let holds = {"=": x == y, "!=": x != y, "<": x < y, "<=": x <= y, ">": x > y, ">=": x >= y}[op]
+        if holds
+            _term_reply(s, "1")
+        else
+            _term_reply(s, "0")
     else
-        _term_reply(s, "expr: not + - * / or %: " + op)
+        _term_reply(s, "expr: not + - * / % or a comparison: " + op)
 
 let _cal_months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
@@ -2941,7 +2948,7 @@ fun _term_run(s, line)
         if len(parts) == 4
             _term_expr(s, parts[1], parts[2], parts[3])
         else
-            _term_reply(s, "usage: expr <number> <+ - * / %> <number>")
+            _term_reply(s, "usage: expr <number> <op> <number>")
     else if cmd == "cal"
         if len(parts) == 1
             # this month, in UTC as date shows it
@@ -3067,7 +3074,7 @@ let _term_recall_keep = 50
 let _term_commands = ["apps", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "look", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tr", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {fmt: "fmt <path> [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

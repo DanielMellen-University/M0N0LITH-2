@@ -2,7 +2,7 @@
 ["/home> type ls cd nope", "ls is a command", "cd is a command", "type: not a command: nope"]
 ["/home> factor 6 10", "6: 2 3", "10: 2 5"]
 ["/home> expr 2 + 3", "5"]
-["/home> expr 2 + 3 4", "usage: expr <number> <+ - * / %> <number>"]
+["/home> expr 2 + 3 4", "usage: expr <number> <op> <number>"]
 ["/home> cal 2 2026 x", "usage: cal [month year]"]
 ["/home> echo a > f"]
 ["/home> look a f f", "a", "a"]

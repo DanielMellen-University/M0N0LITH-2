@@ -41,7 +41,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `fold path [width]` | each line of a file cut into pieces of at most `width` characters (80 when left out), a blank line kept; the file is not changed |
 | `fmt path [width]` | the file's paragraphs filled with words up to `width` characters a line (75 when left out, as Unix `fmt`), one space between words; blank lines stay between paragraphs, a word longer than the width has its own line, and leading spaces are not kept. The file stays as it was |
 | `expand path...` | a file with each tab turned into spaces up to the next stop, every 8 characters; several files one after another. The file is not changed |
-| `expr a op b` | one sum of two whole numbers of up to 9 digits each, with `+`, `-`, `*`, `/` or `%` between them as separate words (`expr 7 / 2` is `3`, rounded toward zero); dividing by 0 is an error |
+| `expr a op b` | one sum of two whole numbers of up to 9 digits each, with `+`, `-`, `*`, `/` or `%` between them as separate words (`expr 7 / 2` is `3`, rounded toward zero); dividing by 0 is an error. `=`, `!=`, `<`, `<=`, `>` or `>=` between them compares instead: `1` when it holds and `0` when not (`expr 2 < 10` is `1`) |
 | `cal [month year]` | a month as Unix `cal` shows it, weeks from Sunday; this month (in UTC, as `date`) when left out. Every year uses the calendar of today, so September 1752 has no gap |
 | `factor n...` | each whole number of up to 9 digits and the primes that multiply to it, smallest first (`factor 12` is `12: 2 2 3`); 0 and 1 have none |
 | `look text path...` | the lines of each file that start with the text (`look ap words` finds `apple`, not `grape`) |
