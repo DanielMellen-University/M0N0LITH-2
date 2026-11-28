@@ -24,7 +24,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `date` | the current time in UTC, as `2026-10-27 05:12:16 UTC` |
 | `workspace` | the open store directory, committed and backup generations, held state and any notice; with no store, says this run is not saved |
 | `pwd` | the current folder |
-| `cd [path]` | changes folder; without a path, goes to `/home` |
+| `cd [path]` | changes folder; without a path, goes to `/home`. `cd -` goes back to the folder before the last change and prints it; a new or restarted Terminal has none |
 | `ls [path...]` | lists a folder (the current one without a path), folders with a `/` after them, packed into lines that fit the window; for a file, prints its name. With several paths, each folder is listed after a line with its path and `:`, in the order given; an error for one does not stop the rest |
 | `cat path...` | prints a file, or several one after another (only the last 200 lines are kept, like any output); a missing one is an error and the rest still print |
 | `cp from... to` | copies a file or a folder to a new name, or into `to` when it is a folder; what is inside a folder is copied too. With several paths, `to` must be a folder that is there, and each is copied into it in turn; an error for one does not stop the rest. A name already there is not written over, and a folder is not copied into itself (`/` is in everything, so it is never copied) |
@@ -61,7 +61,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 
 ## Rules for paths
 
-- No command has options. `cd`, `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `sort`, `uniq`, `nl`, `tree`, `du`, `diff`, `cmp`, `stat`, `basename`, `dirname`, `realpath`, `tac`, `rev`, `mkdir`, `touch`, `rm`, `rmdir`, `mv` and `cp` refuse any word starting with `-`, and so do the paths of `write` and `echo >`. To name such a file, write `./-x`.
+- No command has options. `cd`, `ls`, `cat`, `head`, `tail`, `wc`, `grep`, `sort`, `uniq`, `nl`, `tree`, `du`, `diff`, `cmp`, `stat`, `basename`, `dirname`, `realpath`, `tac`, `rev`, `mkdir`, `touch`, `rm`, `rmdir`, `mv` and `cp` refuse any word starting with `-`, and so do the paths of `write` and `echo >`. To name such a file, write `./-x`. `cd -` alone is not an option: it goes back.
 - A path ending in `/` must be a folder: `cat notes.txt/` and `rm notes.txt/` are errors, and `touch new/` makes nothing.
 - Errors say which part is wrong: `not found: /home/x`, `not a folder: /home/notes.txt` when a part of the path is a file, `no folder: /home/missing` when the folder to write into is not there.
 - If another app removes or moves the folder a Terminal is in, it moves up to the nearest folder that still exists.

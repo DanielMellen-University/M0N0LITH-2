@@ -1230,7 +1230,7 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
+fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0}
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -1532,9 +1532,20 @@ fun _term_wc(s, path)
     _term_wc_say(s, path, counts)   # the path as typed, quoted like ls when it has a space
     return {counts: counts, files: 1, dir: false}
 
+# cd - goes back to the folder before the last cd, and says which it is, as a
+# Unix shell does. The folder before is not kept over a restart.
 fun _term_cd(s, parts)
     let p = _term_optional_path(s, parts, "/home")
+    if len(parts) == 2 and parts[1] == "-"
+        if s.prev == ""
+            _term_reply(s, "cd: no folder before this one")
+            return
+        p = s.prev
+        if vfs.is_dir(s.fs, p)
+            _term_reply(s, p)
     if vfs.is_dir(s.fs, p)
+        if p != s.cwd
+            s.prev = s.cwd
         s.cwd = p
     else if vfs.exists(s.fs, p)
         _term_reply(s, "cd: not a folder: " + p)
@@ -2390,7 +2401,7 @@ fun _term_run(s, line)
     let cmd = parts[0]
     if cmd in _path_commands
         for word in slice(parts, 1, len(parts))
-            if strings.starts_with(word, "-")
+            if strings.starts_with(word, "-") and not (cmd == "cd" and word == "-")
                 _term_reply(s, cmd + ": no options, not even " + word)
                 return
     # write's first word is a path too (the rest is text): a file named -x could
@@ -6192,7 +6203,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
     if w.app == "Editor"

@@ -67,7 +67,7 @@ cat: no options, not even -n
 /home> mkdir -p x/y
 mkdir: no options, not even -p
 /home> cd -
-cd: no options, not even -
+cd: no folder before this one
 /home> echo -n hi
 -n hi
 /home> touch ./-odd
