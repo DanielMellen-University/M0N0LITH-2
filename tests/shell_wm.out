@@ -51,7 +51,7 @@ fold expand expr cal factor look
 tr
 echo text > file, >> adds
 "my file": quotes keep spaces
-!! last, !N number, !text, !$
+!! last, !N, !-N back, !text, !$
 /home> pwd
 /home
 /home> ls
