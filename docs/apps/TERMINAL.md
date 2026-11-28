@@ -42,6 +42,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `expand path...` | a file with each tab turned into spaces up to the next stop, every 8 characters; several files one after another. The file is not changed |
 | `expr a op b` | one sum of two whole numbers of up to 9 digits each, with `+`, `-`, `*`, `/` or `%` between them as separate words (`expr 7 / 2` is `3`, rounded toward zero); dividing by 0 is an error |
 | `cal [month year]` | a month as Unix `cal` shows it, weeks from Sunday; this month (in UTC, as `date`) when left out. Every year uses the calendar of today, so September 1752 has no gap |
+| `factor n...` | each whole number of up to 9 digits and the primes that multiply to it, smallest first (`factor 12` is `12: 2 2 3`); 0 and 1 have none |
 | `type name...` | says of each word whether it is one of these commands: `cat is a command`, or `type: not a command: x` |
 | `realpath path...` | the path from `/` of each file or folder, with `.`, `..` and repeated slashes worked out. It has to be there |
 | `seq [first] last` | the whole numbers from `first` (1 when left out) up to `last`, one a line; none when `first` is past `last`. Digits only. A big `last` keeps the end, as any output does |

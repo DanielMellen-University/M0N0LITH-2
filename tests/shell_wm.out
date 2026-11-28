@@ -47,7 +47,7 @@ mkdir touch write rm rmdir mv cp
 wc grep find sort uniq nl
 tree du diff cmp stat tac rev
 basename dirname seq realpath type
-fold expand expr cal
+fold expand expr cal factor
 echo text > file, >> adds
 "my file": quotes keep spaces
 !! last, !N number, !text, !$
