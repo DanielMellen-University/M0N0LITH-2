@@ -1982,6 +1982,41 @@ fun _term_expr(s, a, op, b)
     else
         _term_reply(s, "expr: not + - * / or %: " + op)
 
+let _cal_months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+# cal: a month as Unix cal shows it, weeks from Sunday, the title centred.
+fun _term_cal(s, m, y)
+    if not strings.is_digits(m) or len(m) > 2 or int(m) < 1 or int(m) > 12
+        _term_reply(s, "cal: not a month from 1 to 12: " + m)
+        return
+    if not strings.is_digits(y) or len(y) > 4 or int(y) < 1
+        _term_reply(s, "cal: not a year from 1 to 9999: " + y)
+        return
+    let month = int(m)
+    let year = int(y)
+    let title = _cal_months[month - 1] + " " + str(year)
+    _term_reply(s, strings.repeat(" ", int((20 - len(title)) / 2)) + title)
+    _term_reply(s, "Su Mo Tu We Th Fr Sa")
+    # the weekday of the 1st, 0 for Sunday (Sakamoto's method)
+    let shift = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+    let yy = year
+    if month < 3
+        yy = yy - 1
+    let day = (yy + int(yy / 4) - int(yy / 100) + int(yy / 400) + shift[month - 1] + 1) % 7
+    let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+    if month == 2 and (year % 4 == 0 and (year % 100 != 0 or year % 400 == 0))
+        days = 29
+    let row = strings.repeat("   ", day)
+    for d in 1..days + 1
+        row = row + strings.pad_left(str(d), 2, " ")
+        day = day + 1
+        if day == 7 or d == days
+            _term_reply(s, row)
+            row = ""
+            day = 0
+        else
+            row = row + " "
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -2494,7 +2529,7 @@ fun _term_run(s, line)
         _term_reply(s, "wc grep find sort uniq nl")
         _term_reply(s, "tree du diff cmp stat tac rev")
         _term_reply(s, "basename dirname seq realpath type")
-        _term_reply(s, "fold expand expr")
+        _term_reply(s, "fold expand expr cal")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N number, !text")
@@ -2734,6 +2769,15 @@ fun _term_run(s, line)
             _term_expr(s, parts[1], parts[2], parts[3])
         else
             _term_reply(s, "usage: expr <number> <+ - * / %> <number>")
+    else if cmd == "cal"
+        if len(parts) == 1
+            # this month, in UTC as date shows it
+            let today = format_time(time.now())
+            _term_cal(s, slice(today, 5, 7), slice(today, 0, 4))
+        else if len(parts) == 3
+            _term_cal(s, parts[1], parts[2])
+        else
+            _term_reply(s, "usage: cal [month year]")
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -2818,10 +2862,10 @@ let _term_recall_keep = 50
 # with "/" after it, anything else with a space); several are taken as far as
 # they agree, and when that adds nothing they are listed. No match, or an
 # empty line: nothing.
-let _term_commands = ["apps", "basename", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "find", "fold", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
+let _term_commands = ["apps", "basename", "cal", "cat", "cd", "clear", "cmp", "cp", "date", "diff", "dirname", "du", "echo", "expand", "expr", "find", "fold", "grep", "head", "help", "history", "ls", "mkdir", "mv", "nl", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "stat", "tac", "tail", "touch", "tree", "type", "uniq", "wc", "workspace", "write"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {cal: "cal [month year]", expr: "expr <number> <+ - * / %> <number>", expand: "expand <path>...", fold: "fold <path> [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
