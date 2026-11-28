@@ -1,0 +1,30 @@
+# pushd goes to a folder and keeps the one it left, popd goes back to the one kept last, dirs shows the current folder then the kept ones, newest first; pushd alone swaps with the last kept; errors say why and change nothing
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("dirs")
+run("popd")
+run("pushd")
+run("mkdir a b \"c d\"")
+run("pushd a")
+run("pushd /home/b")
+run("pushd \"../c d\"")
+run("dirs")
+run("pushd")
+run("popd")
+run("pwd")
+run("popd")
+run("popd")
+run("popd")
+run("pushd nope")
+run("pushd welcome.txt")
+run("pushd a b")
+run("cd -")
