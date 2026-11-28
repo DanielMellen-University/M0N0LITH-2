@@ -1,0 +1,21 @@
+# tr takes ranges such as a-z and A-Z, as Unix tr; a - at the start or the end of a word is itself; a range going backwards is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo Hello World 42 > f")
+run("tr a-z A-Z f")
+run("tr A-Za-z a-zA-Z f")
+run("tr 0-9 x f")
+run("tr lo- LO_ f")
+run("echo a-b > g")
+run("tr a- x- g")
+run("tr z-a x f")
+run("tr a 9-0 f")

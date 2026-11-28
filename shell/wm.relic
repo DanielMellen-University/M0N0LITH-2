@@ -2143,15 +2143,43 @@ fun _term_look(s, text, path)
 # tr: the lines of a file with each character of from changed to the one at
 # the same place in to (its last one when to is shorter), as Unix tr does;
 # the file stays as it is. As many lines as the output keeps, from the end.
+# The characters a tr word stands for, after a "+": a-z is every character
+# from a to z, as in Unix tr; a - at the start or the end is itself. After a
+# "!" instead, why the word is wrong.
+fun _tr_set(word)
+    let out = []
+    let i = 0
+    while i < len(word)
+        if i + 2 < len(word) and word[i + 1] == "-"
+            let a = ord(word[i])
+            let z = ord(word[i + 2])
+            if z < a
+                return "!range out of order: " + slice(word, i, i + 3)
+            for n in a..(z + 1)
+                append(out, chr(n))
+            i = i + 3
+        else
+            append(out, word[i])
+            i = i + 1
+    return "+" + strings.join(out, "")
+
 fun _term_tr(s, from, to, path)
     let lines = _term_file_lines(s, "tr", path)
     if lines == none
         return
+    let one = _tr_set(from)
+    let two = _tr_set(to)
+    for set in [one, two]
+        if strings.starts_with(set, "!")
+            _term_reply(s, "tr: " + slice(set, 1, len(set)))
+            return
+    one = slice(one, 1, len(one))
+    two = slice(two, 1, len(two))
     let swap = {}
     let i = 0
-    for c in from
+    for c in one
         if not c in swap
-            swap[c] = to[math.min(i, len(to) - 1)]
+            swap[c] = two[math.min(i, len(two) - 1)]
         i = i + 1
     if len(lines) > 1 and lines[len(lines) - 1] == ""
         lines = slice(lines, 0, len(lines) - 1)
