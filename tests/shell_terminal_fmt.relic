@@ -1,0 +1,26 @@
+# fmt fills each paragraph with words up to the width (75 when left out), one space between words; blank lines stay between paragraphs; a long word has its own line; the file is unchanged; a bad width is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo the quick brown fox > f")
+run("echo jumps   over the >> f")
+run("echo >> f")
+run("echo lazy dog >> f")
+run("fmt f")
+run("fmt f 10")
+run("fmt f 3")
+run("echo abcdefghijklmnop x > g")
+run("fmt g 5")
+run("fmt f 0")
+run("fmt f x")
+run("fmt nope")
+run("fmt /home")
+run("cat f")
