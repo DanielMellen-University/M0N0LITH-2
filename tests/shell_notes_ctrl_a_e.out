@@ -1,0 +1,8 @@
+ctrl+a: _
+'milk eggs: milk eggs_
+ctrl+a: _milk eggs
+'buy : buy _milk eggs
+ctrl+e: buy milk eggs_
+' bread: buy milk eggs bread_
+ctrl+a ctrl+a: _buy milk eggs bread
+ctrl+e ctrl+e: buy milk eggs bread_
