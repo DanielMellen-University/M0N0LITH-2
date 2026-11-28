@@ -1,0 +1,5 @@
+Editor /home/notes.txt 2
+Editor /home/notes.txt 3
+Paint /home/picture.paint 5
+Terminal: open: not found: /home/nope 5
+Terminal: open: is a folder: /home 5

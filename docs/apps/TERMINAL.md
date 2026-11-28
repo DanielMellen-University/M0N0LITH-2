@@ -17,6 +17,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `help [command...]` | lists the commands, and how `>`, `>>`, quotes, `!!`, `!N`, `!-N`, `!text` and `!$` work. With names, the usage line of each command (`help cp` gives `usage: cp <from>... <to>`), or `help: not a command: x` |
 | `clear` | empties the output |
 | `exit` | closes this Terminal window, as `exit` ends a shell; the window below it gets the keys |
+| `open path` | shows the file in a new window in front, as `open` does on macOS: a `.paint` picture in Paint, anything else in the Editor. It is also the file the next Editor opens, as a file opened in Files is. A missing file or a folder is an error |
 | `history [count]` | the commands Up and Down go through (the last 50), numbered from the oldest; `history` itself is the last. With a count (digits), only the newest that many, with their own numbers |
 | `echo text` | prints the text |
 | `printf format [word...]` | the format with each `%s` taken by the next word, `%d` by the next whole number (`%x` in hex and `%o` in octal, `printf %x 255` is `ff`), `%c` by the first character of the next word, `%%` as `%`, `\n` as a new line and `\\` as `\`, as Unix `printf` (`printf %s-%s a b` is `a-b`). Words left over go through the format again, and missing ones are empty, or `0` for `%d`. Output always ends its last line |
