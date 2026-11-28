@@ -1,0 +1,24 @@
+# look prints the lines that start with the text, from one file or several in turn; a line with the text later on is left out; a missing file or a folder is an error and the rest still print
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo apple > w")
+run("echo banana >> w")
+run("echo apricot >> w")
+run("echo grape ap >> w")
+run("look ap w")
+run("look ban w")
+run("look z w")
+run("echo ape > v")
+run("look ap w nope v")
+run("look ap /home")
+run("look ap")
+run("look -x w")
