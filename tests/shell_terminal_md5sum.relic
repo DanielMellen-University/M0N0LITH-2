@@ -1,0 +1,29 @@
+# md5sum gives the MD5 of each file's bytes in hex, two spaces and the path, as GNU md5sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks;
+# a missing file does not stop the rest
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("touch e")
+run("write b é€😀")
+run("md5sum a e b")
+run("md5sum nope a")
+run("md5sum")
+vfs.write(t.fs, "/home/x55", strings.repeat("x", 55))
+run("md5sum x55")
+vfs.write(t.fs, "/home/x56", strings.repeat("x", 56))
+run("md5sum x56")
+vfs.write(t.fs, "/home/x64", strings.repeat("x", 64))
+run("md5sum x64")
+vfs.write(t.fs, "/home/x3000", strings.repeat("x", 3000))
+run("md5sum x3000")

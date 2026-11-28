@@ -2389,7 +2389,7 @@ fun _term_sum(s, path)
 
 # Relic has no bit operators, so cksum works a byte at a time from tables:
 # _xor8 holds a ^ b for two bytes (at a * 256 + b), and _crc_table the
-# POSIX CRC-32 of each byte. Both are made on the first cksum.
+# POSIX CRC-32 of each byte. Both are made on the first use.
 let _xor8 = []
 let _crc_table = []
 
@@ -2411,12 +2411,53 @@ fun _xor32(a, b)
         at = at * 256
     return out
 
-fun _crc_tables()
-    if len(_crc_table) > 0
+# a & b for two bytes, from _and8 (at a * 256 + b) once _bit_tables is made
+let _and8 = []
+
+fun _and_byte(a, b)
+    let out = 0
+    let bit = 1
+    for i in 0..8
+        if int(a / bit) % 2 == 1 and int(b / bit) % 2 == 1
+            out = out + bit
+        bit = bit * 2
+    return out
+
+# The xor and and tables, made once, on the first use.
+fun _bit_tables()
+    if len(_xor8) > 0
         return
     for a in 0..256
         for b in 0..256
             append(_xor8, _xor_byte(a, b))
+            append(_and8, _and_byte(a, b))
+
+# a & b, a | b and ~a for 32-bit numbers
+fun _and32(a, b)
+    let out = 0
+    let at = 1
+    for i in 0..4
+        out = out + _and8[(int(a / at) % 256) * 256 + int(b / at) % 256] * at
+        at = at * 256
+    return out
+
+fun _or32(a, b)
+    return a + b - _and32(a, b)
+
+fun _not32(a)
+    return 4294967295 - a
+
+# 2 to the power of 0 to 32, as whole numbers
+let _pow2 = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456, 536870912, 1073741824, 2147483648, 4294967296]
+
+# a 32-bit number rotated left by n bits
+fun _rotl32(x, n)
+    return (x * _pow2[n]) % 4294967296 + int(x / _pow2[32 - n])
+
+fun _crc_tables()
+    if len(_crc_table) > 0
+        return
+    _bit_tables()
     # the POSIX polynomial 0x04C11DB7, most significant bit first
     for i in 0..256
         let c = i * 16777216
@@ -2840,6 +2881,68 @@ fun _term_open(s, path)
     s.launch = "Editor"
     if strings.ends_with(p, ".paint")
         s.launch = "Paint"
+
+
+# MD5's sine table and the shift for each of its 64 steps (RFC 1321)
+let _md5_k = [3614090360, 3905402710, 606105819, 3250441966, 4118548399, 1200080426, 2821735955, 4249261313, 1770035416, 2336552879, 4294925233, 2304563134, 1804603682, 4254626195, 2792965006, 1236535329, 4129170786, 3225465664, 643717713, 3921069994, 3593408605, 38016083, 3634488961, 3889429448, 568446438, 3275163606, 4107603335, 1163531501, 2850285829, 4243563512, 1735328473, 2368359562, 4294588738, 2272392833, 1839030562, 4259657740, 2763975236, 1272893353, 4139469664, 3200236656, 681279174, 3936430074, 3572445317, 76029189, 3654602809, 3873151461, 530742520, 3299628645, 4096336452, 1126891415, 2878612391, 4237533241, 1700485571, 2399980690, 4293915773, 2240044497, 1873313359, 4264355552, 2734768916, 1309151649, 4149444226, 3174756917, 718787259, 3951481745]
+let _md5_r = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21]
+
+# The MD5 of a list of bytes, as 32 hex digits (RFC 1321).
+fun _md5(bytes)
+    _bit_tables()
+    let size = len(bytes)
+    let m = bytes + [128]
+    while len(m) % 64 != 56
+        append(m, 0)
+    let bits = size * 8
+    for i in 0..8
+        append(m, bits % 256)
+        bits = int(bits / 256)
+    let h = [1732584193, 4023233417, 2562383102, 271733878]
+    let at = 0
+    while at < len(m)
+        let w = []
+        for i in 0..16
+            let j = at + i * 4
+            append(w, m[j] + m[j + 1] * 256 + m[j + 2] * 65536 + m[j + 3] * 16777216)
+        let a = h[0]
+        let b = h[1]
+        let c = h[2]
+        let d = h[3]
+        for i in 0..64
+            let f = 0
+            let g = 0
+            if i < 16
+                f = _xor32(d, _and32(b, _xor32(c, d)))
+                g = i
+            else if i < 32
+                f = _xor32(c, _and32(d, _xor32(b, c)))
+                g = (5 * i + 1) % 16
+            else if i < 48
+                f = _xor32(_xor32(b, c), d)
+                g = (3 * i + 5) % 16
+            else
+                f = _xor32(c, _or32(b, _not32(d)))
+                g = (7 * i) % 16
+            f = (f + a + _md5_k[i] + w[g]) % 4294967296
+            a = d
+            d = c
+            c = b
+            b = (b + _rotl32(f, _md5_r[i])) % 4294967296
+        h = [(h[0] + a) % 4294967296, (h[1] + b) % 4294967296, (h[2] + c) % 4294967296, (h[3] + d) % 4294967296]
+        at = at + 64
+    let out = ""
+    for x in h
+        for i in 0..4
+            out = out + _hex(int(x / _pow2[8 * i]) % 256, 2)
+    return out
+
+# md5sum: the MD5 of each file's bytes (UTF-8) in hex, two spaces, then its
+# path, as GNU md5sum shows them.
+fun _term_md5sum(s, path)
+    if _term_file_lines(s, "md5sum", path) == none
+        return
+    _term_reply(s, _md5(_utf8_bytes(vfs.read(s.fs, _term_path(s, path)))) + "  " + path)
 
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
@@ -3322,7 +3425,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["open", "od", "tsort", "pushd", "comm", "paste", "split", "join", "xxd", "cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["md5sum", "open", "od", "tsort", "pushd", "comm", "paste", "split", "join", "xxd", "cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -3375,7 +3478,7 @@ fun _term_run(s, line)
         _term_reply(s, "tr file fmt base64 sum cksum")
         _term_reply(s, "printf xxd join split paste comm")
         _term_reply(s, "pushd popd dirs tsort od alias")
-        _term_reply(s, "unalias exit open")
+        _term_reply(s, "unalias exit open md5sum")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -3743,6 +3846,12 @@ fun _term_run(s, line)
     else if cmd == "open"
         if _term_args(s, parts, 1, "open <path>")
             _term_open(s, parts[1])
+    else if cmd == "md5sum"
+        if len(parts) < 2
+            _term_reply(s, "usage: md5sum <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_md5sum(s, path)
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -3838,10 +3947,10 @@ fun _term_with(names, more)
             append(out, n)
     return out
 
-let _term_commands = ["alias", "apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "comm", "cp", "date", "diff", "dirname", "dirs", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "mkdir", "mv", "nl", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "unalias", "uniq", "wc", "workspace", "write", "xxd"]
+let _term_commands = ["alias", "apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "comm", "cp", "date", "diff", "dirname", "dirs", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "md5sum", "mkdir", "mv", "nl", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "unalias", "uniq", "wc", "workspace", "write", "xxd"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
