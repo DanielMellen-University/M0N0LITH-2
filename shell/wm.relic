@@ -2937,6 +2937,15 @@ fun _term_key(s, k)
         let to = _word_right(s.input, n - left)
         s.input = slice(s.input, 0, n - left) + slice(s.input, to, n)
         s.left = n - to
+    else if k == "ctrl+t"
+        # swaps the character before the cursor with the one at it and moves
+        # on, as in a shell; at the end of the line, the last two
+        let at = n - left
+        if at == n
+            at = n - 1
+        if at >= 1 and n >= 2
+            s.input = slice(s.input, 0, at - 1) + slice(s.input, at, at + 1) + slice(s.input, at - 1, at) + slice(s.input, at + 1, n)
+            s.left = n - (at + 1)
     else if k == "delete" or k == "ctrl+d"
         # the character after the cursor (none at the end); Ctrl+D as in a
         # shell, which does not close the Terminal

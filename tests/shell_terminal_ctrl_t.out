@@ -1,0 +1,13 @@
+ctrl+t: |
+'a: a|
+ctrl+t: a|
+'b: ab|
+ctrl+t: ba|
+ctrl+u: |
+'ehco: ehco|
+home right ctrl+t: he|co
+ctrl+t: hce|o
+home ctrl+t: |hceo
+end: hceo|
+'é: hceoé|
+left ctrl+t: hceéo|
