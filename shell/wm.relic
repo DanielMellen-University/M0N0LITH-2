@@ -1165,6 +1165,14 @@ fun _notes_key(s, k)
             s.before = s.text
             s.text = slice(s.text, 0, n - left) + slice(s.text, to, n)
             s.left = n - to
+    else if k == "ctrl+t"
+        # swaps the two characters at the cursor, as in the Terminal
+        let at = n - left
+        if at == n
+            at = n - 1
+        if at >= 1 and n >= 2
+            s.text = slice(s.text, 0, at - 1) + slice(s.text, at, at + 1) + slice(s.text, at - 1, at) + slice(s.text, at + 1, n)
+            s.left = n - (at + 1)
     else if k == "delete" or k == "ctrl+d"
         # Ctrl+D as in the Terminal; it does not close the window
         if left > 0
