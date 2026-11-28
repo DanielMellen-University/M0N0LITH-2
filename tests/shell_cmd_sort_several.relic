@@ -1,0 +1,20 @@
+# sort with several files sorts all their lines together.
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a.txt pear")
+run("echo Apple >> a.txt")
+run("write b.txt fig")
+run("echo banana >> b.txt")
+run("sort a.txt b.txt")
+run("sort b.txt missing a.txt")
+run("sort a.txt a.txt")
+run("sort /tmp")

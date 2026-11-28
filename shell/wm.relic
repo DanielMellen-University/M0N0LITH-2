@@ -1833,12 +1833,16 @@ fun _term_file_lines(s, cmd, path)
         return none
     return strings.lines(vfs.read(s.fs, p))
 
-# sort: the lines of a file in order (by character, so capitals come first),
-# the file left as it is; as many as the output keeps, from the end.
-fun _term_sort(s, path)
-    let lines = _term_file_lines(s, "sort", path)
-    if lines == none
-        return
+# sort: the lines of the files in order (by character, so capitals come
+# first), the files left as they are; as many as the output keeps, from the end.
+# Errors come first, before the sorted lines.
+fun _term_sort(s, names)
+    let lines = []
+    for path in names
+        let some = _term_file_lines(s, "sort", path)
+        if some != none
+            for line in some
+                append(lines, line)
     let sorted = lists.sort(lines)
     for line in slice(sorted, math.max(0, len(sorted) - term_history), len(sorted))
         _term_reply(s, line)
@@ -2470,8 +2474,12 @@ fun _term_run(s, line)
             for path in slice(parts, 1, n - 1)
                 _term_cp(s, path, parts[n - 1])
     else if cmd == "sort"
-        if _term_args(s, parts, 1, "sort <path>")
-            _term_sort(s, parts[1])
+        # several files are sorted together, as Unix sort does; an error for
+        # one leaves it out and the rest are still sorted
+        if len(parts) < 2
+            _term_reply(s, "usage: sort <path>...")
+        else
+            _term_sort(s, slice(parts, 1, len(parts)))
     else if cmd == "uniq"
         if _term_args(s, parts, 1, "uniq <path>")
             _term_uniq(s, parts[1])

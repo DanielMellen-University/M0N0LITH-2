@@ -1,4 +1,4 @@
-# sort needs exactly one path, and a second path does not sort the file.
+# sort needs a path; a second path is sorted together with the first.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
