@@ -2210,7 +2210,14 @@ fun _tr_set(word)
     let out = []
     let i = 0
     while i < len(word)
-        if i + 2 < len(word) and word[i + 1] == "-"
+        let class = _tr_class_at(word, i)
+        let close = strings.find(slice(word, i, len(word)), ":]")
+        if class != ""
+            append(out, _tr_classes[class])
+            i = i + len(class) + 4
+        else if slice(word, i, math.min(len(word), i + 2)) == "[:" and close > 2
+            return "!no such class: " + slice(word, i, i + close + 2)
+        else if i + 2 < len(word) and word[i + 1] == "-"
             let a = ord(word[i])
             let z = ord(word[i + 2])
             if z < a
@@ -2222,6 +2229,20 @@ fun _tr_set(word)
             append(out, word[i])
             i = i + 1
     return "+" + strings.join(out, "")
+
+# The characters of each [:name:] class tr knows, in ASCII order as GNU tr
+# takes them, so [:lower:] to [:upper:] makes capitals.
+let _tr_classes = {lower: "abcdefghijklmnopqrstuvwxyz", upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", digit: "0123456789", alpha: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", alnum: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", blank: " \t"}
+
+# The name of the class written as [:name:] at i in word, or "".
+fun _tr_class_at(word, i)
+    if word[i] != "[" or i + 1 >= len(word) or word[i + 1] != ":"
+        return ""
+    for name in lists.sort(_tr_classes)
+        let whole = "[:" + name + ":]"
+        if slice(word, i, math.min(len(word), i + len(whole))) == whole
+            return name
+    return ""
 
 fun _term_tr(s, from, to, path)
     let lines = _term_file_lines(s, "tr", path)
