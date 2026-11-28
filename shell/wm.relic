@@ -3234,6 +3234,42 @@ fun _numfmt(n)
         return str(int(tenths / 10)) + "." + str(tenths % 10) + units[p]
     return str(whole) + units[p]
 
+let _base32_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+
+# base32: a file's bytes (UTF-8) in base32 (RFC 4648), 76 characters a line,
+# as GNU base32 writes them; the file is not changed. As many lines as the
+# output keeps.
+fun _term_base32(s, path)
+    if _term_file_lines(s, "base32", path) == none
+        return
+    let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    let text = ""
+    let i = 0
+    while i < len(bytes)
+        # five bytes are forty bits, eight letters of five bits each
+        let k = math.min(5, len(bytes) - i)
+        let n = 0
+        for j in 0..5
+            n = n * 256
+            if j < k
+                n = n + bytes[i + j]
+        let letters = [2, 4, 5, 7, 8][k - 1]
+        let d = 34359738368   # 2 to the power of 35
+        for j in 0..8
+            if j < letters
+                text = text + _base32_letters[int(n / d) % 32]
+            else
+                text = text + "="
+            d = int(d / 32)
+        i = i + 5
+    let out = []
+    let at = 0
+    while at < len(text)
+        append(out, slice(text, at, math.min(len(text), at + 76)))
+        at = at + 76
+    for line in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, line)
+
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
 fun _term_realpath(s, path)
@@ -3715,7 +3751,7 @@ fun _split_words(line)
 
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["sha224sum", "column", "cut", "sha256sum", "sha1sum", "md5sum", "open", "od", "tsort", "pushd", "comm", "paste", "split", "join", "xxd", "cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
+let _path_commands = ["base32", "sha224sum", "column", "cut", "sha256sum", "sha1sum", "md5sum", "open", "od", "tsort", "pushd", "comm", "paste", "split", "join", "xxd", "cksum", "sum", "base64", "fmt", "file", "tr", "look", "expand", "fold", "realpath", "cd", "ls", "cat", "mkdir", "touch", "rm", "rmdir", "mv", "cp", "wc", "head", "tail", "grep", "sort", "uniq", "nl", "tree", "du", "diff", "cmp", "stat", "basename", "dirname", "tac", "rev"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -3770,7 +3806,7 @@ fun _term_run(s, line)
         _term_reply(s, "pushd popd dirs tsort od alias")
         _term_reply(s, "unalias exit open md5sum sha1sum")
         _term_reply(s, "sha256sum cut column numfmt")
-        _term_reply(s, "sha224sum")
+        _term_reply(s, "sha224sum base32")
         _term_reply(s, "echo text > file, >> adds")
         _term_reply(s, "\"my file\": quotes keep spaces")
         _term_reply(s, "!! last, !N, !-N back, !text, !$")
@@ -4189,6 +4225,12 @@ fun _term_run(s, line)
         else
             for path in slice(parts, 1, len(parts))
                 _term_sha224sum(s, path)
+    else if cmd == "base32"
+        if len(parts) < 2
+            _term_reply(s, "usage: base32 <path>...")
+        else
+            for path in slice(parts, 1, len(parts))
+                _term_base32(s, path)
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -4284,10 +4326,10 @@ fun _term_with(names, more)
             append(out, n)
     return out
 
-let _term_commands = ["alias", "apps", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "md5sum", "mkdir", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "unalias", "uniq", "wc", "workspace", "write", "xxd"]
+let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "join", "look", "ls", "md5sum", "mkdir", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "sum", "tac", "tail", "touch", "tr", "tree", "tsort", "type", "unalias", "uniq", "wc", "workspace", "write", "xxd"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>...", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

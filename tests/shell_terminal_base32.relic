@@ -1,0 +1,28 @@
+# base32 writes each file's UTF-8 bytes in base32, padded with =, 76 characters a line, as GNU base32, for every length of a last group of bytes and for accented and emoji text;
+# an empty file gives nothing, and a missing file does not stop the rest
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a f")
+run("write b fo")
+run("write c foo")
+run("write d foob")
+run("write e fooba")
+run("write f foobar")
+run("touch z")
+run("write u é€😀")
+run("base32 a b c d e f z u")
+run("base32 nope a")
+run("base32")
+vfs.write(t.fs, "/home/long", strings.repeat("abc", 40))
+run("base32 long")
