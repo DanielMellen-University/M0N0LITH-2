@@ -1,0 +1,21 @@
+# mktemp makes /tmp/tmp.0001, then the next free number, and prints the path;
+# a name already there is skipped; a word after it is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mktemp")
+run("ls /tmp")
+run("mktemp")
+run("ls /tmp")
+run("write /tmp/tmp.0003 x")
+run("mktemp")
+run("cat /tmp/tmp.0001")
+run("mktemp x")
