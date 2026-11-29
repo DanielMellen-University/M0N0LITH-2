@@ -54,6 +54,7 @@ pushd popd dirs tsort od alias
 unalias exit open md5sum sha1sum
 sha256sum cut column numfmt
 sha224sum base32 unlink strings
+unexpand
 echo text > file, >> adds
 "my file": quotes keep spaces
 !! last, !N, !-N back, !text, !$

@@ -1,0 +1,27 @@
+# unexpand turns leading spaces into tabs at every 8 columns, or at a given
+# width; a shorter group stays spaces; a missing file does not stop the rest
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo \"        x\" > a")
+run("echo \"    y\" > b")
+run("echo \"         z\" > c")
+run("unexpand a")
+run("unexpand b")
+run("unexpand c")
+run("unexpand b 4")
+run("unexpand a b")
+run("unexpand missing a")
+run("mkdir d")
+run("unexpand d")
+run("unexpand")
+run("unexpand -t")
+run("unexpand a 0")
