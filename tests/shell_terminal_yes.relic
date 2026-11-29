@@ -1,0 +1,21 @@
+# yes prints y, or a given word, until the Terminal's 200 kept lines are full;
+# a second word is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+run("yes")
+print(len(t.buf), t.buf[0], t.buf[len(t.buf) - 1])
+run("yes hello")
+print(len(t.buf), t.buf[0], t.buf[len(t.buf) - 1])
+run("yes a b")
+print(t.buf)
+run("clear")
+run("yes")
+print(len(t.buf), t.buf[0], t.buf[len(t.buf) - 1])
