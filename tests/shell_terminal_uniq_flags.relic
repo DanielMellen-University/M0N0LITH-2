@@ -1,0 +1,24 @@
+# uniq -c prefixes each line with how many times it repeated, -d keeps only
+# repeated lines and -u only the ones that appeared once, as Unix uniq
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/tmp/rep.txt", "a\na\na\nb\nc\nc\n")
+run("uniq /tmp/rep.txt")
+run("uniq -c /tmp/rep.txt")
+run("uniq -d /tmp/rep.txt")
+run("uniq -u /tmp/rep.txt")
+run("uniq -cd /tmp/rep.txt")
+run("uniq -cu /tmp/rep.txt")
+run("uniq -du /tmp/rep.txt")
+run("uniq")
+run("uniq -c")
