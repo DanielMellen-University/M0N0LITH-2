@@ -1,0 +1,5 @@
+key ctrl+shift+return
+ide IDE /home/app.relic ["print(1)\n"]
+paint Paint /home/pic.paint true
+folder true /home
+dotdot true
