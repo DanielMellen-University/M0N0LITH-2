@@ -1,0 +1,9 @@
+["/home> dos2unix a"]
+ab<LF>cd<LF>ef<LF>
+["/home> dos2unix b"]
+ok<LF>
+["/home> dos2unix a"]
+["/home> mkdir d"]
+["/home> dos2unix missing b d", "dos2unix: not found: /home/missing", "dos2unix: is a folder: /home/d"]
+["/home> dos2unix", "usage: dos2unix <path>..."]
+["/home> dos2unix -k", "dos2unix: no options, not even -k"]

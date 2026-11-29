@@ -1,0 +1,37 @@
+# dos2unix rewrites CR+LF and a lone CR to a newline in place; a file that
+# already uses newlines stays; a missing file does not stop the rest
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+fun shown(path)
+    let text = vfs.read(t.fs, path)
+    let out = ""
+    for c in text
+        if c == chr(13)
+            out = out + "<CR>"
+        else if c == "\n"
+            out = out + "<LF>"
+        else
+            out = out + c
+    print(out)
+let cr = chr(13)
+vfs.write(t.fs, "/home/a", "ab" + cr + "\ncd" + cr + "ef\n")
+vfs.write(t.fs, "/home/b", "ok\n")
+run("dos2unix a")
+shown("/home/a")
+run("dos2unix b")
+shown("/home/b")
+run("dos2unix a")
+run("mkdir d")
+run("dos2unix missing b d")
+run("dos2unix")
+run("dos2unix -k")
