@@ -1,0 +1,28 @@
+# truncate sets a file to a count of characters, cutting the end or adding
+# spaces; with no count it becomes empty; a missing file is made
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("truncate a 2")
+run("cat a")
+run("wc a")
+run("truncate a 5")
+run("cat a")
+run("truncate a")
+run("wc a")
+run("truncate b 3")
+run("cat b")
+run("mkdir d")
+run("truncate d")
+run("truncate")
+run("truncate a x")
+run("truncate -s 1")
