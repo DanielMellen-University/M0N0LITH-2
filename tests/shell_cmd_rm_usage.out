@@ -1,2 +1,2 @@
-["/home> rm", "usage: rm <path>..."]
+["/home> rm", "usage: rm [-fr] <path>..."]
 welcome true

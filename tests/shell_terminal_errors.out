@@ -67,7 +67,6 @@ y/
      0 x/
      0 y/
 /home> rm -r sub
-rm: no options, not even -r
 /home> cat -n a.txt
 cat: no options, not even -n
 /home> mkdir -p x/y
@@ -78,8 +77,8 @@ cd: no folder before this one
 -n hi
 /home> touch ./-odd
 /home> ls
--odd  new/  p  q  sub/
-welcome.txt  x/  y/
+-odd  new/  p  q  welcome.txt  x/
+y/
 /home> rm ./-odd
 /home> mv a.txt -b
 mv: no options, not even -b

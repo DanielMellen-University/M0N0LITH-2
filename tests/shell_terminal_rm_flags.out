@@ -1,0 +1,14 @@
+["/home> mkdir d"]
+["/home> echo x > d/a"]
+["/home> mkdir d/e"]
+["/home> echo y > d/e/b"]
+["/home> rm d", "rm: folder not empty: /home/d"]
+["/home> rm -r d"]
+d gone true
+["/home> rm missing", "rm: not found: /home/missing"]
+["/home> rm -f missing"]
+["/home> touch /tmp/keep.txt"]
+["/home> rm /tmp/keep.txt -f"]
+keep gone true
+["/home> rm -r /", "rm: refusing to remove /"]
+["/home> rm", "usage: rm [-fr] <path>..."]

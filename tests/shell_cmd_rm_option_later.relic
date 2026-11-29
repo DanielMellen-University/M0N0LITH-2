@@ -1,4 +1,4 @@
-# rm stops at a dash word even when a real path came first, and the file stays.
+# rm rejects an unknown option after a path, and the file stays
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -12,7 +12,7 @@ fun run(line)
     wm.terminal.on_key(t, "return")
     print(t.buf)
 run("touch /tmp/keep.txt")
-run("rm /tmp/keep.txt -f")
+run("rm /tmp/keep.txt -x")
 print("kept", vfs.exists(t.fs, "/tmp/keep.txt"))
 run("rm /tmp/keep.txt")
 print("gone", not vfs.exists(t.fs, "/tmp/keep.txt"))
