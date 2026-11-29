@@ -1,0 +1,5 @@
+key ctrl+shift+g
+start line 1, column 1 0 ["ab\ncde\nf"]
+mid line 2, column 1
+end line 3, column 2
+empty line 1, column 1

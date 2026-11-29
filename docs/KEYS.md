@@ -166,6 +166,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | F3, Shift+F3 | finds the last text again, the next or the one before |
 | Ctrl+F3 | the word at the cursor (or a one-line selection) becomes the find text; matches are highlighted |
 | Ctrl+G | go to a line, or `line:column` after a colon |
+| Ctrl+Shift+G | the cursor's line and column in the title (`line 3, column 1`), counting from 1 |
 | Ctrl+H | replace: the text, Return, what goes in its place. Return replaces every one, Alt+Return the next one; each is one undo step. Starts with a selection on one line, as Ctrl+F does |
 
 ## IDE
