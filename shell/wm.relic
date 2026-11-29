@@ -1155,7 +1155,7 @@ fun _typed(text, k)
         return text + k
     return text
 
-fun _notes_init() = {text: "", before: none, left: 0, cut: ""}
+fun _notes_init() = {text: "", before: none, left: 0, cut: "", overtype: false}
 # The cursor is s.left characters before the end of the line (0: at the end).
 # A one-line input with its cursor at `at`, cut to cols so the cursor is in
 # view: a line wider than the window scrolls, as the Editor's does.
@@ -1174,7 +1174,10 @@ fun _notes_lines(s)
     let line = slice(s.text, 0, at) + "_" + slice(s.text, at, len(s.text))
     if "cols" in s
         line = _scroll_to(line, at, s.cols)
-    return ["Type something:", line]
+    let head = "Type something:"
+    if "overtype" in s and s.overtype
+        head = "Type something (OVR):"
+    return [head, line]
 fun _notes_click(s, x, y)
     return none
 # Ctrl+Backspace in a one-line input: back to where the Editor's Ctrl+Left would go.
@@ -1189,6 +1192,11 @@ fun _notes_key(s, k)
         return
     if k == "ctrl+h"
         _notes_key(s, "backspace")   # as in the Terminal
+        return
+    if k == "insert"
+        if not ("overtype" in s)
+            s.overtype = false
+        s.overtype = not s.overtype
         return
     let n = len(s.text)
     let left = _notes_left(s)
@@ -1251,6 +1259,9 @@ fun _notes_key(s, k)
         _notes_edit(s, k)
         if s.before != none and (k == "ctrl+u" or k == "ctrl+backspace" or k == "ctrl+v")
             s.before = s.before + after   # Ctrl+Z brings back the whole line
+        let typed = k == "space" or (len(k) == 1 and k != "\n")
+        if "overtype" in s and s.overtype and typed and len(after) > 0
+            after = slice(after, 1, len(after))
         s.text = s.text + after
         s.left = len(after)
 

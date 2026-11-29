@@ -1,0 +1,22 @@
+# Notes Insert types over the character after the cursor, and the heading
+# reads Type something (OVR):. Insert again goes back to inserting. At the
+# end of the line it still adds.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.notes)
+let s = w.state
+s.text = "abc"
+s.left = 2
+print("insert key", wm.key_of_event({type: "key_down", key: "insert", ctrl: false, shift: false, alt: false}))
+print("start", [s.text], s.left, wm.visible_lines(w)[0])
+wm.key(d, "insert")
+print("on", s.overtype, wm.visible_lines(w)[0])
+wm.key(d, "x")
+print("type", [s.text], s.left)
+wm.key(d, "y")
+print("again", [s.text], s.left)
+wm.key(d, "z")
+print("end", [s.text], s.left)
+wm.key(d, "insert")
+wm.key(d, "q")
+print("off", [s.text], s.left, s.overtype, wm.visible_lines(w)[0])

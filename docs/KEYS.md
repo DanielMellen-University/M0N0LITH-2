@@ -47,6 +47,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Input | What it does |
 |---|---|
 | Typing | adds to the one line of text at the cursor |
+| Insert | types over the character after the cursor; the heading reads `Type something (OVR):`. Insert again goes back to inserting |
 | Left, Right, Home, End, Ctrl+Left, Ctrl+Right | move the cursor (Ctrl+B and Ctrl+F too, a character, and Ctrl+A and Ctrl+E, to the start and the end, as in the Terminal) |
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes the word after the cursor |
