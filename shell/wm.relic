@@ -8609,6 +8609,23 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = turned
             s.status = "edited"
+    else if k == "p"
+        # swaps the paper and the ink (white and black); other colors stay
+        let out = []
+        let changed = false
+        for c in s.cells
+            let n = c
+            if c == 0
+                n = 1
+            else if c == 1
+                n = 0
+            if n != c
+                changed = true
+            append(out, n)
+        if changed
+            _paint_snapshot(s)
+            s.cells = out
+            s.status = "edited"
     else if k in ["left", "right", "up", "down", "shift+left", "shift+right", "shift+up", "shift+down"]
         # moves the picture one cell that way (ten with Shift), what goes off
         # one side coming back on the other, so nothing is lost; one undo
