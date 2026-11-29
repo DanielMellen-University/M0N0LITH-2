@@ -150,6 +150,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them, or the last two at the end of a line; it does not swap a newline, and does nothing with a selection |
 | Ctrl+B | goes to the bracket that matches the one at the cursor, or the one just before it: `(`, `[` or a curly one, counting the pairs in between |
 | Ctrl+U | puts the selected letters A to Z in capitals, or in small letters when they are all capitals already; one undo step, and the selection stays |
+| Ctrl+Shift+S | puts the selected lines in order, or the whole file when there is no selection, as one undo step, and they stay selected. Already in order is not an edit |
 | Ctrl+Up, Ctrl+Down | moves the line, or the selected lines, above the one before or below the one after |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |
 | Ctrl+V | pastes it, over any selection |

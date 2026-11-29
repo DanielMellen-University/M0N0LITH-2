@@ -1,0 +1,45 @@
+# Editor Ctrl+Shift+S puts the selected lines in order, or the whole file
+# when there is no selection, as one undo step, and they stay selected.
+# Already in order is not an edit.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [s.text], "selected:", [sel], "undo:", len(s.undo))
+s.text = "c\na\nb\n"
+s.back = len(s.text)
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+shift+s")
+show("all")
+wm.key(d, "ctrl+z")
+show("undo")
+# already in order
+s.text = "a\nb\nc"
+s.back = 0
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+shift+s")
+show("ordered")
+# a selection of two lines leaves the rest (c and a in z/c/a/b)
+s.text = "z\nc\na\nb"
+s.undo = []
+s.mark = len(s.text) - 2
+s.back = len(s.text) - 5
+show("before")
+wm.key(d, "ctrl+shift+s")
+show("middle")
+# one line is not an edit
+s.text = "only"
+s.back = 0
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+shift+s")
+show("one")

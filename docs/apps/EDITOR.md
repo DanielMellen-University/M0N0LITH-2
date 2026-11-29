@@ -39,6 +39,7 @@ The status is one of:
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them, as in a shell (`teh` with the cursor on `h` becomes `the`); at the end of a line it swaps the last two. A newline is never swapped, so at the start of a line or on a one-character line it does nothing, as it does with a selection. Each swap is one undo |
 | Ctrl+B | goes to the bracket that matches the one at the cursor, or else the one just before it: round, square or curly, counting the pairs in between (in strings and comments too; it reads plain text). The cursor lands on the match and any selection is dropped. With no bracket there, or no match, the title says `no bracket to match` and the cursor stays. A match 200,000 characters away is still quick |
 | Ctrl+U | the selection in capitals, or in small letters when its letters are all capitals already (A to Z; other characters stay as they are), as one undo step, and it stays selected. With no selection it does nothing |
+| Ctrl+Shift+S | puts the selected lines in order, or the whole file when there is no selection, as one undo step, and they stay selected. Already in order is not an edit |
 | Ctrl+Up, Ctrl+Down | moves the cursor's line above the line before it, or below the line after it, the cursor going with it (Alt+Up and Alt+Down in VS Code); with a selection, the lines it is on move together and stay selected; one Ctrl+Z puts it back |
 | Ctrl+K | removes the cursor's line, or every line the selection is on (as for Ctrl+D), with its newline (the last line takes the newline before it); the cursor goes to the start of what came after. One Ctrl+Z puts it back |
 | Esc | drops the selection; with none, Esc quits the desktop as usual |
@@ -95,6 +96,6 @@ Only the lines that fit the window are built each frame, so a file of thousands 
 
 ## In the code
 
-`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+J, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
+`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+J, Ctrl+Shift+S, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
 
 The clipboard is the desktop's own, one for all its windows, not the system's: what the Editor or the IDE copies, Notes, the Terminal and an IDE run waiting for input can paste (its first line). With a workspace open it is saved with the window snapshot and comes back after a restart, up to 65,536 characters (see [Workspace recovery](../workspace-recovery.md)).
