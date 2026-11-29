@@ -1,0 +1,19 @@
+# Notes Ctrl+Shift+Q wraps the line in quotes, or takes a matching pair off.
+# An empty line is left alone, and a quote on only one side is wrapped.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.notes)
+let s = w.state
+print("key", wm.key_of_event({type: "key_down", key: "q", ctrl: true, shift: true, alt: false}))
+wm.key(d, "ctrl+shift+q")
+print("empty", [s.text])
+s.text = "hello"
+s.left = 0
+wm.key(d, "ctrl+shift+q")
+print("wrap", [s.text], s.left)
+wm.key(d, "ctrl+shift+q")
+print("unwrap", [s.text])
+s.text = "\"ab"
+s.left = 0
+wm.key(d, "ctrl+shift+q")
+print("one side", [s.text])
