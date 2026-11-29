@@ -1,5 +1,5 @@
 ["/home> rm .", "rm: folder not empty: /home"]
-["/home> rm ..", "rm: folder not empty: /"]
-["/home> rm /", "rm: folder not empty: /"]
+["/home> rm ..", "rm: refusing to remove /"]
+["/home> rm /", "rm: refusing to remove /"]
 ["/home> ls /", "home/  tmp/"]
 welcome true
