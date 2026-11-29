@@ -8602,6 +8602,13 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = flipped
             s.status = "edited"
+    else if k == "t"
+        # a half turn, as one undo step; a picture the same both ways is not a change
+        let turned = _paint_rot180(s.cells)
+        if turned != s.cells
+            _paint_snapshot(s)
+            s.cells = turned
+            s.status = "edited"
     else if k in ["left", "right", "up", "down", "shift+left", "shift+right", "shift+up", "shift+down"]
         # moves the picture one cell that way (ten with Shift), what goes off
         # one side coming back on the other, so nothing is lost; one undo
@@ -8638,6 +8645,14 @@ fun _paint_shift(cells, from)
     for y in 0.._paint_h
         for x in 0.._paint_w
             append(out, cells[((y + from[1] + _paint_h) % _paint_h) * _paint_w + (x + from[0] + _paint_w) % _paint_w])
+    return out
+
+# The cells turned a half turn, so each corner goes to the opposite one.
+fun _paint_rot180(cells)
+    let out = []
+    for y in 0.._paint_h
+        for x in 0.._paint_w
+            append(out, cells[(_paint_h - 1 - y) * _paint_w + _paint_w - 1 - x])
     return out
 
 # The cells mirrored left to right (across), or top to bottom.
