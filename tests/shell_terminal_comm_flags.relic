@@ -1,0 +1,25 @@
+# comm -1, -2 and -3 hide the column of lines only in the first file, only
+# in the second, or in both, as Unix comm
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "m\np\ns\n")
+vfs.write(t.fs, "/home/b", "p\nq\ns\n")
+run("comm a b")
+run("comm -1 a b")
+run("comm -2 a b")
+run("comm -3 a b")
+run("comm -12 a b")
+run("comm -13 a b")
+run("comm -23 a b")
+run("comm")
+run("comm -x a b")
