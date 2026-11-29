@@ -68,7 +68,7 @@ y/
      0 y/
 /home> rm -r sub
 /home> cat -n a.txt
-cat: no options, not even -n
+cat: not found: /home/a.txt
 /home> mkdir -p x/y
 mkdir: no options, not even -p
 /home> cd -
