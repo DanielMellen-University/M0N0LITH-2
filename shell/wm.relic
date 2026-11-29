@@ -7303,6 +7303,30 @@ fun _editor_sort_lines(s)
     s.mark = len(s.text) - r[0]
     _editor_set_pos(s, r[0] + len(joined))
 
+fun _editor_trim_lines(s)
+    let r = _editor_line_span(s)
+    let chunk = slice(s.text, r[0], r[1])
+    let ended = strings.ends_with(chunk, "\n")
+    let body = chunk
+    if ended
+        body = slice(chunk, 0, len(chunk) - 1)
+    let lines = strings.split(body, "\n")
+    let out = []
+    let changed = false
+    for line in lines
+        let cut = strings.trim_end(line)
+        if cut != line
+            changed = true
+        append(out, cut)
+    if not changed
+        return
+    let joined = strings.join(out, "\n")
+    if ended
+        joined = joined + "\n"
+    _editor_change(s, r[0], r[1] - r[0], joined)
+    s.mark = len(s.text) - r[0]
+    _editor_set_pos(s, r[0] + len(joined))
+
 fun _editor_key(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
     if _editor_opening(s)
@@ -7528,6 +7552,11 @@ fun _editor_key(s, k)
         # selection; already in order is not an edit
         s.overwrite = false
         _editor_sort_lines(s)
+    else if k == "ctrl+shift+t"
+        # trailing spaces off the selected lines, or the whole file when
+        # there is no selection; already clean is not an edit
+        s.overwrite = false
+        _editor_trim_lines(s)
     else if k == "ctrl+b"
         # to the bracket that matches the one at the cursor, or the one just
         # before it: ( ) [ ] { }, counting the pairs in between
