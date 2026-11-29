@@ -5575,7 +5575,10 @@ fun _files_lines(s)
             base = slice(base, 0, room - 3) + "..."
         out[0] = "Delete " + base + "? Delete again"
     else if s.note != none
+        # keep the end, so a long path Ctrl+I put there still shows
         out[0] = s.note
+        if cols > 0
+            out[0] = _fit(s.note, cols, true)
     _files_clamp_selection(s, names)
     for i in 0..len(names)
         let mark = "  "
@@ -5909,6 +5912,28 @@ fun _files_wheel(s, dy)
     for i in 0..math.abs(dy)
         _files_key(s, k)
 
+fun _files_info(s, names)
+    if len(names) == 0
+        s.note = "empty folder: " + s.path
+        return
+    let name = names[s.sel]
+    if name == ".."
+        s.note = "..  " + paths.dir(s.path)
+        return
+    let full = _files_full(s, name)
+    if vfs.is_dir(s.fs, full)
+        let n = len(vfs.list(s.fs, full))
+        let word = "items"
+        if n == 1
+            word = "item"
+        s.note = name + "/  " + str(n) + " " + word
+    else
+        let n = vfs.size(s.fs, full)
+        let word = "characters"
+        if n == 1
+            word = "character"
+        s.note = name + "  " + str(n) + " " + word
+
 fun _files_key(s, k)
     if "renaming" in s and s.renaming != none
         _files_rename_key(s, k)
@@ -6006,6 +6031,9 @@ fun _files_key(s, k)
         _files_back(s)
     else if k == "alt+right"
         _files_forward(s)
+    else if k == "ctrl+i"
+        # the selected row's name, size or folder count, and full path, in the title
+        _files_info(s, names)
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)

@@ -30,6 +30,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Right | goes into the selected folder, as in a folder tree; on a file or `..` it does nothing |
 | / | goes to the root folder `/`, with the folder the way back goes through selected (`home` from `/home/docs`); at `/` it does nothing |
 | ~ | goes to `/home` the same way (`docs` selected when you were in `/home/docs/old`), as `~` is in the Terminal; so `~` does not jump to a name starting with it |
+| Ctrl+I | the selected row's name, size in characters or how many items a folder has, in the title; on `..`, the folder above |
 | Alt+Left, Alt+Right | goes back or forward through the folders this window has opened, as a browser does; a folder that is no longer there is skipped past; at either end the key does nothing |
 | Click a row | selects and opens it |
 
