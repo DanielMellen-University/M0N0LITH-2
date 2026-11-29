@@ -26,7 +26,7 @@ tree: not a folder: /home/proj/my notes.txt
 tree: not found: /home/a
 tree: not found: /home/b
 /home> tree -a
-tree: no options, not even -a
+tree: unknown option: -a
 /home> cd proj/src
 /home/proj/src> tree ..
 /home/proj
