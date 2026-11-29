@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 677 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 678 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -120,6 +120,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_clicker_paste` | Clicker: Ctrl+V sets the count to a whole number on the clipboard, spaces around it allowed, and Ctrl+Z right after brings the old count back once; a word, a minus, a fraction, ten digits and two numbers leave it alone |
 | `shell_notes_ctrl_y` | Notes: Ctrl+Y puts back what Ctrl+K or Ctrl+U last removed, at the cursor, and Ctrl+Z takes it out; with nothing removed yet it does nothing |
 | `shell_clicker_ctrl_x` | Clicker: Ctrl+X copies the count and starts it again from 0, and Ctrl+Z next brings it back; the copy pastes back with Ctrl+V; Ctrl+X at 0 copies 0 and leaves nothing to undo |
+
+| `shell_clicker_digits` | Clicker digit keys type the count, up to 9 digits, and Ctrl+Z right after brings the old count back |
 
 ### Terminal
 

@@ -1,0 +1,33 @@
+# Clicker digit keys type the count, up to 9 digits. Ctrl+Z right after
+# brings the old count back. A tenth digit is ignored, and another key
+# starts a new number.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let s = w.state
+s.count = 4
+wm.key(d, "1")
+print("first", s.count)
+wm.key(d, "2")
+print("next", s.count)
+wm.key(d, "3")
+print("three", s.count)
+wm.key(d, "ctrl+z")
+print("undo", s.count)
+wm.key(d, "7")
+print("fresh", s.count)
+# 9 digits, a tenth stays
+s.count = 0
+s.before = none
+s.typing = false
+for k in "123456789"
+    wm.key(d, k)
+print("nine", s.count)
+wm.key(d, "0")
+print("tenth", s.count)
+# Space counts up and ends typing
+wm.key(d, "5")
+wm.key(d, "space")
+print("space", s.count)
+wm.key(d, "6")
+print("after space", s.count)
