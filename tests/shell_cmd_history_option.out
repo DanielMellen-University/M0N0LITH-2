@@ -1,2 +1,2 @@
-["/home> echo kept", "kept", "/home> history -c", "history: no options, not even -c"]
-["/home> history", "  1  echo kept", "  2  history -c", "  3  history"]
+["/home> echo kept", "kept", "/home> history -x", "history: unknown option: -x"]
+["/home> history", "  1  echo kept", "  2  history -x", "  3  history"]

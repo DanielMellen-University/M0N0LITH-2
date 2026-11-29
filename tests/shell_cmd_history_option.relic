@@ -1,16 +1,6 @@
-# history -c is usage, not a request to drop the commands already kept.
+# history rejects an unknown option and keeps the commands already listed
 use ../shell/wm
-use std/vfs
 let t = wm.terminal.init()
-fun run(line)
-    t.buf = []
-    for c in line
-        if c == " "
-            wm.terminal.on_key(t, "space")
-        else
-            wm.terminal.on_key(t, c)
-    wm.terminal.on_key(t, "return")
-    print(t.buf)
 fun type(line)
     for c in line
         if c == " "
@@ -20,7 +10,7 @@ fun type(line)
     wm.terminal.on_key(t, "return")
 t.buf = []
 type("echo kept")
-type("history -c")
+type("history -x")
 print(t.buf)
 t.buf = []
 type("history")

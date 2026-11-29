@@ -1,0 +1,4 @@
+["/home> echo kept", "kept", "/home> history", "  1  echo kept", "  2  history"]
+["/home> history -c"]
+["/home> history", "  1  history"]
+["/home> history", "  1  history", "/home> history -c 1", "usage: history [-c] [count]"]
