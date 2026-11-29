@@ -55,7 +55,7 @@ unalias exit open md5sum sha1sum
 sha256sum cut column numfmt
 sha224sum base32 unlink strings
 unexpand dos2unix unix2dos yes
-uname whoami
+uname whoami hostname
 echo text > file, >> adds
 "my file": quotes keep spaces
 !! last, !N, !-N back, !text, !$
