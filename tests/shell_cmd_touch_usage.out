@@ -1,2 +1,2 @@
-["/home> touch", "usage: touch <path>..."]
+["/home> touch", "usage: touch [-c] <path>..."]
 home ["welcome.txt"]

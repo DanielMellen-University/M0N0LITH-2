@@ -1,4 +1,4 @@
-["/home> touch -t /tmp/stamped.txt", "touch: no options, not even -t"]
+["/home> touch -t /tmp/stamped.txt", "touch: unknown option: -t"]
 made false
 ["/home> touch /tmp/stamped.txt"]
 made now true

@@ -82,7 +82,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `cut list path...` | each line of each file with only the characters at the places in `list`, as Unix `cut -c`: places from 1 such as `3`, ranges such as `2-5`, `7-` to the end and `-4` from the start, with commas between (`cut 1-3,7- notes.txt`). A character is a whole character, so `é` counts once. A list that starts with `-` is taken as an option, so put such a range after another (`5,-2`). A final newline is not an extra blank line, and the file is not changed |
 | `column path...` | the words of each line of a file lined up in columns, each as wide as its widest word and two spaces apart, as Unix `column -t` shows a table; blank lines are left out. The file is not changed |
 | `mkdir path...` | makes each folder, and any missing folders above it |
-| `touch path...` | makes each an empty file; an existing file or folder is left as it is |
+| `touch path...` | makes each an empty file; an existing file or folder is left as it is. `-c` is silent when a path is not there, and does not make a file |
 | `write path text` | replaces the file with the text and a newline |
 | `rm path...` | removes each file or empty folder; an error for one (not found, not empty) does not stop the rest. `-f` is silent when a path is missing, and `-r` removes a folder and everything in it. `/` is never removed |
 | `rmdir path...` | removes each empty folder, and only that: a file is `not a folder`, and a folder with anything in it is `folder not empty`. An error for one does not stop the rest. A Terminal in a folder that goes moves up to the nearest one left |
