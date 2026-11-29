@@ -1,0 +1,4 @@
+name notes.txt
+path /home/notes.txt
+name again notes.txt
+on .. true notes.txt

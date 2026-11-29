@@ -6032,8 +6032,13 @@ fun _files_key(s, k)
     else if k == "alt+right"
         _files_forward(s)
     else if k == "ctrl+i"
-        # the selected row's name, size or folder count, and full path, in the title
+        # the selected row's name, size or folder count, in the title
         _files_info(s, names)
+    else if k == "ctrl+shift+c"
+        # just the selected name, to paste into a new file prompt or the Terminal
+        if len(names) > 0 and names[s.sel] != ".."
+            _clip.text = names[s.sel]
+            _clip.cut = none
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)
