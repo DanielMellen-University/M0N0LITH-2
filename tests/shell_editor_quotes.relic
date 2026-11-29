@@ -1,0 +1,37 @@
+# Editor Ctrl+Shift+Q wraps the selection in quotes, or takes a matching
+# pair off, as one undo step, and it stays selected. With no selection it
+# does nothing.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [s.text], "selected:", [sel], "undo:", len(s.undo))
+print("key", wm.key_of_event({type: "key_down", key: "q", ctrl: true, shift: true, alt: false}))
+s.text = "hello"
+s.back = len(s.text)
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+shift+q")
+show("no selection")
+s.mark = len(s.text)
+s.back = 0
+wm.key(d, "ctrl+shift+q")
+show("wrap")
+wm.key(d, "ctrl+shift+q")
+show("unwrap")
+wm.key(d, "ctrl+z")
+show("undo")
+# a quote on only one side is wrapped, not unwrapped
+s.text = "\"ab"
+s.mark = len(s.text)
+s.back = 0
+s.undo = []
+wm.key(d, "ctrl+shift+q")
+show("one side")

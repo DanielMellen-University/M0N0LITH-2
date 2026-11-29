@@ -1,0 +1,6 @@
+key ctrl+shift+q
+no selection ["hello"] selected: ["none"] undo: 0
+wrap ["\"hello\""] selected: ["\"hello\""] undo: 1
+unwrap ["hello"] selected: ["hello"] undo: 2
+undo ["\"hello\""] selected: ["none"] undo: 1
+one side ["\"\"ab\""] selected: ["\"\"ab\""] undo: 1

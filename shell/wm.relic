@@ -821,7 +821,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "b", "c", "g", "n", "s", "t", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, G, S and T are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "b", "c", "g", "n", "q", "s", "t", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, G, Q, S and T are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -7599,6 +7599,26 @@ fun _editor_key(s, k)
         if not ("overtype" in s)
             s.overtype = false
         s.overtype = not s.overtype
+    else if k == "ctrl+shift+q"
+        # wrap the selection in quotes, or take a matching pair off
+        s.overwrite = false
+        let sel = _editor_selection(s)
+        if sel != none
+            let part = slice(s.text, sel[0], sel[1])
+            let changed = part
+            if len(part) >= 2 and part[0] == "\"" and part[len(part) - 1] == "\""
+                changed = slice(part, 1, len(part) - 1)
+            else
+                changed = "\"" + part + "\""
+            if changed != part
+                let back = _editor_pos(s) == sel[0]
+                _editor_change(s, sel[0], sel[1] - sel[0], changed)
+                if back
+                    s.mark = len(s.text) - (sel[0] + len(changed))
+                    _editor_set_pos(s, sel[0])
+                else
+                    s.mark = len(s.text) - sel[0]
+                    _editor_set_pos(s, sel[0] + len(changed))
     else if k == "ctrl+shift+g"
         # the cursor's line and column in the title, 1-based
         s.overwrite = false
