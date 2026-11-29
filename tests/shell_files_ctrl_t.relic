@@ -1,0 +1,26 @@
+# Files Ctrl+T opens a new Terminal in the folder shown, in front. A second
+# Ctrl+T opens another, and a Terminal opened from the Start menu still
+# starts in /home.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+vfs.make_dir(f.state.fs, "/tmp/z")
+f.state.path = "/tmp/z"
+wm.visible_lines(f)
+wm.key(d, "ctrl+t")
+print("windows", len(d.windows))
+let term = d.windows[len(d.windows) - 1]
+print("app", term.app.name, "cwd", term.state.cwd, "front", d.windows[len(d.windows) - 1].id == term.id)
+wm.restore(d, f.id)
+wm.key(d, "ctrl+t")
+print("second", len(d.windows), d.windows[len(d.windows) - 1].state.cwd)
+# a Terminal from the menu, after Files is no longer setting a folder
+let start = wm.launch(d, wm.terminal)
+print("menu", start.state.cwd)
+# from /home too
+wm.restore(d, f.id)
+f.state.path = "/home"
+wm.visible_lines(f)
+wm.key(d, "ctrl+t")
+print("home", d.windows[len(d.windows) - 1].state.cwd)

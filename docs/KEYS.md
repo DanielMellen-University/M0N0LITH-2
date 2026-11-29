@@ -109,6 +109,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Alt+Left, Alt+Right | goes back or forward through the folders this window has opened; a folder that is no longer there is skipped past; at either end the key does nothing |
 | Ctrl+I | the selected row's name, size in characters or how many items a folder has, in the title; on `..`, the folder above |
 | Ctrl+Shift+C | copies just the selected row's name to the clipboard, not the whole path; on `..` it copies nothing |
+| Ctrl+T | opens a new Terminal in the folder shown, in front |
 | Ctrl+C | copies the selected row's full path to the clipboard (not for `..`) |
 | Ctrl+X | the same, and the next Ctrl+V in Files moves the file or folder instead of copying it |
 | Ctrl+V | pastes a copy of the file or folder whose path is on the clipboard into the folder shown and selects it; a name that is taken becomes `name copy.txt`, then `name copy 2.txt`; not a folder into itself |

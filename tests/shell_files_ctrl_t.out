@@ -1,0 +1,5 @@
+windows 2
+app Terminal cwd /tmp/z front true
+second 3 /tmp/z
+menu /home
+home /home

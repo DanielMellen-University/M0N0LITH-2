@@ -60,6 +60,7 @@ let text_top = 6         # and this far below the title bar
 let _shell_fs = vfs.new()
 # The file Editor opens next. Files sets it when you open a file.
 let _shell_open = {path: "/home/welcome.txt"}
+let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
 # The desktop whose windows are stored with the vfs. Tests leave this unset,
 # so a save stays the files alone, as it did before windows were recorded.
 let _shell_desk = none
@@ -1327,7 +1328,13 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+fun _term_init()
+    let cwd = "/home"
+    if _shell_term.cwd != none and vfs.is_dir(_shell_fs, _shell_term.cwd)
+        cwd = _shell_term.cwd
+    _shell_term.cwd = none
+    return {buf: ["Terminal. Type help."], input: "", left: 0, cwd: cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -6039,6 +6046,10 @@ fun _files_key(s, k)
         if len(names) > 0 and names[s.sel] != ".."
             _clip.text = names[s.sel]
             _clip.cut = none
+    else if k == "ctrl+t"
+        # a new Terminal in this folder, in front
+        _shell_term.cwd = s.path
+        s.launch = "Terminal"
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)

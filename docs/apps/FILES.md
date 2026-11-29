@@ -32,6 +32,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | ~ | goes to `/home` the same way (`docs` selected when you were in `/home/docs/old`), as `~` is in the Terminal; so `~` does not jump to a name starting with it |
 | Ctrl+I | the selected row's name, size in characters or how many items a folder has, in the title; on `..`, the folder above |
 | Ctrl+Shift+C | copies just the selected row's name to the clipboard, not the whole path; on `..` it copies nothing |
+| Ctrl+T | opens a new Terminal in the folder shown, in front |
 | Alt+Left, Alt+Right | goes back or forward through the folders this window has opened, as a browser does; a folder that is no longer there is skipped past; at either end the key does nothing |
 | Click a row | selects and opens it |
 
