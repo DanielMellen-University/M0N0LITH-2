@@ -4,7 +4,7 @@ A text editor for files in the desktop's filesystem. A new Editor window opens t
 
 ## The title line
 
-`Editor [status] path  (ctrl+s save)`. The status comes first because a window is often too narrow for the whole line. When it does not fit, the Ctrl+S hint goes first, then the start of the path gives way to `...` so the file name stays in view.
+`Editor [status] path  (ctrl+s save)`, or `Editor [status] OVR path` while Insert overtype is on. The status comes first because a window is often too narrow for the whole line. When it does not fit, the Ctrl+S hint goes first, then the start of the path gives way to `...` so the file name stays in view.
 
 The status is one of:
 
@@ -17,6 +17,7 @@ The status is one of:
 | Input | What it does |
 |---|---|
 | Typing, Return | insert at the cursor, replacing any selection |
+| Insert | types over the character at the cursor, adding at the end of the line; the title shows `OVR`. Insert again goes back to inserting. A selection is still replaced, and Return still starts a new line |
 | Backspace | removes the selection, or the character before the cursor; in a line's leading spaces, back to the multiple of 4 before (one Tab) |
 | Delete | removes the selection, or the character after the cursor |
 | Left, Right, Up, Down | move the cursor. Up and Down keep the column, or go to the end of a shorter line. With a selection, Left and Right go to its start or end |

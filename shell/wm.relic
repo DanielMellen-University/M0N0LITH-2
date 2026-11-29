@@ -819,7 +819,7 @@ fun _key_do(d, k)
 
 # Keys that are not typed text; the apps handle these by name. Letters, digits,
 # punctuation and space come as text events, which carry shift, layout and Unicode.
-let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "f2", "f3", "f5", "f6", "f11"]
+let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
 let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "c", "n", "s", "t", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; C, S and T are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
@@ -6139,7 +6139,7 @@ fun _editor_init()
     let disk = none
     if status == "open"
         disk = text
-    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, undo: [], redo: [], back: 0, mark: none}
+    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none}
     if status == "open"
         _editor_load(s, path, text)
     return s
@@ -6153,6 +6153,7 @@ fun _editor_load(s, path, text)
     s.disk = text
     s.status = "open"
     s.overwrite = false
+    s.overtype = false
     s.undo = []
     s.redo = []
     s.back = 0
@@ -6291,6 +6292,15 @@ fun _editor_type(s, added)
     let sel = _editor_selection(s)
     if sel != none
         _editor_change(s, sel[0], sel[1] - sel[0], added)
+    else if "overtype" in s and s.overtype and added != "\n" and not strings.contains(added, "\n")
+        # replace characters on this line, and add when the line ends
+        let pos = _editor_pos(s)
+        let n = 0
+        let i = 0
+        while i < len(added) and pos + i < len(s.text) and s.text[pos + i] != "\n"
+            n = n + 1
+            i = i + 1
+        _editor_change(s, pos, n, added)
     else
         _editor_change(s, _editor_pos(s), 0, added)
 
@@ -6639,6 +6649,8 @@ fun _editor_lines(s)
     if "cols" in s and s.cols > 0
         cols = s.cols
     let head = "Editor [" + s.status + "] "
+    if "overtype" in s and s.overtype
+        head = "Editor [" + s.status + "] OVR "
     let asking = _editor_opening(s) or ("find" in s and s.find != none) or ("goto" in s and s.goto != none)
     if asking and cols > 0 and len(head) > cols
         # a long find or replace text keeps its end, where the typing is
@@ -7547,6 +7559,10 @@ fun _editor_key(s, k)
         if at >= 1 and s.text[at] != "\n" and s.text[at - 1] != "\n"
             _editor_change(s, at - 1, 2, s.text[at] + s.text[at - 1])
             _editor_set_pos(s, at + 1)
+    else if k == "insert"
+        if not ("overtype" in s)
+            s.overtype = false
+        s.overtype = not s.overtype
     else if k == "ctrl+shift+s"
         # the selected lines in order, or the whole file when there is no
         # selection; already in order is not an edit

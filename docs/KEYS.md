@@ -128,6 +128,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Press and drag over text | selects from the press to the pointer |
 | Double-click, triple-click | selects the word, or the line with its newline |
 | Typing, Return | insert at the cursor, replacing any selection |
+| Insert | types over the character at the cursor, adding at the end of the line; the title shows `OVR`. Insert again goes back to inserting. A selection is still replaced, and Return still starts a new line |
 | Backspace | removes the selection, or the character before the cursor; in a line's leading spaces, back to the multiple of 4 before (one Tab) |
 | Delete | removes the selection, or the character after the cursor |
 | Left, Right, Up, Down | move the cursor; with a selection, Left and Right go to its start or end |
