@@ -835,12 +835,16 @@ fun key_of_event(e)
     let altgr = e.ctrl and "alt" in e and e.alt
     if e.ctrl and not altgr and not e.key in _modifier_keys
         # Ctrl+Shift with a word or file move selects that far in the Editor
+        if "shift" in e and e.shift and (e.key == "return" or e.key == "keypad enter")
+            return "ctrl+shift+return"
         if "shift" in e and e.shift and e.key in _ctrl_shift_keys
             return "ctrl+shift+" + e.key
         return "ctrl+" + e.key
     # Cmd on macOS (gui, since Relic 1.0.40) with a letter is the Ctrl shortcut
     # there: Cmd+S saves, Cmd+Z undoes, Cmd+A selects all.
     if "gui" in e and e.gui and len(e.key) == 1
+        if "shift" in e and e.shift and (e.key == "return" or e.key == "keypad enter")
+            return "ctrl+shift+return"
         if "shift" in e and e.shift and e.key in _ctrl_shift_keys
             return "ctrl+shift+" + e.key
         return "ctrl+" + e.key
@@ -7328,6 +7332,24 @@ fun _editor_bracket(text, pos)
 
 # The start and end of the lines a selection covers, or of the whole file
 # when there is no selection, for sorting those lines.
+fun _editor_line_indent(s, pos)
+    let start = _line_start(s.text, pos)
+    let i = start
+    while i < len(s.text) and s.text[i] == " "
+        i = i + 1
+    return slice(s.text, start, i)
+
+fun _editor_insert_line(s, above)
+    let pos = _editor_pos(s)
+    let pad = _editor_line_indent(s, pos)
+    if above
+        let start = _line_start(s.text, pos)
+        _editor_change(s, start, 0, pad + "\n")
+        _editor_set_pos(s, start + len(pad))
+    else
+        let end = _line_end(s.text, pos)
+        _editor_change(s, end, 0, "\n" + pad)
+
 fun _editor_row_col(s)
     let pos = _editor_pos(s)
     let start = _line_start(s.text, pos)
@@ -7606,6 +7628,10 @@ fun _editor_key(s, k)
         if at >= 1 and s.text[at] != "\n" and s.text[at - 1] != "\n"
             _editor_change(s, at - 1, 2, s.text[at] + s.text[at - 1])
             _editor_set_pos(s, at + 1)
+    else if k == "ctrl+return" or k == "ctrl+enter"
+        # a new line under this one, with its indent, the cursor on it
+        s.overwrite = false
+        _editor_insert_line(s, false)
     else if k == "insert"
         if not ("overtype" in s)
             s.overtype = false

@@ -30,6 +30,7 @@ The status is one of:
 | Ctrl+Shift+Left, Ctrl+Shift+Right | selects to where Ctrl+Left or Ctrl+Right would go |
 | Ctrl+Shift+Home, Ctrl+Shift+End | selects to the start or the end of the file |
 | Return | a new line that starts with the same spaces as the one before (up to the cursor); in the IDE, 4 more after a line that opens a block (`if`, `else`, `for`, `while`, `fun` without ` = `, `try`, `catch`) |
+| Ctrl+Return | a new line under this one, with the same leading spaces, and the cursor on it, as one undo step. In the IDE, Ctrl+Return still runs the program |
 | Tab | spaces to the next multiple of 4 columns (Relic's indent), in place of any selection (to indent the selected lines, Ctrl+]); never a tab character |
 | Shift+Tab, Ctrl+[ | takes the line's leading spaces back to the multiple of 4 before; the cursor stays on its character. With a selection, every line it is on, in one undo step, the lines staying selected |
 | Ctrl+] | puts 4 spaces at the start of the line, wherever the cursor is in it; the cursor stays on its character. With a selection, every line it is on but empty ones, in one undo step, the lines staying selected |
@@ -102,6 +103,6 @@ Only the lines that fit the window are built each frame, so a file of thousands 
 
 ## In the code
 
-`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+Shift+K, Ctrl+J, Ctrl+Shift+S, Ctrl+Shift+T, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
+`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+Shift+K, Ctrl+Return, Ctrl+J, Ctrl+Shift+S, Ctrl+Shift+T, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
 
 The clipboard is the desktop's own, one for all its windows, not the system's: what the Editor or the IDE copies, Notes, the Terminal and an IDE run waiting for input can paste (its first line). With a workspace open it is saved with the window snapshot and comes back after a restart, up to 65,536 characters (see [Workspace recovery](../workspace-recovery.md)).

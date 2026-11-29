@@ -1,0 +1,4 @@
+start ["    hello\nworld"] pos 6 undo 0
+below ["    hello\n    \nworld"] pos 14 undo 1
+undo ["    hello\nworld"] pos 9 undo 0
+last ["    end\n    "] pos 12 undo 1

@@ -1,0 +1,25 @@
+# Editor Ctrl+Return adds a new line under this one, with the same leading
+# spaces, and puts the cursor on it, as one undo step. The current line is
+# not split.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    print(label, [s.text], "pos", len(s.text) - s.back, "undo", len(s.undo))
+s.text = "    hello\nworld"
+s.undo = []
+s.mark = none
+s.back = len(s.text) - 6
+show("start")
+wm.key(d, "ctrl+return")
+show("below")
+wm.key(d, "ctrl+z")
+show("undo")
+# last line, no trailing newline
+s.text = "    end"
+s.back = 0
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+return")
+show("last")
