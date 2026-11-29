@@ -1,0 +1,7 @@
+["/home> nl a", "  1  x", "  2  y"]
+["/home> nl -v 5 a", "  5  x", "  6  y"]
+["/home> nl -v 5 a b", "  5  x", "  6  y", "  7  z"]
+["/home> nl -v", "nl: -v needs a count from 1"]
+["/home> nl -v 0 a", "nl: -v needs a count from 1"]
+["/home> nl -x a", "nl: unknown option: -x"]
+["/home> nl", "usage: nl [-v <start>] <path>..."]
