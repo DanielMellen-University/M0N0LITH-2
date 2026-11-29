@@ -1,0 +1,5 @@
+key ctrl+shift+b
+open ["(bc)"] status open
+close ["(bc)"] status open
+after ["(bc)"] status open
+none ["none"] status no bracket to match

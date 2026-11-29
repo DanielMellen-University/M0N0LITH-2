@@ -151,6 +151,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+J | joins the next line onto this one with a space, or all the selected lines into one |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them, or the last two at the end of a line; it does not swap a newline, and does nothing with a selection |
 | Ctrl+B | goes to the bracket that matches the one at the cursor, or the one just before it: `(`, `[` or a curly one, counting the pairs in between |
+| Ctrl+Shift+B | selects from the bracket at the cursor, or the one just before it, through the one that matches it. With no match, the title says `no bracket to match`, as for Ctrl+B |
 | Ctrl+U | puts the selected letters A to Z in capitals, or in small letters when they are all capitals already; one undo step, and the selection stays |
 | Ctrl+Shift+S | puts the selected lines in order, or the whole file when there is no selection, as one undo step, and they stay selected. Already in order is not an edit |
 | Ctrl+Shift+T | takes trailing spaces off the selected lines, or the whole file when there is no selection, as one undo step, and they stay selected. Already clean is not an edit |

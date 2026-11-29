@@ -821,7 +821,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "c", "g", "n", "s", "t", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; C, G, S and T are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "b", "c", "g", "n", "s", "t", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, G, S and T are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -7601,6 +7601,24 @@ fun _editor_key(s, k)
         # there is no selection; already clean is not an edit
         s.overwrite = false
         _editor_trim_lines(s)
+    else if k == "ctrl+shift+b"
+        # selects from the bracket at the cursor, or the one just before it,
+        # through the one that matches it
+        s.overwrite = false
+        let pos = _editor_pos(s)
+        let at = pos
+        if at >= len(s.text) or not (s.text[at] in _open_brackets or s.text[at] in _close_brackets)
+            at = pos - 1
+        let to = _editor_bracket(s.text, pos)
+        if to == none
+            s.status = "no bracket to match"
+        else
+            let a = at
+            if a > to
+                a = to
+                to = at
+            s.mark = len(s.text) - a
+            _editor_set_pos(s, to + 1)
     else if k == "ctrl+b"
         # to the bracket that matches the one at the cursor, or the one just
         # before it: ( ) [ ] { }, counting the pairs in between
