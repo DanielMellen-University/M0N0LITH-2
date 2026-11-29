@@ -24,7 +24,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `echo text > path` | replaces the file with the text and a newline |
 | `echo text >> path` | adds the text and a newline to the end of the file |
 | `apps` | lists the apps the Start menu has |
-| `date [+format]` | the current time in UTC, as `2026-10-27 05:12:16 UTC`. After a `+`, the text with `%Y`, `%m`, `%d`, `%H`, `%M` and `%S` filled in, `%F` the date, `%T` the time, `%Z` `UTC` and `%%` a `%`, as in Unix `date` (`date +%F` is `2026-10-27`); any other `%` stays as it is |
+| `date [+format]` | the current time in UTC, as `2026-10-27 05:12:16 UTC`. After a `+`, the text with `%Y`, `%m`, `%d`, `%H`, `%M` and `%S` filled in, `%F` the date, `%T` the time, `%Z` `UTC`, `%%` a `%`, `%y` the year's last two digits, `%b` and `%B` the month, and `%a`, `%A`, `%w` (0 is Sunday) and `%u` (1 is Monday) the weekday, as in Unix `date` (`date +%F` is `2026-10-27`); any other `%` stays as it is |
 | `workspace` | the open store directory, committed and backup generations, held state and any notice; with no store, says this run is not saved |
 | `pwd` | the current folder |
 | `cd [path]` | changes folder; without a path, goes to `/home`. `cd -` goes back to the folder before the last change and prints it; a new or restarted Terminal has none |

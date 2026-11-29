@@ -1260,8 +1260,28 @@ fun _notes_edit(s, k)
 # date +format: the text with %Y, %m, %d, %H, %M and %S taken from a time as
 # format_time gives it, %F for the date and %T for the time, %Z for UTC and
 # %% for %; any other % stays as it is, as GNU date leaves it.
+# Day of week for a civil date, 0 is Sunday, as date +%w. Sakamoto's method.
+fun _week_day(year, month, day)
+    let t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+    let y = year
+    if month < 3
+        y = y - 1
+    return (y + int(y / 4) - int(y / 100) + int(y / 400) + t[month - 1] + day) % 7
+
+let _month_short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+let _month_long = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+let _week_short = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+let _week_long = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
 fun _date_format(stamp, format)
-    let parts = {Y: slice(stamp, 0, 4), m: slice(stamp, 5, 7), d: slice(stamp, 8, 10), H: slice(stamp, 11, 13), M: slice(stamp, 14, 16), S: slice(stamp, 17, 19), F: slice(stamp, 0, 10), T: slice(stamp, 11, 19), Z: "UTC"}
+    let year = int(slice(stamp, 0, 4))
+    let month = int(slice(stamp, 5, 7))
+    let day = int(slice(stamp, 8, 10))
+    let wd = _week_day(year, month, day)
+    let u = wd
+    if u == 0
+        u = 7
+    let parts = {Y: slice(stamp, 0, 4), m: slice(stamp, 5, 7), d: slice(stamp, 8, 10), H: slice(stamp, 11, 13), M: slice(stamp, 14, 16), S: slice(stamp, 17, 19), F: slice(stamp, 0, 10), T: slice(stamp, 11, 19), Z: "UTC", y: slice(stamp, 2, 4), b: _month_short[month - 1], B: _month_long[month - 1], a: _week_short[wd], A: _week_long[wd], w: str(wd), u: str(u)}
     let out = []
     let i = 0
     while i < len(format)
@@ -1276,6 +1296,9 @@ fun _date_format(stamp, format)
             append(out, c)
             i = i + 1
     return strings.join(out, "")
+
+# A format applied to a count of seconds, for tests and for date +format.
+fun date_format(secs, format) = _date_format(format_time(secs), format)
 
 # Seconds since 1970 as "2026-10-27 05:12:16 UTC" (days to a date by Howard Hinnant's civil_from_days).
 fun format_time(secs)
