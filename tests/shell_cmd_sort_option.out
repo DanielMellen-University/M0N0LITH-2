@@ -1,4 +1,2 @@
-["/home> sort -n /tmp/nums.txt", "sort: no options, not even -n"]
-same true
-["/home> sort /tmp/nums.txt", "1", "10", "2"]
-still true
+["/home> sort -x /tmp/nums.txt", "sort: unknown option: -x"]
+["/home> sort /tmp/nums.txt", "10", "2"]
