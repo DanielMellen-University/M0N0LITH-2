@@ -1,0 +1,5 @@
+start 2 0 0 0 3 0 ["Paint [new file] black 1 picture.paint"]
+t 0 0 0 2 0 1 ["Paint [edited] black 1 picture.paint"]
+again 2 0 0 0 3 2 ["Paint [edited] black 1 picture.paint"]
+ctrl+z 0 0 0 2 0 1 ["Paint [edited] black 1 picture.paint"]
+blank canvas turned is not a change true

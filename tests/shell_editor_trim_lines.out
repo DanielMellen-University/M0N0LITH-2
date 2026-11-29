@@ -1,0 +1,5 @@
+all ["a\n  b\nc"] selected: ["a\n  b\nc"] undo: 1
+undo ["a  \n  b \nc"] selected: ["none"] undo: 0
+clean ["clean\nlines"] selected: ["none"] undo: 0
+before ["keep  \ntrim  \nalso  "] selected: ["trim  "] undo: 0
+middle ["keep  \ntrim\nalso  "] selected: ["trim"] undo: 1

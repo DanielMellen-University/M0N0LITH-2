@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 665 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 694 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -85,6 +85,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_window_digits` | Ctrl+9 picks by launch order after stacking changes and restores a minimized ninth window; Ctrl+0 changes nothing |
 | `shell_mouse_buttons` | left and right mouse buttons during a drag |
 | `shell_ctrl_shift_z` | Ctrl+Shift+Z and Cmd+Shift+Z come as ctrl+shift+z and redo in the Editor, the IDE and Paint as Ctrl+Y does; in Notes it is still Ctrl+Z |
+| `shell_ctrl_shift_letters` | Ctrl+Shift+C, Ctrl+Shift+S and Ctrl+Shift+T reach the apps as those keys, including with Cmd+Shift on macOS |
 
 ### Drawing and clipping
 
@@ -119,6 +120,16 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_clicker_paste` | Clicker: Ctrl+V sets the count to a whole number on the clipboard, spaces around it allowed, and Ctrl+Z right after brings the old count back once; a word, a minus, a fraction, ten digits and two numbers leave it alone |
 | `shell_notes_ctrl_y` | Notes: Ctrl+Y puts back what Ctrl+K or Ctrl+U last removed, at the cursor, and Ctrl+Z takes it out; with nothing removed yet it does nothing |
 | `shell_clicker_ctrl_x` | Clicker: Ctrl+X copies the count and starts it again from 0, and Ctrl+Z next brings it back; the copy pastes back with Ctrl+V; Ctrl+X at 0 copies 0 and leaves nothing to undo |
+
+| `shell_clicker_digits` | Clicker digit keys type the count, up to 9 digits, and Ctrl+Z right after brings the old count back |
+
+| `shell_clicker_digit_backspace` | Clicker Backspace while typing a number drops the last digit; after another key it still takes one off the count |
+
+| `shell_notes_overtype` | Notes Insert types over the character after the cursor; the heading shows OVR |
+
+| `shell_notes_quotes` | Notes Ctrl+Shift+Q wraps the line in quotes, or takes a matching pair off |
+
+| `shell_clicker_digits_copy` | Clicker Ctrl+C copies the count typed with the digit keys, and Ctrl+V can set it back after a Delete |
 
 ### Terminal
 
@@ -363,6 +374,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 
 | `shell_terminal_touch_c` | touch -c is silent when a path is not there, and does not make a file; an existing file still stays |
 
+
 ### Files
 
 | Test | What it covers |
@@ -418,6 +430,24 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_tilde_home` | ~ goes to /home from /tmp, and from inside /home with the folder the way back goes through selected; in /home it does nothing, even with a name starting with ~ |
 | `shell_files_cut_move` | Ctrl+X then Ctrl+V moves a file and a folder into the folder shown and selects it, and a second Ctrl+V pastes a copy; not in the same folder, over a name or a folder into itself; Ctrl+C after Ctrl+X makes Ctrl+V copy |
 | `shell_files_ctrl_up_down` | Files: Ctrl+Up goes up a folder with the one left selected, and Ctrl+Down opens the selected row, as Cmd+Up and Cmd+Down in the Finder; Ctrl+Up at the root does nothing |
+
+| `shell_files_alt_history` | Files Alt+Left and Alt+Right go back and forward through the folders this window has opened |
+
+| `shell_files_ctrl_i` | Files Ctrl+I shows the selected row's size or folder count in the title |
+
+| `shell_files_ctrl_shift_c` | Files Ctrl+Shift+C copies just the selected row's name, not the whole path |
+
+| `shell_files_ctrl_t` | Files Ctrl+T opens a new Terminal in the folder shown |
+
+| `shell_files_ctrl_s` | Files Ctrl+S sorts the folder by size, largest first, and again goes back to the usual order |
+
+| `shell_files_ctrl_l` | Files Ctrl+L goes to a folder path typed in the title |
+
+| `shell_files_ctrl_return` | Files Ctrl+Return opens the selected file in a new Editor, or Paint for a .paint picture |
+
+| `shell_files_ctrl_shift_return` | Files Ctrl+Shift+Return opens the selected file in a new IDE, or Paint for a .paint picture |
+
+| `shell_files_f5` | Files F5 shows how many items are in the folder, not counting .., in the title |
 
 ### Editor
 
@@ -544,6 +574,30 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_open_path` | shared path prompt and confirmation, IDE shortcuts stay modal, Esc keeps the buffer and errors, a successful open clears output and diagnostics, relative opens, refusals, and Ctrl+O while waiting for input |
 | `shell_ide_goto` | Ctrl+G in the IDE goes to that line of the program |
 
+| `shell_editor_sort_lines` | Editor Ctrl+Shift+S puts the selected lines in order, or the whole file when there is no selection |
+
+| `shell_editor_trim_lines` | Editor Ctrl+Shift+T takes trailing spaces off the selected lines, or the whole file when there is no selection |
+
+| `shell_editor_overtype` | Editor Insert types over the character at the cursor; the title shows OVR; Insert again goes back to inserting |
+
+| `shell_editor_row_col` | Editor Ctrl+Shift+G shows the cursor's line and column in the title, counting from 1 |
+
+| `shell_editor_bracket_select` | Editor Ctrl+Shift+B selects from the bracket at the cursor through the one that matches it |
+
+| `shell_editor_quotes` | Editor Ctrl+Shift+Q wraps the selection in quotes, or takes a matching pair off |
+
+| `shell_editor_kill_eol` | Editor Ctrl+Shift+K removes the rest of the line after the cursor, keeping the newline |
+
+| `shell_editor_insert_line` | Editor Ctrl+Return adds a new line under this one, with the same leading spaces, without splitting the line |
+
+| `shell_editor_insert_line_above` | Editor Ctrl+Shift+Return adds a new line above this one, with the same leading spaces, without splitting the line |
+
+| `shell_editor_dup_sel` | Editor Ctrl+Shift+D puts a copy of the selection right after it, and the copy is selected |
+
+| `shell_editor_select_word` | Editor Ctrl+Shift+W selects the word at the cursor, or the one just before it |
+
+| `shell_editor_insert_line_pos` | Editor Ctrl+Shift+G after Ctrl+Return or Ctrl+Shift+Return shows the new line's number |
+
 ### Paint
 
 | Test | What it covers |
@@ -561,6 +615,10 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_paint_flip` | h mirrors the picture left to right and v top to bottom, Shift works the same, each one undo step that Ctrl+Z and Ctrl+Y take back and redo; a blank canvas mirrored is not a change |
 | `shell_paint_shift` | the arrow keys move the picture one cell, what goes off one side coming back on the other, through the desktop too; one undo step a press; a blank canvas is not changed |
 | `shell_paint_shift_ten` | Shift with an arrow key moves the picture ten cells, wrapping round, through the desktop too; one undo step a press, Ctrl+Z puts it back, and a blank canvas is not changed |
+
+| `shell_paint_turn` | Paint t turns the picture a half turn, one undo step; a picture the same both ways is not a change |
+
+| `shell_paint_invert` | Paint p swaps the paper and the ink (white and black); other colors stay, and a picture with only other colors is not a change |
 
 ### Snake
 

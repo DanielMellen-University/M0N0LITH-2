@@ -18,6 +18,8 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Mouse wheel over the window | moves the selection a row a notch, as Up and Down do, without bringing the window to the front; it gives up a Delete question, and does nothing while a name is typed |
 | A letter or digit | the next name that starts with it, in any case, going round to the top (never `..`) |
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
+| Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
+| Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: the title reads `rename: name_` with its name to edit (Backspace, Ctrl+Backspace, Ctrl+U, Ctrl+V), Return renames it in the same folder and Esc, a click in the window, or another key such as an arrow gives up (that key then does what it does). A name too long for the title shows its end, `rename: ...end_`. Not over a name that is there (`already there: name`), and not to a name with a `/` |
 | Ctrl+N | a new empty file in the folder shown: the title reads `new file: _`, and the name is typed and edited as for F2. Return makes it, selects its row, and makes it the file the next Editor opens. Not over a name that is there (`already there: name`), and not a name that is empty, `.`, `..` or has a `/` (`not made: not a name`). Esc, a click in the window, or another key gives up, as for F2. Cmd+N on macOS |
 | Ctrl+Shift+N | a new empty folder, the same way (`new folder: _`), with its row selected. Cmd+Shift+N on macOS |
@@ -30,6 +32,13 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Right | goes into the selected folder, as in a folder tree; on a file or `..` it does nothing |
 | / | goes to the root folder `/`, with the folder the way back goes through selected (`home` from `/home/docs`); at `/` it does nothing |
 | ~ | goes to `/home` the same way (`docs` selected when you were in `/home/docs/old`), as `~` is in the Terminal; so `~` does not jump to a name starting with it |
+| Ctrl+I | the selected row's name, size in characters or how many items a folder has, in the title; on `..`, the folder above |
+| Ctrl+Shift+C | copies just the selected row's name to the clipboard, not the whole path; on `..` it copies nothing |
+| Ctrl+T | opens a new Terminal in the folder shown, in front |
+| Ctrl+S | sorts the folder by size, largest first (a folder's size is how many items it has, a file's is its characters), and the title reads `Files (size):`; press again to go back to the usual order, keeping the selected name |
+| Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
+| F5 | how many items are in the folder shown, not counting `..`, in the title (`3 items`) |
+| Alt+Left, Alt+Right | goes back or forward through the folders this window has opened, as a browser does; a folder that is no longer there is skipped past; at either end the key does nothing |
 | Click a row | selects and opens it |
 
 Opening a folder enters it. Opening `..` is the same as Backspace. Opening a file does not show it: it sets the file the next Editor window opens. Renaming that file, or its folder, here or with `mv` in the Terminal, takes it along.

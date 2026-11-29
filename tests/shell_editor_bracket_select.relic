@@ -1,0 +1,39 @@
+# Editor Ctrl+Shift+B selects from the bracket at the cursor, or the one
+# just before it, through the one that matches it. With no match, the title
+# says no bracket to match, as for Ctrl+B.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [sel], "status", s.status)
+print("key", wm.key_of_event({type: "key_down", key: "b", ctrl: true, shift: true, alt: false}))
+s.text = "a(bc)d"
+s.undo = []
+# on the opening paren
+s.back = len(s.text) - 1
+s.mark = none
+wm.key(d, "ctrl+shift+b")
+show("open")
+# on the closing paren
+s.mark = none
+s.back = len(s.text) - 4
+wm.key(d, "ctrl+shift+b")
+show("close")
+# just after the closing paren still finds it
+s.mark = none
+s.back = len(s.text) - 5
+wm.key(d, "ctrl+shift+b")
+show("after")
+s.text = "abc"
+s.back = 1
+s.mark = none
+s.status = "open"
+wm.key(d, "ctrl+shift+b")
+show("none")

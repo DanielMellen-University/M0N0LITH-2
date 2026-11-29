@@ -67,7 +67,24 @@ for seed0 in [5, 6, 7]
         let lines = wm.visible_lines(f)
         if not vfs.is_dir(fs, f.state.path)
             note("Files in a missing folder")
-        if lines[0] != "Files: " + f.state.path
+        let prefix = "Files: "
+        if "sort" in f.state and f.state.sort == "size"
+            prefix = "Files (size): "
+        # a narrow window shortens the path the same way the title does
+        let want = prefix + f.state.path
+        let cols = 0
+        if "cols" in f.state
+            cols = f.state.cols
+        if cols > 3 and len(want) > cols
+            let keep = cols - len(prefix) - 3
+            if keep < 1
+                let start = len(f.state.path) - (cols - 3)
+                if start < 0
+                    start = 0
+                want = "..." + slice(f.state.path, start, len(f.state.path))
+            else
+                want = prefix + "..." + slice(f.state.path, len(f.state.path) - keep, len(f.state.path))
+        if lines[0] != want
             note("Files title is not its folder")
         if len(f.state.names) > 0 and (f.state.sel < 0 or f.state.sel >= len(f.state.names))
             note("Files selection off the list")

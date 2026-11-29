@@ -1,0 +1,7 @@
+key ctrl+shift+k
+start ["hello world\nnext"] pos 6 undo 0
+kill ["hello \nnext"] pos 6 undo 1
+undo ["hello world\nnext"] pos 11 undo 0
+at end ["hello world\nnext"] pos 11 undo 0
+last ["on"] pos 2 undo 1
+selection ["abc"] pos 3 undo 0

@@ -1,0 +1,53 @@
+# Editor Insert types over the character at the cursor, adding at the end of
+# the line. The title shows OVR. Insert again goes back to inserting. A
+# selection is still replaced, and Return still starts a new line.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let title = wm.visible_lines(e)[0]
+    let ovr = " OVR " in title
+    print(label, [s.text], "pos", _pos(), "ovr", ovr, "undo", len(s.undo))
+fun _pos() = len(s.text) - s.back
+print("insert key", wm.key_of_event({type: "key_down", key: "insert", ctrl: false, shift: false, alt: false}))
+s.text = "abc"
+s.back = 2
+s.undo = []
+s.mark = none
+s.overtype = false
+show("start")
+wm.key(d, "insert")
+show("on")
+wm.key(d, "x")
+show("type")
+wm.key(d, "y")
+show("past end")
+wm.key(d, "insert")
+show("off")
+wm.key(d, "z")
+show("insert again")
+s.text = "abc\ndef"
+s.back = len(s.text) - 3
+s.undo = []
+s.overtype = true
+s.mark = none
+wm.key(d, "x")
+show("at newline")
+s.text = "abc"
+s.back = 2
+s.undo = []
+s.mark = 3
+s.overtype = true
+wm.key(d, "q")
+show("selection")
+s.text = "ab"
+s.back = 1
+s.undo = []
+s.mark = none
+s.overtype = true
+wm.key(d, "return")
+show("return")
+wm.key(d, "ctrl+z")
+show("undo")

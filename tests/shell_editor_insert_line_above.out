@@ -1,0 +1,5 @@
+key ctrl+shift+return
+start ["    hello\nworld"] pos 6 undo 0
+above ["    \n    hello\nworld"] pos 4 undo 1
+undo ["    hello\nworld"] pos 0 undo 0
+only ["    \n    end"] pos 4 undo 1

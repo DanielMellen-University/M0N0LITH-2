@@ -1,0 +1,25 @@
+# Clicker Backspace while typing a number drops the last digit, and Ctrl+Z
+# still brings the count from before the number back. Backspace after another
+# key still takes one off the count.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let s = w.state
+s.count = 4
+wm.key(d, "1")
+wm.key(d, "2")
+wm.key(d, "3")
+print("typed", s.count)
+wm.key(d, "backspace")
+print("drop", s.count)
+wm.key(d, "backspace")
+print("drop", s.count)
+wm.key(d, "9")
+print("again", s.count)
+wm.key(d, "ctrl+z")
+print("undo", s.count)
+wm.key(d, "5")
+wm.key(d, "space")
+print("space", s.count)
+wm.key(d, "backspace")
+print("after space", s.count)

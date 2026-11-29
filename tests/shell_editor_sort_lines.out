@@ -1,0 +1,6 @@
+all ["a\nb\nc\n"] selected: ["a\nb\nc\n"] undo: 1
+undo ["c\na\nb\n"] selected: ["none"] undo: 0
+ordered ["a\nb\nc"] selected: ["none"] undo: 0
+before ["z\nc\na\nb"] selected: ["c\na"] undo: 0
+middle ["z\na\nc\nb"] selected: ["a\nc"] undo: 1
+one ["only"] selected: ["none"] undo: 0

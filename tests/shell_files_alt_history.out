@@ -1,0 +1,18 @@
+start /home ["/home"] 0
+in a /home/a ["/home", "/home/a"] 1
+in b /home/a/b ["/home", "/home/a", "/home/a/b"] 2
+back /home/a ["/home", "/home/a", "/home/a/b"] 1
+back home /home ["/home", "/home/a", "/home/a/b"] 0
+back end /home ["/home", "/home/a", "/home/a/b"] 0
+forward a /home/a ["/home", "/home/a", "/home/a/b"] 1
+forward b /home/a/b ["/home", "/home/a", "/home/a/b"] 2
+forward end /home/a/b ["/home", "/home/a", "/home/a/b"] 2
+jump home /home ["/home", "/home/a", "/home/a/b", "/home"] 3
+no forward after jump /home ["/home", "/home/a", "/home/a/b", "/home"] 3
+back to b /home/a/b ["/home", "/home/a", "/home/a/b", "/home"] 2
+up from b /home/a ["/home", "/home/a", "/home/a/b", "/home/a"] 3
+back into b /home/a/b ["/home", "/home/a", "/home/a/b", "/home/a"] 2
+in z /tmp/z ["/home", "/home/a", "/home/a/b", "/", "/tmp", "/tmp/z"] 5
+at root / ["/home", "/home/a", "/home/a/b", "/", "/tmp", "/tmp/z"] 3
+skip gone /home ["/home", "/home/a", "/home/a/b", "/", "/tmp", "/tmp/z"] 0
+landed /home true

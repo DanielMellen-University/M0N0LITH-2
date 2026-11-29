@@ -4,7 +4,7 @@ A text editor for files in the desktop's filesystem. A new Editor window opens t
 
 ## The title line
 
-`Editor [status] path  (ctrl+s save)`. The status comes first because a window is often too narrow for the whole line. When it does not fit, the Ctrl+S hint goes first, then the start of the path gives way to `...` so the file name stays in view.
+`Editor [status] path  (ctrl+s save)`, or `Editor [status] OVR path` while Insert overtype is on. The status comes first because a window is often too narrow for the whole line. When it does not fit, the Ctrl+S hint goes first, then the start of the path gives way to `...` so the file name stays in view.
 
 The status is one of:
 
@@ -17,6 +17,7 @@ The status is one of:
 | Input | What it does |
 |---|---|
 | Typing, Return | insert at the cursor, replacing any selection |
+| Insert | types over the character at the cursor, adding at the end of the line; the title shows `OVR`. Insert again goes back to inserting. A selection is still replaced, and Return still starts a new line |
 | Backspace | removes the selection, or the character before the cursor; in a line's leading spaces, back to the multiple of 4 before (one Tab) |
 | Delete | removes the selection, or the character after the cursor |
 | Left, Right, Up, Down | move the cursor. Up and Down keep the column, or go to the end of a shorter line. With a selection, Left and Right go to its start or end |
@@ -29,18 +30,27 @@ The status is one of:
 | Ctrl+Shift+Left, Ctrl+Shift+Right | selects to where Ctrl+Left or Ctrl+Right would go |
 | Ctrl+Shift+Home, Ctrl+Shift+End | selects to the start or the end of the file |
 | Return | a new line that starts with the same spaces as the one before (up to the cursor); in the IDE, 4 more after a line that opens a block (`if`, `else`, `for`, `while`, `fun` without ` = `, `try`, `catch`) |
+| Ctrl+Return | a new line under this one, with the same leading spaces, and the cursor on it, as one undo step. In the IDE, Ctrl+Return still runs the program |
+| Ctrl+Shift+Return | a new line above this one, with the same leading spaces, and the cursor on it, as one undo step |
 | Tab | spaces to the next multiple of 4 columns (Relic's indent), in place of any selection (to indent the selected lines, Ctrl+]); never a tab character |
 | Shift+Tab, Ctrl+[ | takes the line's leading spaces back to the multiple of 4 before; the cursor stays on its character. With a selection, every line it is on, in one undo step, the lines staying selected |
 | Ctrl+] | puts 4 spaces at the start of the line, wherever the cursor is in it; the cursor stays on its character. With a selection, every line it is on but empty ones, in one undo step, the lines staying selected |
 | Ctrl+A | selects everything |
 | Ctrl+L | selects the cursor's line with its newline; pressed again it takes in the next line too. With a selection, it takes in every line the selection is on, whichever way it was made |
 | Ctrl+D | puts a copy of the cursor's line, or of every line the selection is on (not a line it only ends at the start of, as after Ctrl+L), under it; the cursor goes to the same column in the copy, and a selection moves onto the copy, so Ctrl+D again copies it again. One Ctrl+Z takes it back |
+| Ctrl+Shift+D | puts a copy of the selection right after it, as one undo step, and the copy is selected. With no selection it does nothing (Ctrl+D still copies the line) |
+| Ctrl+Shift+W | selects the word at the cursor, or the one just before it when the cursor is at the end of the word. With no word there, the title says `no word` |
 | Ctrl+J | joins the next line onto the cursor's: the newline and the next line's leading spaces become one space (none when either side is empty), and the cursor goes to the join. With a selection on several lines, they all become one that way, in one undo step, and it stays selected |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them, as in a shell (`teh` with the cursor on `h` becomes `the`); at the end of a line it swaps the last two. A newline is never swapped, so at the start of a line or on a one-character line it does nothing, as it does with a selection. Each swap is one undo |
 | Ctrl+B | goes to the bracket that matches the one at the cursor, or else the one just before it: round, square or curly, counting the pairs in between (in strings and comments too; it reads plain text). The cursor lands on the match and any selection is dropped. With no bracket there, or no match, the title says `no bracket to match` and the cursor stays. A match 200,000 characters away is still quick |
+| Ctrl+Shift+B | selects from the bracket at the cursor, or the one just before it, through the one that matches it. With no match, the title says `no bracket to match`, as for Ctrl+B |
 | Ctrl+U | the selection in capitals, or in small letters when its letters are all capitals already (A to Z; other characters stay as they are), as one undo step, and it stays selected. With no selection it does nothing |
+| Ctrl+Shift+Q | wraps the selection in quotes, or takes a matching pair of quotes off, as one undo step, and it stays selected. With no selection it does nothing |
+| Ctrl+Shift+S | puts the selected lines in order, or the whole file when there is no selection, as one undo step, and they stay selected. Already in order is not an edit |
+| Ctrl+Shift+T | takes trailing spaces off the selected lines, or the whole file when there is no selection, as one undo step, and they stay selected. Already clean is not an edit |
 | Ctrl+Up, Ctrl+Down | moves the cursor's line above the line before it, or below the line after it, the cursor going with it (Alt+Up and Alt+Down in VS Code); with a selection, the lines it is on move together and stay selected; one Ctrl+Z puts it back |
 | Ctrl+K | removes the cursor's line, or every line the selection is on (as for Ctrl+D), with its newline (the last line takes the newline before it); the cursor goes to the start of what came after. One Ctrl+Z puts it back |
+| Ctrl+Shift+K | removes the rest of the line after the cursor, keeping the newline, as one undo step. Already at the end of the line, or with a selection, it does nothing (Ctrl+K still removes the whole line, or the selected lines) |
 | Esc | drops the selection; with none, Esc quits the desktop as usual |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (nothing without a selection) |
 | Ctrl+V | pastes the clipboard at the cursor, over any selection; a cut and a paste are one undo step each |
@@ -51,6 +61,7 @@ The status is one of:
 | Ctrl+F | finds: type the text (the title shows `find: text_`), and Return selects the next place it is after the cursor, going round to the start; `(not found)` when it is nowhere. With no text yet, Return waits for some. A text too long for the title shows its end, `find: ...end_`. Every match on screen is highlighted. Case counts until Ctrl+I, which toggles it; the title then says `find (any):` and `Two` matches `two`. Ctrl+I again makes case count. With a selection on one line, Ctrl+F starts with it as the text, and typing replaces it (Backspace edits it). Backspace, Ctrl+Backspace, Ctrl+U and Ctrl+V edit the text; Esc, or any other key, stops finding, and that key then does what it always does; so does a click. Highlights stay until the next edit |
 | Ctrl+H | replaces: type the text (`replace: text_`), Return, then what goes in its place (`with: text_`). Return replaces every place it is, in one undo step; the title says `replaced N`, or `not found: text`, and the cursor goes to the start. Alt+Return replaces only the next place, also one undo step, and another Alt+Return does the one after (`replaced 1`). A replacement that contains the text is not replaced again. Ctrl+I toggles case for the search, as in Ctrl+F. As with Ctrl+F, a selection on one line is the text to start with, and typing replaces it. Esc, another key or a click gives up |
 | Ctrl+G | goes to a line: type its number (`line: N_`, digits only, at most 7), and Return puts the cursor at its start, or on the last line when the number is past the end; the title then says `line N`. A colon and a column (`line: N:C_`) land on that character, or at the end of the line when the column is past it; the title then says `line N:C`. Esc, another key or a click gives up |
+| Ctrl+Shift+G | the cursor's line and column in the title (`line 3, column 1`), counting from 1 |
 | Ctrl+I | toggles whether find and replace count case. Outside a prompt the title says `case: any` or `case: exact` |
 | F3, Shift+F3 | the last text found again: the next place, or with Shift the one before (both go round); `not found: text` when it is gone |
 | Ctrl+F3 | the word at the cursor, or the selection when it stays on one line, becomes the text to find. Every match is highlighted and the next one is selected. A space uses the word just before it. On a space at the start of the text, the title says `find: nothing` |
@@ -95,6 +106,6 @@ Only the lines that fit the window are built each frame, so a file of thousands 
 
 ## In the code
 
-`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+J, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
+`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+Shift+K, Ctrl+Return, Ctrl+Shift+Return, Ctrl+J, Ctrl+Shift+S, Ctrl+Shift+T, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
 
 The clipboard is the desktop's own, one for all its windows, not the system's: what the Editor or the IDE copies, Notes, the Terminal and an IDE run waiting for input can paste (its first line). With a workspace open it is saved with the window snapshot and comes back after a restart, up to 65,536 characters (see [Workspace recovery](../workspace-recovery.md)).

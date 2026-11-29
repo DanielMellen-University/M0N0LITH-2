@@ -1,0 +1,20 @@
+# Editor Ctrl+Shift+G after Ctrl+Return shows the new line's number, and
+# after Ctrl+Shift+Return the line above, each counting from 1.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo"
+s.undo = []
+s.mark = none
+s.back = len(s.text)
+wm.key(d, "ctrl+return")
+wm.key(d, "ctrl+shift+g")
+print("below", s.status, [s.text])
+s.text = "one\ntwo"
+s.undo = []
+s.mark = none
+s.back = 0
+wm.key(d, "ctrl+shift+return")
+wm.key(d, "ctrl+shift+g")
+print("above", s.status, [s.text])

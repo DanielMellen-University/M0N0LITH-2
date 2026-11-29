@@ -1,0 +1,11 @@
+insert key insert
+start ["abc"] pos 1 ovr false undo 0
+on ["abc"] pos 1 ovr true undo 0
+type ["axc"] pos 2 ovr true undo 1
+past end ["axy"] pos 3 ovr true undo 2
+off ["axy"] pos 3 ovr false undo 2
+insert again ["axyz"] pos 4 ovr false undo 3
+at newline ["abcx\ndef"] pos 4 ovr true undo 1
+selection ["qbc"] pos 1 ovr true undo 1
+return ["a\nb"] pos 2 ovr true undo 1
+undo ["ab"] pos 1 ovr true undo 0

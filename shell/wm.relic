@@ -60,6 +60,7 @@ let text_top = 6         # and this far below the title bar
 let _shell_fs = vfs.new()
 # The file Editor opens next. Files sets it when you open a file.
 let _shell_open = {path: "/home/welcome.txt"}
+let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
 # The desktop whose windows are stored with the vfs. Tests leave this unset,
 # so a save stays the files alone, as it did before windows were recorded.
 let _shell_desk = none
@@ -818,9 +819,9 @@ fun _key_do(d, k)
 
 # Keys that are not typed text; the apps handle these by name. Letters, digits,
 # punctuation and space come as text events, which carry shift, layout and Unicode.
-let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "f2", "f3", "f5", "f6", "f11"]
+let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "n", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes
+let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -834,12 +835,16 @@ fun key_of_event(e)
     let altgr = e.ctrl and "alt" in e and e.alt
     if e.ctrl and not altgr and not e.key in _modifier_keys
         # Ctrl+Shift with a word or file move selects that far in the Editor
+        if "shift" in e and e.shift and (e.key == "return" or e.key == "keypad enter")
+            return "ctrl+shift+return"
         if "shift" in e and e.shift and e.key in _ctrl_shift_keys
             return "ctrl+shift+" + e.key
         return "ctrl+" + e.key
     # Cmd on macOS (gui, since Relic 1.0.40) with a letter is the Ctrl shortcut
     # there: Cmd+S saves, Cmd+Z undoes, Cmd+A selects all.
     if "gui" in e and e.gui and len(e.key) == 1
+        if "shift" in e and e.shift and (e.key == "return" or e.key == "keypad enter")
+            return "ctrl+shift+return"
         if "shift" in e and e.shift and e.key in _ctrl_shift_keys
             return "ctrl+shift+" + e.key
         return "ctrl+" + e.key
@@ -1068,16 +1073,37 @@ fun _shown(w, lines, rows, tail)
 
 # ---- small apps ----
 
-fun _clicker_init() = {count: 0, before: none}
+fun _clicker_init() = {count: 0, before: none, typing: false}
 fun _clicker_lines(s) = ["Clicks: {s.count}", "Click here to count."]
 fun _clicker_click(s, x, y)
     s.before = none
     s.count = s.count + 1
 fun _clicker_key(s, k)
     let before = s.before   # what the last key, if a Delete or Ctrl+X, cleared
+    let typing = "typing" in s and s.typing
     s.before = none
-    if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
+    s.typing = false
+    if len(k) == 1 and k >= "0" and k <= "9"
+        # type the count, up to 9 digits; Ctrl+Z right after brings the old one back
+        if typing
+            let grown = s.count * 10 + int(k)
+            if len(str(grown)) <= 9
+                s.count = grown
+            s.before = before
+            s.typing = true
+        else
+            let n = int(k)
+            if n != s.count
+                s.before = s.count
+            s.count = n
+            s.typing = true
+    else if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
         s.count = s.count + 1   # + (or = without Shift) pairs with -, Up with Down
+    else if k == "backspace" and typing
+        # the last digit of the number just typed, not one count
+        s.count = int(s.count / 10)
+        s.before = before
+        s.typing = true
     else if k == "backspace" or k == "-" or k == "down"
         s.count = math.max(0, s.count - 1)   # a miscount taken back, never below 0
     else if k == "pageup"
@@ -1133,7 +1159,7 @@ fun _typed(text, k)
         return text + k
     return text
 
-fun _notes_init() = {text: "", before: none, left: 0, cut: ""}
+fun _notes_init() = {text: "", before: none, left: 0, cut: "", overtype: false}
 # The cursor is s.left characters before the end of the line (0: at the end).
 # A one-line input with its cursor at `at`, cut to cols so the cursor is in
 # view: a line wider than the window scrolls, as the Editor's does.
@@ -1152,7 +1178,10 @@ fun _notes_lines(s)
     let line = slice(s.text, 0, at) + "_" + slice(s.text, at, len(s.text))
     if "cols" in s
         line = _scroll_to(line, at, s.cols)
-    return ["Type something:", line]
+    let head = "Type something:"
+    if "overtype" in s and s.overtype
+        head = "Type something (OVR):"
+    return [head, line]
 fun _notes_click(s, x, y)
     return none
 # Ctrl+Backspace in a one-line input: back to where the Editor's Ctrl+Left would go.
@@ -1167,6 +1196,11 @@ fun _notes_key(s, k)
         return
     if k == "ctrl+h"
         _notes_key(s, "backspace")   # as in the Terminal
+        return
+    if k == "insert"
+        if not ("overtype" in s)
+            s.overtype = false
+        s.overtype = not s.overtype
         return
     let n = len(s.text)
     let left = _notes_left(s)
@@ -1207,6 +1241,12 @@ fun _notes_key(s, k)
             s.before = s.text
             s.text = slice(s.text, 0, n - left) + slice(s.text, to, n)
             s.left = n - to
+    else if k == "ctrl+shift+q"
+        # wrap the line in quotes, or take a matching pair off
+        if len(s.text) >= 2 and s.text[0] == "\"" and s.text[len(s.text) - 1] == "\""
+            s.text = slice(s.text, 1, len(s.text) - 1)
+        else if s.text != ""
+            s.text = "\"" + s.text + "\""
     else if k == "ctrl+t"
         # swaps the two characters at the cursor, as in the Terminal
         let at = n - left
@@ -1229,6 +1269,9 @@ fun _notes_key(s, k)
         _notes_edit(s, k)
         if s.before != none and (k == "ctrl+u" or k == "ctrl+backspace" or k == "ctrl+v")
             s.before = s.before + after   # Ctrl+Z brings back the whole line
+        let typed = k == "space" or (len(k) == 1 and k != "\n")
+        if "overtype" in s and s.overtype and typed and len(after) > 0
+            after = slice(after, 1, len(after))
         s.text = s.text + after
         s.left = len(after)
 
@@ -1327,7 +1370,13 @@ fun _two(n)
 
 # Relic-native terminal (no host process spawn). It works on the shared VFS
 # from a current folder that starts at /home. Paths may be relative to it.
-fun _term_init() = {buf: ["Terminal. Type help."], input: "", left: 0, cwd: "/home", prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+fun _term_init()
+    let cwd = "/home"
+    if _shell_term.cwd != none and vfs.is_dir(_shell_fs, _shell_term.cwd)
+        cwd = _shell_term.cwd
+    _shell_term.cwd = none
+    return {buf: ["Terminal. Type help."], input: "", left: 0, cwd: cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+
 
 # A line cut into pieces of at most width characters, so a long line wraps
 # in the window instead of losing its end.
@@ -5496,7 +5545,13 @@ fun _term_edit(s, k)
         s.input = _typed(s.input, k)
 
 # Files: browse the shared VFS. Click a row or use up/down/return/backspace.
-fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
+fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name"}
+
+# Largest size first, then the name, for Ctrl+S in Files.
+fun _files_size_less(a, b)
+    if a[0] != b[0]
+        return a[0] > b[0]
+    return a[1] < b[1]
 
 fun _files_names(s)
     let old_path = s.path
@@ -5507,7 +5562,25 @@ fun _files_names(s)
     if s.path != "/"
         append(names, "..")
         append(dirs, false)
+    let rows = []
     for e in vfs.entries(s.fs, s.path)
+        append(rows, e)
+    if "sort" in s and s.sort == "size"
+        # largest first; a folder's size is how many items it has, a file's is its characters
+        let ranked = []
+        for e in rows
+            let full = _files_full(s, e[0])
+            let n = 0
+            if e[1]
+                n = len(vfs.list(s.fs, full))
+            else
+                n = vfs.size(s.fs, full)
+            append(ranked, [n, e[0], e[1]])
+        ranked = lists.sort_by(ranked, _files_size_less)
+        rows = []
+        for r in ranked
+            append(rows, [r[1], r[2]])
+    for e in rows
         append(names, e[0])
         append(dirs, e[1])
     s.dirs = dirs
@@ -5560,10 +5633,15 @@ fun _files_lines(s)
     let cols = 0
     if "cols" in s
         cols = s.cols
-    let out = [_fit_path("Files: ", s.path, cols)]
+    let label = "Files: "
+    if "sort" in s and s.sort == "size"
+        label = "Files (size): "
+    let out = [_fit_path(label, s.path, cols)]
     if "renaming" in s and s.renaming != none
         let label = "rename: "
-        if "kind" in s.renaming and s.renaming.kind != "rename"
+        if "kind" in s.renaming and s.renaming.kind == "goto"
+            label = "go to: "
+        else if "kind" in s.renaming and s.renaming.kind != "rename"
             label = "new " + s.renaming.kind + ": "
         out[0] = label + s.renaming.text + "_"
         out[0] = _fit_typing(out[0], cols)   # a long name keeps its end
@@ -5575,7 +5653,10 @@ fun _files_lines(s)
             base = slice(base, 0, room - 3) + "..."
         out[0] = "Delete " + base + "? Delete again"
     else if s.note != none
+        # keep the end, so a long path Ctrl+I put there still shows
         out[0] = s.note
+        if cols > 0
+            out[0] = _fit(s.note, cols, true)
     _files_clamp_selection(s, names)
     for i in 0..len(names)
         let mark = "  "
@@ -5593,13 +5674,57 @@ fun _files_selected(s)
 
 # Go to the parent folder with the folder you were in selected, so going back
 # down is one key. Used by backspace and by opening "..".
+# The folders this window has opened, for Alt+Left and Alt+Right, as a
+# browser's back and forward. A workspace from before this does not have
+# them, so they are filled in when first needed.
+fun _files_hist(s)
+    if not ("hist" in s) or s.hist == none or len(s.hist) == 0
+        s.hist = [s.path]
+        s.hist_i = 0
+
+fun _files_remember(s, old)
+    _files_hist(s)
+    if old == s.path
+        return
+    s.hist = slice(s.hist, 0, s.hist_i + 1)
+    append(s.hist, s.path)
+    s.hist_i = len(s.hist) - 1
+
+fun _files_back(s)
+    _files_hist(s)
+    if s.recovered
+        return
+    let i = s.hist_i - 1
+    while i >= 0
+        if vfs.is_dir(s.fs, s.hist[i])
+            s.hist_i = i
+            s.path = s.hist[i]
+            s.sel = 0
+            return
+        i = i - 1
+
+fun _files_forward(s)
+    _files_hist(s)
+    if s.recovered
+        return
+    let i = s.hist_i + 1
+    while i < len(s.hist)
+        if vfs.is_dir(s.fs, s.hist[i])
+            s.hist_i = i
+            s.path = s.hist[i]
+            s.sel = 0
+            return
+        i = i + 1
+
 fun _files_up(s)
+    let old = s.path
     let child = paths.base(s.path)
     s.path = paths.dir(s.path)
     let names = _files_names(s)
     for i in 0..len(names)
         if names[i] == child
             s.sel = i
+    _files_remember(s, old)
 
 # Go to folder to (/ or /home). When the folder left is inside it, the folder
 # the way back goes through is selected, as going up selects where you were.
@@ -5618,14 +5743,17 @@ fun _files_jump(s, to)
         for i in 0..len(names)
             if names[i] == child
                 s.sel = i
+    _files_remember(s, old)
 
 fun _files_open(s, name)
     let full = _files_full(s, name)
     if name == ".."
         _files_up(s)
     else if vfs.is_dir(s.fs, full)
+        let old = s.path
         s.path = full
         s.sel = 0
+        _files_remember(s, old)
     else
         # the next Editor window opens this file
         _shell_open.path = full
@@ -5791,7 +5919,23 @@ fun _files_move_in(s, from)
 
 fun _files_rename_key(s, k)
     let r = s.renaming
-    if (k == "return" or k == "enter") and "kind" in r and r.kind != "rename"
+    if (k == "return" or k == "enter") and "kind" in r and r.kind == "goto"
+        s.renaming = none
+        let to = strings.trim(r.text)
+        if to == "~"
+            to = "/home"
+        else if to == ""
+            s.note = "not a folder: empty"
+            return
+        else if not strings.starts_with(to, "/")
+            to = paths.join(s.path, to)
+        if not vfs.exists(s.fs, to)
+            s.note = "not found: " + to
+        else if not vfs.is_dir(s.fs, to)
+            s.note = "not a folder: " + paths.base(to)
+        else
+            _files_jump(s, to)
+    else if (k == "return" or k == "enter") and "kind" in r and r.kind != "rename"
         s.renaming = none
         _files_make(s, r.kind, r.text)
     else if k == "return" or k == "enter"
@@ -5861,6 +6005,28 @@ fun _files_wheel(s, dy)
         k = "up"
     for i in 0..math.abs(dy)
         _files_key(s, k)
+
+fun _files_info(s, names)
+    if len(names) == 0
+        s.note = "empty folder: " + s.path
+        return
+    let name = names[s.sel]
+    if name == ".."
+        s.note = "..  " + paths.dir(s.path)
+        return
+    let full = _files_full(s, name)
+    if vfs.is_dir(s.fs, full)
+        let n = len(vfs.list(s.fs, full))
+        let word = "items"
+        if n == 1
+            word = "item"
+        s.note = name + "/  " + str(n) + " " + word
+    else
+        let n = vfs.size(s.fs, full)
+        let word = "characters"
+        if n == 1
+            word = "character"
+        s.note = name + "  " + str(n) + " " + word
 
 fun _files_key(s, k)
     if "renaming" in s and s.renaming != none
@@ -5955,6 +6121,55 @@ fun _files_key(s, k)
         _files_jump(s, "/")   # the root
     else if k == "~"
         _files_jump(s, "/home")   # home, as ~ is in the Terminal
+    else if k == "alt+left"
+        _files_back(s)
+    else if k == "alt+right"
+        _files_forward(s)
+    else if k == "ctrl+i"
+        # the selected row's name, size or folder count, in the title
+        _files_info(s, names)
+    else if k == "ctrl+shift+c"
+        # just the selected name, to paste into a new file prompt or the Terminal
+        if len(names) > 0 and names[s.sel] != ".."
+            _clip.text = names[s.sel]
+            _clip.cut = none
+    else if k == "ctrl+t"
+        # a new Terminal in this folder, in front
+        _shell_term.cwd = s.path
+        s.launch = "Terminal"
+    else if k == "ctrl+return" or k == "ctrl+enter" or k == "ctrl+shift+return"
+        # the selected file in a new Editor (or the IDE with Shift), or Paint
+        # for a .paint picture
+        if len(names) > 0 and names[s.sel] != ".." and not s.stale and not vfs.is_dir(s.fs, _files_full(s, names[s.sel]))
+            let full = _files_full(s, names[s.sel])
+            _shell_open.path = full
+            s.launch = "Editor"
+            if k == "ctrl+shift+return"
+                s.launch = "IDE"
+            if strings.ends_with(full, ".paint")
+                s.launch = "Paint"
+    else if k == "f5"
+        # how many rows in the folder, not counting ..
+        let n = 0
+        for name in names
+            if name != ".."
+                n = n + 1
+        let word = "items"
+        if n == 1
+            word = "item"
+        s.note = str(n) + " " + word
+    else if k == "ctrl+l"
+        # type a folder path, Return goes there
+        s.renaming = {from: none, text: s.path, kind: "goto"}
+        return
+    else if k == "ctrl+s"
+        # by size, or back to the folder's usual order
+        if not ("sort" in s) or s.sort != "size"
+            s.sort = "size"
+        else
+            s.sort = "name"
+        # keep the selected name; _files_names looks it up
+        s.names_path = s.path
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)
@@ -5987,7 +6202,7 @@ fun _editor_init()
     let disk = none
     if status == "open"
         disk = text
-    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, undo: [], redo: [], back: 0, mark: none}
+    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none}
     if status == "open"
         _editor_load(s, path, text)
     return s
@@ -6001,6 +6216,7 @@ fun _editor_load(s, path, text)
     s.disk = text
     s.status = "open"
     s.overwrite = false
+    s.overtype = false
     s.undo = []
     s.redo = []
     s.back = 0
@@ -6139,6 +6355,15 @@ fun _editor_type(s, added)
     let sel = _editor_selection(s)
     if sel != none
         _editor_change(s, sel[0], sel[1] - sel[0], added)
+    else if "overtype" in s and s.overtype and added != "\n" and not strings.contains(added, "\n")
+        # replace characters on this line, and add when the line ends
+        let pos = _editor_pos(s)
+        let n = 0
+        let i = 0
+        while i < len(added) and pos + i < len(s.text) and s.text[pos + i] != "\n"
+            n = n + 1
+            i = i + 1
+        _editor_change(s, pos, n, added)
     else
         _editor_change(s, _editor_pos(s), 0, added)
 
@@ -6487,6 +6712,8 @@ fun _editor_lines(s)
     if "cols" in s and s.cols > 0
         cols = s.cols
     let head = "Editor [" + s.status + "] "
+    if "overtype" in s and s.overtype
+        head = "Editor [" + s.status + "] OVR "
     let asking = _editor_opening(s) or ("find" in s and s.find != none) or ("goto" in s and s.goto != none)
     if asking and cols > 0 and len(head) > cols
         # a long find or replace text keeps its end, where the typing is
@@ -7122,6 +7349,84 @@ fun _editor_bracket(text, pos)
         i = i + step
     return none
 
+# The start and end of the lines a selection covers, or of the whole file
+# when there is no selection, for sorting those lines.
+fun _editor_line_indent(s, pos)
+    let start = _line_start(s.text, pos)
+    let i = start
+    while i < len(s.text) and s.text[i] == " "
+        i = i + 1
+    return slice(s.text, start, i)
+
+fun _editor_insert_line(s, above)
+    let pos = _editor_pos(s)
+    let pad = _editor_line_indent(s, pos)
+    if above
+        let start = _line_start(s.text, pos)
+        _editor_change(s, start, 0, pad + "\n")
+        _editor_set_pos(s, start + len(pad))
+    else
+        let end = _line_end(s.text, pos)
+        _editor_change(s, end, 0, "\n" + pad)
+
+fun _editor_row_col(s)
+    let pos = _editor_pos(s)
+    let start = _line_start(s.text, pos)
+    let col = pos - start + 1
+    let line = len(strings.split(slice(s.text, 0, start), "\n"))
+    return [line, col]
+
+fun _editor_line_span(s)
+    let sel = _editor_selection(s)
+    if sel == none
+        return [0, len(s.text)]
+    return [_line_start(s.text, sel[0]), _line_end(s.text, _sel_last(s.text, sel))]
+
+fun _editor_sort_lines(s)
+    let r = _editor_line_span(s)
+    let chunk = slice(s.text, r[0], r[1])
+    let ended = strings.ends_with(chunk, "\n")
+    let body = chunk
+    if ended
+        body = slice(chunk, 0, len(chunk) - 1)
+    let lines = strings.split(body, "\n")
+    if len(lines) < 2
+        return
+    let sorted = lists.sort(lines)
+    if sorted == lines
+        return
+    let joined = strings.join(sorted, "\n")
+    if ended
+        joined = joined + "\n"
+    _editor_change(s, r[0], r[1] - r[0], joined)
+    # the sorted lines stay selected
+    s.mark = len(s.text) - r[0]
+    _editor_set_pos(s, r[0] + len(joined))
+
+fun _editor_trim_lines(s)
+    let r = _editor_line_span(s)
+    let chunk = slice(s.text, r[0], r[1])
+    let ended = strings.ends_with(chunk, "\n")
+    let body = chunk
+    if ended
+        body = slice(chunk, 0, len(chunk) - 1)
+    let lines = strings.split(body, "\n")
+    let out = []
+    let changed = false
+    for line in lines
+        let cut = strings.trim_end(line)
+        if cut != line
+            changed = true
+        append(out, cut)
+    if not changed
+        return
+    let joined = strings.join(out, "\n")
+    if ended
+        joined = joined + "\n"
+    _editor_change(s, r[0], r[1] - r[0], joined)
+    s.mark = len(s.text) - r[0]
+    _editor_set_pos(s, r[0] + len(joined))
+
 fun _editor_key(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
     if _editor_opening(s)
@@ -7342,6 +7647,104 @@ fun _editor_key(s, k)
         if at >= 1 and s.text[at] != "\n" and s.text[at - 1] != "\n"
             _editor_change(s, at - 1, 2, s.text[at] + s.text[at - 1])
             _editor_set_pos(s, at + 1)
+    else if k == "ctrl+return" or k == "ctrl+enter"
+        # a new line under this one, with its indent, the cursor on it
+        s.overwrite = false
+        _editor_insert_line(s, false)
+    else if k == "ctrl+shift+return"
+        # a new line above this one, with its indent, the cursor on it
+        s.overwrite = false
+        _editor_insert_line(s, true)
+    else if k == "insert"
+        if not ("overtype" in s)
+            s.overtype = false
+        s.overtype = not s.overtype
+    else if k == "ctrl+shift+q"
+        # wrap the selection in quotes, or take a matching pair off
+        s.overwrite = false
+        let sel = _editor_selection(s)
+        if sel != none
+            let part = slice(s.text, sel[0], sel[1])
+            let changed = part
+            if len(part) >= 2 and part[0] == "\"" and part[len(part) - 1] == "\""
+                changed = slice(part, 1, len(part) - 1)
+            else
+                changed = "\"" + part + "\""
+            if changed != part
+                let back = _editor_pos(s) == sel[0]
+                _editor_change(s, sel[0], sel[1] - sel[0], changed)
+                if back
+                    s.mark = len(s.text) - (sel[0] + len(changed))
+                    _editor_set_pos(s, sel[0])
+                else
+                    s.mark = len(s.text) - sel[0]
+                    _editor_set_pos(s, sel[0] + len(changed))
+    else if k == "ctrl+shift+g"
+        # the cursor's line and column in the title, 1-based
+        s.overwrite = false
+        let at = _editor_row_col(s)
+        s.status = "line " + str(at[0]) + ", column " + str(at[1])
+    else if k == "ctrl+shift+w"
+        # the word at the cursor, or the one just before it when the cursor
+        # is at the end of the word
+        s.overwrite = false
+        let pos = _editor_pos(s)
+        let at = pos
+        if at > 0 and (at == len(s.text) or not _word_char(s.text[at]))
+            at = at - 1
+        if at < 0 or at >= len(s.text) or not _word_char(s.text[at])
+            s.status = "no word"
+        else
+            let start = _word_left(s.text, at + 1)
+            let stop = _word_right(s.text, start)
+            s.mark = len(s.text) - start
+            _editor_set_pos(s, stop)
+    else if k == "ctrl+shift+d"
+        # a copy of the selection right after it, selected; nothing without a selection
+        s.overwrite = false
+        let sel = _editor_selection(s)
+        if sel != none
+            let part = slice(s.text, sel[0], sel[1])
+            _editor_change(s, sel[1], 0, part)
+            s.mark = len(s.text) - sel[1]
+            _editor_set_pos(s, sel[1] + len(part))
+    else if k == "ctrl+shift+k"
+        # the rest of the line after the cursor, keeping the newline; already
+        # at the end of the line is not an edit
+        s.overwrite = false
+        if _editor_selection(s) == none
+            let pos = _editor_pos(s)
+            let end = _line_end(s.text, pos)
+            if pos < end
+                _editor_change(s, pos, end - pos, "")
+    else if k == "ctrl+shift+s"
+        # the selected lines in order, or the whole file when there is no
+        # selection; already in order is not an edit
+        s.overwrite = false
+        _editor_sort_lines(s)
+    else if k == "ctrl+shift+t"
+        # trailing spaces off the selected lines, or the whole file when
+        # there is no selection; already clean is not an edit
+        s.overwrite = false
+        _editor_trim_lines(s)
+    else if k == "ctrl+shift+b"
+        # selects from the bracket at the cursor, or the one just before it,
+        # through the one that matches it
+        s.overwrite = false
+        let pos = _editor_pos(s)
+        let at = pos
+        if at >= len(s.text) or not (s.text[at] in _open_brackets or s.text[at] in _close_brackets)
+            at = pos - 1
+        let to = _editor_bracket(s.text, pos)
+        if to == none
+            s.status = "no bracket to match"
+        else
+            let a = at
+            if a > to
+                a = to
+                to = at
+            s.mark = len(s.text) - a
+            _editor_set_pos(s, to + 1)
     else if k == "ctrl+b"
         # to the bracket that matches the one at the cursor, or the one just
         # before it: ( ) [ ] { }, counting the pairs in between
@@ -8371,6 +8774,30 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = flipped
             s.status = "edited"
+    else if k == "t"
+        # a half turn, as one undo step; a picture the same both ways is not a change
+        let turned = _paint_rot180(s.cells)
+        if turned != s.cells
+            _paint_snapshot(s)
+            s.cells = turned
+            s.status = "edited"
+    else if k == "p"
+        # swaps the paper and the ink (white and black); other colors stay
+        let out = []
+        let changed = false
+        for c in s.cells
+            let n = c
+            if c == 0
+                n = 1
+            else if c == 1
+                n = 0
+            if n != c
+                changed = true
+            append(out, n)
+        if changed
+            _paint_snapshot(s)
+            s.cells = out
+            s.status = "edited"
     else if k in ["left", "right", "up", "down", "shift+left", "shift+right", "shift+up", "shift+down"]
         # moves the picture one cell that way (ten with Shift), what goes off
         # one side coming back on the other, so nothing is lost; one undo
@@ -8407,6 +8834,14 @@ fun _paint_shift(cells, from)
     for y in 0.._paint_h
         for x in 0.._paint_w
             append(out, cells[((y + from[1] + _paint_h) % _paint_h) * _paint_w + (x + from[0] + _paint_w) % _paint_w])
+    return out
+
+# The cells turned a half turn, so each corner goes to the opposite one.
+fun _paint_rot180(cells)
+    let out = []
+    for y in 0.._paint_h
+        for x in 0.._paint_w
+            append(out, cells[(_paint_h - 1 - y) * _paint_w + _paint_w - 1 - x])
     return out
 
 # The cells mirrored left to right (across), or top to bottom.
@@ -8871,7 +9306,7 @@ fun _restore_editor(f)
         undo = workspace.unpack_steps(f.undo)
     if "redo" in f
         redo = workspace.unpack_steps(f.redo)
-    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, undo: undo, redo: redo, back: int(f.back), mark: mark}
+    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark}
     if "query" in f
         restored.last_find = f.query
         if "hl" in f
@@ -8888,7 +9323,7 @@ fun _restore_state(w)
             scroll = int(f.scroll)
         return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
-        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
+        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name"}
     if w.app == "Editor"
         return _restore_editor(f)
     if w.app == "IDE"
@@ -8909,9 +9344,9 @@ fun _restore_state(w)
                     break
         return s
     if w.app == "Notes"
-        return {text: f.text, before: none, left: int(f.left), cut: ""}
+        return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false}
     if w.app == "Clicker"
-        return {count: int(f.count), before: none}
+        return {count: int(f.count), before: none, typing: false}
     if w.app == "Paint"
         let cells = []
         for c in f.cells

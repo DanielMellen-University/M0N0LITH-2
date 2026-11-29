@@ -1,0 +1,37 @@
+# Editor Ctrl+Shift+T takes trailing spaces off the selected lines, or the
+# whole file when there is no selection, as one undo step, and they stay
+# selected. Already clean is not an edit. Leading spaces stay.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [s.text], "selected:", [sel], "undo:", len(s.undo))
+s.text = "a  \n  b \nc"
+s.back = len(s.text)
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+shift+t")
+show("all")
+wm.key(d, "ctrl+z")
+show("undo")
+s.text = "clean\nlines"
+s.back = 0
+s.undo = []
+s.mark = none
+wm.key(d, "ctrl+shift+t")
+show("clean")
+# only the selected line
+s.text = "keep  \ntrim  \nalso  "
+s.undo = []
+s.mark = len(s.text) - 7
+s.back = len(s.text) - 13
+show("before")
+wm.key(d, "ctrl+shift+t")
+show("middle")

@@ -1,0 +1,38 @@
+# Editor Ctrl+Shift+W selects the word at the cursor, or the one just
+# before it when the cursor is at the end of the word. With no word there,
+# the title says no word.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [sel], "status", s.status)
+print("key", wm.key_of_event({type: "key_down", key: "w", ctrl: true, shift: true, alt: false}))
+s.text = "hello world"
+s.undo = []
+s.mark = none
+s.back = len(s.text) - 1
+s.status = "open"
+wm.key(d, "ctrl+shift+w")
+show("start")
+s.mark = none
+s.back = 0
+wm.key(d, "ctrl+shift+w")
+show("end")
+s.mark = none
+s.back = 6
+# pos at the space? len=11, back=6, pos=5 which is the space between, or pos 5 is index 5 ' ' if hello is 0-4
+wm.key(d, "ctrl+shift+w")
+show("space")
+s.text = "   "
+s.mark = none
+s.back = 1
+s.status = "open"
+wm.key(d, "ctrl+shift+w")
+show("none")

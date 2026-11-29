@@ -37,21 +37,27 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Page Up, Page Down | adds ten, or takes ten off (not below 0) |
 | Delete | sets the count back to 0 |
 | Ctrl+X | copies the count as Ctrl+C does and sets it back to 0 |
-| Ctrl+Z | right after a Delete, a Ctrl+X or a Ctrl+V, brings the count back (once) |
+| Ctrl+Z | right after a Delete, a Ctrl+X, a Ctrl+V, or a number typed with the digit keys, brings the count back (once) |
 | Ctrl+C | copies the count, as a number, to the clipboard |
 | Ctrl+V | sets the count to the whole number (up to 9 digits) on the first line of the clipboard; anything else is left alone. Ctrl+Z right after brings the count before it back |
+| 0 to 9 | types the count, up to 9 digits; Backspace drops the last digit; Ctrl+Z right after brings the old count back |
 
 ## Notes
 
 | Input | What it does |
 |---|---|
 | Typing | adds to the one line of text at the cursor |
+| Insert | types over the character after the cursor; the heading reads `Type something (OVR):`. Insert again goes back to inserting |
 | Left, Right, Home, End, Ctrl+Left, Ctrl+Right | move the cursor (Ctrl+B and Ctrl+F too, a character, and Ctrl+A and Ctrl+E, to the start and the end, as in the Terminal) |
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes the word after the cursor |
 | Ctrl+K | removes the rest of the line after the cursor |
 | Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept with a workspace); Ctrl+Z takes it out |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
+| Ctrl+Shift+Q | wraps the line in quotes, or takes a matching pair off |
+| Ctrl+S | sorts the folder by size, largest first (a folder's size is how many items it has, a file's is its characters), and the title reads `Files (size):`; press again to go back to the usual order, keeping the selected name |
+| Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
+| F5 | how many items are in the folder shown, not counting `..`, in the title (`3 items`) |
 | Backspace, Ctrl+H | removes the character before the cursor |
 | Ctrl+C, Ctrl+X | copies, or cuts, the whole line to the clipboard |
 | Ctrl+Backspace | removes the word before the cursor |
@@ -69,6 +75,8 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+K | removes the rest of the line after the cursor |
 | Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept over a restart) |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
+| Ctrl+S | sorts the folder by size, largest first (a folder's size is how many items it has, a file's is its characters), and the title reads `Files (size):`; press again to go back to the usual order, keeping the selected name |
+| Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
 | Ctrl+Left, Ctrl+Right | move the cursor by words |
 | Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
 | Ctrl+Delete | removes on to the end of the next word |
@@ -99,6 +107,8 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Mouse wheel over the window | moves the selection a row a notch, without bringing the window to the front; nothing while a name is typed |
 | A letter or digit | the next name that starts with it, any case, going round |
 | Return, Ctrl+Down | opens the selected row |
+| Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
+| Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: type the name, Return renames, Esc, a click or another key gives up |
 | Ctrl+N (Cmd+N on macOS) | a new empty file in the folder shown: type the name, Return makes it and selects it, and the next Editor opens it; Esc, a click or another key gives up |
 | Ctrl+Shift+N (Cmd+Shift+N) | a new empty folder there, the same way |
@@ -106,6 +116,10 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Right | goes into the selected folder (a file or `..` stays put) |
 | / | goes to the root folder, with the folder the way back goes through selected |
 | ~ | goes to `/home` the same way, as `~` is in the Terminal |
+| Alt+Left, Alt+Right | goes back or forward through the folders this window has opened; a folder that is no longer there is skipped past; at either end the key does nothing |
+| Ctrl+I | the selected row's name, size in characters or how many items a folder has, in the title; on `..`, the folder above |
+| Ctrl+Shift+C | copies just the selected row's name to the clipboard, not the whole path; on `..` it copies nothing |
+| Ctrl+T | opens a new Terminal in the folder shown, in front |
 | Ctrl+C | copies the selected row's full path to the clipboard (not for `..`) |
 | Ctrl+X | the same, and the next Ctrl+V in Files moves the file or folder instead of copying it |
 | Ctrl+V | pastes a copy of the file or folder whose path is on the clipboard into the folder shown and selects it; a name that is taken becomes `name copy.txt`, then `name copy 2.txt`; not a folder into itself |
@@ -120,6 +134,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Press and drag over text | selects from the press to the pointer |
 | Double-click, triple-click | selects the word, or the line with its newline |
 | Typing, Return | insert at the cursor, replacing any selection |
+| Insert | types over the character at the cursor, adding at the end of the line; the title shows `OVR`. Insert again goes back to inserting. A selection is still replaced, and Return still starts a new line |
 | Backspace | removes the selection, or the character before the cursor; in a line's leading spaces, back to the multiple of 4 before (one Tab) |
 | Delete | removes the selection, or the character after the cursor |
 | Left, Right, Up, Down | move the cursor; with a selection, Left and Right go to its start or end |
@@ -131,17 +146,26 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Shift with an arrow, Home, End, Page Up or Page Down | selects from the cursor |
 | Ctrl+Shift+Left, Ctrl+Shift+Right, Ctrl+Shift+Home, Ctrl+Shift+End | selects to the word before or after, or to the start or end of the file |
 | Return | a new line with the same leading spaces (in the IDE 4 more after `if`, `else`, `for`, `while`, `fun`, `try`, `catch`) |
+| Ctrl+Return | a new line under this one, with the same leading spaces, and the cursor on it, as one undo step. In the IDE, Ctrl+Return still runs the program |
+| Ctrl+Shift+Return | a new line above this one, with the same leading spaces, and the cursor on it, as one undo step |
 | Tab | spaces to the next multiple of 4 columns, in place of any selection (Ctrl+] indents the selected lines instead) |
 | Shift+Tab, Ctrl+[ | takes one indent (to the multiple of 4 before) off the line, or off every selected line |
 | Ctrl+] | puts one indent (4 spaces) at the start of the line, wherever the cursor is, or of every selected line but empty ones |
 | Ctrl+A | selects everything |
 | Ctrl+L | selects the line with its newline; again adds the next line |
 | Ctrl+D | puts a copy of the line, or of the selected lines, under it |
+| Ctrl+Shift+D | puts a copy of the selection right after it, as one undo step, and the copy is selected. With no selection it does nothing (Ctrl+D still copies the line) |
+| Ctrl+Shift+W | selects the word at the cursor, or the one just before it when the cursor is at the end of the word. With no word there, the title says `no word` |
 | Ctrl+K | removes the line, or the selected lines, with the newline |
+| Ctrl+Shift+K | removes the rest of the line after the cursor, keeping the newline, as one undo step. Already at the end of the line, or with a selection, it does nothing (Ctrl+K still removes the whole line, or the selected lines) |
 | Ctrl+J | joins the next line onto this one with a space, or all the selected lines into one |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them, or the last two at the end of a line; it does not swap a newline, and does nothing with a selection |
 | Ctrl+B | goes to the bracket that matches the one at the cursor, or the one just before it: `(`, `[` or a curly one, counting the pairs in between |
+| Ctrl+Shift+B | selects from the bracket at the cursor, or the one just before it, through the one that matches it. With no match, the title says `no bracket to match`, as for Ctrl+B |
 | Ctrl+U | puts the selected letters A to Z in capitals, or in small letters when they are all capitals already; one undo step, and the selection stays |
+| Ctrl+Shift+Q | wraps the selection in quotes, or takes a matching pair of quotes off, as one undo step, and it stays selected. With no selection it does nothing |
+| Ctrl+Shift+S | puts the selected lines in order, or the whole file when there is no selection, as one undo step, and they stay selected. Already in order is not an edit |
+| Ctrl+Shift+T | takes trailing spaces off the selected lines, or the whole file when there is no selection, as one undo step, and they stay selected. Already clean is not an edit |
 | Ctrl+Up, Ctrl+Down | moves the line, or the selected lines, above the one before or below the one after |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |
 | Ctrl+V | pastes it, over any selection |
@@ -154,6 +178,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | F3, Shift+F3 | finds the last text again, the next or the one before |
 | Ctrl+F3 | the word at the cursor (or a one-line selection) becomes the find text; matches are highlighted |
 | Ctrl+G | go to a line, or `line:column` after a colon |
+| Ctrl+Shift+G | the cursor's line and column in the title (`line 3, column 1`), counting from 1 |
 | Ctrl+H | replace: the text, Return, what goes in its place. Return replaces every one, Alt+Return the next one; each is one undo step. Starts with a selection on one line, as Ctrl+F does |
 
 ## IDE
@@ -200,8 +225,10 @@ While a run waits for input:
 | R, O | the filled rectangle and filled ellipse |
 | c | clears the canvas |
 | h, v | mirrors the picture left to right, or top to bottom |
+| t | turns the picture a half turn |
+| p | swaps the paper and the ink (white and black); other colors stay |
 | Left, Right, Up, Down | moves the picture one cell that way; what goes off one side comes back on the other |
-| Ctrl+Z | undoes the last stroke, fill, shape, clear, mirror or move, up to 20 |
+| Ctrl+Z | undoes the last stroke, fill, shape, clear, mirror, turn, invert or move, up to 20 |
 | Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, until the next change |
 | Ctrl+S | saves the picture |
 | n | save as: type a name on the status line, Return saves, Backspace deletes, Ctrl+Backspace a word, Ctrl+U all of it, Ctrl+V pastes, Esc or a click gives up |

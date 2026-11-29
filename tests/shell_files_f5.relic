@@ -1,0 +1,23 @@
+# Files F5 shows how many items are in the folder, not counting .., in the
+# title. Another key clears it. An empty folder (only ..) says 0 items.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.write(fs, "/home/a.txt", "a")
+vfs.make_dir(fs, "/home/docs")
+wm.visible_lines(f)
+wm.key(d, "f5")
+print("home", wm.visible_lines(f)[0])
+wm.key(d, "down")
+print("cleared", wm.visible_lines(f)[0])
+vfs.make_dir(fs, "/tmp/empty")
+f.state.path = "/tmp/empty"
+wm.visible_lines(f)
+wm.key(d, "f5")
+print("empty", wm.visible_lines(f)[0])
+vfs.write(fs, "/tmp/empty/only", "x")
+wm.visible_lines(f)
+wm.key(d, "f5")
+print("one", wm.visible_lines(f)[0])

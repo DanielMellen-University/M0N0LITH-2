@@ -1,0 +1,37 @@
+# Files Ctrl+S sorts the folder by size, largest first: a folder's size is
+# how many items it has, a file's is its characters. The title reads
+# Files (size): and the selected name stays. A second Ctrl+S goes back to
+# the usual order.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/tmp/d")
+vfs.write(fs, "/tmp/d/small.txt", "ab")
+vfs.write(fs, "/tmp/d/big.txt", "abcdefghij")
+vfs.make_dir(fs, "/tmp/d/empty")
+vfs.make_dir(fs, "/tmp/d/full")
+vfs.write(fs, "/tmp/d/full/a", "a")
+vfs.write(fs, "/tmp/d/full/b", "b")
+vfs.write(fs, "/tmp/d/full/c", "c")
+f.state.path = "/tmp/d"
+fun names()
+    wm.visible_lines(f)
+    return f.state.names
+print("usual", names())
+fun pick(name)
+    wm.visible_lines(f)
+    for i in 0..len(f.state.names)
+        if f.state.names[i] == name
+            f.state.sel = i
+pick("small.txt")
+wm.key(d, "ctrl+s")
+print("size", names(), "title", wm.visible_lines(f)[0], "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("back", names(), "title", wm.visible_lines(f)[0], "sel", f.state.names[f.state.sel])
+# equal sizes keep a stable name order
+vfs.write(fs, "/tmp/d/aa.txt", "xxxx")
+vfs.write(fs, "/tmp/d/zz.txt", "xxxx")
+wm.key(d, "ctrl+s")
+print("ties", names())

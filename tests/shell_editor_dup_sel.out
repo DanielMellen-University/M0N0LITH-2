@@ -1,0 +1,4 @@
+key ctrl+shift+d
+no selection ["abc"] selected: ["none"] undo: 0
+copy ["ababc"] selected: ["ab"] undo: 1
+undo ["abc"] selected: ["none"] undo: 0

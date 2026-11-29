@@ -1,0 +1,5 @@
+windows 2 top Editor
+editor /home/notes.txt ["hello\n"]
+paint Paint /home/pic.paint
+folder true /home
+dotdot true

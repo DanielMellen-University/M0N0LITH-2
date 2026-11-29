@@ -1,0 +1,7 @@
+insert key insert
+start ["abc"] 2 Type something:
+on true Type something (OVR):
+type ["axc"] 1
+again ["axy"] 0
+end ["axyz"] 0
+off ["axyzq"] 0 false Type something:

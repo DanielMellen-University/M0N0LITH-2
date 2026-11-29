@@ -1,0 +1,55 @@
+# Files Ctrl+L goes to a folder path typed in the title, starting with the
+# folder shown. ~ is /home, a name without a slash is in the folder shown,
+# and a missing path or a file is refused. Esc gives up and leaves you where
+# you were.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/tmp/z")
+vfs.write(fs, "/tmp/z/a.txt", "a")
+fun type_path(text)
+    wm.key(d, "ctrl+u")
+    for c in text
+        if c == "/"
+            wm.key(d, "/")
+        else if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+wm.key(d, "ctrl+l")
+print("prompt", wm.visible_lines(f)[0])
+type_path("/tmp/z")
+wm.key(d, "return")
+print("abs", f.state.path, wm.visible_lines(f)[0])
+wm.key(d, "ctrl+l")
+type_path("~")
+wm.key(d, "return")
+print("home", f.state.path)
+# relative from /home
+wm.key(d, "ctrl+l")
+type_path("docs")
+# docs may not exist
+# make it
+vfs.make_dir(fs, "/home/docs")
+wm.key(d, "return")
+print("relative", f.state.path)
+wm.key(d, "ctrl+l")
+type_path("/nope")
+wm.key(d, "return")
+print("missing", f.state.path, wm.visible_lines(f)[0])
+wm.key(d, "ctrl+l")
+type_path("/tmp/z/a.txt")
+wm.key(d, "return")
+print("file", f.state.path, wm.visible_lines(f)[0])
+wm.key(d, "ctrl+l")
+type_path("/tmp/z")
+wm.key(d, "escape")
+print("esc", f.state.path, wm.visible_lines(f)[0])
+# history records a successful jump
+wm.key(d, "ctrl+l")
+type_path("/tmp/z")
+wm.key(d, "return")
+wm.key(d, "alt+left")
+print("back after goto", f.state.path)

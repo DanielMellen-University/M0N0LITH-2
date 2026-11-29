@@ -1,0 +1,29 @@
+# Editor Ctrl+Shift+D puts a copy of the selection right after it, as one
+# undo step, and the copy is selected. With no selection it does nothing.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let sel = "none"
+    if s.mark != none
+        let a = len(s.text) - s.back
+        let b = len(s.text) - s.mark
+        sel = slice(s.text, math.min(a, b), math.max(a, b))
+    print(label, [s.text], "selected:", [sel], "undo:", len(s.undo))
+print("key", wm.key_of_event({type: "key_down", key: "d", ctrl: true, shift: true, alt: false}))
+s.text = "abc"
+s.undo = []
+s.mark = none
+s.back = 1
+wm.key(d, "ctrl+shift+d")
+show("no selection")
+s.mark = len(s.text)
+s.back = 1
+s.undo = []
+# "ab" selected if mark at 0 and pos at 2? mark=len=3 means pos mark at 0; back=1 means pos=2; slice 0-2 is "ab"
+wm.key(d, "ctrl+shift+d")
+show("copy")
+wm.key(d, "ctrl+z")
+show("undo")

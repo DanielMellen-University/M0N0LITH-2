@@ -1,0 +1,5 @@
+key ctrl+shift+w
+start ["hello"] status open
+end ["world"] status open
+space ["hello"] status open
+none ["none"] status no word

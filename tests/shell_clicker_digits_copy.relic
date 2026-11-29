@@ -1,0 +1,22 @@
+# Clicker Ctrl+C copies the count typed with the digit keys, as a number,
+# and Ctrl+V can set it back after a Delete.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let s = w.state
+s.count = 0
+for k in "42"
+    wm.key(d, k)
+wm.key(d, "ctrl+c")
+let n = wm.launch(d, wm.notes)
+n.state.text = ""
+wm.key(d, "ctrl+v")
+print("copied", n.state.text)
+wm.close(d, n.id)
+wm.restore(d, w.id)
+wm.key(d, "delete")
+print("cleared", s.count)
+wm.key(d, "ctrl+v")
+print("pasted", s.count)
+wm.key(d, "ctrl+z")
+print("undo", s.count)
