@@ -1,0 +1,8 @@
+# Ctrl+Shift+C, Ctrl+Shift+S and Ctrl+Shift+T reach the apps as those keys,
+# including with Cmd+Shift on macOS, so they are not treated as Ctrl+C, Ctrl+S
+# or Ctrl+T.
+use ../shell/wm
+fun ev(key, ctrl, shift, gui)
+    return {type: "key_down", key: key, ctrl: ctrl, shift: shift, alt: false, gui: gui}
+for k in ["c", "s", "t"]
+    print(k, wm.key_of_event(ev(k, true, true, false)), wm.key_of_event(ev(k, false, true, true)), wm.key_of_event(ev(k, true, false, false)))

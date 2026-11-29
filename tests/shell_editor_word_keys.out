@@ -25,7 +25,7 @@ shift+pagedown
 ["one\nthree"]
 ["two\nthree"]
 ["one\none\ntwo\nthree"] ["one\n"]
-ctrl+shift+left ctrl+shift+end ctrl+s
+ctrl+shift+left ctrl+shift+end ctrl+shift+s
 ["beta"]
 [" gamma"]
 ["alpha beta"]
