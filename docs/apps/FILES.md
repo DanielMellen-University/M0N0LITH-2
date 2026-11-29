@@ -18,6 +18,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Mouse wheel over the window | moves the selection a row a notch, as Up and Down do, without bringing the window to the front; it gives up a Delete question, and does nothing while a name is typed |
 | A letter or digit | the next name that starts with it, in any case, going round to the top (never `..`) |
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
+| Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | F2 | renames the selected row: the title reads `rename: name_` with its name to edit (Backspace, Ctrl+Backspace, Ctrl+U, Ctrl+V), Return renames it in the same folder and Esc, a click in the window, or another key such as an arrow gives up (that key then does what it does). A name too long for the title shows its end, `rename: ...end_`. Not over a name that is there (`already there: name`), and not to a name with a `/` |
 | Ctrl+N | a new empty file in the folder shown: the title reads `new file: _`, and the name is typed and edited as for F2. Return makes it, selects its row, and makes it the file the next Editor opens. Not over a name that is there (`already there: name`), and not a name that is empty, `.`, `..` or has a `/` (`not made: not a name`). Esc, a click in the window, or another key gives up, as for F2. Cmd+N on macOS |
 | Ctrl+Shift+N | a new empty folder, the same way (`new folder: _`), with its row selected. Cmd+Shift+N on macOS |

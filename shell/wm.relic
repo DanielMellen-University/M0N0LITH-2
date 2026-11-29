@@ -6111,6 +6111,14 @@ fun _files_key(s, k)
         # a new Terminal in this folder, in front
         _shell_term.cwd = s.path
         s.launch = "Terminal"
+    else if k == "ctrl+return" or k == "ctrl+enter"
+        # the selected file in a new Editor, or Paint for a .paint picture
+        if len(names) > 0 and names[s.sel] != ".." and not s.stale and not vfs.is_dir(s.fs, _files_full(s, names[s.sel]))
+            let full = _files_full(s, names[s.sel])
+            _shell_open.path = full
+            s.launch = "Editor"
+            if strings.ends_with(full, ".paint")
+                s.launch = "Paint"
     else if k == "ctrl+l"
         # type a folder path, Return goes there
         s.renaming = {from: none, text: s.path, kind: "goto"}
