@@ -7,6 +7,6 @@
 ["/home> echo a > f"]
 ["/home> look a f f", "a", "a"]
 ["/home> pwd x", "usage: pwd"]
-["/home> seq 1 2 3 4", "usage: seq [first [step]] <last>"]
+["/home> seq 1 2 3 4", "usage: seq [-w] [-s <word>] [first [step]] <last>"]
 ["/home> history 1 2", "usage: history [count]"]
 ["/home> cmp f f f", "usage: cmp <path> <path>"]
