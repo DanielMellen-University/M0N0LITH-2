@@ -1587,25 +1587,32 @@ fun _term_wc_count(text)
             words = words + 1
     return [strings.count(text, "\n"), words, len(text)]
 
-fun _term_wc_say(s, shown, counts)
-    _term_reply(s, "{counts[0]} {counts[1]} {counts[2]} " + _term_name(shown))
+fun _term_wc_say(s, shown, counts, show)
+    let bits = []
+    if show == "" or strings.contains(show, "l")
+        append(bits, str(counts[0]))
+    if show == "" or strings.contains(show, "w")
+        append(bits, str(counts[1]))
+    if show == "" or strings.contains(show, "c")
+        append(bits, str(counts[2]))
+    _term_reply(s, strings.join(bits, " ") + " " + _term_name(shown))
 
 # Every file under dir, in the order ls shows. Adds each file into total.
-fun _term_wc_tree(s, dir, total)
+fun _term_wc_tree(s, dir, total, show)
     let n = 0
     for e in vfs.entries(s.fs, dir)
         let child = paths.join(dir, e[0])
         if e[1]
-            n = n + _term_wc_tree(s, child, total)
+            n = n + _term_wc_tree(s, child, total, show)
         else
             let counts = _term_wc_count(vfs.read(s.fs, child))
-            _term_wc_say(s, child, counts)
+            _term_wc_say(s, child, counts, show)
             for k in 0..3
                 total[k] = total[k] + counts[k]
             n = n + 1
     return n
 
-fun _term_wc(s, path)
+fun _term_wc(s, path, show)
     if _term_not_folder(s, "wc", path, false)
         return none
     let p = _term_path(s, path)
@@ -1614,10 +1621,10 @@ fun _term_wc(s, path)
         return none
     if vfs.is_dir(s.fs, p)
         let total = [0, 0, 0]
-        let n = _term_wc_tree(s, p, total)
+        let n = _term_wc_tree(s, p, total, show)
         return {counts: total, files: n, dir: true}
     let counts = _term_wc_count(vfs.read(s.fs, p))
-    _term_wc_say(s, path, counts)   # the path as typed, quoted like ls when it has a space
+    _term_wc_say(s, path, counts, show)   # the path as typed, quoted like ls when it has a space
     return {counts: counts, files: 1, dir: false}
 
 # cd - goes back to the folder before the last cd, and says which it is, as a
@@ -4009,8 +4016,28 @@ fun _term_truncate(s, path, n)
     if saved != ""
         _term_reply(s, saved)
 
+
+# Words that start with - and were not quoted are flags. allowed is the
+# letters that may follow the dash, together or one at a time (`-l` or
+# `-lwc`). Returns {flags, paths, err}: flags is those letters, paths the
+# other words, err a rejected word or none. A lone - is not a flag.
+fun _term_flags(parts, quoted, allowed)
+    let flags = ""
+    let paths = []
+    for i in 1..len(parts)
+        let word = parts[i]
+        if not quoted[i] and strings.starts_with(word, "-") and len(word) > 1
+            for j in 1..len(word)
+                let c = word[j]
+                if not strings.contains(allowed, c)
+                    return {flags: flags, paths: paths, err: word}
+                flags = flags + c
+        else
+            append(paths, word)
+    return {flags: flags, paths: paths, err: none}
+
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["base32", "base64", "basename", "cat", "cd", "cksum", "cmp", "column", "comm", "cp", "cut", "diff", "dirname", "dos2unix", "du", "expand", "file", "fmt", "fold", "grep", "head", "join", "look", "ls", "md5sum", "mkdir", "mv", "nl", "od", "open", "paste", "pushd", "realpath", "rev", "rm", "rmdir", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "unexpand", "uniq", "unix2dos", "unlink", "wc", "xxd"]
+let _path_commands = ["base32", "base64", "basename", "cat", "cd", "cksum", "cmp", "column", "comm", "cp", "cut", "diff", "dirname", "dos2unix", "du", "expand", "file", "fmt", "fold", "grep", "head", "join", "look", "ls", "md5sum", "mkdir", "mv", "nl", "od", "open", "paste", "pushd", "realpath", "rev", "rm", "rmdir", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "unexpand", "uniq", "unix2dos", "unlink", "xxd"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -4595,24 +4622,38 @@ fun _term_run(s, line)
                     _term_reply(s, _term_name(path) + ":")
                 _term_du(s, ["du", path])
     else if cmd == "wc"
-        # several paths, one after another as for cat, then a total line
-        if len(parts) < 2
-            _term_reply(s, "usage: wc <path>...")
-        let total = [0, 0, 0]
-        let files = 0
-        let saw_dir = false
-        for path in slice(parts, 1, len(parts))
-            let c = _term_wc(s, path)
-            if c != none
-                if c.dir
-                    saw_dir = true
-                files = files + c.files
-                for k in 0..3
-                    total[k] = total[k] + c.counts[k]
-        # A folder lists its files and then a total, as several paths do.
-        # One file on its own has no total line.
-        if saw_dir or files > 1
-            _term_reply(s, "{total[0]} {total[1]} {total[2]} total")
+        # several paths, one after another as for cat, then a total line.
+        # -l, -w and -c keep only those counts, together or one at a time,
+        # as Unix wc; with none, all three still print.
+        let parsed = _term_flags(parts, s.quoted, "lwc")
+        if parsed.err != none
+            _term_reply(s, "wc: unknown option: " + parsed.err)
+        else if len(parsed.paths) < 1
+            _term_reply(s, "usage: wc [-lwc] <path>...")
+        else
+            let show = parsed.flags
+            let total = [0, 0, 0]
+            let files = 0
+            let saw_dir = false
+            for path in parsed.paths
+                let c = _term_wc(s, path, show)
+                if c != none
+                    if c.dir
+                        saw_dir = true
+                    files = files + c.files
+                    for k in 0..3
+                        total[k] = total[k] + c.counts[k]
+            # A folder lists its files and then a total, as several paths do.
+            # One file on its own has no total line.
+            if saw_dir or files > 1
+                let bits = []
+                if show == "" or strings.contains(show, "l")
+                    append(bits, str(total[0]))
+                if show == "" or strings.contains(show, "w")
+                    append(bits, str(total[1]))
+                if show == "" or strings.contains(show, "c")
+                    append(bits, str(total[2]))
+                _term_reply(s, strings.join(bits, " ") + " total")
     else if cmd == "rm"
         # several paths, one after another as for cat; an error for one does not stop the rest
         if len(parts) < 2
@@ -4659,7 +4700,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "dos2unix", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "hostname", "join", "look", "ls", "md5sum", "mkdir", "mktemp", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "type", "unalias", "uname", "unexpand", "uniq", "unix2dos", "unlink", "wc", "which", "whoami", "workspace", "write", "xxd", "yes"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>... [tabs]", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs", popd: "popd", pushd: "pushd [path]", comm: "comm <path> <path>", paste: "paste <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>... [tabs]", fold: "fold <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [count]", ls: "ls [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm <path>...", rmdir: "rmdir <path>...", seq: "seq [first [step]] <last>", sort: "sort <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch <path>...", tree: "tree [path...]", type: "type <name>...", uniq: "uniq <path>", wc: "wc [-lwc] <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
