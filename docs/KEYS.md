@@ -56,6 +56,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
 | Ctrl+S | sorts the folder by size, largest first (a folder's size is how many items it has, a file's is its characters), and the title reads `Files (size):`; press again to go back to the usual order, keeping the selected name |
 | Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
+| F5 | how many items are in the folder shown, not counting `..`, in the title (`3 items`) |
 | Backspace, Ctrl+H | removes the character before the cursor |
 | Ctrl+C, Ctrl+X | copies, or cuts, the whole line to the clipboard |
 | Ctrl+Backspace | removes the word before the cursor |

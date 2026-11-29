@@ -6142,6 +6142,16 @@ fun _files_key(s, k)
                 s.launch = "IDE"
             if strings.ends_with(full, ".paint")
                 s.launch = "Paint"
+    else if k == "f5"
+        # how many rows in the folder, not counting ..
+        let n = 0
+        for name in names
+            if name != ".."
+                n = n + 1
+        let word = "items"
+        if n == 1
+            word = "item"
+        s.note = str(n) + " " + word
     else if k == "ctrl+l"
         # type a folder path, Return goes there
         s.renaming = {from: none, text: s.path, kind: "goto"}
