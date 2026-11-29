@@ -1,0 +1,4 @@
+usual ["..", "big.txt", "empty", "full", "small.txt"]
+size ["..", "big.txt", "full", "small.txt", "empty"] title Files (size): /tmp/d sel small.txt
+back ["..", "big.txt", "empty", "full", "small.txt"] title Files: /tmp/d sel small.txt
+ties ["..", "big.txt", "aa.txt", "zz.txt", "full", "small.txt", "empty"]

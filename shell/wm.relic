@@ -5503,7 +5503,13 @@ fun _term_edit(s, k)
         s.input = _typed(s.input, k)
 
 # Files: browse the shared VFS. Click a row or use up/down/return/backspace.
-fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0}
+fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name"}
+
+# Largest size first, then the name, for Ctrl+S in Files.
+fun _files_size_less(a, b)
+    if a[0] != b[0]
+        return a[0] > b[0]
+    return a[1] < b[1]
 
 fun _files_names(s)
     let old_path = s.path
@@ -5514,7 +5520,25 @@ fun _files_names(s)
     if s.path != "/"
         append(names, "..")
         append(dirs, false)
+    let rows = []
     for e in vfs.entries(s.fs, s.path)
+        append(rows, e)
+    if "sort" in s and s.sort == "size"
+        # largest first; a folder's size is how many items it has, a file's is its characters
+        let ranked = []
+        for e in rows
+            let full = _files_full(s, e[0])
+            let n = 0
+            if e[1]
+                n = len(vfs.list(s.fs, full))
+            else
+                n = vfs.size(s.fs, full)
+            append(ranked, [n, e[0], e[1]])
+        ranked = lists.sort_by(ranked, _files_size_less)
+        rows = []
+        for r in ranked
+            append(rows, [r[1], r[2]])
+    for e in rows
         append(names, e[0])
         append(dirs, e[1])
     s.dirs = dirs
@@ -5567,7 +5591,10 @@ fun _files_lines(s)
     let cols = 0
     if "cols" in s
         cols = s.cols
-    let out = [_fit_path("Files: ", s.path, cols)]
+    let label = "Files: "
+    if "sort" in s and s.sort == "size"
+        label = "Files (size): "
+    let out = [_fit_path(label, s.path, cols)]
     if "renaming" in s and s.renaming != none
         let label = "rename: "
         if "kind" in s.renaming and s.renaming.kind != "rename"
@@ -6050,6 +6077,14 @@ fun _files_key(s, k)
         # a new Terminal in this folder, in front
         _shell_term.cwd = s.path
         s.launch = "Terminal"
+    else if k == "ctrl+s"
+        # by size, or back to the folder's usual order
+        if not ("sort" in s) or s.sort != "size"
+            s.sort = "size"
+        else
+            s.sort = "name"
+        # keep the selected name; _files_names looks it up
+        s.names_path = s.path
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)
