@@ -5597,7 +5597,9 @@ fun _files_lines(s)
     let out = [_fit_path(label, s.path, cols)]
     if "renaming" in s and s.renaming != none
         let label = "rename: "
-        if "kind" in s.renaming and s.renaming.kind != "rename"
+        if "kind" in s.renaming and s.renaming.kind == "goto"
+            label = "go to: "
+        else if "kind" in s.renaming and s.renaming.kind != "rename"
             label = "new " + s.renaming.kind + ": "
         out[0] = label + s.renaming.text + "_"
         out[0] = _fit_typing(out[0], cols)   # a long name keeps its end
@@ -5875,7 +5877,23 @@ fun _files_move_in(s, from)
 
 fun _files_rename_key(s, k)
     let r = s.renaming
-    if (k == "return" or k == "enter") and "kind" in r and r.kind != "rename"
+    if (k == "return" or k == "enter") and "kind" in r and r.kind == "goto"
+        s.renaming = none
+        let to = strings.trim(r.text)
+        if to == "~"
+            to = "/home"
+        else if to == ""
+            s.note = "not a folder: empty"
+            return
+        else if not strings.starts_with(to, "/")
+            to = paths.join(s.path, to)
+        if not vfs.exists(s.fs, to)
+            s.note = "not found: " + to
+        else if not vfs.is_dir(s.fs, to)
+            s.note = "not a folder: " + paths.base(to)
+        else
+            _files_jump(s, to)
+    else if (k == "return" or k == "enter") and "kind" in r and r.kind != "rename"
         s.renaming = none
         _files_make(s, r.kind, r.text)
     else if k == "return" or k == "enter"
@@ -6077,6 +6095,10 @@ fun _files_key(s, k)
         # a new Terminal in this folder, in front
         _shell_term.cwd = s.path
         s.launch = "Terminal"
+    else if k == "ctrl+l"
+        # type a folder path, Return goes there
+        s.renaming = {from: none, text: s.path, kind: "goto"}
+        return
     else if k == "ctrl+s"
         # by size, or back to the folder's usual order
         if not ("sort" in s) or s.sort != "size"

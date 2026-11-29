@@ -1,0 +1,8 @@
+prompt go to: /home_
+abs /tmp/z Files: /tmp/z
+home /home
+relative /home/docs
+missing /home/docs not found: /nope
+file /home/docs not a folder: a.txt
+esc /home/docs Files: /home/docs
+back after goto /home/docs
