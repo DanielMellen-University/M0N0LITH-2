@@ -1,0 +1,8 @@
+["/home> alias ll=ls"]
+["/home> alias p=pwd"]
+["/home> alias", "alias ll=ls", "alias p=pwd"]
+["/home> unalias -a"]
+["/home> alias"]
+["/home> type ll", "type: not a command: ll"]
+["/home> unalias", "usage: unalias [-a] <name>..."]
+["/home> unalias nope", "unalias: not found: nope"]

@@ -2,4 +2,4 @@
 ["/home> unalias ll nope la", "unalias: not found: nope"]
 ["/home> alias"]
 ["/home> ll", "unknown: ll"]
-["/home> unalias", "usage: unalias <name>..."]
+["/home> unalias", "usage: unalias [-a] <name>..."]
