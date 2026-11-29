@@ -1,0 +1,22 @@
+# paste -d puts those characters between columns, cycling, as Unix paste -d
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "1\n2\n")
+vfs.write(t.fs, "/home/b", "x\ny\n")
+vfs.write(t.fs, "/home/c", "A\nB\n")
+run("paste a b")
+run("paste -d , a b")
+run("paste -d :| a b c")
+run("paste -d")
+run("paste -x a")
+run("paste")
