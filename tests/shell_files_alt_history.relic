@@ -1,0 +1,63 @@
+# Files Alt+Left and Alt+Right go back and forward through the folders this
+# window has opened, as a browser does. A folder that is gone is skipped past,
+# and at either end the key does nothing.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/home/a")
+vfs.make_dir(fs, "/home/a/b")
+vfs.make_dir(fs, "/tmp/z")
+fun show(label)
+    print(label, f.state.path, f.state.hist, f.state.hist_i)
+fun pick(name)
+    wm.visible_lines(f)
+    for i in 0..len(f.state.names)
+        if f.state.names[i] == name
+            f.state.sel = i
+show("start")
+pick("a")
+wm.key(d, "return")
+show("in a")
+pick("b")
+wm.key(d, "return")
+show("in b")
+wm.key(d, "alt+left")
+show("back")
+wm.key(d, "alt+left")
+show("back home")
+wm.key(d, "alt+left")
+show("back end")
+wm.key(d, "alt+right")
+show("forward a")
+wm.key(d, "alt+right")
+show("forward b")
+wm.key(d, "alt+right")
+show("forward end")
+# a jump drops any forward list
+wm.key(d, "~")
+show("jump home")
+wm.key(d, "alt+right")
+show("no forward after jump")
+wm.key(d, "alt+left")
+show("back to b")
+# Backspace records going up
+wm.key(d, "backspace")
+show("up from b")
+wm.key(d, "alt+left")
+show("back into b")
+# a gone folder on the list is skipped past
+wm.key(d, "/")
+pick("tmp")
+wm.key(d, "return")
+pick("z")
+wm.key(d, "return")
+show("in z")
+wm.key(d, "alt+left")
+wm.key(d, "alt+left")
+show("at root")
+vfs.remove_tree(fs, "/home/a")
+wm.key(d, "alt+left")
+show("skip gone")
+print("landed", f.state.path, vfs.is_dir(fs, f.state.path))

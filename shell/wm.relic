@@ -5496,7 +5496,7 @@ fun _term_edit(s, k)
         s.input = _typed(s.input, k)
 
 # Files: browse the shared VFS. Click a row or use up/down/return/backspace.
-fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
+fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0}
 
 fun _files_names(s)
     let old_path = s.path
@@ -5593,13 +5593,57 @@ fun _files_selected(s)
 
 # Go to the parent folder with the folder you were in selected, so going back
 # down is one key. Used by backspace and by opening "..".
+# The folders this window has opened, for Alt+Left and Alt+Right, as a
+# browser's back and forward. A workspace from before this does not have
+# them, so they are filled in when first needed.
+fun _files_hist(s)
+    if not ("hist" in s) or s.hist == none or len(s.hist) == 0
+        s.hist = [s.path]
+        s.hist_i = 0
+
+fun _files_remember(s, old)
+    _files_hist(s)
+    if old == s.path
+        return
+    s.hist = slice(s.hist, 0, s.hist_i + 1)
+    append(s.hist, s.path)
+    s.hist_i = len(s.hist) - 1
+
+fun _files_back(s)
+    _files_hist(s)
+    if s.recovered
+        return
+    let i = s.hist_i - 1
+    while i >= 0
+        if vfs.is_dir(s.fs, s.hist[i])
+            s.hist_i = i
+            s.path = s.hist[i]
+            s.sel = 0
+            return
+        i = i - 1
+
+fun _files_forward(s)
+    _files_hist(s)
+    if s.recovered
+        return
+    let i = s.hist_i + 1
+    while i < len(s.hist)
+        if vfs.is_dir(s.fs, s.hist[i])
+            s.hist_i = i
+            s.path = s.hist[i]
+            s.sel = 0
+            return
+        i = i + 1
+
 fun _files_up(s)
+    let old = s.path
     let child = paths.base(s.path)
     s.path = paths.dir(s.path)
     let names = _files_names(s)
     for i in 0..len(names)
         if names[i] == child
             s.sel = i
+    _files_remember(s, old)
 
 # Go to folder to (/ or /home). When the folder left is inside it, the folder
 # the way back goes through is selected, as going up selects where you were.
@@ -5618,14 +5662,17 @@ fun _files_jump(s, to)
         for i in 0..len(names)
             if names[i] == child
                 s.sel = i
+    _files_remember(s, old)
 
 fun _files_open(s, name)
     let full = _files_full(s, name)
     if name == ".."
         _files_up(s)
     else if vfs.is_dir(s.fs, full)
+        let old = s.path
         s.path = full
         s.sel = 0
+        _files_remember(s, old)
     else
         # the next Editor window opens this file
         _shell_open.path = full
@@ -5955,6 +6002,10 @@ fun _files_key(s, k)
         _files_jump(s, "/")   # the root
     else if k == "~"
         _files_jump(s, "/home")   # home, as ~ is in the Terminal
+    else if k == "alt+left"
+        _files_back(s)
+    else if k == "alt+right"
+        _files_forward(s)
     else if len(k) == 1 and k != "."
         # a letter or digit: the next name that starts with it, going round
         let want = strings.lower(k)
