@@ -59,7 +59,13 @@ mv: not found: /home/c.txt
 new/  p  q  sub/  welcome.txt  x/
 y/
 /home> ls -l
-ls: no options, not even -l
+     0 new/
+     0 p
+     0 q
+     0 sub/
+    18 welcome.txt
+     0 x/
+     0 y/
 /home> rm -r sub
 rm: no options, not even -r
 /home> cat -n a.txt
