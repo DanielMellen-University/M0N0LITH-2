@@ -1,0 +1,3 @@
+["/home> uname", "M0N0LITH-2"]
+["/home> uname -s", "usage: uname"]
+["/home> uname a", "usage: uname"]
