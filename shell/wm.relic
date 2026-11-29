@@ -7632,6 +7632,10 @@ fun _editor_key(s, k)
         # a new line under this one, with its indent, the cursor on it
         s.overwrite = false
         _editor_insert_line(s, false)
+    else if k == "ctrl+shift+return"
+        # a new line above this one, with its indent, the cursor on it
+        s.overwrite = false
+        _editor_insert_line(s, true)
     else if k == "insert"
         if not ("overtype" in s)
             s.overtype = false
