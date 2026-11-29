@@ -9306,7 +9306,7 @@ fun _restore_editor(f)
         undo = workspace.unpack_steps(f.undo)
     if "redo" in f
         redo = workspace.unpack_steps(f.redo)
-    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, undo: undo, redo: redo, back: int(f.back), mark: mark}
+    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark}
     if "query" in f
         restored.last_find = f.query
         if "hl" in f
@@ -9323,7 +9323,7 @@ fun _restore_state(w)
             scroll = int(f.scroll)
         return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
-        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none}
+        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name"}
     if w.app == "Editor"
         return _restore_editor(f)
     if w.app == "IDE"
@@ -9344,9 +9344,9 @@ fun _restore_state(w)
                     break
         return s
     if w.app == "Notes"
-        return {text: f.text, before: none, left: int(f.left), cut: ""}
+        return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false}
     if w.app == "Clicker"
-        return {count: int(f.count), before: none}
+        return {count: int(f.count), before: none, typing: false}
     if w.app == "Paint"
         let cells = []
         for c in f.cells
