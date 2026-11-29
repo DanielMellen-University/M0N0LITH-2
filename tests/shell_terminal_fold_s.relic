@@ -1,0 +1,20 @@
+# fold -s breaks a line at the last space in a piece when there is one, as
+# Unix fold -s; without it a line is still cut at the width
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "hello world\n")
+run("fold a 8")
+run("fold -s a 8")
+run("fold -s a 80")
+run("fold")
+run("fold -x a")
