@@ -155,6 +155,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+L | selects the line with its newline; again adds the next line |
 | Ctrl+D | puts a copy of the line, or of the selected lines, under it |
 | Ctrl+Shift+D | puts a copy of the selection right after it, as one undo step, and the copy is selected. With no selection it does nothing (Ctrl+D still copies the line) |
+| Ctrl+Shift+W | selects the word at the cursor, or the one just before it when the cursor is at the end of the word. With no word there, the title says `no word` |
 | Ctrl+K | removes the line, or the selected lines, with the newline |
 | Ctrl+Shift+K | removes the rest of the line after the cursor, keeping the newline, as one undo step. Already at the end of the line, or with a selection, it does nothing (Ctrl+K still removes the whole line, or the selected lines) |
 | Ctrl+J | joins the next line onto this one with a space, or all the selected lines into one |
