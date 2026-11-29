@@ -1,0 +1,20 @@
+# dirs -c drops the kept folders; the current folder stays, and later dirs
+# shows only it
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir a")
+run("pushd a")
+run("dirs")
+run("dirs -c")
+run("dirs")
+run("popd")
+run("dirs -x")

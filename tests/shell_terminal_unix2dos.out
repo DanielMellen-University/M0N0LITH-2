@@ -1,0 +1,8 @@
+["/home> unix2dos a"]
+ab<CR><LF>cd<CR><LF>
+["/home> unix2dos a"]
+ab<CR><LF>cd<CR><LF>
+["/home> mkdir d"]
+["/home> unix2dos missing a d", "unix2dos: not found: /home/missing", "unix2dos: is a folder: /home/d"]
+["/home> unix2dos", "usage: unix2dos <path>..."]
+["/home> unix2dos -k", "unix2dos: no options, not even -k"]

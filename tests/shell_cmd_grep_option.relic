@@ -1,4 +1,4 @@
-# grep -i and grep -n are refused, so no line is printed.
+# grep rejects an unknown option and does not print matching lines
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -11,7 +11,6 @@ fun run(line)
             wm.terminal.on_key(t, c)
     wm.terminal.on_key(t, "return")
     print(t.buf)
-vfs.write(t.fs, "/tmp/g.txt", "Apple\napple")
-run("grep -i apple /tmp/g.txt")
-run("grep -n apple /tmp/g.txt")
+vfs.write(t.fs, "/tmp/g.txt", "Apple\napple\npear\n")
+run("grep -x apple /tmp/g.txt")
 run("grep apple /tmp/g.txt")

@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 636 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 665 tests in all, and CI runs them on Linux, macOS and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -304,6 +304,64 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_unlink` | unlink removes one file and the folder stays; a folder, empty or not, a missing file, a file written as a folder and a second word are errors |
 | `shell_terminal_tr_classes` | tr takes the classes [:lower:], [:upper:], [:digit:], [:alpha:], [:alnum:] and [:blank:] in ASCII order as GNU tr, so [:lower:] to [:upper:] makes capitals, mixed with characters and ranges; an unknown class is an error, and [: with no :] is plain characters |
 | `shell_terminal_printf_b` | printf %b takes the next word with its \n and \\ worked out, as GNU printf %b, where %s keeps them as typed; a width works with it and any other backslash stays |
+
+| `shell_terminal_strings` | strings prints each file's runs of 4 or more printable ASCII characters, one a line, as Unix strings; a shorter run, a tab or anything past ASCII is a break; a missing file does not stop the rest, and a folder is an error |
+
+| `shell_terminal_unexpand` | unexpand turns leading spaces into tabs at every 8 columns, or at a last word of digits as the stop, as Unix unexpand without -a; a shorter group stays spaces; a missing file does not stop the rest |
+
+| `shell_terminal_dos2unix` | dos2unix rewrites CR+LF and a lone CR to a newline in place; a file that already uses newlines is left as it is; a missing file does not stop the rest, and a folder is an error |
+
+| `shell_terminal_unix2dos` | unix2dos rewrites each newline to CR+LF in place; a file already in that form is left as it is; a missing file does not stop the rest, and a folder is an error |
+
+| `shell_terminal_yes` | yes prints y, or a given word, until the Terminal's 200 kept lines are full, so the command line itself falls off; a second word is an error |
+
+| `shell_terminal_uname` | uname prints M0N0LITH-2; a word after it is an error |
+
+| `shell_terminal_whoami` | whoami prints home, the user of the /home folder; a word after it is an error |
+
+| `shell_terminal_hostname` | hostname prints m0n0lith; a word after it is an error |
+
+| `shell_terminal_which` | which prints each name that is a command or an alias; a name that is not one is an error and the rest still print |
+
+| `shell_terminal_mktemp` | mktemp makes an empty /tmp/tmp.0001, then the next free number, and prints the path; a name already there is skipped; a word after it is an error |
+
+| `shell_terminal_truncate` | truncate sets a file to a count of characters, cutting the end or adding spaces; with no count it becomes empty; a missing file is made, and a folder is an error |
+
+| `shell_terminal_wc_flags` | wc -l, -w and -c keep only those counts, together or one at a time, as Unix wc; with none, all three still print, and a total uses the same columns |
+
+| `shell_terminal_uniq_flags` | uniq -c prefixes each line with how many times it repeated, -d keeps only repeated lines and -u only the ones that appeared once, as Unix uniq |
+
+| `shell_terminal_sort_flags` | sort -r reverses the order, -n orders by a leading whole number, and -u leaves out a line the same as the one just before it, after the sort, as Unix sort |
+
+| `shell_terminal_grep_flags` | grep -i ignores case, -v keeps the lines that do not have the text, -c prints how many lines matched, and -n numbers them, as Unix grep |
+
+| `shell_terminal_ls_flags` | ls -1 prints one name a line, and -l prints the size in characters, or how many names a folder has, then the name, one a line |
+
+| `shell_terminal_rm_flags` | rm -f is silent when a path is missing, and -r removes a folder and everything in it; / is never removed |
+
+| `shell_terminal_seq_flags` | seq -s puts a word between the numbers on one line, and -w pads them with zeros to the width of the last, as Unix seq |
+
+| `shell_terminal_cat_flags` | cat -n numbers the lines of each file from 1, and -s keeps only one blank line in a run of them, as Unix cat |
+
+| `shell_terminal_fold_s` | fold -s breaks a line at the last space in a piece when there is one, as Unix fold -s; without it a line is still cut at the width |
+
+| `shell_terminal_history_c` | history -c drops the commands already kept, including itself, so the next history lists only that later history |
+
+| `shell_terminal_unalias_a` | unalias -a takes every alias away; a name that is not one is still an error |
+
+| `shell_terminal_dirs_c` | dirs -c drops the kept folders and leaves the current one, so a later dirs shows only it; popd then has nothing kept |
+
+| `shell_terminal_date_names` | date +%a %A %b %B %y %w and %u fill in the weekday, the month and the year's last two digits, as GNU date, and 1970-01-01 is a Thursday |
+
+| `shell_terminal_comm_flags` | comm -1, -2 and -3 hide the column of lines only in the first file, only in the second, or in both, as Unix comm |
+
+| `shell_terminal_nl_v` | nl -v starts the numbers at a given count, and later files go on from there, as Unix nl -v |
+
+| `shell_terminal_tree_flags` | tree -d lists only folders, and -L stops after so many levels, as Unix tree |
+
+| `shell_terminal_paste_d` | paste -d puts those characters between columns, cycling through the word, as Unix paste -d |
+
+| `shell_terminal_touch_c` | touch -c is silent when a path is not there, and does not make a file; an existing file still stays |
 
 ### Files
 

@@ -1,0 +1,22 @@
+# tree -d lists only folders, and -L stops after so many levels, as Unix tree
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir d")
+run("mkdir d/e")
+run("echo x > d/a")
+run("echo y > d/e/b")
+run("tree d")
+run("tree -d d")
+run("tree -L 1 d")
+run("tree -d -L 1 d")
+run("tree -L")
+run("tree -x d")

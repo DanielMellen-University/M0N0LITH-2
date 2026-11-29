@@ -1,0 +1,25 @@
+# wc -l, -w and -c keep only those counts, together or one at a time, as Unix
+# wc; with none, all three still print; a total uses the same columns
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello world > a")
+run("echo more > b")
+run("wc -l a")
+run("wc -w a")
+run("wc -c a")
+run("wc -lw a")
+run("wc -c -l a")
+run("wc -lwc a")
+run("wc -l a b")
+run("wc a")
+run("wc")
+run("wc -l")

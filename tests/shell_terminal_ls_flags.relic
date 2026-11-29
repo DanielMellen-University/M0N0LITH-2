@@ -1,0 +1,22 @@
+# ls -1 prints one name a line, and -l prints the size or how many names a
+# folder has, then the name, one a line
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("mkdir d")
+run("echo x > d/f")
+run("ls")
+run("ls -1")
+run("ls -l")
+run("ls -l a")
+run("ls -1 d")
+run("ls -l d")

@@ -1,0 +1,9 @@
+["/home> touch a"]
+a true
+["/home> touch -c b"]
+b false
+["/home> touch -c a"]
+a stays true
+["/home> touch -c missing/x"]
+["/home> touch", "usage: touch [-c] <path>..."]
+["/home> touch -x a", "touch: unknown option: -x"]

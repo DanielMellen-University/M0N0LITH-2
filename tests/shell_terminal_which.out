@@ -1,0 +1,6 @@
+["/home> which ls", "ls"]
+["/home> which ls pwd nope", "ls", "pwd", "which: no nope"]
+["/home> alias ll=ls"]
+["/home> which ll", "ll"]
+["/home> which", "usage: which <name>..."]
+["/home> type nope", "type: not a command: nope"]

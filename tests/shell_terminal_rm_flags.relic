@@ -1,0 +1,28 @@
+# rm -f is silent when a path is missing, and -r removes a folder and
+# everything in it; / is never removed
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir d")
+run("echo x > d/a")
+run("mkdir d/e")
+run("echo y > d/e/b")
+run("rm d")
+run("rm -r d")
+print("d gone", not vfs.exists(t.fs, "/home/d"))
+run("rm missing")
+run("rm -f missing")
+run("touch /tmp/keep.txt")
+run("rm /tmp/keep.txt -f")
+print("keep gone", not vfs.exists(t.fs, "/tmp/keep.txt"))
+run("rm -r /")
+run("rm")

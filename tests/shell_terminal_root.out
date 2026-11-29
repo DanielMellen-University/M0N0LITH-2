@@ -1,6 +1,6 @@
 ["/home> cd /../../"]
 ["/> pwd", "/"]
-["/> rm /", "rm: folder not empty: /"]
+["/> rm /", "rm: refusing to remove /"]
 ["/> mv / /tmp", "mv: cannot move / into itself"]
 ["/> mkdir /./", "mkdir: already there: /"]
 ["/> cat /../", "cat: is a folder: /"]

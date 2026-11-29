@@ -1,0 +1,5 @@
+["/home> fold a 8", "hello wo", "rld"]
+["/home> fold -s a 8", "hello ", "world"]
+["/home> fold -s a 80", "hello world"]
+["/home> fold", "usage: fold [-s] <path>... [width]"]
+["/home> fold -x a", "fold: unknown option: -x"]

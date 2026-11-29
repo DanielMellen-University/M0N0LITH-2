@@ -1,0 +1,26 @@
+# strings prints runs of 4 or more printable ASCII characters, one a line;
+# a short run, a tab or a letter past ASCII is a break; a missing file does
+# not stop the rest, and a folder or a missing word is an error
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo abcdef > a")
+run("echo xyz > b")
+run("echo ABCD > c")
+run("strings a")
+run("strings b")
+run("strings a c")
+run("strings missing a")
+run("mkdir d")
+run("strings d")
+run("strings a/")
+run("strings")
+run("strings -x")

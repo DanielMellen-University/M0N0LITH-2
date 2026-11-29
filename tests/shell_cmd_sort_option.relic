@@ -1,4 +1,4 @@
-# sort -n is refused, and the file is left as it was.
+# sort rejects an unknown option and does not print the file
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -11,8 +11,6 @@ fun run(line)
             wm.terminal.on_key(t, c)
     wm.terminal.on_key(t, "return")
     print(t.buf)
-vfs.write(t.fs, "/tmp/nums.txt", "10\n2\n1")
-run("sort -n /tmp/nums.txt")
-print("same", vfs.read(t.fs, "/tmp/nums.txt") == "10\n2\n1")
+vfs.write(t.fs, "/tmp/nums.txt", "10\n2\n")
+run("sort -x /tmp/nums.txt")
 run("sort /tmp/nums.txt")
-print("still", vfs.read(t.fs, "/tmp/nums.txt") == "10\n2\n1")

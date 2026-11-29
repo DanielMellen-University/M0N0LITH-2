@@ -1,0 +1,2 @@
+["/home> whoami", "home"]
+["/home> whoami x", "usage: whoami"]

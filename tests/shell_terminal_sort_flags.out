@@ -1,0 +1,8 @@
+["/home> sort /tmp/nums.txt", "-3", "10", "10", "2", "b"]
+["/home> sort -r /tmp/nums.txt", "b", "2", "10", "10", "-3"]
+["/home> sort -n /tmp/nums.txt", "-3", "b", "2", "10", "10"]
+["/home> sort -nr /tmp/nums.txt", "10", "10", "2", "b", "-3"]
+["/home> sort -u /tmp/nums.txt", "-3", "10", "2", "b"]
+["/home> sort -n -u /tmp/nums.txt", "-3", "b", "2", "10"]
+["/home> sort", "usage: sort [-rnu] <path>..."]
+["/home> sort -n", "usage: sort [-rnu] <path>..."]

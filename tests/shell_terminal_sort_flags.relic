@@ -1,0 +1,23 @@
+# sort -r reverses, -n orders by a leading number, and -u leaves out a line
+# the same as the one just before it, after the sort, as Unix sort
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/tmp/nums.txt", "10\n2\n10\n-3\nb\n")
+run("sort /tmp/nums.txt")
+run("sort -r /tmp/nums.txt")
+run("sort -n /tmp/nums.txt")
+run("sort -nr /tmp/nums.txt")
+run("sort -u /tmp/nums.txt")
+run("sort -n -u /tmp/nums.txt")
+run("sort")
+run("sort -n")

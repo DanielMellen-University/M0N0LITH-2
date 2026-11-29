@@ -1,0 +1,25 @@
+# date +%a %A %b %B %y %w and %u fill in the weekday, the month and the
+# year's last two digits, as GNU date, and 1970-01-01 is a Thursday
+use ../shell/wm
+print(wm.date_format(0, "%a %A %b %B %y %w %u"))
+print(wm.date_format(0, "%F"))
+print(wm.date_format(951782400, "%a %b %y"))
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    return t.buf
+let now = run("date")[1]
+print("%y", run("date +%y")[1] == slice(now, 2, 4))
+let m = int(slice(now, 5, 7))
+let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+print("%B", run("date +%B")[1] == months[m - 1])
+let w = run("date +%w")[1]
+print("%w digit", len(w) == 1, w >= "0", w <= "6")
+let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+print("%a", run("date +%a")[1] == days[int(w)])

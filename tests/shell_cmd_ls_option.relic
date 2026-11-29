@@ -1,6 +1,5 @@
-# ls refuses -a and --, and does not list the folder.
+# ls rejects an unknown option and does not list the folder
 use ../shell/wm
-use std/vfs
 let t = wm.terminal.init()
 fun run(line)
     t.buf = []

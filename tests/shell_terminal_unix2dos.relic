@@ -1,0 +1,34 @@
+# unix2dos rewrites each newline to CR+LF in place; a file already in that
+# form stays; a missing file does not stop the rest
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+fun shown(path)
+    let text = vfs.read(t.fs, path)
+    let out = ""
+    for c in text
+        if c == chr(13)
+            out = out + "<CR>"
+        else if c == "\n"
+            out = out + "<LF>"
+        else
+            out = out + c
+    print(out)
+vfs.write(t.fs, "/home/a", "ab\ncd\n")
+run("unix2dos a")
+shown("/home/a")
+run("unix2dos a")
+shown("/home/a")
+run("mkdir d")
+run("unix2dos missing a d")
+run("unix2dos")
+run("unix2dos -k")

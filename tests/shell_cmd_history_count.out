@@ -5,5 +5,5 @@
 ["/home> history 0"]
 ["/home> history 99", "  1  pwd", "  2  echo a", "  3  echo b", "  4  history 2", "  5  history 0", "  6  history 99"]
 ["/home> history x", "history: not a count: x"]
-["/home> history 1 2", "usage: history [count]"]
-["/home> history -1", "history: no options, not even -1"]
+["/home> history 1 2", "usage: history [-c] [count]"]
+["/home> history -1", "history: unknown option: -1"]

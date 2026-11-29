@@ -1,3 +1,2 @@
-["/home> grep -i apple /tmp/g.txt", "grep: no options, not even -i"]
-["/home> grep -n apple /tmp/g.txt", "grep: no options, not even -n"]
+["/home> grep -x apple /tmp/g.txt", "grep: unknown option: -x"]
 ["/home> grep apple /tmp/g.txt", "apple"]

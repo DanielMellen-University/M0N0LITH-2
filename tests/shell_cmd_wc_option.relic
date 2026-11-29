@@ -1,4 +1,4 @@
-# wc -l is refused and does not print counts.
+# wc rejects an unknown option and does not print counts; -l, -w and -c are flags
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -11,6 +11,6 @@ fun run(line)
             wm.terminal.on_key(t, c)
     wm.terminal.on_key(t, "return")
     print(t.buf)
-run("wc -l welcome.txt")
-run("wc welcome.txt -c")
+run("wc -x welcome.txt")
+run("wc welcome.txt -z")
 run("wc welcome.txt")

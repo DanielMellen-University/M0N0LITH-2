@@ -38,9 +38,9 @@
 > cat d
   cat: not found: /home/d
 > cat
-  usage: cat <path>...
+  usage: cat [-ns] <path>...
 > touch
-  usage: touch <path>...
+  usage: touch [-c] <path>...
 > mv x
   usage: mv <from>... <to>
 > nope
@@ -62,7 +62,7 @@
   1 3 18 /home/welcome.txt
   3 6 32 total
 > wc
-  usage: wc <path>...
+  usage: wc [-lwc] <path>...
 > wc a b
   wc: not found: /home/a
   wc: not found: /home/b

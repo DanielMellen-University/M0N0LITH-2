@@ -1,0 +1,21 @@
+# cat -n numbers the lines of each file from 1, and -s keeps only one blank
+# line in a run of them, as Unix cat
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "one\n\n\ntwo\n")
+run("cat a")
+run("cat -n a")
+run("cat -s a")
+run("cat -ns a")
+run("cat")
+run("cat -x a")

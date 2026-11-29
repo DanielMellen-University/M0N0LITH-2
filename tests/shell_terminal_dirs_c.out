@@ -1,0 +1,7 @@
+["/home> mkdir a"]
+["/home> pushd a", "/home/a /home"]
+["/home/a> dirs", "/home/a /home"]
+["/home/a> dirs -c"]
+["/home/a> dirs", "/home/a"]
+["/home/a> popd", "popd: no folder to go back to"]
+["/home/a> dirs -x", "usage: dirs [-c]"]

@@ -1,0 +1,23 @@
+# touch -c is silent when a path is not there, and does not make a file;
+# an existing file still stays
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("touch a")
+print("a", vfs.exists(t.fs, "/home/a"))
+run("touch -c b")
+print("b", vfs.exists(t.fs, "/home/b"))
+run("touch -c a")
+print("a stays", vfs.exists(t.fs, "/home/a"))
+run("touch -c missing/x")
+run("touch")
+run("touch -x a")

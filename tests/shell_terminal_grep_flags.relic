@@ -1,0 +1,25 @@
+# grep -i ignores case, -v keeps the lines that do not have the text, -c
+# prints how many lines matched, and -n numbers them, as Unix grep
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/g.txt", "Apple\napple\npear\n")
+vfs.write(t.fs, "/home/h.txt", "apple pie\n")
+run("grep apple g.txt")
+run("grep -i apple g.txt")
+run("grep -v apple g.txt")
+run("grep -n apple g.txt")
+run("grep -c apple g.txt")
+run("grep -in apple g.txt")
+run("grep -c apple g.txt h.txt")
+run("grep")
+run("grep -i")
