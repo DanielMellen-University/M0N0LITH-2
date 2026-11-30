@@ -8,5 +8,5 @@
 ["/home> wc -lwc a", "1 2 12 a"]
 ["/home> wc -l a b", "1 a", "1 b", "2 total"]
 ["/home> wc a", "1 2 12 a"]
-["/home> wc", "usage: wc [-lwc] <path>..."]
-["/home> wc -l", "usage: wc [-lwc] <path>..."]
+["/home> wc", "usage: wc [-lwcL] <path>..."]
+["/home> wc -l", "usage: wc [-lwcL] <path>..."]

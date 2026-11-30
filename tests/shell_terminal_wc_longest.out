@@ -1,0 +1,6 @@
+["/home> echo hi > a"]
+["/home> echo hello > b"]
+["/home> wc -L a", "2 a"]
+["/home> wc -L b", "5 b"]
+["/home> wc -L a b", "2 a", "5 b", "5 total"]
+["/home> wc -lL a b", "1 2 a", "1 5 b", "2 5 total"]

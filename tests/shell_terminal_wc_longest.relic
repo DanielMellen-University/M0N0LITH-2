@@ -1,0 +1,18 @@
+# wc -L prints the longest line, and a total is the longest of the files, as Unix wc -L
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hi > a")
+run("echo hello > b")
+run("wc -L a")
+run("wc -L b")
+run("wc -L a b")
+run("wc -lL a b")

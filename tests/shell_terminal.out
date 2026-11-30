@@ -62,7 +62,7 @@
   1 3 18 /home/welcome.txt
   3 6 32 total
 > wc
-  usage: wc [-lwc] <path>...
+  usage: wc [-lwcL] <path>...
 > wc a b
   wc: not found: /home/a
   wc: not found: /home/b
