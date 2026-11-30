@@ -1,0 +1,18 @@
+# head and tail -c keep that many characters from the start or the end, as Unix head -c and tail -c
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("head -c 2 a")
+run("tail -c 3 a")
+run("head -c 4 a")
+run("head -c")
+run("head -n 1 -c 2 a")
