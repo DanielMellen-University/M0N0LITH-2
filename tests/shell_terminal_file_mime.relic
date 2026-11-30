@@ -1,0 +1,20 @@
+# file -i prints a MIME type, as Unix file -i
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "hello\n")
+vfs.write(t.fs, "/home/empty.txt", "")
+run("mkdir d")
+run("file a.txt empty.txt d")
+run("file -i a.txt empty.txt d")
+run("file -i -b a.txt")
+run("file -i")

@@ -1,0 +1,5 @@
+["/home> mkdir d"]
+["/home> file a.txt empty.txt d", "a.txt: text, 1 line", "empty.txt: empty", "d: folder"]
+["/home> file -i a.txt empty.txt d", "a.txt: text/plain", "empty.txt: inode/x-empty", "d: inode/directory"]
+["/home> file -i -b a.txt", "text/plain"]
+["/home> file -i", "usage: file [-bi] <path>..."]
