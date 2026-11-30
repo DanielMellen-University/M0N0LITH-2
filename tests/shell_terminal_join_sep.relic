@@ -1,0 +1,20 @@
+# join -t joins on that field separator, a space when left out
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.csv", "1,apple\n2,pear\n")
+vfs.write(t.fs, "/home/b.csv", "1,green\n2,red\n")
+vfs.write(t.fs, "/home/a.txt", "1 apple\n2 pear\n")
+vfs.write(t.fs, "/home/b.txt", "1 green\n2 red\n")
+run("join -t , a.csv b.csv")
+run("join a.txt b.txt")
+run("join -t")
