@@ -1,0 +1,19 @@
+# sum -s is the SysV checksum and 512-byte blocks; -r is the BSD one and the default
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "hello\n")
+run("sum a")
+run("sum -s a")
+run("sum -r a")
+run("sum -rs a")
+run("sum -s")
