@@ -1,0 +1,22 @@
+# cmp -s prints nothing when the files are the same, and only that they differ when they are not
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "one\ntwo\n")
+vfs.write(t.fs, "/home/b.txt", "one\ntwo\n")
+vfs.write(t.fs, "/home/c.txt", "one\n2\n")
+run("cmp a.txt b.txt")
+run("cmp -s a.txt b.txt")
+run("cmp a.txt c.txt")
+run("cmp -s a.txt c.txt")
+run("cmp -l -s a.txt c.txt")
+run("cmp -s")
