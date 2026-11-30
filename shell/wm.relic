@@ -1621,7 +1621,7 @@ fun _ls_larger(a, b)
         return a[2] > b[2]
     return a[0] < b[0]
 
-fun _term_ls(s, path, one, long, reverse, by_size)
+fun _term_ls(s, path, one, long, reverse, by_size, all)
     if path != none and _term_not_folder(s, "ls", path, false)
         return
     let p = s.cwd
@@ -1640,6 +1640,13 @@ fun _term_ls(s, path, one, long, reverse, by_size)
     let names = []
     let rows = []
     let items = []
+    if all
+        let here = len(vfs.list(s.fs, p))
+        append(items, ["./", strings.pad_left(str(here), 6, " ") + " ./", here])
+        if p != "/"
+            let up = paths.dir(p)
+            let above = len(vfs.list(s.fs, up))
+            append(items, ["../", strings.pad_left(str(above), 6, " ") + " ../", above])
     for e in vfs.entries(s.fs, p)
         let shown = _ls_shown(e[0], e[1])
         let sz = _ls_size(s.fs, paths.join(p, e[0]), e[1])
@@ -4405,8 +4412,8 @@ fun _term_run(s, line)
         # the rest. -1 is one name a line, -l is the size or how many
         # names a folder has, then the name, one a line, and -r lists them
         # in the opposite order. -S lists the largest first (a folder's size
-        # is how many names it has).
-        let parsed = _term_flags(parts, s.quoted, "1lrS")
+        # is how many names it has). -a also lists ./ and ../.
+        let parsed = _term_flags(parts, s.quoted, "1alrS")
         if parsed.err != none
             _term_reply(s, "ls: unknown option: " + parsed.err)
         else
@@ -4414,17 +4421,18 @@ fun _term_run(s, line)
             let long = strings.contains(parsed.flags, "l")
             let reverse = strings.contains(parsed.flags, "r")
             let by_size = strings.contains(parsed.flags, "S")
+            let all = strings.contains(parsed.flags, "a")
             let paths = parsed.paths
             if len(paths) == 0
-                _term_ls(s, none, one, long, reverse, by_size)
+                _term_ls(s, none, one, long, reverse, by_size, all)
             else if len(paths) == 1
-                _term_ls(s, paths[0], one, long, reverse, by_size)
+                _term_ls(s, paths[0], one, long, reverse, by_size, all)
             else
                 for path in paths
                     let p = _term_path(s, path)
                     if vfs.is_dir(s.fs, p)
                         _term_reply(s, _term_name(path) + ":")
-                    _term_ls(s, path, one, long, reverse, by_size)
+                    _term_ls(s, path, one, long, reverse, by_size, all)
     else if cmd == "cat"
         # one file after another, as Unix cat; an error for one does not stop the rest.
         # -n numbers the lines of each file from 1, and -s keeps only one
@@ -5092,7 +5100,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "dos2unix", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "hostname", "join", "look", "ls", "md5sum", "mkdir", "mktemp", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "type", "unalias", "uname", "unexpand", "uniq", "unix2dos", "unlink", "wc", "which", "whoami", "workspace", "write", "xxd", "yes"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>... [tabs]", fold: "fold [-s] <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat [-ns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep [-ivcn] <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1lrS] [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl [-v <start>] <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-rnu] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdu] <path>", wc: "wc [-lwc] <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>... [tabs]", fold: "fold [-s] <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat [-ns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp <from>... <to>", date: "date [+format]", diff: "diff <path> <path>", dirname: "dirname <path>...", du: "du [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep [-ivcn] <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1alrS] [path...]", mkdir: "mkdir <path>...", mv: "mv <from>... <to>", nl: "nl [-v <start>] <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-rnu] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdu] <path>", wc: "wc [-lwc] <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

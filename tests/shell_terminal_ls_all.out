@@ -1,0 +1,4 @@
+["/home> ls -1a", "./", "../", "welcome.txt"]
+["/home> ls -la", "     1 ./", "     2 ../", "    18 welcome.txt"]
+["/home> cd /"]
+["/> ls -1a", "./", "home/", "tmp/"]
