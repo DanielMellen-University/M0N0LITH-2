@@ -1,0 +1,17 @@
+# grep -m stops after that many matching lines, as Unix grep -m
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "ax\nb\nax\nax\nc\n")
+run("grep x a")
+run("grep -m 2 x a")
+run("grep -m")

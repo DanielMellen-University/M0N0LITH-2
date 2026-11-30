@@ -2,4 +2,4 @@
 ["/home> grep -L alpha b.txt", "/home/b.txt"]
 ["/home> grep -L alpha a.txt b.txt", "/home/b.txt"]
 ["/home> grep -L alpha", "/home/b.txt", "/home/welcome.txt"]
-["/home> grep -L", "usage: grep [-ivcnlLwxo] <text> [path...]"]
+["/home> grep -L", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]
