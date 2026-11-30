@@ -1,0 +1,3 @@
+["/home> cut -d , -f 1 a", "a", "no-comma", "d"]
+["/home> cut -s -d , -f 1 a", "a", "d"]
+["/home> cut -s", "usage: cut [-c <list> | -d <sep> -f <list>] [-s] <path>..."]
