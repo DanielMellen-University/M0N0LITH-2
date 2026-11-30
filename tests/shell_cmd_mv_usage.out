@@ -1,4 +1,4 @@
 ["/home> touch /tmp/only.txt"]
-["/home> mv /tmp/only.txt", "usage: mv [-f] <from>... <to>"]
+["/home> mv /tmp/only.txt", "usage: mv [-fv] <from>... <to>"]
 still true
-["/home> mv", "usage: mv [-f] <from>... <to>"]
+["/home> mv", "usage: mv [-fv] <from>... <to>"]

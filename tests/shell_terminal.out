@@ -42,7 +42,7 @@
 > touch
   usage: touch [-c] <path>...
 > mv x
-  usage: mv [-f] <from>... <to>
+  usage: mv [-fv] <from>... <to>
 > nope
   unknown: nope
 > echo one two > w.txt

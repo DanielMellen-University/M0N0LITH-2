@@ -10,4 +10,4 @@ a false
 ["/home> write a.txt again"]
 ["/home> mv -f a.txt d"]
 ["/home> ls d", "a.txt"]
-["/home> mv -f", "usage: mv [-f] <from>... <to>"]
+["/home> mv -f", "usage: mv [-fv] <from>... <to>"]
