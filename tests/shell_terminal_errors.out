@@ -69,8 +69,8 @@ y/
 /home> rm -r sub
 /home> cat -n a.txt
 cat: not found: /home/a.txt
-/home> mkdir -p x/y
-mkdir: no options, not even -p
+/home> mkdir -z x/y
+mkdir: unknown option: -z
 /home> cd -
 cd: no folder before this one
 /home> echo -n hi
