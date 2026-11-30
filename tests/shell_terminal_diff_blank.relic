@@ -1,0 +1,20 @@
+# diff -B ignores blank lines when comparing, as Unix diff -B
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "one\n\ntwo\n")
+vfs.write(t.fs, "/home/b.txt", "one\ntwo\n")
+vfs.write(t.fs, "/home/c.txt", "one\n\n2\n")
+run("diff a.txt b.txt")
+run("diff -B a.txt b.txt")
+run("diff -B a.txt c.txt")
+run("diff -B")

@@ -2,4 +2,4 @@
 ["/home> diff -i a.txt b.txt", "diff: same lines"]
 ["/home> diff -i -q a.txt b.txt", "diff: same lines"]
 ["/home> diff -i a.txt c.txt", "-2 World", "+2 There"]
-["/home> diff -i", "usage: diff [-qiwu] <path> <path>"]
+["/home> diff -i", "usage: diff [-qiwuB] <path> <path>"]

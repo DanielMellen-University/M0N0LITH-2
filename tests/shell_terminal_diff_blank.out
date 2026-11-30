@@ -1,0 +1,4 @@
+["/home> diff a.txt b.txt", "-2 "]
+["/home> diff -B a.txt b.txt", "diff: same lines"]
+["/home> diff -B a.txt c.txt", "-2 two", "+2 2"]
+["/home> diff -B", "usage: diff [-qiwuB] <path> <path>"]
