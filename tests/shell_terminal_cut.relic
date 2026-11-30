@@ -1,4 +1,4 @@
-# cut keeps the characters in a list of places, ranges and open ranges from each line of each file, whole characters for an accented letter; a list starting with - is an option;
+# cut keeps the characters in a list of places, ranges and open ranges from each line of each file, whole characters for an accented letter; a list starting with - is an unknown option;
 # 0, a backward range or not a list is an error, and a missing file does not stop the rest
 use ../shell/wm
 let t = wm.terminal.init()
