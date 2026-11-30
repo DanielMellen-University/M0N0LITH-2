@@ -1,0 +1,4 @@
+["/home> uniq /tmp/rep.txt", "A", "a", "B", "b", "C"]
+["/home> uniq -i /tmp/rep.txt", "A", "B", "C"]
+["/home> uniq -ci /tmp/rep.txt", "      3 A", "      2 B", "      1 C"]
+["/home> uniq -i", "usage: uniq [-cdiu] <path>"]

@@ -5,5 +5,5 @@
 ["/home> uniq -cd /tmp/rep.txt", "      3 a", "      2 c"]
 ["/home> uniq -cu /tmp/rep.txt", "      1 b"]
 ["/home> uniq -du /tmp/rep.txt"]
-["/home> uniq", "usage: uniq [-cdu] <path>"]
-["/home> uniq -c", "usage: uniq [-cdu] <path>"]
+["/home> uniq", "usage: uniq [-cdiu] <path>"]
+["/home> uniq -c", "usage: uniq [-cdiu] <path>"]
