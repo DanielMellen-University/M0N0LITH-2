@@ -1,0 +1,20 @@
+# od -A prints offsets in decimal, hex or not at all, and octal when left out
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", strings.repeat("x", 20))
+run("od -A o a")
+run("od -A d a")
+run("od -A x a")
+run("od -A n a")
+run("od -A")
