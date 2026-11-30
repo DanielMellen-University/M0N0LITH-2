@@ -1,0 +1,19 @@
+# tree -f prefixes each name with the path from the start folder, as Unix tree -f
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir a")
+run("mkdir a/b")
+run("echo x > a/b/c.txt")
+run("echo y > a/c.txt")
+run("tree a")
+run("tree -f a")
+run("tree -f -L 1 a")
