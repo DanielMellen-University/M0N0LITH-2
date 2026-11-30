@@ -1,0 +1,4 @@
+["/home> stat a", "file, 6 characters"]
+["/home> stat -t a", "file 6"]
+["/home> stat -t a /home", "a: file 6", "/home: folder 2"]
+["/home> stat -t", "usage: stat [-t] <path>..."]
