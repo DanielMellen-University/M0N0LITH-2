@@ -11,4 +11,4 @@ d gone true
 ["/home> rm /tmp/keep.txt -f"]
 keep gone true
 ["/home> rm -r /", "rm: refusing to remove /"]
-["/home> rm", "usage: rm [-fr] <path>..."]
+["/home> rm", "usage: rm [-frv] <path>..."]
