@@ -9,4 +9,4 @@
 ["/home> pwd x", "usage: pwd"]
 ["/home> seq 1 2 3 4", "usage: seq [-w] [-s <word>] [-f <format>] [first [step]] <last>"]
 ["/home> history 1 2", "usage: history [-c] [count]"]
-["/home> cmp f f f", "usage: cmp [-ls] [-n <chars>] <path> <path>"]
+["/home> cmp f f f", "usage: cmp [-ls] [-n <chars>] [-i <chars>] <path> <path>"]

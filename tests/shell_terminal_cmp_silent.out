@@ -3,4 +3,4 @@
 ["/home> cmp a.txt c.txt", "cmp: line 2"]
 ["/home> cmp -s a.txt c.txt", "cmp: files differ"]
 ["/home> cmp -l -s a.txt c.txt", "cmp: use -l or -s, not both"]
-["/home> cmp -s", "usage: cmp [-ls] [-n <chars>] <path> <path>"]
+["/home> cmp -s", "usage: cmp [-ls] [-n <chars>] [-i <chars>] <path> <path>"]

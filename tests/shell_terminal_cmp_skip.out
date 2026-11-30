@@ -1,0 +1,5 @@
+["/home> cmp a.txt b.txt", "cmp: line 1"]
+["/home> cmp -i 2 a.txt b.txt", "cmp: same"]
+["/home> cmp -i 2 a.txt c.txt", "cmp: line 1"]
+["/home> cmp -i 2 -n 2 a.txt c.txt", "cmp: same"]
+["/home> cmp -i", "cmp: -i needs a count of characters"]
