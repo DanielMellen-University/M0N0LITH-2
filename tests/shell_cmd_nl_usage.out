@@ -1,4 +1,4 @@
-["/home> nl", "usage: nl [-v <start>] [-s <sep>] <path>..."]
+["/home> nl", "usage: nl [-v <start>] [-s <sep>] [-w <width>] <path>..."]
 ["/home> nl /tmp/n.txt /tmp/n.txt", "  1  a", "  2  b", "  3  a", "  4  b"]
 same true
 ["/home> nl /tmp/n.txt", "  1  a", "  2  b"]

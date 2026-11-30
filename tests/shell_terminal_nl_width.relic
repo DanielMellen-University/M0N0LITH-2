@@ -1,0 +1,18 @@
+# nl -w sets the width of the number, 3 when left out
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo x > a")
+run("echo y >> a")
+run("nl a")
+run("nl -w 1 a")
+run("nl -w 5 a")
+run("nl -w")
