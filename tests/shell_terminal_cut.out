@@ -12,6 +12,6 @@
 ["/home> cut x a", "cut: not a list of characters: x"]
 ["/home> cut - a", "cut: unknown option: -"]
 ["/home> cut 1,,2 a", "cut: not a list of characters: 1,,2"]
-["/home> cut 1", "usage: cut [-c] <list> <path>..."]
-["/home> cut", "usage: cut [-c] <list> <path>..."]
+["/home> cut 1", "usage: cut [-c <list> | -d <sep> -f <list>] <path>..."]
+["/home> cut", "usage: cut [-c <list> | -d <sep> -f <list>] <path>..."]
 ["/home> cat a", "héllo world", "second line"]

@@ -1,0 +1,18 @@
+# cut -d and -f keep those fields, a tab when -d is left out, as Unix cut
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.csv", "a,b,c,d\n1,2,3,4\n")
+run("cut -d , -f 1,3 a.csv")
+run("cut -d , -f 2- a.csv")
+run("cut -d")
+run("cut -d , a.csv")

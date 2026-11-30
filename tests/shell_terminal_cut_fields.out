@@ -1,0 +1,4 @@
+["/home> cut -d , -f 1,3 a.csv", "a,c", "1,3"]
+["/home> cut -d , -f 2- a.csv", "b,c,d", "2,3,4"]
+["/home> cut -d", "cut: -d needs a separator"]
+["/home> cut -d , a.csv", "cut: -d needs -f"]
