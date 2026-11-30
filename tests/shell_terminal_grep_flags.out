@@ -5,5 +5,5 @@
 ["/home> grep -c apple g.txt", "1"]
 ["/home> grep -in apple g.txt", "1:Apple", "2:apple"]
 ["/home> grep -c apple g.txt h.txt", "/home/g.txt:1", "/home/h.txt:1"]
-["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]
-["/home> grep -i", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]
+["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] [-A <count>] <text> [path...]"]
+["/home> grep -i", "usage: grep [-ivcnlLwxo] [-m <count>] [-A <count>] <text> [path...]"]

@@ -1,0 +1,21 @@
+# grep -A also prints the N lines after each match, as Unix grep -A
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/g.txt", "a\nb\nhit\nc\nd\nhit\ne\n")
+run("grep -A 1 hit g.txt")
+run("grep -A 1 -n hit g.txt")
+run("grep -A 0 hit g.txt")
+vfs.write(t.fs, "/home/o.txt", "hit\nhit\nx\n")
+run("grep -A 1 hit o.txt")
+run("grep -A")
+run("grep -A hit g.txt")

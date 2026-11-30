@@ -1,4 +1,4 @@
 ["/home> grep old a", "old gold older", "fold"]
 ["/home> grep -o old a", "old", "old", "old", "old"]
 ["/home> grep -io OLD a", "old", "old", "old", "old"]
-["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]
+["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] [-A <count>] <text> [path...]"]

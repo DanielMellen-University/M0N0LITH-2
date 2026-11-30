@@ -7,4 +7,4 @@
 ["/home> grep red missing a.txt docs", "grep: not found: /home/missing", "/home/a.txt:red apple", "/home/docs/d.txt:red plum"]
 ["/home> grep pear a.txt \"b c.txt\"", "/home/a.txt:green pear"]
 ["/home> grep red a.txt/ \"b c.txt\"", "grep: not a folder: /home/a.txt", "\"/home/b c.txt\":red fig"]
-["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]
+["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] [-A <count>] <text> [path...]"]
