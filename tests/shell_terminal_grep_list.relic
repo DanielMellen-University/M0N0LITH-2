@@ -1,0 +1,22 @@
+# grep -l names only the files that have a match, once each, and is silent when none do
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "one\nalpha\n")
+vfs.write(t.fs, "/home/b.txt", "two\n")
+vfs.make_dir(t.fs, "/home/sub")
+vfs.write(t.fs, "/home/sub/c.txt", "alpha again\n")
+run("grep -l alpha a.txt")
+run("grep -l alpha a.txt b.txt")
+run("grep -l alpha b.txt")
+run("grep -l alpha")
+run("grep -l")

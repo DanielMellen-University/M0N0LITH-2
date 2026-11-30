@@ -2069,7 +2069,7 @@ fun _term_tail(s, path, count)
 
 # One file's matching lines. A folder search names the file, so the same
 # line in two files can be told apart; a single file stays as it was.
-fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, count_only)
+fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, count_only, list_only)
     let n = 0
     let i = 0
     let needle = word
@@ -2085,6 +2085,9 @@ fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, cou
             hit = not hit
         if hit
             n = n + 1
+            if list_only
+                append(found, _term_name(path))
+                return
             if not count_only
                 let out = line
                 if number
@@ -2092,26 +2095,26 @@ fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, cou
                 if show_path
                     out = _term_name(path) + ":" + out
                 append(found, out)
-    if count_only
+    if count_only and not list_only
         let out = str(n)
         if show_path
             out = _term_name(path) + ":" + out
         append(found, out)
 
-fun _term_grep_tree(s, word, dir, found, ignore, invert, number, count_only)
+fun _term_grep_tree(s, word, dir, found, ignore, invert, number, count_only, list_only)
     for e in vfs.entries(s.fs, dir)
         let child = paths.join(dir, e[0])
         if e[1]
-            _term_grep_tree(s, word, child, found, ignore, invert, number, count_only)
+            _term_grep_tree(s, word, child, found, ignore, invert, number, count_only, list_only)
         else
-            _term_grep_file(s, word, child, true, found, ignore, invert, number, count_only)
+            _term_grep_file(s, word, child, true, found, ignore, invert, number, count_only, list_only)
 
 # grep: the lines that have the text in them (plain text, case counts, no
 # patterns). A file is that file. A folder is every file under it, in the
 # order ls shows, each folder followed by what is in it. No path searches
 # the current folder. With several paths (many), a file's lines start with its
 # path too, as a folder's do. As many lines as the output keeps, from the end.
-fun _term_grep(s, word, path, many, ignore, invert, number, count_only)
+fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_only)
     if path != none and _term_not_folder(s, "grep", path, false)
         return
     let p = s.cwd
@@ -2122,9 +2125,9 @@ fun _term_grep(s, word, path, many, ignore, invert, number, count_only)
         return
     let found = []
     if vfs.is_dir(s.fs, p)
-        _term_grep_tree(s, word, p, found, ignore, invert, number, count_only)
+        _term_grep_tree(s, word, p, found, ignore, invert, number, count_only, list_only)
     else
-        _term_grep_file(s, word, p, many, found, ignore, invert, number, count_only)
+        _term_grep_file(s, word, p, many, found, ignore, invert, number, count_only, list_only)
     for line in slice(found, math.max(0, len(found) - term_history), len(found))
         _term_reply(s, line)
 
@@ -4561,12 +4564,13 @@ fun _term_run(s, line)
                     _term_tail(s, path, count)
     else if cmd == "grep"
         # -i ignores case, -v keeps the lines that do not have the text,
-        # -c prints how many lines matched, and -n numbers them, as Unix grep
-        let parsed = _term_flags(parts, s.quoted, "ivcn")
+        # -c prints how many lines matched, -n numbers them, and -l names
+        # only the files that have a match, as Unix grep
+        let parsed = _term_flags(parts, s.quoted, "ivcnl")
         if parsed.err != none
             _term_reply(s, "grep: unknown option: " + parsed.err)
         else if len(parsed.paths) < 1
-            _term_reply(s, "usage: grep [-ivcn] <text> [path...]")
+            _term_reply(s, "usage: grep [-ivcnl] <text> [path...]")
         else
             let word = parsed.paths[0]
             let rest = slice(parsed.paths, 1, len(parsed.paths))
@@ -4574,13 +4578,14 @@ fun _term_run(s, line)
             let invert = strings.contains(parsed.flags, "v")
             let number = strings.contains(parsed.flags, "n")
             let count_only = strings.contains(parsed.flags, "c")
+            let list_only = strings.contains(parsed.flags, "l")
             if len(rest) == 0
-                _term_grep(s, word, none, false, ignore, invert, number, count_only)
+                _term_grep(s, word, none, false, ignore, invert, number, count_only, list_only)
             else if len(rest) == 1
-                _term_grep(s, word, rest[0], false, ignore, invert, number, count_only)
+                _term_grep(s, word, rest[0], false, ignore, invert, number, count_only, list_only)
             else
                 for path in rest
-                    _term_grep(s, word, path, true, ignore, invert, number, count_only)
+                    _term_grep(s, word, path, true, ignore, invert, number, count_only, list_only)
     else if cmd == "find"
         if len(parts) == 2
             _term_find(s, parts[1], none)
@@ -5221,7 +5226,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "dos2unix", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "hostname", "join", "look", "ls", "md5sum", "mkdir", "mktemp", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "type", "unalias", "uname", "unexpand", "uniq", "unix2dos", "unlink", "wc", "which", "whoami", "workspace", "write", "xxd", "yes"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnm]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>... [tabs]", fold: "fold [-s] <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat [-bEns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp [-f] <from>... <to>", date: "date [+format]", diff: "diff [-q] <path> <path>", dirname: "dirname <path>...", du: "du [-s] [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep [-ivcn] <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlrS] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-f] <from>... <to>", nl: "nl [-v <start>] <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir [-p] <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-rnu] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdu] <path>", wc: "wc [-lwc] <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnm]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand <path>... [tabs]", fold: "fold [-s] <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat [-bEns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp [-f] <from>... <to>", date: "date [+format]", diff: "diff [-q] <path> <path>", dirname: "dirname <path>...", du: "du [-s] [path...]", echo: "echo [text] [> path or >> path]", find: "find <text> [folder]", grep: "grep [-ivcnl] <text> [path...]", head: "head <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlrS] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-f] <from>... <to>", nl: "nl [-v <start>] <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir [-p] <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-rnu] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdu] <path>", wc: "wc [-lwc] <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
