@@ -20,7 +20,7 @@ removed true
 ["/tmp> sort /tmp/nothere", "sort: not found: /tmp/nothere"]
 ["/tmp> sort /tmp", "sort: is a folder: /tmp"]
 ["/tmp> sort -r /tmp/fruit", "pear", "apple", "Fig"]
-["/tmp> sort", "usage: sort [-rnu] <path>..."]
+["/tmp> sort", "usage: sort [-fnru] <path>..."]
 ["/tmp> write /tmp/rep a"]
 ["/tmp> echo a >> /tmp/rep"]
 ["/tmp> echo b >> /tmp/rep"]
