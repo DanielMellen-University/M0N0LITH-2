@@ -2123,6 +2123,33 @@ fun _term_tail(s, path, count)
 
 # One file's matching lines. A folder search names the file, so the same
 # line in two files can be told apart; a single file stays as it was.
+# each non-overlapping match of needle in line, as Unix grep -o; hay is
+# line, or lowercased when -i is on, and the text taken from line.
+fun _grep_matches(line, hay, needle, word_only, line_only)
+    let out = []
+    if line_only
+        if hay == needle
+            append(out, line)
+        return out
+    let from = 0
+    while from <= len(hay)
+        let at = strings.find(slice(hay, from, len(hay)), needle)
+        if at < 0
+            return out
+        at = from + at
+        let ok = true
+        if word_only
+            let left_ok = at == 0 or not _word_char(hay[at - 1])
+            let right = at + len(needle)
+            let right_ok = right == len(hay) or not _word_char(hay[right])
+            ok = left_ok and right_ok
+        if ok
+            append(out, slice(line, at, at + len(needle)))
+            from = at + len(needle)
+        else
+            from = at + 1
+    return out
+
 fun _grep_has(hay, needle, word_only, line_only)
     if line_only
         return hay == needle
@@ -2142,7 +2169,7 @@ fun _grep_has(hay, needle, word_only, line_only)
         from = at + 1
     return false
 
-fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     let n = 0
     let i = 0
     let needle = word
@@ -2164,12 +2191,21 @@ fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, cou
                 append(found, _term_name(path))
                 return
             if not count_only
-                let out = line
-                if number
-                    out = str(i) + ":" + out
-                if show_path
-                    out = _term_name(path) + ":" + out
-                append(found, out)
+                if only_match and not invert
+                    for m in _grep_matches(line, hay, needle, word_only, line_only)
+                        let out = m
+                        if number
+                            out = str(i) + ":" + out
+                        if show_path
+                            out = _term_name(path) + ":" + out
+                        append(found, out)
+                else
+                    let out = line
+                    if number
+                        out = str(i) + ":" + out
+                    if show_path
+                        out = _term_name(path) + ":" + out
+                    append(found, out)
     if list_without
         if n == 0
             append(found, _term_name(path))
@@ -2180,20 +2216,20 @@ fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, cou
             out = _term_name(path) + ":" + out
         append(found, out)
 
-fun _term_grep_tree(s, word, dir, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+fun _term_grep_tree(s, word, dir, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     for e in vfs.entries(s.fs, dir)
         let child = paths.join(dir, e[0])
         if e[1]
-            _term_grep_tree(s, word, child, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+            _term_grep_tree(s, word, child, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
         else
-            _term_grep_file(s, word, child, true, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+            _term_grep_file(s, word, child, true, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
 
 # grep: the lines that have the text in them (plain text, case counts, no
 # patterns). A file is that file. A folder is every file under it, in the
 # order ls shows, each folder followed by what is in it. No path searches
 # the current folder. With several paths (many), a file's lines start with its
 # path too, as a folder's do. As many lines as the output keeps, from the end.
-fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     if path != none and _term_not_folder(s, "grep", path, false)
         return
     let p = s.cwd
@@ -2204,9 +2240,9 @@ fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_onl
         return
     let found = []
     if vfs.is_dir(s.fs, p)
-        _term_grep_tree(s, word, p, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+        _term_grep_tree(s, word, p, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     else
-        _term_grep_file(s, word, p, many, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+        _term_grep_file(s, word, p, many, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     for line in slice(found, math.max(0, len(found) - term_history), len(found))
         _term_reply(s, line)
 
@@ -4892,12 +4928,13 @@ fun _term_run(s, line)
         # -c prints how many lines matched, -n numbers them, -l names only
         # the files that have a match, -L names only the files that do not,
         # -w keeps a match only when it is a whole word, and -x keeps a
-        # match only when the whole line is the text, as Unix grep
-        let parsed = _term_flags(parts, s.quoted, "ivcnlLwx")
+        # match only when the whole line is the text, and -o prints only the
+        # matching text, as Unix grep
+        let parsed = _term_flags(parts, s.quoted, "ivcnlLwxo")
         if parsed.err != none
             _term_reply(s, "grep: unknown option: " + parsed.err)
         else if len(parsed.paths) < 1
-            _term_reply(s, "usage: grep [-ivcnlLwx] <text> [path...]")
+            _term_reply(s, "usage: grep [-ivcnlLwxo] <text> [path...]")
         else
             let word = parsed.paths[0]
             let rest = slice(parsed.paths, 1, len(parsed.paths))
@@ -4909,13 +4946,14 @@ fun _term_run(s, line)
             let list_only = strings.contains(parsed.flags, "l") and not list_without
             let word_only = strings.contains(parsed.flags, "w")
             let line_only = strings.contains(parsed.flags, "x")
+            let only_match = strings.contains(parsed.flags, "o")
             if len(rest) == 0
-                _term_grep(s, word, none, false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+                _term_grep(s, word, none, false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
             else if len(rest) == 1
-                _term_grep(s, word, rest[0], false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+                _term_grep(s, word, rest[0], false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
             else
                 for path in rest
-                    _term_grep(s, word, path, true, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+                    _term_grep(s, word, path, true, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     else if cmd == "find"
         # -i ignores letter case in the name. A word that starts with - and
         # is not -i is still the text to find (or, as the folder, refused).
@@ -6115,7 +6153,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "dos2unix", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "hostname", "join", "look", "ls", "md5sum", "mkdir", "mktemp", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "type", "unalias", "uname", "unexpand", "uniq", "unix2dos", "unlink", "wc", "which", "whoami", "workspace", "write", "xxd", "yes"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {truncate: "truncate [-s <bytes>] <path> [bytes]", mktemp: "mktemp [-d]", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnm]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand [-t <tabs>] <path>... [tabs]", strings: "strings [-n <count>] <path>...", unlink: "unlink <path>", base32: "base32 [-w <width>] <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column [-t] [-s <sep>] <path>...", cut: "cut [-c <list> | -d <sep> -f <list>] <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od [-A <radix>] [-N <len>] <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split [-l <lines>] <path> [lines]", join: "join [-t <sep>] <path> <path>", xxd: "xxd [-c <cols>] [-l <len>] [-g <bytes>] <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 [-w <width>] <path>...", fmt: "fmt [-w <width>] <path>... [width]", file: "file [-b] <path>...", tr: "tr [-ds] <set> [set] <path>...", look: "look [-i] <text> <path>...", factor: "factor <number>...", cal: "cal [-y] [month year]", expr: "expr <number> <op> <number>", expand: "expand [-t <tabs>] <path>... [tabs]", fold: "fold [-s] [-w <width>] <path>... [width]", apps: "apps", basename: "basename [-a] [-s <suffix>] <path> [suffix]", cat: "cat [-bEns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp [-l] <path> <path>", cp: "cp [-f] <from>... <to>", date: "date [+format]", diff: "diff [-q] <path> <path>", dirname: "dirname <path>...", du: "du [-s] [path...]", echo: "echo [text] [> path or >> path]", find: "find [-i] [-type f|d] <text> [folder]", grep: "grep [-ivcnlLwx] <text> [path...]", head: "head [-n <lines>] [-c <chars>] <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlrS] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-f] <from>... <to>", nl: "nl [-v <start>] [-s <sep>] [-w <width>] [-b <a|t>] <path>...", pwd: "pwd", realpath: "realpath [-em] <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir [-p] <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-bfnru] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail [-n <lines>] [-c <chars>] <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdiu] <path>", wc: "wc [-lwcL] <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {truncate: "truncate [-s <bytes>] <path> [bytes]", mktemp: "mktemp [-d]", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnm]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand [-t <tabs>] <path>... [tabs]", strings: "strings [-n <count>] <path>...", unlink: "unlink <path>", base32: "base32 [-w <width>] <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column [-t] [-s <sep>] <path>...", cut: "cut [-c <list> | -d <sep> -f <list>] <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od [-A <radix>] [-N <len>] <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split [-l <lines>] <path> [lines]", join: "join [-t <sep>] <path> <path>", xxd: "xxd [-c <cols>] [-l <len>] [-g <bytes>] <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 [-w <width>] <path>...", fmt: "fmt [-w <width>] <path>... [width]", file: "file [-b] <path>...", tr: "tr [-ds] <set> [set] <path>...", look: "look [-i] <text> <path>...", factor: "factor <number>...", cal: "cal [-y] [month year]", expr: "expr <number> <op> <number>", expand: "expand [-t <tabs>] <path>... [tabs]", fold: "fold [-s] [-w <width>] <path>... [width]", apps: "apps", basename: "basename [-a] [-s <suffix>] <path> [suffix]", cat: "cat [-bEns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp [-l] <path> <path>", cp: "cp [-f] <from>... <to>", date: "date [+format]", diff: "diff [-q] <path> <path>", dirname: "dirname <path>...", du: "du [-s] [path...]", echo: "echo [text] [> path or >> path]", find: "find [-i] [-type f|d] <text> [folder]", grep: "grep [-ivcnlLwxo] <text> [path...]", head: "head [-n <lines>] [-c <chars>] <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlrS] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-f] <from>... <to>", nl: "nl [-v <start>] [-s <sep>] [-w <width>] [-b <a|t>] <path>...", pwd: "pwd", realpath: "realpath [-em] <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir [-p] <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-bfnru] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail [-n <lines>] [-c <chars>] <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdiu] <path>", wc: "wc [-lwcL] <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]
