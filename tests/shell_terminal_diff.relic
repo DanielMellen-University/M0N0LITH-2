@@ -34,7 +34,7 @@ run("diff a.txt")
 run("diff a.txt b.txt c.txt")
 run("diff a.txt missing.txt")
 run("diff /home b.txt")
-run("diff -u a.txt")
+run("diff -z a.txt")
 # two long files that differ all through: only the first difference
 let x = []
 let y = []

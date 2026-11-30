@@ -24,15 +24,15 @@ diff: same lines
 -1 a
 +4 a
 /home> diff a.txt
-usage: diff <path> <path>
+usage: diff [-q] <path> <path>
 /home> diff a.txt b.txt c.txt
-usage: diff <path> <path>
+usage: diff [-q] <path> <path>
 /home> diff a.txt missing.txt
 diff: not found: /home/missing.txt
 /home> diff /home b.txt
 diff: is a folder: /home
-/home> diff -u a.txt
-diff: no options, not even -u
+/home> diff -z a.txt
+diff: unknown option: -z
 /home> diff x.txt y.txt
 diff: too long to compare; first difference at line 1
 /home> diff x.txt y.txt
