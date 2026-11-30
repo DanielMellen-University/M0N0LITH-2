@@ -7,4 +7,4 @@
 ["/home> echo aa > g"]
 ["/home> tr a b f nope g", "hello world", "bbc", "tr: not found: /home/nope", "bb"]
 ["/home> tr a b /home", "tr: is a folder: /home"]
-["/home> tr a b", "usage: tr [-d] <set> [set] <path>..."]
+["/home> tr a b", "usage: tr [-ds] <set> [set] <path>..."]
