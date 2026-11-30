@@ -64,7 +64,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `sum path...` | the BSD checksum of each file's bytes (UTF-8) and its count of 1024-byte blocks, then its path, as GNU `sum` shows them (`36979     1 a` for `hello` and a newline) |
 | `cksum path...` | the POSIX CRC of each file's bytes (UTF-8), its count of bytes and its path, as Unix `cksum` shows them (`3015617425 6 a` for `hello` and a newline) |
 | `md5sum path...` | the MD5 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `md5sum` shows them (`d41d8cd98f00b204e9800998ecf8427e  e` for an empty file). It takes a moment on a long file. `-c` checks each path in a list of those lines (`md5sum -c sums.txt`) |
-| `sha1sum path...` | the SHA-1 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha1sum` shows them |
+| `sha1sum path...` | the SHA-1 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha1sum` shows them. `-c` checks each path in a list of those lines (`sha1sum -c sums.txt`) |
 | `sha256sum path...` | the SHA-256 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha256sum` shows them |
 | `sha224sum path...` | the SHA-224 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha224sum` shows them |
 | `xxd path...` | each file's bytes (UTF-8) as `xxd` shows them: the offset, 16 bytes in hex in pairs, then the same bytes as text with a `.` for any outside printable ASCII (`00000000: 6869 0a  hi.`, spaced to line up). `-c` sets how many bytes go on a line (`xxd -c 8 notes.txt`). `-l` stops after that many bytes (`xxd -l 4 notes.txt`). `-g` groups that many bytes in the hex, 2 when left out, and `0` leaves no spaces (`xxd -g 1 notes.txt`) |

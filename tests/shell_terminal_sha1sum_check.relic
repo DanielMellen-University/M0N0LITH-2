@@ -1,0 +1,17 @@
+# sha1sum -c checks each path in a list of HASH and path lines, as GNU sha1sum -c
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "hello\n")
+vfs.write(t.fs, "/home/sums", "f572d396fae9206628714fb2ce00f72e94f2258f  a\n0000000000000000000000000000000000000000  a\n")
+run("sha1sum -c sums")
+run("sha1sum -c")
