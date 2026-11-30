@@ -1,0 +1,3 @@
+["/home> column -s , t", "name       size", "notes.txt  120", "a          1"]
+["/home> column -t -s , t", "name       size", "notes.txt  120", "a          1"]
+["/home> column -s", "column: -s needs a separator"]

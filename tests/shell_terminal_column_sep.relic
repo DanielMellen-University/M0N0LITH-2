@@ -1,0 +1,17 @@
+# column -s splits on that separator instead of spaces, and -t is the table layout column already uses
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/t", "name,size\nnotes.txt,120\na,1\n")
+run("column -s , t")
+run("column -t -s , t")
+run("column -s")
