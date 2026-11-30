@@ -1,3 +1,3 @@
 ["/home> find note", "find: nothing named like note"]
 ["/home> find -i note", "Notes.txt"]
-["/home> find -i", "usage: find [-i] [-type f|d] [-maxdepth <n>] <text> [folder]"]
+["/home> find -i", "usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] <text> [folder]"]
