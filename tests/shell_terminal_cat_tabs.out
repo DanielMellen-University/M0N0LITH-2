@@ -1,0 +1,4 @@
+["/home> cat a.txt", "a\tb", "plain"]
+["/home> cat -T a.txt", "a^Ib", "plain"]
+["/home> cat -T -E a.txt", "a^Ib$", "plain$"]
+["/home> cat -T -n a.txt", "     1  a^Ib", "     2  plain"]
