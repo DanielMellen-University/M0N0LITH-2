@@ -1,3 +1,3 @@
-["/home> uniq", "usage: uniq [-cdiu] <path>"]
-["/home> uniq /tmp/u.txt /tmp/other.txt", "usage: uniq [-cdiu] <path>"]
+["/home> uniq", "usage: uniq [-cdiu] [-s <chars>] <path>"]
+["/home> uniq /tmp/u.txt /tmp/other.txt", "usage: uniq [-cdiu] [-s <chars>] <path>"]
 same true

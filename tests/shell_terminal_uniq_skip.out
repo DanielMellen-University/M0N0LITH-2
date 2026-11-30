@@ -1,0 +1,3 @@
+["/home> uniq a", "aa1", "bb1", "cc2"]
+["/home> uniq -s 2 a", "aa1", "cc2"]
+["/home> uniq -s", "uniq: -s needs a count of characters"]
