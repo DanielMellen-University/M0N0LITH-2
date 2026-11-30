@@ -1,0 +1,22 @@
+# ls -h prints sizes in K, M and G with -l, as Unix ls -h
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/small.txt", "hello\n")
+vfs.write(t.fs, "/home/k.txt", strings.repeat("x", 1024))
+vfs.write(t.fs, "/home/k2.txt", strings.repeat("x", 1536))
+run("ls -l k.txt")
+run("ls -l -h k.txt")
+run("ls -l -h k2.txt")
+run("ls -l -h small.txt")
+run("ls -h k.txt")

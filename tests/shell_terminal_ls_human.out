@@ -1,0 +1,5 @@
+["/home> ls -l k.txt", "  1024 k.txt"]
+["/home> ls -l -h k.txt", "  1.0K k.txt"]
+["/home> ls -l -h k2.txt", "  1.5K k2.txt"]
+["/home> ls -l -h small.txt", "     6 small.txt"]
+["/home> ls -h k.txt", "k.txt"]
