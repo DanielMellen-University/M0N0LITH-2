@@ -8,5 +8,5 @@
 ["/home> mkdir d"]
 ["/home> strings d", "strings: is a folder: /home/d"]
 ["/home> strings a/", "strings: not a folder: /home/a"]
-["/home> strings", "usage: strings <path>..."]
-["/home> strings -x", "strings: no options, not even -x"]
+["/home> strings", "usage: strings [-n <count>] <path>..."]
+["/home> strings -z", "strings: unknown option: -z"]
