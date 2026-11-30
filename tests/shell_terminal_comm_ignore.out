@@ -1,0 +1,4 @@
+["/home> comm a.txt b.txt", "Alpha", "Beta", "        alpha", "        Gamma"]
+["/home> comm -i a.txt b.txt", "                Alpha", "Beta", "        Gamma"]
+["/home> comm -i -3 a.txt b.txt", "Beta", "        Gamma"]
+["/home> comm -i", "usage: comm [-123i] <path> <path>"]

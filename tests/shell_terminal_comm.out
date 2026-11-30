@@ -8,4 +8,4 @@
 ["/home> comm b a", "        apple", "                banana", "                cherry", "date"]
 ["/home> comm a a", "                apple", "                banana", "                cherry"]
 ["/home> comm a nope", "comm: not found: /home/nope"]
-["/home> comm a", "usage: comm [-123] <path> <path>"]
+["/home> comm a", "usage: comm [-123i] <path> <path>"]

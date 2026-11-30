@@ -5,5 +5,5 @@
 ["/home> comm -12 a b", "p", "s"]
 ["/home> comm -13 a b", "q"]
 ["/home> comm -23 a b", "m"]
-["/home> comm", "usage: comm [-123] <path> <path>"]
+["/home> comm", "usage: comm [-123i] <path> <path>"]
 ["/home> comm -x a b", "comm: unknown option: -x"]
