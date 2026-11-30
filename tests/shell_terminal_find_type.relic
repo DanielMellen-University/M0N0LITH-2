@@ -1,0 +1,19 @@
+# find -type f keeps only files and -type d only folders
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir notes")
+run("echo x > notes.txt")
+run("echo y > notes/keep.txt")
+run("find note")
+run("find -type f note")
+run("find -type d note")
+run("find -type")
