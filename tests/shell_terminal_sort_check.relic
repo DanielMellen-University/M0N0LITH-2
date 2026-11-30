@@ -1,0 +1,21 @@
+# sort -c checks that the lines are already in order, and names the first that is not
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/ok.txt", "a\nb\nc\n")
+vfs.write(t.fs, "/home/bad.txt", "a\nc\nb\n")
+vfs.write(t.fs, "/home/nums.txt", "2\n10\n3\n")
+run("sort -c ok.txt")
+run("sort -c bad.txt")
+run("sort -c -n nums.txt")
+run("sort -c -r ok.txt")
+run("sort -c")

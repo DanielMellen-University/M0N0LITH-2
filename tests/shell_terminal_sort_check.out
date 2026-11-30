@@ -1,0 +1,5 @@
+["/home> sort -c ok.txt"]
+["/home> sort -c bad.txt", "sort: disorder: b"]
+["/home> sort -c -n nums.txt", "sort: disorder: 3"]
+["/home> sort -c -r ok.txt", "sort: disorder: b"]
+["/home> sort -c", "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] <path>..."]
