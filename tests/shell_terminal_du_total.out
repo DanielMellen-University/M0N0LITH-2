@@ -1,0 +1,3 @@
+["/home> du -s a", "2 characters, 1 file"]
+["/home> du -c -s a", "2 characters, 1 file", "2 characters, 1 file total"]
+["/home> du -c -s a y.txt", "a:", "2 characters, 1 file", "1 y.txt", "3 characters, 2 files total"]
