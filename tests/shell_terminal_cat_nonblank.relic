@@ -1,0 +1,17 @@
+# cat -b numbers only the lines that have text, and still wins if -n is also there
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "one\n\n\ntwo\n")
+run("cat -b a")
+run("cat -bn a")
+run("cat -bs a")

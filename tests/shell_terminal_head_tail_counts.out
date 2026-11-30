@@ -8,7 +8,7 @@
 ["/home> tail /tmp/c.txt 03", "3", "4", "5"]
 ["/home> head /tmp/c.txt 1234567", "head: not a count of lines: 1234567"]
 ["/home> head /tmp/c.txt 1x", "==> /tmp/c.txt <==", "1", "2", "3", "4", "5", "==> 1x <==", "head: not found: /home/1x"]
-["/home> head /tmp/c.txt -1", "head: no options, not even -1"]
+["/home> head /tmp/c.txt -1", "head: unknown option: -1"]
 ["/home> head /tmp/nothere two", "==> /tmp/nothere <==", "head: not found: /tmp/nothere", "==> two <==", "head: not found: /home/two"]
 ["/home> tail /tmp/nothere 999999", "tail: not found: /tmp/nothere"]
 ["/home> rm /tmp/c.txt"]

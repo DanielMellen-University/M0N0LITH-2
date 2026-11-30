@@ -1,0 +1,3 @@
+["/home> cat -b a", "     1  one", "", "", "     2  two"]
+["/home> cat -bn a", "     1  one", "", "", "     2  two"]
+["/home> cat -bs a", "     1  one", "", "     2  two"]

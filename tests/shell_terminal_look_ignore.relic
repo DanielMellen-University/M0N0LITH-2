@@ -1,0 +1,17 @@
+# look -i ignores letter case at the start of the line
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/words", "Apple\napple\nBanana\ngrape\n")
+run("look ap /home/words")
+run("look -i ap /home/words")
+run("look -i")

@@ -1,0 +1,4 @@
+["/home> fold a 8", "hello wo", "rld"]
+["/home> fold -w 8 a", "hello wo", "rld"]
+["/home> fold -s -w 8 a", "hello ", "world"]
+["/home> fold -w", "fold: -w needs a width from 1"]

@@ -69,8 +69,8 @@ y/
 /home> rm -r sub
 /home> cat -n a.txt
 cat: not found: /home/a.txt
-/home> mkdir -p x/y
-mkdir: no options, not even -p
+/home> mkdir -z x/y
+mkdir: unknown option: -z
 /home> cd -
 cd: no folder before this one
 /home> echo -n hi
@@ -81,7 +81,7 @@ cd: no folder before this one
 y/
 /home> rm ./-odd
 /home> mv a.txt -b
-mv: no options, not even -b
+mv: unknown option: -b
 /home> write -x text
 write: no options, not even -x
 /home> mkdir /tmp/mv/in

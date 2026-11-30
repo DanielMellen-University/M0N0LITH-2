@@ -1,0 +1,28 @@
+# diff -q says only whether two files or folders differ, not the lines
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    for l in t.buf
+        print(l)
+vfs.write(t.fs, "/home/a.txt", "one\ntwo\n")
+vfs.write(t.fs, "/home/b.txt", "one\n2\n")
+vfs.write(t.fs, "/home/c.txt", "one\ntwo\n")
+vfs.make_dir(t.fs, "/home/d1")
+vfs.make_dir(t.fs, "/home/d2")
+vfs.write(t.fs, "/home/d1/f.txt", "x")
+vfs.write(t.fs, "/home/d2/f.txt", "x")
+vfs.make_dir(t.fs, "/home/d3")
+vfs.write(t.fs, "/home/d3/f.txt", "y")
+run("diff -q a.txt b.txt")
+run("diff -q a.txt c.txt")
+run("diff -q d1 d2")
+run("diff -q d1 d3")
+run("diff -q")

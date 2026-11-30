@@ -1,4 +1,4 @@
 ["/home> touch /tmp/from.txt"]
-["/home> mv -f /tmp/from.txt /tmp/to.txt", "mv: no options, not even -f"]
+["/home> mv -z /tmp/from.txt /tmp/to.txt", "mv: unknown option: -z"]
 from true
 to false

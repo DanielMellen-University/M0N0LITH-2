@@ -1,0 +1,3 @@
+["/home> look ap /home/words", "apple"]
+["/home> look -i ap /home/words", "Apple", "apple"]
+["/home> look -i", "usage: look [-i] <text> <path>..."]

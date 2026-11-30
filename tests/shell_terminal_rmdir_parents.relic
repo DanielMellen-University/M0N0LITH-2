@@ -1,0 +1,22 @@
+# rmdir -p also removes each empty folder above the path, and stops at the first that is not empty
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir /tmp/keep/a/b/c")
+run("write /tmp/keep/hold x")
+run("rmdir -p /tmp/keep/a/b/c")
+print("c", vfs.exists(t.fs, "/tmp/keep/a/b/c"))
+print("b", vfs.exists(t.fs, "/tmp/keep/a/b"))
+print("a", vfs.exists(t.fs, "/tmp/keep/a"))
+print("keep", vfs.is_dir(t.fs, "/tmp/keep"))
+print("hold", vfs.exists(t.fs, "/tmp/keep/hold"))
+run("rmdir -p")

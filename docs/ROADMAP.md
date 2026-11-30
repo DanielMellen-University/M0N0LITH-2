@@ -1,11 +1,11 @@
 # Roadmap
 
-M0N0LITH-2 is the MONOLITH 2 desktop written in Relic. The language roadmap is in the [Relic repo](https://github.com/DanielMellen-University/Relic/blob/main/docs/ROADMAP.md). When an app here needs something the language or std does not have, that work goes to Relic. Moving the pin is in [Building](BUILDING.md#moving-to-a-newer-relic). The Nov 7 2026 acceptance leaves it at 1.0.53 (`f97ad87`) unless a defect in the accepted scope cannot be fixed on that commit.
+M0N0LITH-2 is the MONOLITH 2 desktop written in Relic. The language roadmap is in the [Relic repo](https://github.com/DanielMellen-University/Relic/blob/main/docs/ROADMAP.md). When an app here needs something the language or std does not have, that work goes to Relic. Moving the pin is in [Building](BUILDING.md#moving-to-a-newer-relic). The Nov 7 2026 acceptance was at 1.0.53 (`f97ad87`). On Nov 30 2026 the pin moved to `b12bc576` (still labeled 1.0.53, then Relic main), and all 694 tests passed.
 
 ## Phase 1: Move in
 
 - [x] Shell moved from Relic with its history (`shell/wm.relic`, `shell/desktop.relic`, `shell_wm` test)
-- [x] Relic pinned as a submodule; CI builds it (with the host, `-DRELIC_BUILD_HOST=ON`) and runs the tests on Linux, macOS and Windows. Pin at Relic 1.0.53 (`f97ad87`); the pin moved six times on Oct 30 2026 alone (1.0.40 to 1.0.45), each in a `Pin Relic` commit that names what it brings. How to move it: [Building](BUILDING.md#moving-to-a-newer-relic)
+- [x] Relic pinned as a submodule; CI builds it (with the host, `-DRELIC_BUILD_HOST=ON`) and runs the tests on Linux and Windows. Pin at Relic `b12bc576` (still labeled 1.0.53; moved from `f97ad87` on Nov 30 2026). The pin moved six times on Oct 30 2026 alone (1.0.40 to 1.0.45), each in a `Pin Relic` commit that names what it brings. How to move it: [Building](BUILDING.md#moving-to-a-newer-relic)
 
 ## Phase 2: Desktop shell
 
@@ -43,7 +43,7 @@ Closed Nov 7 2026 for the behavior the Linux GUI walkthrough demonstrated, inclu
 
 ## Accepted (Nov 7 2026)
 
-The desktop is a 640 by 480 SDL demo. It is not a bootable operating system, a production desktop, a durable filesystem, or a security sandbox. Relic stays pinned at 1.0.53 (`f97ad87`) unless a defect in this list cannot be fixed here.
+The desktop is a 640 by 480 SDL demo. It is not a bootable operating system, a production desktop, a durable filesystem, or a security sandbox. Relic stays pinned at `b12bc576` unless a later move is needed.
 
 Checked on Linux (Clang 18.1, CMake 3.28, SDL 2.30) from `f76aa2f`. `ctest` reported 183 tests passed. A display-backed walkthrough, with real mouse and keyboard events and screenshots of the SDL window, showed:
 

@@ -1,0 +1,13 @@
+/home> du -s
+1221 characters, 3 files
+/home> du -s proj
+1203 characters, 2 files
+/home> du -s proj/src/main.relic
+1200 main.relic
+/home> du -s empty
+0 characters, 0 files
+/home> du -s proj empty
+proj:
+1203 characters, 2 files
+empty:
+0 characters, 0 files

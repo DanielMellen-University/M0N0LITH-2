@@ -1,6 +1,6 @@
 # rmdir removes empty folders only. A file, a folder with anything in it, a
 # missing path and a path through a file are errors that do not stop the
-# rest. An option is refused, and with no path it prints its usage. A
+# rest. An unknown option is refused, and with no path it prints its usage. A
 # Terminal in a folder that goes moves up, as for rm.
 use ../shell/wm
 use std/vfs
@@ -23,7 +23,7 @@ run("ls b")
 run("rmdir b/c b")
 run("ls")
 run("rmdir")
-run("rmdir -p x")
+run("rmdir -z x")
 run("mkdir gone")
 run("cd gone")
 run("rmdir .")

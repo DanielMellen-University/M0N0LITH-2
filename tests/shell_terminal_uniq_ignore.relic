@@ -1,0 +1,18 @@
+# uniq -i treats lines that differ only in letter case as the same
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/tmp/rep.txt", "A\na\na\nB\nb\nC\n")
+run("uniq /tmp/rep.txt")
+run("uniq -i /tmp/rep.txt")
+run("uniq -ci /tmp/rep.txt")
+run("uniq -i")

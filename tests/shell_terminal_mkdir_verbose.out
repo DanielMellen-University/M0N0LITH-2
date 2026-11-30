@@ -1,0 +1,5 @@
+["/home> mkdir -v a", "made /home/a"]
+a true
+["/home> mkdir -v a", "mkdir: already there: /home/a"]
+["/home> mkdir -v b c", "made /home/b", "made /home/c"]
+["/home> mkdir -v", "usage: mkdir [-pv] <path>..."]

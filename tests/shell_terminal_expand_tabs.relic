@@ -1,0 +1,18 @@
+# expand -t sets how far apart the tab stops are, and a trailing number still does when -t is left out
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/t.txt", "a\tb\n")
+run("expand t.txt")
+run("expand -t 4 t.txt")
+run("expand t.txt 4")
+run("expand -t")

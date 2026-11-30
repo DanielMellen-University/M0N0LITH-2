@@ -1,0 +1,4 @@
+["/home> echo the quick brown fox > f"]
+["/home> fmt f 10", "the quick", "brown fox"]
+["/home> fmt -w 10 f", "the quick", "brown fox"]
+["/home> fmt -w", "fmt: -w needs a width from 1"]

@@ -1,2 +1,2 @@
-["/home> grep -x apple /tmp/g.txt", "grep: unknown option: -x"]
+["/home> grep -z apple /tmp/g.txt", "grep: unknown option: -z"]
 ["/home> grep apple /tmp/g.txt", "apple"]

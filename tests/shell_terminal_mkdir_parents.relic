@@ -1,0 +1,22 @@
+# mkdir -p is silent when a folder is already there, and still refuses a file
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir a")
+run("mkdir a")
+run("mkdir -p a")
+print("a", vfs.is_dir(t.fs, "/home/a"))
+run("write b.txt x")
+run("mkdir -p b.txt")
+run("mkdir -vp c")
+run("mkdir -vp c")
+run("mkdir -p")

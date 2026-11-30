@@ -31,7 +31,7 @@ run("mv welcome.txt b.txt out/a.txt")
 run("ls")
 run("mv")
 run("mv a.txt")
-run("mv a.txt b.txt -f")
+run("mv a.txt b.txt -z")
 # a Terminal in a folder moved goes with it
 run("mkdir w/sub")
 run("cd w/sub")

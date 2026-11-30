@@ -108,9 +108,9 @@ mv: cannot move /home/notes into itself
 /home> mv welcome.txt notes/todo.txt
 mv: already there: /home/notes/todo.txt
 /home> cat
-usage: cat [-ns] <path>...
+usage: cat [-bEns] <path>...
 /home> mv a
-usage: mv <from>... <to>
+usage: mv [-f] <from>... <to>
 /home> frob
 unknown: frob
 /home> rm notes/old/empty.txt

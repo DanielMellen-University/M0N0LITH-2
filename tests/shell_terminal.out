@@ -38,11 +38,11 @@
 > cat d
   cat: not found: /home/d
 > cat
-  usage: cat [-ns] <path>...
+  usage: cat [-bEns] <path>...
 > touch
   usage: touch [-c] <path>...
 > mv x
-  usage: mv <from>... <to>
+  usage: mv [-f] <from>... <to>
 > nope
   unknown: nope
 > echo one two > w.txt
@@ -82,7 +82,7 @@
 > cp nope.txt y
   cp: not found: /home/nope.txt
 > cp c.txt
-  usage: cp <from>... <to>
+  usage: cp [-f] <from>... <to>
 > cp c.txt nope/y.txt
   cp: no folder: /home/nope
 > rm cd/c.txt
@@ -117,7 +117,7 @@
 > head /home
   head: is a folder: /home
 > head
-  usage: head <path>... [lines]
+  usage: head [-n <lines>] <path>... [lines]
 > rm h.txt
 > rm e.txt
 > echo one > c1.txt
@@ -156,7 +156,7 @@
 > tail /home
   tail: is a folder: /home
 > tail
-  usage: tail <path>... [lines]
+  usage: tail [-n <lines>] <path>... [lines]
 > rm t.txt
 > rm e.txt
 > echo Apple pie > g.txt
@@ -189,7 +189,7 @@
 > find zzz
   find: nothing named like zzz
 > find
-  usage: find <text> [folder]
+  usage: find [-i] <text> [folder]
 > cd ..
 > rm fd/notes/todo.txt
 > rm fd/notes

@@ -8,5 +8,5 @@
 ["/home> echo ape > v"]
 ["/home> look ap w nope v", "apple", "apricot", "look: not found: /home/nope", "ape"]
 ["/home> look ap /home", "look: is a folder: /home"]
-["/home> look ap", "usage: look <text> <path>..."]
-["/home> look -x w", "look: no options, not even -x"]
+["/home> look ap", "usage: look [-i] <text> <path>..."]
+["/home> look -z w", "look: unknown option: -z"]

@@ -1,0 +1,18 @@
+# sort -f ignores letter case, and with -u two lines that differ only in case count as the same
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "Banana\napple\nCherry\nApple\nbanana\n")
+run("sort a.txt")
+run("sort -f a.txt")
+run("sort -fu a.txt")
+run("sort -f")

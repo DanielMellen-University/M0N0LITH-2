@@ -1,0 +1,8 @@
+["/home> echo hello > a"]
+["/home> mkdir d"]
+["/home> echo x > d/f"]
+["/home> ls -1", "a", "d/", "welcome.txt"]
+["/home> ls -r", "welcome.txt  d/  a"]
+["/home> ls -1r", "welcome.txt", "d/", "a"]
+["/home> ls -lr", "    18 welcome.txt", "     1 d/", "     6 a"]
+["/home> ls -r a", "a"]

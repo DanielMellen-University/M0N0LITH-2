@@ -1,0 +1,10 @@
+/home> diff -q a.txt b.txt
+diff: files differ
+/home> diff -q a.txt c.txt
+diff: same lines
+/home> diff -q d1 d2
+diff: same lines
+/home> diff -q d1 d3
+diff: folders differ
+/home> diff -q
+usage: diff [-q] <path> <path>

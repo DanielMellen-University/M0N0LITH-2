@@ -8,6 +8,6 @@
 ["/tmp> find plan /home/plan.txt", "find: not a folder: /home/plan.txt"]
 ["/tmp> find plan missing", "find: not found: /tmp/missing"]
 ["/tmp> find plan /home/plan.txt/", "find: not a folder: /home/plan.txt"]
-["/tmp> find plan -x", "find: no options, not even -x"]
-["/tmp> find x y z", "usage: find <text> [folder]"]
+["/tmp> find plan -x", "find: unknown option: -x"]
+["/tmp> find x y z", "usage: find [-i] <text> [folder]"]
 ["/tmp> find nothing /home", "find: nothing named like nothing"]

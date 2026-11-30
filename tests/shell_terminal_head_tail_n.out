@@ -1,0 +1,5 @@
+["/home> head -n 2 /tmp/c.txt", "one", "two"]
+["/home> tail -n 2 /tmp/c.txt", "three", "four"]
+["/home> head /tmp/c.txt 2", "one", "two"]
+["/home> head -n 2 /tmp/c.txt 1", "==> /tmp/c.txt <==", "one", "two", "==> 1 <==", "head: not found: /home/1"]
+["/home> head -n", "head: -n needs a count of lines"]

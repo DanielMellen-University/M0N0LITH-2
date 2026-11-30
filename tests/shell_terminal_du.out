@@ -18,5 +18,5 @@ du: not a folder: /home/proj/src/main.relic
 /home> du a b
 du: not found: /home/a
 du: not found: /home/b
-/home> du -h
-du: no options, not even -h
+/home> du -z
+du: unknown option: -z

@@ -1,4 +1,4 @@
-["/home> mkdir -p /tmp/new/deep", "mkdir: no options, not even -p"]
+["/home> mkdir -z /tmp/new/deep", "mkdir: unknown option: -z"]
 new false
 deep false
 ["/home> mkdir /tmp/real"]

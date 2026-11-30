@@ -1,0 +1,9 @@
+["/home> mkdir /tmp/keep/a/b/c"]
+["/home> write /tmp/keep/hold x"]
+["/home> rmdir -p /tmp/keep/a/b/c", "rmdir: folder not empty: /tmp/keep"]
+c false
+b false
+a false
+keep true
+hold true
+["/home> rmdir -p", "usage: rmdir [-p] <path>..."]

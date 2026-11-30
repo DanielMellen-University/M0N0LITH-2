@@ -9,7 +9,7 @@
 ["/home> fold a.txt -3", "fold: unknown option: -3"]
 ["/home> fold missing", "fold: not found: /home/missing"]
 ["/home> fold /tmp 3", "fold: is a folder: /tmp"]
-["/home> fold", "usage: fold [-s] <path>... [width]"]
+["/home> fold", "usage: fold [-s] [-w <width>] <path>... [width]"]
 ["/home> write b.txt 123456"]
 ["/home> fold a.txt b.txt 5", "abcde", "fghij", "", "xyz", "12345", "6"]
 ["/home> fold a.txt missing b.txt", "abcdefghij", "", "xyz", "fold: not found: /home/missing", "123456"]

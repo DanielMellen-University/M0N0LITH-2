@@ -1,0 +1,17 @@
+# fmt -w sets the line width, and a trailing number still does when -w is left out
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo the quick brown fox > f")
+run("fmt f 10")
+run("fmt -w 10 f")
+run("fmt -w")

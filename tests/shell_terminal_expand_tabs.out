@@ -1,0 +1,4 @@
+["/home> expand t.txt", "a       b"]
+["/home> expand -t 4 t.txt", "a   b"]
+["/home> expand t.txt 4", "a   b"]
+["/home> expand -t", "expand: -t needs a stop from 1"]

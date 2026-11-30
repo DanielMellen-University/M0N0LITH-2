@@ -1,4 +1,4 @@
-# uname prints M0N0LITH-2; a word after it is an error
+# uname prints M0N0LITH-2; -s is the same, -n the hostname, -m relic, and -a all three
 use ../shell/wm
 let t = wm.terminal.init()
 fun run(line)
@@ -12,4 +12,9 @@ fun run(line)
     print(t.buf)
 run("uname")
 run("uname -s")
+run("uname -n")
+run("uname -m")
+run("uname -a")
+run("uname -sn")
 run("uname a")
+run("uname -x")

@@ -1,4 +1,4 @@
-# mkdir -p is refused, and neither folder is created.
+# mkdir -z is an unknown option, and neither folder is created.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -11,7 +11,7 @@ fun run(line)
             wm.terminal.on_key(t, c)
     wm.terminal.on_key(t, "return")
     print(t.buf)
-run("mkdir -p /tmp/new/deep")
+run("mkdir -z /tmp/new/deep")
 print("new", vfs.exists(t.fs, "/tmp/new"))
 print("deep", vfs.exists(t.fs, "/tmp/new/deep"))
 run("mkdir /tmp/real")
