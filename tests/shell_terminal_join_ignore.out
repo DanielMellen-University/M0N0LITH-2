@@ -1,0 +1,3 @@
+["/home> join a.txt b.txt"]
+["/home> join -i a.txt b.txt", "Apple red fruit"]
+["/home> join -i", "usage: join [-t <sep>] [-a <1|2>] [-v <1|2>] [-i] <path> <path>"]
