@@ -1,0 +1,5 @@
+["/home> mkdir d"]
+["/home> touch e"]
+["/home> echo one > a"]
+["/home> file -b d e a nope", "folder", "empty", "text, 1 line", "file: not found: /home/nope"]
+["/home> file d", "d: folder"]

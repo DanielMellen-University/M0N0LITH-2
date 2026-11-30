@@ -1,0 +1,17 @@
+# file -b prints only the kind, without the path, as Unix file -b
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir d")
+run("touch e")
+run("echo one > a")
+run("file -b d e a nope")
+run("file d")
