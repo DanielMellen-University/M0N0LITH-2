@@ -63,7 +63,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `base32 path...` | each file's bytes (UTF-8) in base32 (RFC 4648: `A` to `Z` and `2` to `7`, padded with `=`), 76 characters a line, as GNU `base32` writes them. `-w` sets that width, and `0` is one line (`base32 -w 0 notes.txt`) (`hi` and a newline is `NBUQU===`); an empty file gives nothing, and the file stays as it was |
 | `sum path...` | the BSD checksum of each file's bytes (UTF-8) and its count of 1024-byte blocks, then its path, as GNU `sum` shows them (`36979     1 a` for `hello` and a newline) |
 | `cksum path...` | the POSIX CRC of each file's bytes (UTF-8), its count of bytes and its path, as Unix `cksum` shows them (`3015617425 6 a` for `hello` and a newline) |
-| `md5sum path...` | the MD5 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `md5sum` shows them (`d41d8cd98f00b204e9800998ecf8427e  e` for an empty file). It takes a moment on a long file |
+| `md5sum path...` | the MD5 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `md5sum` shows them (`d41d8cd98f00b204e9800998ecf8427e  e` for an empty file). It takes a moment on a long file. `-c` checks each path in a list of those lines (`md5sum -c sums.txt`) |
 | `sha1sum path...` | the SHA-1 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha1sum` shows them |
 | `sha256sum path...` | the SHA-256 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha256sum` shows them |
 | `sha224sum path...` | the SHA-224 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha224sum` shows them |

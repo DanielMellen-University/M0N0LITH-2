@@ -1,0 +1,17 @@
+# md5sum -c checks each path in a list of HASH and path lines, as GNU md5sum -c
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "hello\n")
+vfs.write(t.fs, "/home/sums", "b1946ac92492d2347c6235b4d2611184  a\n00000000000000000000000000000000  a\nb1946ac92492d2347c6235b4d2611184  missing\n")
+run("md5sum -c sums")
+run("md5sum -c")
