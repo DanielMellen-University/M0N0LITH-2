@@ -1,0 +1,18 @@
+# find -i ignores letter case in the name
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/Notes.txt", "x")
+vfs.write(t.fs, "/home/readme.md", "y")
+run("find note")
+run("find -i note")
+run("find -i")
