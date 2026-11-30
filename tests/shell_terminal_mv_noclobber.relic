@@ -1,0 +1,26 @@
+# mv -n leaves a name that is already there, as Unix mv -n
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "new")
+vfs.write(t.fs, "/home/b.txt", "old")
+run("mv a.txt b.txt")
+run("cat b.txt")
+vfs.write(t.fs, "/home/a.txt", "new")
+vfs.write(t.fs, "/home/b.txt", "old")
+run("mv -n a.txt b.txt")
+run("cat a.txt")
+run("cat b.txt")
+run("mv -n -f a.txt b.txt")
+run("cat a.txt")
+run("cat b.txt")
+run("mv -n")
