@@ -18,7 +18,7 @@ These are the habits the project's history follows.
 ## Commits
 
 - One topic per commit, with a message that says what changed and, when it is not obvious, why: `Files: the second click of a double-click is ignored`, `Pin Relic 1.0.45 (ef22fd0): ...`.
-- Push to `main` and check that CI passes on Linux, macOS and Windows. No force pushes; fix forward with a new commit.
+- Push to `main` and check that CI passes on Linux and Windows. No force pushes; fix forward with a new commit.
 - No secrets, tokens or machine-specific paths in the repo.
 
 ## Writing docs

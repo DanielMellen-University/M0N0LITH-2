@@ -22,7 +22,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 Already cloned without the submodule? Run `git submodule update --init`.
 
-Checked on Nov 7 2026 on Linux (Clang 18.1, CMake 3.28, Make) at Relic 1.0.53 (`f97ad87`): all 183 tests pass. Rechecked on Nov 30 2026 on Linux (GCC 14.2, CMake, Ninja) at Relic `b12bc576`: all 694 tests pass. CI runs the same steps on Linux, macOS and Windows. Those tests do not open the SDL window.
+Checked on Nov 7 2026 on Linux (Clang 18.1, CMake 3.28, Make) at Relic 1.0.53 (`f97ad87`): all 183 tests pass. Rechecked on Nov 30 2026 on Linux (GCC 14.2, CMake, Ninja) at Relic `b12bc576`: all 694 tests pass. CI runs the same steps on Linux and Windows. Those tests do not open the SDL window.
 
 ### Why `-DRELIC_BUILD_HOST=ON`
 
