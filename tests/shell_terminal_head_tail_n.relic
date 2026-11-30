@@ -1,0 +1,19 @@
+# head and tail -n set the count of lines, and a trailing number is still a count when -n is left out
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/tmp/c.txt", "one\ntwo\nthree\nfour\n")
+run("head -n 2 /tmp/c.txt")
+run("tail -n 2 /tmp/c.txt")
+run("head /tmp/c.txt 2")
+run("head -n 2 /tmp/c.txt 1")
+run("head -n")

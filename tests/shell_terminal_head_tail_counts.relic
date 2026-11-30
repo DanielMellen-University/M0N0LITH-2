@@ -1,7 +1,7 @@
 # head and tail counts beyond the edges test: tail 0 prints nothing, a count
 # with leading zeros counts as that number, a count over six digits is not a
 # count, a word with a letter is another file, and a count starting with - is
-# refused as an option.
+# refused as an unknown option.
 use ../shell/wm
 let t = wm.terminal.init()
 fun run(line)
