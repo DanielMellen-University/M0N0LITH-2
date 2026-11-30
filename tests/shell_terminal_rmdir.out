@@ -6,7 +6,7 @@
 ["/home> ls b"]
 ["/home> rmdir b/c b", "rmdir: not found: /home/b/c"]
 ["/home> ls", "f.txt  welcome.txt"]
-["/home> rmdir", "usage: rmdir [-p] <path>..."]
+["/home> rmdir", "usage: rmdir [-pv] <path>..."]
 ["/home> rmdir -z x", "rmdir: unknown option: -z"]
 ["/home> mkdir gone"]
 ["/home> cd gone"]

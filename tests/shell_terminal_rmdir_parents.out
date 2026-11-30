@@ -6,4 +6,4 @@ b false
 a false
 keep true
 hold true
-["/home> rmdir -p", "usage: rmdir [-p] <path>..."]
+["/home> rmdir -p", "usage: rmdir [-pv] <path>..."]

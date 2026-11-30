@@ -1,0 +1,6 @@
+["/home> mkdir a"]
+["/home> mkdir a/b"]
+["/home> rmdir -v a/b", "removed /home/a/b"]
+["/home> mkdir a/b"]
+["/home> rmdir -pv a/b", "rmdir: folder not empty: /home", "removed /home/a/b", "removed /home/a"]
+["/home> rmdir -v", "usage: rmdir [-pv] <path>..."]
