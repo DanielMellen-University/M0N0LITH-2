@@ -6,4 +6,4 @@
 ["/home> basename /home/a.tar.gz .gz", "a.tar"]
 ["/home> basename docs/ s", "doc"]
 ["/home> basename / x", "/"]
-["/home> basename a b c", "usage: basename <path> [suffix]"]
+["/home> basename a b c", "usage: basename [-a] <path> [suffix]"]

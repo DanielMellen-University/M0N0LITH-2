@@ -1,0 +1,3 @@
+["/home> basename -a /home/a.txt /tmp/b.txt", "a.txt", "b.txt"]
+["/home> basename notes.txt .txt", "notes"]
+["/home> basename -a", "usage: basename [-a] <path> [suffix]"]
