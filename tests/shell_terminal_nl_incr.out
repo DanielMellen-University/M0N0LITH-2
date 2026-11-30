@@ -1,0 +1,4 @@
+["/home> nl a", "  1  one", "  2  two", "  3  three"]
+["/home> nl -i 5 a", "  1  one", "  6  two", " 11  three"]
+["/home> nl -v 2 -i 5 a", "  2  one", "  7  two", " 12  three"]
+["/home> nl -i", "nl: -i needs a count from 1"]
