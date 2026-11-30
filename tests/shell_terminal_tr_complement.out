@@ -1,0 +1,4 @@
+["/home> tr -cd a-z a", "hello"]
+["/home> tr -cs a-z a", "hello 123!"]
+["/home> tr -c a-z _ a", "hello______"]
+["/home> tr -c", "usage: tr [-cds] <set> [set] <path>..."]
