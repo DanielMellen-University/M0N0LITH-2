@@ -1,0 +1,6 @@
+["/home> mkdir a b"]
+["/home> write a/f x"]
+["/home> ls -d", "./"]
+["/home> ls -d a", "a/"]
+["/home> ls -ld a", "     1 a/"]
+["/home> ls -d a b welcome.txt", "a/", "b/", "welcome.txt"]
