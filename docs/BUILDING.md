@@ -22,7 +22,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 Already cloned without the submodule? Run `git submodule update --init`.
 
-Checked on Nov 7 2026 on Linux (Clang 18.1, CMake 3.28, Make) at Relic 1.0.53 (`f97ad87`): all 183 tests pass. CI runs the same steps on Linux, macOS and Windows. Those tests do not open the SDL window.
+Checked on Nov 7 2026 on Linux (Clang 18.1, CMake 3.28, Make) at Relic 1.0.53 (`f97ad87`): all 183 tests pass. Rechecked on Nov 30 2026 on Linux (GCC 14.2, CMake, Ninja) at Relic `b12bc576`: all 694 tests pass. CI runs the same steps on Linux, macOS and Windows. Those tests do not open the SDL window.
 
 ### Why `-DRELIC_BUILD_HOST=ON`
 
@@ -48,7 +48,7 @@ The window commits the shared files and the open windows to `$HOME/.m0n0lith2/wo
 
 ## Moving to a newer Relic
 
-Do not move the pin as a matter of course. As of the Nov 7 2026 acceptance it stays at 1.0.53 (`f97ad87`) unless a defect in that accepted scope cannot be fixed here. When a move is actually needed:
+Do not move the pin as a matter of course. It is `b12bc576` (still labeled 1.0.53) as of Nov 30 2026. The Nov 7 2026 acceptance was on `f97ad87`. When a move is actually needed:
 
 ```
 cd relic
