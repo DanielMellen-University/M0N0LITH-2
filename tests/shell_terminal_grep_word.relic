@@ -1,0 +1,17 @@
+# grep -w keeps a match only when it is a whole word, not part of a longer one
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "cat\ncatalog\nthe cat sat\ncat-like\nconcatenate\n")
+run("grep cat a.txt")
+run("grep -w cat a.txt")
+run("grep -w")

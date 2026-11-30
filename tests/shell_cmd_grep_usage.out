@@ -1,4 +1,4 @@
-["/home> grep", "usage: grep [-ivcnlL] <text> [path...]"]
+["/home> grep", "usage: grep [-ivcnlLw] <text> [path...]"]
 ["/home> grep hello"]
 ["/home> grep hello /tmp/g.txt extra", "/tmp/g.txt:hello", "grep: not found: /home/extra"]
 file true
