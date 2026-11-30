@@ -1,0 +1,18 @@
+# numfmt -S uses groups of 1000 and k, M, G, as SI units
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("numfmt 1024")
+run("numfmt -S 1024")
+run("numfmt -S 1500")
+run("numfmt -S 1000")
+run("numfmt -S 1000000")
+run("numfmt -S")

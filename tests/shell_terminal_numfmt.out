@@ -3,4 +3,4 @@
 ["/home> numfmt 12 x 2048", "12", "numfmt: not a number: x", "2.0K"]
 ["/home> numfmt 1.5", "numfmt: not a number: 1.5"]
 ["/home> numfmt 999999999999999", "numfmt: over 14 digits: 999999999999999"]
-["/home> numfmt", "usage: numfmt <number>..."]
+["/home> numfmt", "usage: numfmt [-S] <number>..."]
