@@ -4,5 +4,5 @@
 ["/home> sort -nr /tmp/nums.txt", "10", "10", "2", "b", "-3"]
 ["/home> sort -u /tmp/nums.txt", "-3", "10", "2", "b"]
 ["/home> sort -n -u /tmp/nums.txt", "-3", "b", "2", "10"]
-["/home> sort", "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] <path>..."]
-["/home> sort -n", "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] <path>..."]
+["/home> sort", "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] [-o <path>] <path>..."]
+["/home> sort -n", "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] [-o <path>] <path>..."]

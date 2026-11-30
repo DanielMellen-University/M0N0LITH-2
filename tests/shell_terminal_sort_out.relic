@@ -1,0 +1,21 @@
+# sort -o writes the sorted lines to a file, as Unix sort -o
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/in.txt", "c\na\nb\n")
+run("sort -o out.txt in.txt")
+run("cat out.txt")
+vfs.write(t.fs, "/home/same.txt", "b\na\n")
+run("sort -o same.txt same.txt")
+run("cat same.txt")
+run("sort -c -o out.txt in.txt")
+run("sort -o")
