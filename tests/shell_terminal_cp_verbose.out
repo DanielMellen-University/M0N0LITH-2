@@ -1,0 +1,6 @@
+["/home> echo hello > a"]
+["/home> cp -v a b", "a -> /home/b"]
+["/home> cat b", "hello"]
+["/home> mkdir d"]
+["/home> cp -v a d", "a -> /home/d/a"]
+["/home> cp -v", "usage: cp [-fv] <from>... <to>"]
