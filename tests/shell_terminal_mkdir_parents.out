@@ -1,0 +1,9 @@
+["/home> mkdir a"]
+["/home> mkdir a", "mkdir: already there: /home/a"]
+["/home> mkdir -p a"]
+a true
+["/home> write b.txt x"]
+["/home> mkdir -p b.txt", "mkdir: already there: /home/b.txt"]
+["/home> mkdir -vp c", "made /home/c"]
+["/home> mkdir -vp c"]
+["/home> mkdir -p", "usage: mkdir [-pv] <path>..."]

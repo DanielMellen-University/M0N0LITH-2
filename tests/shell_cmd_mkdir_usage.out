@@ -1,2 +1,2 @@
-["/home> mkdir", "usage: mkdir [-v] <path>..."]
+["/home> mkdir", "usage: mkdir [-pv] <path>..."]
 home ["welcome.txt"]
