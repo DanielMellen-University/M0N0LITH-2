@@ -1,0 +1,19 @@
+# ls -S lists the largest first, and -Sr the smallest first
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("echo x > b")
+run("mkdir d")
+run("ls -1S")
+run("ls -1Sr")
+run("ls -lS")
