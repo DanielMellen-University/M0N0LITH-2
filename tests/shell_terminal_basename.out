@@ -9,7 +9,7 @@
 ["/home> basename \"my notes.txt\"", "my notes.txt"]
 ["/home> dirname \"/home/my notes.txt\"", "/home"]
 ["/home> basename missing", "missing"]
-["/home> basename", "usage: basename [-a] <path> [suffix]"]
+["/home> basename", "usage: basename [-a] [-s <suffix>] <path> [suffix]"]
 ["/home> dirname", "usage: dirname <path>..."]
 ["/home> basename a b", "a"]
 ["/home> basename -x", "basename: unknown option: -x"]
