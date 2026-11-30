@@ -6,7 +6,7 @@
 ["/home> grep alpha missing", "grep: not found: /home/missing"]
 ["/home> grep alpha a.txt/", "grep: not a folder: /home/a.txt"]
 ["/home> grep alpha", "/home/a.txt:alpha", "/home/docs/c.txt:alpha", "\"/home/docs/my notes.txt\":alpha note"]
-["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] [-A <count>] [-B <count>] <text> [path...]"]
+["/home> grep", "usage: grep [-ivcnlLwxo] [-m <count>] [-A <count>] [-B <count>] [-C <count>] <text> [path...]"]
 ["/home> grep alpha a.txt extra", "/home/a.txt:alpha", "grep: not found: /home/extra"]
 ["/home> grep -z a.txt", "grep: unknown option: -z"]
 ["/home> cd docs"]
