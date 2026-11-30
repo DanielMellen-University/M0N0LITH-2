@@ -1,4 +1,4 @@
 ["/home> sort a.txt", "Apple", "Banana", "Cherry", "apple", "banana"]
 ["/home> sort -f a.txt", "Apple", "apple", "Banana", "banana", "Cherry"]
 ["/home> sort -fu a.txt", "Apple", "Banana", "Cherry"]
-["/home> sort -f", "usage: sort [-bfnru] <path>..."]
+["/home> sort -f", "usage: sort [-bfnru] [-k <field>] <path>..."]
