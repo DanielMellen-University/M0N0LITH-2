@@ -1,0 +1,6 @@
+["/home> od -t x1 a.txt", "0000000 41 42 0a", "0000003"]
+["/home> od -t o1 a.txt", "0000000 101 102 012", "0000003"]
+["/home> od -t d1 a.txt", "0000000   65   66   10", "0000003"]
+["/home> od -t x2 a.txt", "0000000 4241 000a", "0000003"]
+["/home> od -t", "od: -t needs o1, o2, x1, x2, d1 or d2"]
+["/home> od -t z1 a.txt", "od: -t needs o1, o2, x1, x2, d1 or d2"]
