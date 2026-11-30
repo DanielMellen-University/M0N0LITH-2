@@ -9,4 +9,4 @@
 ["/home> column e"]
 ["/home> column nope t", "column: not found: /home/nope", "name       size   kind", "notes.txt  120    text", "a          1", "café       99999  text  extra"]
 ["/home> column /home", "column: is a folder: /home"]
-["/home> column", "usage: column <path>..."]
+["/home> column", "usage: column [-t] [-s <sep>] <path>..."]

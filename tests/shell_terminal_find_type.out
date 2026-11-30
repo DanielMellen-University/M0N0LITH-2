@@ -1,0 +1,7 @@
+["/home> mkdir notes"]
+["/home> echo x > notes.txt"]
+["/home> echo y > notes/keep.txt"]
+["/home> find note", "notes/", "notes.txt"]
+["/home> find -type f note", "notes.txt"]
+["/home> find -type d note", "notes/"]
+["/home> find -type", "find: -type needs f or d"]

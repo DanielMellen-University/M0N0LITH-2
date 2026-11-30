@@ -1,0 +1,16 @@
+# cal -y prints all twelve months of a year, one after another
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("cal -y 2026")
+run("cal 11 2026")
+run("cal -y 0")
+run("cal -x")

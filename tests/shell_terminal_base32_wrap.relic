@@ -1,0 +1,19 @@
+# base32 -w wraps at that many characters a line, 76 when left out, and 0 is one line
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/long", strings.repeat("abc", 40))
+run("base32 long")
+run("base32 -w 20 long")
+run("base32 -w 0 long")
+run("base32 -w")

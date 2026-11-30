@@ -1,0 +1,5 @@
+["/home> echo hello > a"]
+["/home> xxd a", "00000000: 6865 6c6c 6f0a                           hello."]
+["/home> xxd -g 1 a", "00000000: 68 65 6c 6c 6f 0a                                hello."]
+["/home> xxd -g 0 a", "00000000: 68656c6c6f0a                      hello."]
+["/home> xxd -g", "xxd: -g needs a group size"]

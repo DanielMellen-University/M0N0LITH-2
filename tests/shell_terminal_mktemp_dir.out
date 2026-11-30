@@ -1,0 +1,5 @@
+["/home> mktemp -d", "/tmp/tmp.0001"]
+["/home> ls /tmp", "tmp.0001/"]
+["/home> file /tmp/tmp.0001", "/tmp/tmp.0001: folder"]
+["/home> mktemp", "/tmp/tmp.0002"]
+["/home> ls /tmp", "tmp.0001/  tmp.0002"]

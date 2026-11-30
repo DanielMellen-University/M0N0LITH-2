@@ -1,0 +1,21 @@
+# cmp -l lists each differing byte, its place from 1 and both values in octal, and names the shorter file when one ends first
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "abc\n")
+vfs.write(t.fs, "/home/b.txt", "abc\n")
+vfs.write(t.fs, "/home/c.txt", "aBc\n")
+vfs.write(t.fs, "/home/d.txt", "ab\n")
+run("cmp -l a.txt b.txt")
+run("cmp -l a.txt c.txt")
+run("cmp -l a.txt d.txt")
+run("cmp a.txt c.txt")

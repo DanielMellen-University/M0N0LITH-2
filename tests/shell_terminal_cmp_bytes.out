@@ -1,0 +1,4 @@
+["/home> cmp -l a.txt b.txt", "cmp: same"]
+["/home> cmp -l a.txt c.txt", "2 142 102"]
+["/home> cmp -l a.txt d.txt", "3 143 012", "cmp: EOF on d.txt after byte 3"]
+["/home> cmp a.txt c.txt", "cmp: line 1"]

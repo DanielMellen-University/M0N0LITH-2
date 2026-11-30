@@ -1,0 +1,18 @@
+# truncate -s sets the file to that many characters, and a trailing count still does when -s is left out
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("truncate -s 2 a")
+run("cat a")
+run("truncate a 4")
+run("cat a")
+run("truncate -s")

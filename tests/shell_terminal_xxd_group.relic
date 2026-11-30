@@ -1,0 +1,17 @@
+# xxd -g groups that many bytes in the hex, 2 when left out, and 0 leaves no spaces
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("xxd a")
+run("xxd -g 1 a")
+run("xxd -g 0 a")
+run("xxd -g")

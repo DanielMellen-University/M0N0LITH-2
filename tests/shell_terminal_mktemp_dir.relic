@@ -1,0 +1,17 @@
+# mktemp -d makes a folder with the next free name in /tmp, as Unix mktemp -d
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mktemp -d")
+run("ls /tmp")
+run("file /tmp/tmp.0001")
+run("mktemp")
+run("ls /tmp")

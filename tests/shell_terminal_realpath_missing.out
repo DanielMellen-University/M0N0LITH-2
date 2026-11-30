@@ -1,0 +1,6 @@
+["/home> touch a"]
+["/home> realpath missing", "realpath: not found: /home/missing"]
+["/home> realpath -m missing", "/home/missing"]
+["/home> realpath -m a ./missing /home/../tmp/x", "/home/a", "/home/missing", "/tmp/x"]
+["/home> realpath -e a", "/home/a"]
+["/home> realpath -e missing", "realpath: not found: /home/missing"]

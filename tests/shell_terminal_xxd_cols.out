@@ -1,0 +1,4 @@
+["/home> echo hello > a"]
+["/home> xxd a", "00000000: 6865 6c6c 6f0a                           hello."]
+["/home> xxd -c 4 a", "00000000: 6865 6c6c  hell", "00000004: 6f0a       o."]
+["/home> xxd -c", "xxd: -c needs a count from 1"]

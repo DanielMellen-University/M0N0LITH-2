@@ -1,0 +1,17 @@
+# tr -s turns each run of a character in the set into one, as Unix tr -s, and leaves the file as it was
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/f", "hellooo   world\n")
+run("tr -s o f")
+run("cat f")
+run("tr -s")

@@ -1,0 +1,5 @@
+["/home> echo x > a"]
+["/home> echo y >> a"]
+["/home> nl a", "  1  x", "  2  y"]
+["/home> nl -s : a", "  1:x", "  2:y"]
+["/home> nl -s", "nl: -s needs a separator"]

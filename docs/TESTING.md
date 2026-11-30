@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 721 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 751 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -185,6 +185,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_sort_uniq_nl_errors` | sort, uniq and nl on a path ending in /, and nl on a missing file |
 | `shell_terminal_head_tail_counts` | head and tail counts: tail 0, leading zeros, over six digits, a word with a letter read as a second file, a dash word refused as an unknown option, and two missing files |
 | `shell_terminal_head_tail_n` | head and tail -n set the count of lines, and a trailing number is still a count when -n is left out |
+| `shell_terminal_head_tail_chars` | head and tail -c keep that many characters from the start or the end, as Unix head -c and tail -c |
 | `shell_terminal_head_tail_zero_paths` | head and tail with count 0 report missing files, paths through files, trailing slashes on files and folders, and print nothing from an existing file |
 | `shell_terminal_head_end` | head of a short file prints the same lines as cat and tail, including a blank line in the file and a file that is only a newline, and no blank line after a final newline |
 | `shell_terminal_complete_list` | when Tab cannot add more, the list marks a folder with / and quotes a name that has a space |
@@ -218,6 +219,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_wc_many` | wc of several files with a total, a quoted name, a folder among the paths, errors that do not stop the rest, no total when nothing was counted, and the usage |
 | `shell_terminal_find_own` | find matches an entry's own name, shows a folder with a slash, and does not match text only in a parent path |
 | `shell_terminal_find_ignore` | find -i ignores letter case in the name |
+| `shell_terminal_find_type` | find -type f keeps only files and -type d only folders |
 | `shell_terminal_history_keep` | history keeps the last 50 commands, the oldest falls off, and !1 runs whatever is now first |
 | `shell_terminal_bang_prefix` | !text runs the newest command that starts with that text; a miss is not kept; !! and !N are unchanged; a bare ! is an unknown command and is kept |
 | `shell_terminal_bang_zero` | !0 is not in history, and !001 runs command 1 |
@@ -230,11 +232,14 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_uniq_case` | uniq drops only a line equal to the one just before it, so A and a both stay |
 | `shell_terminal_nl_blank` | nl numbers a blank line |
 | `shell_terminal_basename` | basename and dirname read the path as written, including `/`, a relative name, a quoted space and a missing file; an option is refused |
+| `shell_terminal_basename_all` | basename -a prints the name of each path, and a suffix still applies when -a is left out |
+| `shell_terminal_basename_suffix_flag` | basename -s takes that suffix off each path, as Unix basename -s |
 | `shell_terminal_basename_rel` | basename and dirname of a relative path, `..`, a repeated slash and a trailing slash |
 | `shell_terminal_tac` | tac prints lines last to first, including a blank line in the file, a final newline that is not an extra line, an empty file and a file that is only a newline; a folder, a missing file and an option are errors |
 | `shell_terminal_rev` | rev reverses each line, keeping the lines in order: a blank line, a final newline, a last line with no newline, characters past ASCII, an empty file, a file that is only a newline and a quoted name; the file is unchanged; two paths print both; a folder, a missing file, a trailing slash, no path and an option are errors |
 | `shell_terminal_cd_stay` | cd of a file says it is not a folder and stays put |
 | `shell_terminal_cmp` | cmp says the lines are the same or names the first line that differs, including a file that ends first; a folder, a missing file, a trailing slash and an option are errors, and the files stay as they were |
+| `shell_terminal_cmp_bytes` | cmp -l lists each differing byte, its place from 1 and both values in octal, and names the shorter file when one ends first |
 | `shell_terminal_stat` | stat says a file's length and how many names a folder holds, including an empty folder and `/`; a missing path, a trailing slash and an option are errors |
 | `shell_terminal_recall_dups` | a command repeated immediately is kept once, and the same command later is kept again |
 | `shell_terminal_up_none` | Up and Down with an empty history leave the line being typed |
@@ -259,6 +264,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_cmd_history_count` | history with a count shows only the newest commands, keeping their numbers; 0 shows none, a count past the list shows all; a word that is not a count, an option and two words are errors |
 | `shell_cmd_seq` | seq counts from 1 or from a first number up to the last, one a line; first past last prints nothing; a huge last is quick and keeps the end; words that are not digits and four numbers are errors |
 | `shell_cmd_realpath` | realpath gives the path from / of a file or folder, working out `.`, `..`, a repeated slash and a quoted space, several paths one line each; a missing path, a file with a slash and an option are errors |
+| `shell_terminal_realpath_missing` | realpath -m still prints a path that is not there, and -e is the default that it must be |
 | `shell_cmd_type` | type says of each word whether it is a Terminal command, `type` included; `!!` and a made-up word are not; no word is a usage error |
 | `shell_cmd_head_tail_several` | head and tail with several files put a `==> path <==` line before each, quoted when it has a space; the count goes for all; a missing file is an error under its line; a count over six digits is an error and a lone number is a path |
 | `shell_cmd_cd_back` | cd - goes back to the folder before and prints it, and again goes forth; none before, a folder since removed, a `cd .` that changes nothing, a second word and `--` |
@@ -275,6 +281,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_expand_tabs` | expand -t sets how far apart the tab stops are, and a trailing number still does when -t is left out |
 | `shell_cmd_expr` | expr adds, takes away, multiplies, divides toward zero and gives the remainder of two whole numbers; the biggest product; division by zero, a long number, a word that is not a number, another sign and a sum not split into words are errors |
 | `shell_cmd_cal` | cal shows a month with weeks from Sunday: leap Februaries in 2024 and 2000 and not in 1900, September 1752 with no gap, and this month with no words; a month or year out of range and a year alone are errors |
+| `shell_terminal_cal_year` | cal -y prints all twelve months of a year, one after another |
 | `shell_terminal_complete_help` | Tab after help or type completes a command name, lists the choices when several start the same, and after another command still completes a file name |
 | `shell_terminal_bang_last` | a word that is only !$ becomes the last word of the command before, quoted when it has a space, and is kept that way in history; with nothing before it is an error; !$ inside a word is text |
 | `shell_terminal_tilde` | a path that is ~ or starts with ~/ is from /home for cd, mkdir, touch, ls, cat and realpath; ./~ names a file called ~, and ~x is an ordinary name |
@@ -286,12 +293,14 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_bang_back` | !-N runs the command N back again, shown as it runs (!-1 is the one before); too far back, or !-0, is not in history; a long run of digits is not a history number |
 | `shell_terminal_caret` | ^old^new runs the command before with the first old changed to new, shown as it runs; a closing ^ is fine and new may be empty; no command before, or old not in it, says so; ^ alone or with an empty old is an unknown command |
 | `shell_terminal_file` | file says what each path is: a folder, an empty file, or text and its count of lines (a last line without a newline counts); a missing path is an error and the rest still print |
+| `shell_terminal_file_brief` | file -b prints only the kind, without the path, as Unix file -b |
 | `shell_terminal_seq_step` | seq first step last counts from first in steps up to last, as Unix seq does; a step of 0 is an error; first past last prints nothing; a long run keeps its end, still on the steps |
 | `shell_terminal_fmt` | fmt fills each paragraph with words up to the width (75 when left out), one space between words; blank lines stay between paragraphs; a long word has its own line; the file is unchanged; several files one after another with a last number as the width; a bad width, a missing file or a folder is an error, and a missing file does not stop the rest |
 | `shell_terminal_fmt_width` | fmt -w sets the line width, and a trailing number still does when -w is left out |
 | `shell_terminal_ctrl_r` | Ctrl+R searches back through the remembered commands as text is typed; Ctrl+R again finds an older one; Backspace shortens the text; Return runs the one found; another key puts it on the line to edit; Ctrl+C, Ctrl+G or Esc gives up and leaves the line as it was |
 | `shell_terminal_expr_compare` | expr compares two whole numbers with = != < <= > or >=, giving 1 when it holds and 0 when not; another word between them is an error that names the ops |
 | `shell_terminal_base64` | base64 writes a file's UTF-8 bytes in base64, padded with =, 76 characters a line, as GNU base64; an empty file gives nothing; several files in turn, an error for one does not stop the rest |
+| `shell_terminal_base64_wrap` | base64 -w wraps at that many characters a line, 76 when left out, and 0 is one line |
 | `shell_terminal_sum` | sum gives the BSD checksum of a file's bytes and its count of 1024-byte blocks, then its path, as GNU sum; an empty file is 00000 and 0 blocks; a 3000-byte file is 3 blocks; several files in turn |
 | `shell_terminal_cksum` | cksum gives the POSIX CRC of a file's bytes, its count of bytes and its path, as Unix cksum, for ASCII, accented and emoji text and a 3000-byte file; an empty file is 4294967295 0; several files in turn |
 | `shell_terminal_date_format` | date +format fills in %Y %m %d %H %M %S, %F and %T from the time date shows, %Z as UTC and %% as %; other text and an unknown % stay; a word without + is an error |
@@ -299,8 +308,13 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_bang_words` | !^ is the first word after the command before and !* all of them, as !$ is its last, in quotes when they have a space; none before, or no word for !^, says so; !* of a lone command is nothing |
 | `shell_terminal_bang_in_line` | !! as a word of a longer line is the whole command before, as in bash (echo !! again); with no command before it says so; !! alone still runs the one before |
 | `shell_terminal_xxd` | xxd shows a file's bytes as xxd does: the offset, 16 bytes in hex in pairs, then the bytes as text with a dot outside printable ASCII; a short last line keeps the text in its column; an empty file shows nothing; several files in turn |
+| `shell_terminal_xxd_cols` | xxd -c prints that many bytes a line, 16 when left out, and keeps the text in its column |
+| `shell_terminal_xxd_len` | xxd -l stops after that many bytes, and still uses -c for the width of each line |
+| `shell_terminal_xxd_group` | xxd -g groups that many bytes in the hex, 2 when left out, and 0 leaves no spaces |
 | `shell_terminal_join` | join puts together the lines of two files with the same first word, the word then the rest of each, in the first file's order; a word in two lines of the second gives two lines; lines without a match are left out; a missing file is an error |
+| `shell_terminal_join_sep` | join -t joins on that field separator, a space when left out |
 | `shell_terminal_split` | split cuts a file into pieces of so many lines (1000 when left out) as xaa, xab and on in the current folder, replacing files of those names; a bad count, a folder in the way or a missing file is an error and writes nothing |
+| `shell_terminal_split_lines` | split -l sets how many lines go in each piece, and a trailing number still does when -l is left out |
 | `shell_terminal_paste` | paste puts the lines of the files side by side, a tab between them shown as spaces to the next stop of 8; a file that ran out gives an empty part; a missing file shows nothing but its error |
 | `shell_terminal_comm` | comm compares two sorted files: lines only in the first, then one tab stop in for lines only in the second, two for lines in both; a missing file is an error |
 | `shell_terminal_pushd` | pushd goes to a folder and keeps the one it left, popd goes back to the one kept last, dirs shows the current folder then the kept ones, newest first, in quotes with a space; pushd alone swaps with the last kept; errors say why and change nothing |
@@ -308,6 +322,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_tr_ranges` | tr takes ranges such as a-z and A-Z, as Unix tr; a - at the start or the end of a word is itself; a range going backwards is an error |
 | `shell_terminal_tsort` | tsort reads pairs of words and puts them in an order that keeps every pair, the word seen first going first when several are free; a word paired with itself is just there; an odd number of words or a loop is an error |
 | `shell_terminal_od` | od shows a file's bytes as Unix od: octal offsets, two-byte numbers in octal low byte first, a repeated line as *, then the size; an odd byte count pads the last number; an empty file is just 0000000 |
+| `shell_terminal_od_len` | od -N stops after that many bytes, and the last line is that length |
+| `shell_terminal_od_addr` | od -A prints offsets in decimal, hex or not at all, and octal when left out |
 | `shell_terminal_alias` | alias name=words makes the name stand for those words as the first word of a line, once; alias alone lists them by name, alias name shows one; a quoted first word is not an alias; a bad name is refused |
 | `shell_terminal_unalias` | unalias takes away aliases, several at once; a name that is not an alias says so and the rest still go; the command is unknown again after |
 | `shell_terminal_type_alias` | type says a name is an alias, and for what, before saying it is a command, since the alias is what runs; after unalias it is a command again |
@@ -318,17 +334,24 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_md5sum` | md5sum gives the MD5 of each file's bytes in hex, two spaces and the path, as GNU md5sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
 | `shell_terminal_sha1sum` | sha1sum gives the SHA-1 of each file's bytes in hex, two spaces and the path, as GNU sha1sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
 | `shell_terminal_sha256sum` | sha256sum gives the SHA-256 of each file's bytes in hex, two spaces and the path, as GNU sha256sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
-| `shell_terminal_cut` | cut keeps the characters in a list of places, ranges and open ranges from each line of each file, whole characters for an accented letter; a list starting with - is an option; 0, a backward range or not a list is an error, and a missing file does not stop the rest |
+| `shell_terminal_cut` | cut keeps the characters in a list of places, ranges and open ranges from each line of each file, whole characters for an accented letter; a list starting with - is an unknown option; 0, a backward range or not a list is an error, and a missing file does not stop the rest |
+| `shell_terminal_cut_chars` | cut -c keeps the characters in that list, and a bare list still does when -c is left out |
+| `shell_terminal_cut_fields` | cut -d and -f keep those fields, a tab when -d is left out, as Unix cut |
 | `shell_terminal_column` | column lines up the words of each line in columns as wide as their widest word, two spaces apart, as column -t, counting an accented letter once and leaving out blank lines; an empty file gives nothing, and a missing file does not stop the rest |
+| `shell_terminal_column_sep` | column -s splits on that separator instead of spaces, and -t is the table layout column already uses |
 | `shell_terminal_numfmt` | numfmt shows numbers of bytes as numfmt --to=iec does, in K, M, G and T rounded up with one decimal under 10, as GNU numfmt gives them; a word that is not a whole number, or one over 14 digits, is an error that does not stop the rest |
 | `shell_terminal_printf_width` | printf takes a width after the %, with - for the left and 0 for zeros on numbers, as Unix printf, counting an accented letter once; %05s and a % with nothing after it stay as they are |
 | `shell_terminal_sha224sum` | sha224sum gives the SHA-224 of each file's bytes in hex, two spaces and the path, as GNU sha224sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
 | `shell_terminal_base32` | base32 writes each file's UTF-8 bytes in base32, padded with =, 76 characters a line, as GNU base32, for every length of a last group of bytes and for accented and emoji text; an empty file gives nothing, and a missing file does not stop the rest |
+| `shell_terminal_base32_wrap` | base32 -w wraps at that many characters a line, 76 when left out, and 0 is one line |
 | `shell_terminal_unlink` | unlink removes one file and the folder stays; a folder, empty or not, a missing file, a file written as a folder and a second word are errors |
 | `shell_terminal_tr_classes` | tr takes the classes [:lower:], [:upper:], [:digit:], [:alpha:], [:alnum:] and [:blank:] in ASCII order as GNU tr, so [:lower:] to [:upper:] makes capitals, mixed with characters and ranges; an unknown class is an error, and [: with no :] is plain characters |
+| `shell_terminal_tr_delete` | tr -d drops every character of the set, as Unix tr -d, and leaves the file as it was |
+| `shell_terminal_tr_squeeze` | tr -s turns each run of a character in the set into one, as Unix tr -s, and leaves the file as it was |
 | `shell_terminal_printf_b` | printf %b takes the next word with its \n and \\ worked out, as GNU printf %b, where %s keeps them as typed; a width works with it and any other backslash stays |
 
 | `shell_terminal_strings` | strings prints each file's runs of 4 or more printable ASCII characters, one a line, as Unix strings; a shorter run, a tab or anything past ASCII is a break; a missing file does not stop the rest, and a folder is an error |
+| `shell_terminal_strings_min` | strings -n prints runs of at least that many printable ASCII characters, 4 when left out |
 
 | `shell_terminal_unexpand` | unexpand turns leading spaces into tabs at every 8 columns, or at a last word of digits as the stop, as Unix unexpand without -a; a shorter group stays spaces; a missing file does not stop the rest |
 | `shell_terminal_unexpand_tabs` | unexpand -t sets how far apart the tab stops are, and a trailing number still does when -t is left out |
@@ -348,10 +371,13 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_which` | which prints each name that is a command or an alias; a name that is not one is an error and the rest still print |
 
 | `shell_terminal_mktemp` | mktemp makes an empty /tmp/tmp.0001, then the next free number, and prints the path; a name already there is skipped; a word after it is an error |
+| `shell_terminal_mktemp_dir` | mktemp -d makes a folder with the next free name in /tmp, as Unix mktemp -d |
 
 | `shell_terminal_truncate` | truncate sets a file to a count of characters, cutting the end or adding spaces; with no count it becomes empty; a missing file is made, and a folder is an error |
+| `shell_terminal_truncate_size` | truncate -s sets the file to that many characters, and a trailing count still does when -s is left out |
 
 | `shell_terminal_wc_flags` | wc -l, -w and -c keep only those counts, together or one at a time, as Unix wc; with none, all three still print, and a total uses the same columns |
+| `shell_terminal_wc_longest` | wc -L prints the longest line, and a total is the longest of the files, as Unix wc -L |
 
 | `shell_terminal_uniq_flags` | uniq -c prefixes each line with how many times it repeated, -d keeps only repeated lines and -u only the ones that appeared once, as Unix uniq |
 | `shell_terminal_uniq_ignore` | uniq -i treats lines that differ only in letter case as the same |
@@ -365,6 +391,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_grep_without` | grep -L names only the files that have no match |
 | `shell_terminal_grep_word` | grep -w keeps a match only when it is a whole word, not part of a longer one |
 | `shell_terminal_grep_line` | grep -x keeps a match only when the whole line is the text |
+| `shell_terminal_grep_only` | grep -o prints only the matching text, once for each time it appears on a line, as Unix grep -o |
 
 | `shell_terminal_ls_flags` | ls -1 prints one name a line, and -l prints the size in characters, or how many names a folder has, then the name, one a line |
 | `shell_terminal_ls_reverse` | ls -r lists a folder in the opposite order, including with -1 and -l |
@@ -394,6 +421,9 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_comm_flags` | comm -1, -2 and -3 hide the column of lines only in the first file, only in the second, or in both, as Unix comm |
 
 | `shell_terminal_nl_v` | nl -v starts the numbers at a given count, and later files go on from there, as Unix nl -v |
+| `shell_terminal_nl_sep` | nl -s puts that text between the number and the line, two spaces when left out |
+| `shell_terminal_nl_width` | nl -w sets the width of the number, 3 when left out |
+| `shell_terminal_nl_body` | nl -b t numbers only non-blank lines, and -b a numbers every line, as Unix nl -b |
 
 | `shell_terminal_tree_flags` | tree -d lists only folders, and -L stops after so many levels, as Unix tree |
 

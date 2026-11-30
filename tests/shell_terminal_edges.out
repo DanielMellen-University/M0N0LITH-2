@@ -38,7 +38,7 @@ removed true
 ["/tmp> tail /tmp/rep 99", "a", "a", "b", "a"]
 ["/tmp> head /tmp/rep two", "==> /tmp/rep <==", "a", "a", "b", "a", "==> two <==", "head: not found: /tmp/two"]
 ["/tmp> tail /tmp/rep 1 2", "==> /tmp/rep <==", "b", "a", "==> 1 <==", "tail: not found: /tmp/1"]
-["/tmp> head", "usage: head [-n <lines>] <path>... [lines]"]
+["/tmp> head", "usage: head [-n <lines>] [-c <chars>] <path>... [lines]"]
 ["/tmp> sort /tmp/empty"]
 ["/tmp> uniq /tmp/empty"]
 ["/tmp> sort /tmp/bare", "a", "a", "b"]

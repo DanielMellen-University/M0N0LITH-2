@@ -1,0 +1,4 @@
+["/home> write a hello"]
+["/home> cut -c 1-3 a", "hel"]
+["/home> cut 2,5 a", "eo"]
+["/home> cut -c", "cut: -c needs a list of characters"]

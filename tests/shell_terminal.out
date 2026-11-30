@@ -62,7 +62,7 @@
   1 3 18 /home/welcome.txt
   3 6 32 total
 > wc
-  usage: wc [-lwc] <path>...
+  usage: wc [-lwcL] <path>...
 > wc a b
   wc: not found: /home/a
   wc: not found: /home/b
@@ -117,7 +117,7 @@
 > head /home
   head: is a folder: /home
 > head
-  usage: head [-n <lines>] <path>... [lines]
+  usage: head [-n <lines>] [-c <chars>] <path>... [lines]
 > rm h.txt
 > rm e.txt
 > echo one > c1.txt
@@ -156,7 +156,7 @@
 > tail /home
   tail: is a folder: /home
 > tail
-  usage: tail [-n <lines>] <path>... [lines]
+  usage: tail [-n <lines>] [-c <chars>] <path>... [lines]
 > rm t.txt
 > rm e.txt
 > echo Apple pie > g.txt
@@ -189,7 +189,7 @@
 > find zzz
   find: nothing named like zzz
 > find
-  usage: find [-i] <text> [folder]
+  usage: find [-i] [-type f|d] <text> [folder]
 > cd ..
 > rm fd/notes/todo.txt
 > rm fd/notes

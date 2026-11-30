@@ -1,0 +1,6 @@
+["/home> echo hello > a"]
+["/home> truncate -s 2 a"]
+["/home> cat a", "he"]
+["/home> truncate a 4"]
+["/home> cat a", "he  "]
+["/home> truncate -s", "truncate: -s needs a count of bytes"]

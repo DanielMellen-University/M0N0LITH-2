@@ -1,0 +1,4 @@
+["/home> echo hello world > f"]
+["/home> tr -d el f", "ho word"]
+["/home> cat f", "hello world"]
+["/home> tr -d", "usage: tr [-ds] <set> [set] <path>..."]

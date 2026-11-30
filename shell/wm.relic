@@ -1730,13 +1730,21 @@ fun _term_cat(s, path, number, squeeze, nonblank, ends)
 fun _term_wc_count(text)
     let words = 0
     let inside = false
+    let longest = 0
+    let cur = 0
     for c in text
+        if c == "\n"
+            longest = math.max(longest, cur)
+            cur = 0
+        else
+            cur = cur + 1
         if strings.is_space(c)
             inside = false
         else if not inside
             inside = true
             words = words + 1
-    return [strings.count(text, "\n"), words, len(text)]
+    longest = math.max(longest, cur)
+    return [strings.count(text, "\n"), words, len(text), longest]
 
 fun _term_wc_say(s, shown, counts, show)
     let bits = []
@@ -1746,6 +1754,8 @@ fun _term_wc_say(s, shown, counts, show)
         append(bits, str(counts[1]))
     if show == "" or strings.contains(show, "c")
         append(bits, str(counts[2]))
+    if strings.contains(show, "L")
+        append(bits, str(counts[3]))
     _term_reply(s, strings.join(bits, " ") + " " + _term_name(shown))
 
 # Every file under dir, in the order ls shows. Adds each file into total.
@@ -1760,6 +1770,7 @@ fun _term_wc_tree(s, dir, total, show)
             _term_wc_say(s, child, counts, show)
             for k in 0..3
                 total[k] = total[k] + counts[k]
+            total[3] = math.max(total[3], counts[3])
             n = n + 1
     return n
 
@@ -1771,7 +1782,7 @@ fun _term_wc(s, path, show)
         _term_reply(s, "wc: " + _term_missing(s, p))
         return none
     if vfs.is_dir(s.fs, p)
-        let total = [0, 0, 0]
+        let total = [0, 0, 0, 0]
         let n = _term_wc_tree(s, p, total, show)
         return {counts: total, files: n, dir: true}
     let counts = _term_wc_count(vfs.read(s.fs, p))
@@ -2019,7 +2030,50 @@ fun _term_count(s, cmd, parts)
         return -1
     return int(word)
 
+# print a slice of a file as lines, a last line without a newline still shown.
+fun _term_reply_text(s, piece)
+    if piece == ""
+        return
+    let lines = strings.split(piece, "\n")
+    if strings.ends_with(piece, "\n")
+        lines = slice(lines, 0, len(lines) - 1)
+    for line in slice(lines, math.max(0, len(lines) - term_history), len(lines))
+        _term_reply(s, line)
+
+# head -c / tail -c: the first or last count characters, as Unix head -c
+# and tail -c do with bytes (characters here, as truncate counts them).
+fun _term_head_chars(s, path, count)
+    if _term_not_folder(s, "head", path, false)
+        return
+    let p = _term_path(s, path)
+    if not vfs.exists(s.fs, p)
+        _term_reply(s, "head: " + _term_missing(s, p))
+        return
+    if vfs.is_dir(s.fs, p)
+        _term_reply(s, "head: is a folder: " + p)
+        return
+    if count == 0
+        return
+    let text = vfs.read(s.fs, p)
+    _term_reply_text(s, slice(text, 0, math.min(len(text), count)))
+
+fun _term_tail_chars(s, path, count)
+    if _term_not_folder(s, "tail", path, false)
+        return
+    let p = _term_path(s, path)
+    if not vfs.exists(s.fs, p)
+        _term_reply(s, "tail: " + _term_missing(s, p))
+        return
+    if vfs.is_dir(s.fs, p)
+        _term_reply(s, "tail: is a folder: " + p)
+        return
+    if count == 0
+        return
+    let text = vfs.read(s.fs, p)
+    _term_reply_text(s, slice(text, math.max(0, len(text) - count), len(text)))
+
 fun _term_head(s, path, count)
+
     if _term_not_folder(s, "head", path, false)
         return
     let p = _term_path(s, path)
@@ -2069,6 +2123,33 @@ fun _term_tail(s, path, count)
 
 # One file's matching lines. A folder search names the file, so the same
 # line in two files can be told apart; a single file stays as it was.
+# each non-overlapping match of needle in line, as Unix grep -o; hay is
+# line, or lowercased when -i is on, and the text taken from line.
+fun _grep_matches(line, hay, needle, word_only, line_only)
+    let out = []
+    if line_only
+        if hay == needle
+            append(out, line)
+        return out
+    let from = 0
+    while from <= len(hay)
+        let at = strings.find(slice(hay, from, len(hay)), needle)
+        if at < 0
+            return out
+        at = from + at
+        let ok = true
+        if word_only
+            let left_ok = at == 0 or not _word_char(hay[at - 1])
+            let right = at + len(needle)
+            let right_ok = right == len(hay) or not _word_char(hay[right])
+            ok = left_ok and right_ok
+        if ok
+            append(out, slice(line, at, at + len(needle)))
+            from = at + len(needle)
+        else
+            from = at + 1
+    return out
+
 fun _grep_has(hay, needle, word_only, line_only)
     if line_only
         return hay == needle
@@ -2088,7 +2169,7 @@ fun _grep_has(hay, needle, word_only, line_only)
         from = at + 1
     return false
 
-fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     let n = 0
     let i = 0
     let needle = word
@@ -2110,12 +2191,21 @@ fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, cou
                 append(found, _term_name(path))
                 return
             if not count_only
-                let out = line
-                if number
-                    out = str(i) + ":" + out
-                if show_path
-                    out = _term_name(path) + ":" + out
-                append(found, out)
+                if only_match and not invert
+                    for m in _grep_matches(line, hay, needle, word_only, line_only)
+                        let out = m
+                        if number
+                            out = str(i) + ":" + out
+                        if show_path
+                            out = _term_name(path) + ":" + out
+                        append(found, out)
+                else
+                    let out = line
+                    if number
+                        out = str(i) + ":" + out
+                    if show_path
+                        out = _term_name(path) + ":" + out
+                    append(found, out)
     if list_without
         if n == 0
             append(found, _term_name(path))
@@ -2126,20 +2216,20 @@ fun _term_grep_file(s, word, path, show_path, found, ignore, invert, number, cou
             out = _term_name(path) + ":" + out
         append(found, out)
 
-fun _term_grep_tree(s, word, dir, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+fun _term_grep_tree(s, word, dir, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     for e in vfs.entries(s.fs, dir)
         let child = paths.join(dir, e[0])
         if e[1]
-            _term_grep_tree(s, word, child, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+            _term_grep_tree(s, word, child, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
         else
-            _term_grep_file(s, word, child, true, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+            _term_grep_file(s, word, child, true, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
 
 # grep: the lines that have the text in them (plain text, case counts, no
 # patterns). A file is that file. A folder is every file under it, in the
 # order ls shows, each folder followed by what is in it. No path searches
 # the current folder. With several paths (many), a file's lines start with its
 # path too, as a folder's do. As many lines as the output keeps, from the end.
-fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     if path != none and _term_not_folder(s, "grep", path, false)
         return
     let p = s.cwd
@@ -2150,9 +2240,9 @@ fun _term_grep(s, word, path, many, ignore, invert, number, count_only, list_onl
         return
     let found = []
     if vfs.is_dir(s.fs, p)
-        _term_grep_tree(s, word, p, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+        _term_grep_tree(s, word, p, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     else
-        _term_grep_file(s, word, p, many, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+        _term_grep_file(s, word, p, many, found, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     for line in slice(found, math.max(0, len(found) - term_history), len(found))
         _term_reply(s, line)
 
@@ -2318,13 +2408,19 @@ fun _term_rev(s, path)
 # nl: the lines of a file numbered from 1, the way history numbers commands;
 # as many as the output keeps, from the end, still with their own numbers.
 # The numbers start after from, and the last number used comes back.
-fun _term_nl(s, path, from)
+fun _term_nl(s, path, from, width, sep, body)
     let lines = _term_file_lines(s, "nl", path)
     if lines == none
         return from
-    for i in math.max(0, len(lines) - term_history)..len(lines)
-        _term_reply(s, strings.pad_left(str(from + i + 1), 3, " ") + "  " + lines[i])
-    return from + len(lines)
+    let out = []
+    let n = from
+    for line in lines
+        if not (body == "t" and line == "")
+            n = n + 1
+            append(out, strings.pad_left(str(n), width, " ") + sep + line)
+    for kept in slice(out, math.max(0, len(out) - term_history), len(out))
+        _term_reply(s, kept)
+    return n
 
 # The paths and the width for fold and fmt: a last word of digits after at
 # least one path is the width (dflt when there is none). None, after saying
@@ -2583,6 +2679,53 @@ fun _tr_class_at(word, i)
             return name
     return ""
 
+# tr -s: each run of a character in the set becomes one, as Unix tr -s;
+# the file is not changed.
+fun _term_tr_squeeze(s, set, path)
+    let lines = _term_file_lines(s, "tr", path)
+    if lines == none
+        return
+    let one = _tr_set(set)
+    if strings.starts_with(one, "!")
+        _term_reply(s, "tr: " + slice(one, 1, len(one)))
+        return
+    one = slice(one, 1, len(one))
+    let keep = {}
+    for c in one
+        keep[c] = true
+    if len(lines) > 1 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    for line in slice(lines, math.max(0, len(lines) - term_history), len(lines))
+        let out = ""
+        let prev = none
+        for c in line
+            if not (prev != none and c in keep and c == prev)
+                out = out + c
+                prev = c
+        _term_reply(s, out)
+
+# tr -d: drop every character of the set, as Unix tr -d; the file is not changed.
+fun _term_tr_delete(s, set, path)
+    let lines = _term_file_lines(s, "tr", path)
+    if lines == none
+        return
+    let one = _tr_set(set)
+    if strings.starts_with(one, "!")
+        _term_reply(s, "tr: " + slice(one, 1, len(one)))
+        return
+    one = slice(one, 1, len(one))
+    let drop = {}
+    for c in one
+        drop[c] = true
+    if len(lines) > 1 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    for line in slice(lines, math.max(0, len(lines) - term_history), len(lines))
+        let out = ""
+        for c in line
+            if not c in drop
+                out = out + c
+        _term_reply(s, out)
+
 fun _term_tr(s, from, to, path)
     let lines = _term_file_lines(s, "tr", path)
     if lines == none
@@ -2614,18 +2757,21 @@ fun _term_tr(s, from, to, path)
 
 # file: what each path is, as Unix file says it: a folder, an empty file, or
 # text and how many lines it has (a last line without a newline counts).
-fun _term_file(s, path)
+fun _term_file(s, path, brief)
     if _term_not_folder(s, "file", path, false)
         return
     let p = _term_path(s, path)
+    let prefix = ""
+    if not brief
+        prefix = path + ": "
     if not vfs.exists(s.fs, p)
         _term_reply(s, "file: " + _term_missing(s, p))
     else if vfs.is_dir(s.fs, p)
-        _term_reply(s, path + ": folder")
+        _term_reply(s, prefix + "folder")
     else
         let text = vfs.read(s.fs, p)
         if text == ""
-            _term_reply(s, path + ": empty")
+            _term_reply(s, prefix + "empty")
         else
             let n = strings.count(text, "\n")
             if not strings.ends_with(text, "\n")
@@ -2633,7 +2779,7 @@ fun _term_file(s, path)
             let word = " lines"
             if n == 1
                 word = " line"
-            _term_reply(s, path + ": text, " + str(n) + word)
+            _term_reply(s, prefix + "text, " + str(n) + word)
 
 # fmt: each file's paragraphs (runs of lines between blank ones) filled with
 # words up to width characters a line (75 when left out, as Unix fmt), one
@@ -2702,7 +2848,20 @@ let _base64_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234
 
 # base64: a file's bytes (UTF-8) in base64, 76 characters a line, as GNU
 # base64 writes them; the file is not changed. As many lines as the output keeps.
-fun _term_base64(s, path)
+# wrap encoded text into lines of width characters; 0 is one line, as GNU base64 -w 0.
+fun _wrap_text(text, width)
+    if text == ""
+        return []
+    if width == 0 or width >= len(text)
+        return [text]
+    let out = []
+    let at = 0
+    while at < len(text)
+        append(out, slice(text, at, math.min(len(text), at + width)))
+        at = at + width
+    return out
+
+fun _term_base64(s, path, width)
     let lines = _term_file_lines(s, "base64", path)
     if lines == none
         return
@@ -2729,12 +2888,7 @@ fun _term_base64(s, path)
         else
             append(pieces, "=")
         i = i + 3
-    let text = strings.join(pieces, "")
-    let out = []
-    let at = 0
-    while at < len(text)
-        append(out, slice(text, at, math.min(len(text), at + 76)))
-        at = at + 76
+    let out = _wrap_text(strings.join(pieces, ""), width)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
@@ -2984,31 +3138,62 @@ fun _hex(n, width)
 # xxd: a file's bytes (UTF-8) as xxd shows them: the offset, 16 bytes in hex
 # in pairs, then those bytes as text, with a dot for any outside ASCII's
 # printable ones. As many lines as the output keeps, from the end.
-fun _term_xxd(s, path)
+fun _term_xxd(s, path, cols, limit, group)
     if _term_file_lines(s, "xxd", path) == none
         return
     let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
-    let first = math.max(0, int((len(bytes) + 15) / 16) - term_history) * 16
+    if limit != none
+        bytes = slice(bytes, 0, math.min(len(bytes), limit))
+    # width of the hex field: two digits per byte, a space after each group
+    # except the last, and one more as xxd leaves before the text (16 and
+    # groups of 2 is 40)
+    let gaps = 0
+    if group > 0
+        gaps = int((cols - 1) / group)
+    let hex_width = cols * 2 + gaps + 1
+    let first = math.max(0, int((len(bytes) + cols - 1) / cols) - term_history) * cols
     let at = first
     while at < len(bytes)
         let hex = ""
         let text = ""
-        for i in at..math.min(len(bytes), at + 16)
+        for i in at..math.min(len(bytes), at + cols)
             hex = hex + _hex(bytes[i], 2)
-            if (i - at) % 2 == 1 and i - at < 15
+            if group > 0 and (i - at + 1) % group == 0 and i - at < cols - 1
                 hex = hex + " "
             if bytes[i] >= 32 and bytes[i] < 127
                 text = text + chr(bytes[i])
             else
                 text = text + "."
-        _term_reply(s, _hex(at, 8) + ": " + strings.pad_right(hex, 40, " ") + " " + text)
-        at = at + 16
+        _term_reply(s, _hex(at, 8) + ": " + strings.pad_right(hex, hex_width, " ") + " " + text)
+        at = at + cols
 
 # join: for each line of the first file, every line of the second with the
 # same first word, as one line: the word, then the rest of each, one space
 # between words, as Unix join. In the first file's order, sorted or not;
 # lines without a match are left out. As many as the output keeps.
-fun _term_join(s, a, b)
+# fields of a join line: words when the separator is a space, otherwise
+# pieces cut at each delim, empty pieces kept.
+fun _join_fields(line, delim)
+    if delim == " "
+        return strings.words(line)
+    let fields = []
+    let cur = ""
+    let i = 0
+    while i < len(line)
+        if i + len(delim) <= len(line) and slice(line, i, i + len(delim)) == delim
+            append(fields, cur)
+            cur = ""
+            i = i + len(delim)
+        else
+            cur = cur + line[i]
+            i = i + 1
+    append(fields, cur)
+    return fields
+
+# join: for each line of the first file, every line of the second with the
+# same first field, as one line: the field, then the rest of each, delim
+# between fields (a space when left out), as Unix join.
+fun _term_join(s, a, b, delim)
     let left = _term_file_lines(s, "join", a)
     if left == none
         return
@@ -3017,31 +3202,25 @@ fun _term_join(s, a, b)
         return
     let by = {}
     for line in right
-        let words = strings.words(line)
-        if len(words) > 0
+        let words = _join_fields(line, delim)
+        if len(words) > 0 and words[0] != ""
             if not words[0] in by
                 by[words[0]] = []
             append(by[words[0]], slice(words, 1, len(words)))
     let out = []
     for line in left
-        let words = strings.words(line)
-        if len(words) > 0 and words[0] in by
+        let words = _join_fields(line, delim)
+        if len(words) > 0 and words[0] != "" and words[0] in by
             for rest in by[words[0]]
-                append(out, strings.join(words + rest, " "))
+                append(out, strings.join(words + rest, delim))
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
 # split: a file cut into pieces of so many lines (1000 when left out), as
 # files xaa, xab and on in the current folder, as Unix split makes them; a
 # file there with that name is replaced. Up to xzz, 676 pieces.
-fun _term_split(s, parts)
-    let size = 1000
-    if len(parts) == 3
-        if not strings.is_digits(parts[2]) or len(parts[2]) > 6 or int(parts[2]) == 0
-            _term_reply(s, "split: not a count of lines: " + parts[2])
-            return
-        size = int(parts[2])
-    let lines = _term_file_lines(s, "split", parts[1])
+fun _term_split(s, path, size)
+    let lines = _term_file_lines(s, "split", path)
     if lines == none
         return
     if len(lines) > 0 and lines[len(lines) - 1] == ""
@@ -3238,10 +3417,22 @@ fun _octal(n, width) = strings.pad_left(_in_base(n, 8), width, "0")
 # od: a file's bytes (UTF-8) as Unix od shows them by default: the offset in
 # octal, then 16 bytes as eight two-byte numbers in octal, low byte first; a
 # line the same as the one before is one *, and the last line is the size.
-fun _term_od(s, path)
+# an od address: 7 digits in octal, decimal or hex, or nothing for -A n.
+fun _od_addr(n, radix)
+    if radix == "n"
+        return ""
+    if radix == "d"
+        return strings.pad_left(str(n), 7, "0")
+    if radix == "x"
+        return _hex(n, 7)
+    return _octal(n, 7)
+
+fun _term_od(s, path, limit, radix)
     if _term_file_lines(s, "od", path) == none
         return
     let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    if limit != none
+        bytes = slice(bytes, 0, math.min(len(bytes), limit))
     let out = []
     let last = none
     let starred = false
@@ -3260,12 +3451,16 @@ fun _term_od(s, path)
             if not starred
                 append(out, "*")
                 starred = true
+        else if radix == "n"
+            append(out, row)
+            starred = false
         else
-            append(out, _octal(at, 7) + " " + row)
+            append(out, _od_addr(at, radix) + " " + row)
             starred = false
         last = row
         at = at + 16
-    append(out, _octal(len(bytes), 7))
+    if radix != "n"
+        append(out, _od_addr(len(bytes), radix))
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
@@ -3561,6 +3756,26 @@ fun _cut_line(line, ranges)
                 break
     return out
 
+# the fields of line at the places in ranges, joined with delim, as Unix cut -f.
+fun _cut_fields(line, delim, ranges)
+    let fields = _join_fields(line, delim)
+    let out = []
+    for i in 1..len(fields) + 1
+        for r in ranges
+            if i >= r[0] and (r[1] == 0 or i <= r[1])
+                append(out, fields[i - 1])
+                break
+    return strings.join(out, delim)
+
+fun _term_cut_fields(s, ranges, delim, path)
+    let lines = _term_file_lines(s, "cut", path)
+    if lines == none
+        return
+    if len(lines) > 1 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    for line in slice(lines, math.max(0, len(lines) - term_history), len(lines))
+        _term_reply(s, _cut_fields(line, delim, ranges))
+
 # cut: each line of a file with only the characters in the list (as Unix
 # cut -c, counting whole characters); the file is not changed. A final
 # newline is not an extra blank line.
@@ -3576,14 +3791,16 @@ fun _term_cut(s, ranges, path)
 # column: the words of each line of a file lined up in columns, each as wide
 # as its widest word and two spaces apart, as Unix column -t shows a table.
 # Blank lines are left out, as column does; the file is not changed.
-fun _term_column(s, path)
+fun _term_column(s, path, delim)
     let lines = _term_file_lines(s, "column", path)
     if lines == none
         return
     let rows = []
     let widths = []
     for line in lines
-        let words = strings.words(line)
+        let words = _join_fields(line, delim)
+        if delim != " " and line == ""
+            words = []
         if len(words) > 0
             append(rows, words)
             for i in 0..len(words)
@@ -3638,7 +3855,7 @@ let _base32_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 # base32: a file's bytes (UTF-8) in base32 (RFC 4648), 76 characters a line,
 # as GNU base32 writes them; the file is not changed. As many lines as the
 # output keeps.
-fun _term_base32(s, path)
+fun _term_base32(s, path, width)
     if _term_file_lines(s, "base32", path) == none
         return
     let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
@@ -3661,11 +3878,7 @@ fun _term_base32(s, path)
                 text = text + "="
             d = int(d / 32)
         i = i + 5
-    let out = []
-    let at = 0
-    while at < len(text)
-        append(out, slice(text, at, math.min(len(text), at + 76)))
-        at = at + 76
+    let out = _wrap_text(text, width)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
         _term_reply(s, line)
 
@@ -3691,11 +3904,11 @@ fun _term_unlink(s, path)
 
 # realpath: the path from / with . and .. worked out, for a file or folder
 # that is there.
-fun _term_realpath(s, path)
+fun _term_realpath(s, path, allow_missing)
     if _term_not_folder(s, "realpath", path, false)
         return
     let p = _term_path(s, path)
-    if not vfs.exists(s.fs, p)
+    if not allow_missing and not vfs.exists(s.fs, p)
         _term_reply(s, "realpath: " + _term_missing(s, p))
         return
     _term_reply(s, p)
@@ -3746,7 +3959,7 @@ fun _term_seq(s, nums, sep, wide)
 # find: every file and folder under the current folder whose name has the
 # text in it (the name, not the path), as paths from there, in the order ls
 # shows them, each folder followed by what is in it; as many as the output keeps.
-fun _term_find_in(s, dir, rel, word, out, ignore)
+fun _term_find_in(s, dir, rel, word, out, ignore, kind)
     for e in vfs.entries(s.fs, dir)
         let shown = e[0]
         if strings.ends_with(rel, "/")
@@ -3758,13 +3971,14 @@ fun _term_find_in(s, dir, rel, word, out, ignore)
         if ignore
             name = strings.lower(name)
             needle = strings.lower(word)
-        if strings.contains(name, needle)
+        let ok = kind == none or (kind == "d" and e[1]) or (kind == "f" and not e[1])
+        if ok and strings.contains(name, needle)
             if e[1]
                 append(out, _term_name(shown + "/"))
             else
                 append(out, _term_name(shown))
         if e[1]
-            _term_find_in(s, paths.join(dir, e[0]), shown, word, out, ignore)
+            _term_find_in(s, paths.join(dir, e[0]), shown, word, out, ignore, kind)
 
 # tree: a folder and everything under it, two spaces in per level, folders
 # with / after them as ls shows them, then how many of each there were.
@@ -3924,6 +4138,37 @@ fun _term_cmp(s, pa, pb)
         return
     _term_reply(s, "cmp: same")
 
+# cmp -l: each differing byte, its place from 1 and both values in octal,
+# as Unix cmp -l; the shorter file is named when one ends first.
+fun _term_cmp_bytes(s, pa, pb)
+    if _term_file_lines(s, "cmp", pa) == none
+        return
+    if _term_file_lines(s, "cmp", pb) == none
+        return
+    let a = _utf8_bytes(vfs.read(s.fs, _term_path(s, pa)))
+    let b = _utf8_bytes(vfs.read(s.fs, _term_path(s, pb)))
+    let n = len(a)
+    if len(b) < n
+        n = len(b)
+    let found = false
+    let shown = 0
+    let i = 0
+    while i < n
+        if a[i] != b[i]
+            _term_reply(s, str(i + 1) + " " + _octal(a[i], 3) + " " + _octal(b[i], 3))
+            found = true
+            shown = shown + 1
+            if shown >= term_history
+                break
+        i = i + 1
+    if len(a) != len(b)
+        let short = pa
+        if len(b) < len(a)
+            short = pb
+        _term_reply(s, "cmp: EOF on " + short + " after byte " + str(n))
+    else if not found
+        _term_reply(s, "cmp: same")
+
 # stat: a file's length, or how many names are in a folder.
 fun _term_stat(s, path, label)
     if _term_not_folder(s, "stat", path, false)
@@ -4041,10 +4286,10 @@ fun _term_diff(s, pa, pb, quiet)
         _term_reply(s, line)
 
 # With a folder, the paths start with that folder as it was written.
-fun _term_find(s, word, path, ignore)
+fun _term_find(s, word, path, ignore, kind)
     let out = []
     if path == none
-        _term_find_in(s, s.cwd, "", word, out, ignore)
+        _term_find_in(s, s.cwd, "", word, out, ignore, kind)
     else
         if _term_not_folder(s, "find", path, false)
             return
@@ -4058,7 +4303,7 @@ fun _term_find(s, word, path, ignore)
         let rel = path
         while len(rel) > 1 and strings.ends_with(rel, "/")
             rel = strings.remove_suffix(rel, "/")
-        _term_find_in(s, p, rel, word, out, ignore)
+        _term_find_in(s, p, rel, word, out, ignore, kind)
     if len(out) == 0
         _term_reply(s, "find: nothing named like " + word)
     for line in slice(out, math.max(0, len(out) - term_history), len(out))
@@ -4208,7 +4453,7 @@ fun _split_words(line)
 # past ASCII is a break. Several files come one after another; an error for
 # one does not stop the rest. The files are not changed. As many lines as the
 # output keeps, from the end.
-fun _term_strings(s, path)
+fun _term_strings(s, path, least)
     if _term_not_folder(s, "strings", path, false)
         return
     let p = _term_path(s, path)
@@ -4227,10 +4472,10 @@ fun _term_strings(s, path)
             if k >= 32 and k <= 126
                 run = run + c
             else
-                if len(run) >= 4
+                if len(run) >= least
                     append(found, run)
                 run = ""
-        if len(run) >= 4
+        if len(run) >= least
             append(found, run)
         for line in slice(found, math.max(0, len(found) - term_history), len(found))
             _term_reply(s, line)
@@ -4331,7 +4576,7 @@ fun _term_which(s, name)
 
 # mktemp: a new empty file /tmp/tmp.0001, then 0002 and on, and prints its
 # path, so a later command can use it. Names already there are skipped.
-fun _term_mktemp(s)
+fun _term_mktemp(s, as_dir)
     let n = 1
     let p = ""
     while n <= 9999
@@ -4343,7 +4588,10 @@ fun _term_mktemp(s)
         _term_reply(s, "mktemp: no free name in /tmp")
         return
     try
-        vfs.write(s.fs, p, "")
+        if as_dir
+            vfs.make_dir(s.fs, p)
+        else
+            vfs.write(s.fs, p, "")
     catch err
         _term_reply(s, "mktemp: " + err.message)
         return
@@ -4415,7 +4663,7 @@ fun _term_flags(parts, quoted, allowed)
     return {flags: flags, paths: paths, err: none}
 
 # Commands whose words are all paths, so a word like -l or -r is a mistake, not a name.
-let _path_commands = ["base32", "base64", "basename", "cd", "cksum", "cmp", "column", "cut", "dirname", "dos2unix", "file", "join", "md5sum", "od", "open", "pushd", "realpath", "rev", "sha1sum", "sha224sum", "sha256sum", "split", "stat", "strings", "sum", "tac", "tr", "truncate", "tsort", "unix2dos", "unlink", "xxd"]
+let _path_commands = ["cd", "cksum", "dirname", "dos2unix", "md5sum", "open", "pushd", "rev", "sha1sum", "sha224sum", "sha256sum", "stat", "sum", "tac", "tsort", "unix2dos", "unlink"]
 
 fun _term_run(s, line)
     s.cwd = _existing_dir(s.fs, s.cwd)
@@ -4623,6 +4871,7 @@ fun _term_run(s, line)
         # With -n, a number at the end is a path.
         let names = []
         let count = none
+        let chars = none
         let err = none
         let i = 1
         while i < len(parts)
@@ -4633,6 +4882,12 @@ fun _term_run(s, line)
                 else
                     i = i + 1
                     count = int(parts[i])
+            else if not s.quoted[i] and word == "-c"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = cmd + ": -c needs a count of characters"
+                else
+                    i = i + 1
+                    chars = int(parts[i])
             else if not s.quoted[i] and strings.starts_with(word, "-")
                 err = cmd + ": unknown option: " + word
             else
@@ -4640,8 +4895,10 @@ fun _term_run(s, line)
             i = i + 1
         if err != none
             _term_reply(s, err)
+        else if count != none and chars != none
+            _term_reply(s, cmd + ": use -n or -c, not both")
         else
-            if count == none
+            if count == none and chars == none
                 let args = [cmd] + names
                 count = _term_count(s, cmd, args)
                 if count != none
@@ -4649,7 +4906,15 @@ fun _term_run(s, line)
                 else
                     count = _head_lines
             if len(names) < 1
-                _term_reply(s, "usage: " + cmd + " [-n <lines>] <path>... [lines]")
+                _term_reply(s, "usage: " + cmd + " [-n <lines>] [-c <chars>] <path>... [lines]")
+            else if chars != none
+                for path in names
+                    if len(names) > 1
+                        _term_reply(s, "==> " + _term_name(path) + " <==")
+                    if cmd == "head"
+                        _term_head_chars(s, path, chars)
+                    else
+                        _term_tail_chars(s, path, chars)
             else if count >= 0
                 for path in names
                     if len(names) > 1
@@ -4663,12 +4928,13 @@ fun _term_run(s, line)
         # -c prints how many lines matched, -n numbers them, -l names only
         # the files that have a match, -L names only the files that do not,
         # -w keeps a match only when it is a whole word, and -x keeps a
-        # match only when the whole line is the text, as Unix grep
-        let parsed = _term_flags(parts, s.quoted, "ivcnlLwx")
+        # match only when the whole line is the text, and -o prints only the
+        # matching text, as Unix grep
+        let parsed = _term_flags(parts, s.quoted, "ivcnlLwxo")
         if parsed.err != none
             _term_reply(s, "grep: unknown option: " + parsed.err)
         else if len(parsed.paths) < 1
-            _term_reply(s, "usage: grep [-ivcnlLwx] <text> [path...]")
+            _term_reply(s, "usage: grep [-ivcnlLwxo] <text> [path...]")
         else
             let word = parsed.paths[0]
             let rest = slice(parsed.paths, 1, len(parsed.paths))
@@ -4680,37 +4946,48 @@ fun _term_run(s, line)
             let list_only = strings.contains(parsed.flags, "l") and not list_without
             let word_only = strings.contains(parsed.flags, "w")
             let line_only = strings.contains(parsed.flags, "x")
+            let only_match = strings.contains(parsed.flags, "o")
             if len(rest) == 0
-                _term_grep(s, word, none, false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+                _term_grep(s, word, none, false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
             else if len(rest) == 1
-                _term_grep(s, word, rest[0], false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+                _term_grep(s, word, rest[0], false, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
             else
                 for path in rest
-                    _term_grep(s, word, path, true, ignore, invert, number, count_only, list_only, list_without, word_only, line_only)
+                    _term_grep(s, word, path, true, ignore, invert, number, count_only, list_only, list_without, word_only, line_only, only_match)
     else if cmd == "find"
         # -i ignores letter case in the name. A word that starts with - and
         # is not -i is still the text to find (or, as the folder, refused).
         let args = []
         let ignore = false
+        let kind = none
         let folder_opt = none
+        let err = none
         let i = 1
         while i < len(parts)
             let word = parts[i]
             if not s.quoted[i] and word == "-i"
                 ignore = true
+            else if not s.quoted[i] and word == "-type"
+                if i + 1 >= len(parts) or not parts[i + 1] in ["f", "d"]
+                    err = "find: -type needs f or d"
+                else
+                    i = i + 1
+                    kind = parts[i]
             else
                 append(args, word)
                 if len(args) == 2 and not s.quoted[i] and strings.starts_with(word, "-")
                     folder_opt = word
             i = i + 1
-        if folder_opt != none
+        if err != none
+            _term_reply(s, err)
+        else if folder_opt != none
             _term_reply(s, "find: unknown option: " + folder_opt)
         else if len(args) == 1
-            _term_find(s, args[0], none, ignore)
+            _term_find(s, args[0], none, ignore, kind)
         else if len(args) == 2
-            _term_find(s, args[0], args[1], ignore)
+            _term_find(s, args[0], args[1], ignore, kind)
         else
-            _term_reply(s, "usage: find [-i] <text> [folder]")
+            _term_reply(s, "usage: find [-i] [-type f|d] <text> [folder]")
     else if cmd == "cp"
         # cp a b, or several into a folder: cp a b c folder copies each in
         # turn, and an error for one does not stop the rest. -f replaces a
@@ -4755,6 +5032,9 @@ fun _term_run(s, line)
         # numbers at N, as Unix nl -v.
         let paths = []
         let start = 1
+        let width = 3
+        let sep = "  "
+        let body = "a"
         let err = none
         let i = 1
         while i < len(parts)
@@ -4765,6 +5045,28 @@ fun _term_run(s, line)
                 else
                     i = i + 1
                     start = int(parts[i])
+            else if not s.quoted[i] and word == "-s"
+                if i + 1 >= len(parts)
+                    err = "nl: -s needs a separator"
+                else
+                    i = i + 1
+                    sep = parts[i]
+            else if not s.quoted[i] and word == "-w"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6 or int(parts[i + 1]) == 0
+                    err = "nl: -w needs a width from 1"
+                else
+                    i = i + 1
+                    width = int(parts[i])
+            else if not s.quoted[i] and (word == "-b" or word == "-ba" or word == "-bt")
+                if word == "-ba"
+                    body = "a"
+                else if word == "-bt"
+                    body = "t"
+                else if i + 1 >= len(parts) or not parts[i + 1] in ["a", "t"]
+                    err = "nl: -b needs a or t"
+                else
+                    i = i + 1
+                    body = parts[i]
             else if not s.quoted[i] and strings.starts_with(word, "-")
                 err = "nl: unknown option: " + word
             else
@@ -4773,11 +5075,11 @@ fun _term_run(s, line)
         if err != none
             _term_reply(s, err)
         else if len(paths) < 1
-            _term_reply(s, "usage: nl [-v <start>] <path>...")
+            _term_reply(s, "usage: nl [-v <start>] [-s <sep>] [-w <width>] [-b <a|t>] <path>...")
         else
             let from = start - 1
             for path in paths
-                from = _term_nl(s, path, from)
+                from = _term_nl(s, path, from, width, sep, body)
     else if cmd == "tac"
         # several files, each last line first, the files in the order given
         # as GNU tac does; an error for one does not stop the rest
@@ -4831,8 +5133,16 @@ fun _term_run(s, line)
         else
             _term_diff(s, parsed.paths[0], parsed.paths[1], strings.contains(parsed.flags, "q"))
     else if cmd == "cmp"
-        if _term_args(s, parts, 2, "cmp <path> <path>")
-            _term_cmp(s, parts[1], parts[2])
+        # -l lists each differing byte, as Unix cmp -l.
+        let parsed = _term_flags(parts, s.quoted, "l")
+        if parsed.err != none
+            _term_reply(s, "cmp: unknown option: " + parsed.err)
+        else if len(parsed.paths) != 2
+            _term_reply(s, "usage: cmp [-l] <path> <path>")
+        else if strings.contains(parsed.flags, "l")
+            _term_cmp_bytes(s, parsed.paths[0], parsed.paths[1])
+        else
+            _term_cmp(s, parsed.paths[0], parsed.paths[1])
     else if cmd == "stat"
         # several paths, each line after its path as wc names it; one path
         # alone keeps the plain line
@@ -4844,13 +5154,46 @@ fun _term_run(s, line)
             for path in slice(parts, 1, len(parts))
                 _term_stat(s, path, _term_name(path) + ": ")
     else if cmd == "basename"
-        # basename path [suffix], as Unix: the suffix comes off the end
-        if len(parts) == 2
-            _term_base(s, parts[1], "")
-        else if len(parts) == 3
-            _term_base(s, parts[1], parts[2])
+        # basename path [suffix], as Unix: the suffix comes off the end.
+        # -a prints the name of each path, as Unix basename -a.
+        let paths = []
+        let all = false
+        let suffix = none
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-a"
+                all = true
+            else if not s.quoted[i] and word == "-s"
+                if i + 1 >= len(parts)
+                    err = "basename: -s needs a suffix"
+                else
+                    i = i + 1
+                    suffix = parts[i]
+                    all = true
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "basename: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if all or suffix != none
+            if len(paths) < 1
+                _term_reply(s, "usage: basename [-a] [-s <suffix>] <path> [suffix]")
+            else
+                let cut = ""
+                if suffix != none
+                    cut = suffix
+                for path in paths
+                    _term_base(s, path, cut)
+        else if len(paths) == 1
+            _term_base(s, paths[0], "")
+        else if len(paths) == 2
+            _term_base(s, paths[0], paths[1])
         else
-            _term_reply(s, "usage: basename <path> [suffix]")
+            _term_reply(s, "usage: basename [-a] [-s <suffix>] <path> [suffix]")
     else if cmd == "dirname"
         # several paths, one line each, as GNU dirname
         if len(parts) < 2
@@ -4933,14 +5276,47 @@ fun _term_run(s, line)
         else
             _term_reply(s, "usage: expr <number> <op> <number>")
     else if cmd == "cal"
-        if len(parts) == 1
-            # this month, in UTC as date shows it
+        # -y prints all twelve months of a year, this year when left out,
+        # as Unix cal -y.
+        let args = []
+        let year_only = false
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-y"
+                year_only = true
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "cal: unknown option: " + word
+            else
+                append(args, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if year_only
+            let year = ""
+            if len(args) == 0
+                year = slice(format_time(time.now()), 0, 4)
+            else if len(args) == 1
+                year = args[0]
+            else
+                _term_reply(s, "usage: cal [-y] [month year]")
+                year = none
+            if year != none
+                if not strings.is_digits(year) or len(year) > 4 or int(year) < 1
+                    _term_reply(s, "cal: not a year from 1 to 9999: " + year)
+                else
+                    for month in 1..13
+                        if month > 1
+                            _term_reply(s, "")
+                        _term_cal(s, str(month), year)
+        else if len(args) == 0
             let today = format_time(time.now())
             _term_cal(s, slice(today, 5, 7), slice(today, 0, 4))
-        else if len(parts) == 3
-            _term_cal(s, parts[1], parts[2])
+        else if len(args) == 2
+            _term_cal(s, args[0], args[1])
         else
-            _term_reply(s, "usage: cal [month year]")
+            _term_reply(s, "usage: cal [-y] [month year]")
     else if cmd == "factor"
         if len(parts) < 2
             _term_reply(s, "usage: factor <number>...")
@@ -4960,17 +5336,56 @@ fun _term_run(s, line)
             for path in slice(parsed.paths, 1, len(parsed.paths))
                 _term_look(s, parsed.paths[0], path, ignore)
     else if cmd == "tr"
-        if len(parts) < 4
-            _term_reply(s, "usage: tr <from> <to> <path>...")
+        # -d drops every character of the set, as Unix tr -d; otherwise from
+        # and to, as before.
+        let args = []
+        let delete = false
+        let squeeze = false
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-d"
+                delete = true
+            else if not s.quoted[i] and word == "-s"
+                squeeze = true
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "tr: unknown option: " + word
+            else
+                append(args, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if delete and squeeze
+            _term_reply(s, "tr: use -d or -s, not both")
+        else if delete
+            if len(args) < 2
+                _term_reply(s, "usage: tr [-ds] <set> [set] <path>...")
+            else
+                for path in slice(args, 1, len(args))
+                    _term_tr_delete(s, args[0], path)
+        else if squeeze
+            if len(args) < 2
+                _term_reply(s, "usage: tr [-ds] <set> [set] <path>...")
+            else
+                for path in slice(args, 1, len(args))
+                    _term_tr_squeeze(s, args[0], path)
+        else if len(args) < 3
+            _term_reply(s, "usage: tr [-ds] <set> [set] <path>...")
         else
-            for path in slice(parts, 3, len(parts))
-                _term_tr(s, parts[1], parts[2], path)
+            for path in slice(args, 2, len(args))
+                _term_tr(s, args[0], args[1], path)
     else if cmd == "file"
-        if len(parts) < 2
-            _term_reply(s, "usage: file <path>...")
+        # -b prints only the kind, without the path, as Unix file -b.
+        let parsed = _term_flags(parts, s.quoted, "b")
+        if parsed.err != none
+            _term_reply(s, "file: unknown option: " + parsed.err)
+        else if len(parsed.paths) < 1
+            _term_reply(s, "usage: file [-b] <path>...")
         else
-            for path in slice(parts, 1, len(parts))
-                _term_file(s, path)
+            let brief = strings.contains(parsed.flags, "b")
+            for path in parsed.paths
+                _term_file(s, path, brief)
     else if cmd == "fmt"
         # several files, a last number as the width, or -w <width> as Unix fmt.
         let paths = []
@@ -4999,11 +5414,32 @@ fun _term_run(s, line)
         else
             _term_fmt(s, ["fmt"] + paths)
     else if cmd == "base64"
-        if len(parts) < 2
-            _term_reply(s, "usage: base64 <path>...")
+        # -w N wraps at N characters a line, 76 when left out, and 0 is one
+        # line, as GNU base64 -w.
+        let paths = []
+        let width = 76
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-w"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "base64: -w needs a width"
+                else
+                    i = i + 1
+                    width = int(parts[i])
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "base64: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) < 1
+            _term_reply(s, "usage: base64 [-w <width>] <path>...")
         else
-            for path in slice(parts, 1, len(parts))
-                _term_base64(s, path)
+            for path in paths
+                _term_base64(s, path, width)
     else if cmd == "sum"
         if len(parts) < 2
             _term_reply(s, "usage: sum <path>...")
@@ -5022,21 +5458,103 @@ fun _term_run(s, line)
         else
             _term_printf(s, parts[1], slice(parts, 2, len(parts)))
     else if cmd == "xxd"
-        if len(parts) < 2
-            _term_reply(s, "usage: xxd <path>...")
+        # -c N prints N bytes a line, 16 when left out, as xxd -c.
+        let paths = []
+        let cols = 16
+        let limit = none
+        let group = 2
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-c"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6 or int(parts[i + 1]) == 0
+                    err = "xxd: -c needs a count from 1"
+                else
+                    i = i + 1
+                    cols = int(parts[i])
+            else if not s.quoted[i] and word == "-l"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "xxd: -l needs a length"
+                else
+                    i = i + 1
+                    limit = int(parts[i])
+            else if not s.quoted[i] and word == "-g"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "xxd: -g needs a group size"
+                else
+                    i = i + 1
+                    group = int(parts[i])
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "xxd: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) < 1
+            _term_reply(s, "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] <path>...")
         else
-            for path in slice(parts, 1, len(parts))
-                _term_xxd(s, path)
+            for path in paths
+                _term_xxd(s, path, cols, limit, group)
     else if cmd == "join"
-        if len(parts) == 3
-            _term_join(s, parts[1], parts[2])
+        # -t SEP joins on that field separator, a space when left out, as
+        # Unix join -t.
+        let paths = []
+        let delim = " "
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-t"
+                if i + 1 >= len(parts) or parts[i + 1] == ""
+                    err = "join: -t needs a separator"
+                else
+                    i = i + 1
+                    delim = parts[i]
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "join: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) == 2
+            _term_join(s, paths[0], paths[1], delim)
         else
-            _term_reply(s, "usage: join <path> <path>")
+            _term_reply(s, "usage: join [-t <sep>] <path> <path>")
     else if cmd == "split"
-        if len(parts) == 2 or len(parts) == 3
-            _term_split(s, parts)
+        # a last number is the count of lines, or -l <lines> as Unix split.
+        let paths = []
+        let size = none
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-l"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6 or int(parts[i + 1]) == 0
+                    err = "split: -l needs a count of lines from 1"
+                else
+                    i = i + 1
+                    size = int(parts[i])
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "split: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) == 1
+            if size == none
+                size = 1000
+            _term_split(s, paths[0], size)
+        else if len(paths) == 2 and size == none
+            if not strings.is_digits(paths[1]) or len(paths[1]) > 6 or int(paths[1]) == 0
+                _term_reply(s, "split: not a count of lines: " + paths[1])
+            else
+                _term_split(s, paths[0], int(paths[1]))
         else
-            _term_reply(s, "usage: split <path> [lines]")
+            _term_reply(s, "usage: split [-l <lines>] <path> [lines]")
     else if cmd == "paste"
         # -d word puts those characters between columns, cycling, as Unix paste -d
         let paths = []
@@ -5089,11 +5607,38 @@ fun _term_run(s, line)
         if _term_args(s, parts, 1, "tsort <path>")
             _term_tsort(s, parts[1])
     else if cmd == "od"
-        if len(parts) < 2
-            _term_reply(s, "usage: od <path>...")
+        # -N N stops after N bytes, as Unix od -N.
+        let paths = []
+        let limit = none
+        let radix = "o"
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-N"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "od: -N needs a length"
+                else
+                    i = i + 1
+                    limit = int(parts[i])
+            else if not s.quoted[i] and word == "-A"
+                if i + 1 >= len(parts) or not parts[i + 1] in ["d", "o", "x", "n"]
+                    err = "od: -A needs d, o, x or n"
+                else
+                    i = i + 1
+                    radix = parts[i]
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "od: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) < 1
+            _term_reply(s, "usage: od [-A <radix>] [-N <len>] <path>...")
         else
-            for path in slice(parts, 1, len(parts))
-                _term_od(s, path)
+            for path in paths
+                _term_od(s, path, limit, radix)
     else if cmd == "alias"
         _term_alias(s, slice(parts, 1, len(parts)))
     else if cmd == "unalias"
@@ -5134,21 +5679,99 @@ fun _term_run(s, line)
             for path in slice(parts, 1, len(parts))
                 _term_sha256sum(s, path)
     else if cmd == "cut"
-        if len(parts) < 3
-            _term_reply(s, "usage: cut <list> <path>...")
-        else
-            let ranges = _cut_ranges(parts[1])
-            if ranges == none
-                _term_reply(s, "cut: not a list of characters: " + parts[1])
+        # a first list is the characters to keep, or -c <list> as Unix cut -c.
+        # -d SEP -f LIST keeps fields, a tab when -d is left out, as Unix cut.
+        let paths = []
+        let list = none
+        let fields = none
+        let delim = none
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-c"
+                if i + 1 >= len(parts)
+                    err = "cut: -c needs a list of characters"
+                else
+                    i = i + 1
+                    list = parts[i]
+            else if not s.quoted[i] and word == "-f"
+                if i + 1 >= len(parts)
+                    err = "cut: -f needs a list of fields"
+                else
+                    i = i + 1
+                    fields = parts[i]
+            else if not s.quoted[i] and word == "-d"
+                if i + 1 >= len(parts) or parts[i + 1] == ""
+                    err = "cut: -d needs a separator"
+                else
+                    i = i + 1
+                    delim = parts[i]
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "cut: unknown option: " + word
             else
-                for path in slice(parts, 2, len(parts))
-                    _term_cut(s, ranges, path)
-    else if cmd == "column"
-        if len(parts) < 2
-            _term_reply(s, "usage: column <path>...")
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if list != none and (fields != none or delim != none)
+            _term_reply(s, "cut: use -c or -f, not both")
+        else if fields != none or delim != none
+            if fields == none
+                _term_reply(s, "cut: -d needs -f")
+            else if len(paths) < 1
+                _term_reply(s, "usage: cut [-c <list> | -d <sep> -f <list>] <path>...")
+            else
+                if delim == none
+                    delim = "\t"
+                let ranges = _cut_ranges(fields)
+                if ranges == none
+                    _term_reply(s, "cut: not a list of fields: " + fields)
+                else
+                    for path in paths
+                        _term_cut_fields(s, ranges, delim, path)
         else
-            for path in slice(parts, 1, len(parts))
-                _term_column(s, path)
+            if list == none and len(paths) >= 2
+                list = paths[0]
+                paths = slice(paths, 1, len(paths))
+            if list == none or len(paths) < 1
+                _term_reply(s, "usage: cut [-c <list> | -d <sep> -f <list>] <path>...")
+            else
+                let ranges = _cut_ranges(list)
+                if ranges == none
+                    _term_reply(s, "cut: not a list of characters: " + list)
+                else
+                    for path in paths
+                        _term_cut(s, ranges, path)
+    else if cmd == "column"
+        # -s SEP splits on that separator instead of spaces, as Unix column -s;
+        # -t is the table layout this command already uses.
+        let paths = []
+        let delim = " "
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-s"
+                if i + 1 >= len(parts) or parts[i + 1] == ""
+                    err = "column: -s needs a separator"
+                else
+                    i = i + 1
+                    delim = parts[i]
+            else if not s.quoted[i] and word == "-t"
+                delim = delim
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "column: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) < 1
+            _term_reply(s, "usage: column [-t] [-s <sep>] <path>...")
+        else
+            for path in paths
+                _term_column(s, path, delim)
     else if cmd == "numfmt"
         if len(parts) < 2
             _term_reply(s, "usage: numfmt <number>...")
@@ -5167,20 +5790,62 @@ fun _term_run(s, line)
             for path in slice(parts, 1, len(parts))
                 _term_sha224sum(s, path)
     else if cmd == "base32"
-        if len(parts) < 2
-            _term_reply(s, "usage: base32 <path>...")
+        # -w N wraps at N characters a line, 76 when left out, and 0 is one
+        # line, as GNU base32 -w.
+        let paths = []
+        let width = 76
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-w"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "base32: -w needs a width"
+                else
+                    i = i + 1
+                    width = int(parts[i])
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "base32: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) < 1
+            _term_reply(s, "usage: base32 [-w <width>] <path>...")
         else
-            for path in slice(parts, 1, len(parts))
-                _term_base32(s, path)
+            for path in paths
+                _term_base32(s, path, width)
     else if cmd == "unlink"
         if _term_args(s, parts, 1, "unlink <path>")
             _term_unlink(s, parts[1])
     else if cmd == "strings"
-        if len(parts) < 2
-            _term_reply(s, "usage: strings <path>...")
+        # -n N prints runs of at least N printable characters (4 when left out),
+        # as Unix strings -n.
+        let paths = []
+        let least = 4
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-n"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6 or int(parts[i + 1]) == 0
+                    err = "strings: -n needs a count from 1"
+                else
+                    i = i + 1
+                    least = int(parts[i])
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "strings: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) < 1
+            _term_reply(s, "usage: strings [-n <count>] <path>...")
         else
-            for path in slice(parts, 1, len(parts))
-                _term_strings(s, path)
+            for path in paths
+                _term_strings(s, path, least)
     else if cmd == "unexpand"
         # several files, one after another as for expand, a last number as
         # how far apart the stops are, or -t <tabs> as Unix unexpand.
@@ -5270,18 +5935,47 @@ fun _term_run(s, line)
             for name in slice(parts, 1, len(parts))
                 _term_which(s, name)
     else if cmd == "mktemp"
-        if _term_args(s, parts, 0, "mktemp")
-            _term_mktemp(s)
-    else if cmd == "truncate"
-        if len(parts) < 2 or len(parts) > 3
-            _term_reply(s, "usage: truncate <path> [bytes]")
-        else if len(parts) == 3 and (not strings.is_digits(parts[2]) or len(parts[2]) > 6)
-            _term_reply(s, "truncate: not a count: " + parts[2])
+        # -d makes a folder instead of a file, as Unix mktemp -d.
+        let parsed = _term_flags(parts, s.quoted, "d")
+        if parsed.err != none
+            _term_reply(s, "mktemp: unknown option: " + parsed.err)
+        else if len(parsed.paths) != 0
+            _term_reply(s, "usage: mktemp [-d]")
         else
-            let n = 0
-            if len(parts) == 3
-                n = int(parts[2])
-            _term_truncate(s, parts[1], n)
+            _term_mktemp(s, strings.contains(parsed.flags, "d"))
+    else if cmd == "truncate"
+        # a last number is the size, or -s <bytes> as Unix truncate; 0 when
+        # left out, as before.
+        let paths = []
+        let size = none
+        let err = none
+        let i = 1
+        while i < len(parts)
+            let word = parts[i]
+            if not s.quoted[i] and word == "-s"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "truncate: -s needs a count of bytes"
+                else
+                    i = i + 1
+                    size = int(parts[i])
+            else if not s.quoted[i] and strings.starts_with(word, "-")
+                err = "truncate: unknown option: " + word
+            else
+                append(paths, word)
+            i = i + 1
+        if err != none
+            _term_reply(s, err)
+        else if len(paths) == 1
+            if size == none
+                size = 0
+            _term_truncate(s, paths[0], size)
+        else if len(paths) == 2 and size == none
+            if not strings.is_digits(paths[1]) or len(paths[1]) > 6
+                _term_reply(s, "truncate: not a count: " + paths[1])
+            else
+                _term_truncate(s, paths[0], int(paths[1]))
+        else
+            _term_reply(s, "usage: truncate [-s <bytes>] <path> [bytes]")
     else if cmd == "type"
         # whether each word is a command, as a shell's type says
         if len(parts) < 2
@@ -5295,11 +5989,20 @@ fun _term_run(s, line)
             else
                 _term_reply(s, "type: not a command: " + name)
     else if cmd == "realpath"
-        # several paths, one line each; an error for one does not stop the rest
-        if len(parts) < 2
-            _term_reply(s, "usage: realpath <path>...")
-        for path in slice(parts, 1, len(parts))
-            _term_realpath(s, path)
+        # several paths, one line each; an error for one does not stop the rest.
+        # -m still prints a path that is not there, as Unix realpath -m;
+        # -e is the default, that every path must be there.
+        let parsed = _term_flags(parts, s.quoted, "em")
+        if parsed.err != none
+            _term_reply(s, "realpath: unknown option: " + parsed.err)
+        else if strings.contains(parsed.flags, "e") and strings.contains(parsed.flags, "m")
+            _term_reply(s, "realpath: use -e or -m, not both")
+        else if len(parsed.paths) < 1
+            _term_reply(s, "usage: realpath [-em] <path>...")
+        else
+            let allow = strings.contains(parsed.flags, "m")
+            for path in parsed.paths
+                _term_realpath(s, path, allow)
     else if cmd == "seq"
         # -s word puts that word between the numbers on one line, and -w
         # pads them to the width of the last, as Unix seq
@@ -5350,15 +6053,16 @@ fun _term_run(s, line)
     else if cmd == "wc"
         # several paths, one after another as for cat, then a total line.
         # -l, -w and -c keep only those counts, together or one at a time,
-        # as Unix wc; with none, all three still print.
-        let parsed = _term_flags(parts, s.quoted, "lwc")
+        # as Unix wc; with none, all three still print. -L is the longest
+        # line, and a total of -L is the longest of the files, as Unix wc -L.
+        let parsed = _term_flags(parts, s.quoted, "lwcL")
         if parsed.err != none
             _term_reply(s, "wc: unknown option: " + parsed.err)
         else if len(parsed.paths) < 1
-            _term_reply(s, "usage: wc [-lwc] <path>...")
+            _term_reply(s, "usage: wc [-lwcL] <path>...")
         else
             let show = parsed.flags
-            let total = [0, 0, 0]
+            let total = [0, 0, 0, 0]
             let files = 0
             let saw_dir = false
             for path in parsed.paths
@@ -5369,6 +6073,7 @@ fun _term_run(s, line)
                     files = files + c.files
                     for k in 0..3
                         total[k] = total[k] + c.counts[k]
+                    total[3] = math.max(total[3], c.counts[3])
             # A folder lists its files and then a total, as several paths do.
             # One file on its own has no total line.
             if saw_dir or files > 1
@@ -5379,6 +6084,8 @@ fun _term_run(s, line)
                     append(bits, str(total[1]))
                 if show == "" or strings.contains(show, "c")
                     append(bits, str(total[2]))
+                if strings.contains(show, "L")
+                    append(bits, str(total[3]))
                 _term_reply(s, strings.join(bits, " ") + " total")
     else if cmd == "rm"
         # several paths, one after another as for cat; an error for one does not stop the rest.
@@ -5446,7 +6153,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "dos2unix", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "hostname", "join", "look", "ls", "md5sum", "mkdir", "mktemp", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "type", "unalias", "uname", "unexpand", "uniq", "unix2dos", "unlink", "wc", "which", "whoami", "workspace", "write", "xxd", "yes"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {truncate: "truncate <path> [bytes]", mktemp: "mktemp", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnm]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand [-t <tabs>] <path>... [tabs]", strings: "strings <path>...", unlink: "unlink <path>", base32: "base32 <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column <path>...", cut: "cut <list> <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split <path> [lines]", join: "join <path> <path>", xxd: "xxd <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 <path>...", fmt: "fmt [-w <width>] <path>... [width]", file: "file <path>...", tr: "tr <from> <to> <path>...", look: "look [-i] <text> <path>...", factor: "factor <number>...", cal: "cal [month year]", expr: "expr <number> <op> <number>", expand: "expand [-t <tabs>] <path>... [tabs]", fold: "fold [-s] [-w <width>] <path>... [width]", apps: "apps", basename: "basename <path> [suffix]", cat: "cat [-bEns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp <path> <path>", cp: "cp [-f] <from>... <to>", date: "date [+format]", diff: "diff [-q] <path> <path>", dirname: "dirname <path>...", du: "du [-s] [path...]", echo: "echo [text] [> path or >> path]", find: "find [-i] <text> [folder]", grep: "grep [-ivcnlLwx] <text> [path...]", head: "head [-n <lines>] <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlrS] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-f] <from>... <to>", nl: "nl [-v <start>] <path>...", pwd: "pwd", realpath: "realpath <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir [-p] <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-bfnru] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail [-n <lines>] <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdiu] <path>", wc: "wc [-lwc] <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {truncate: "truncate [-s <bytes>] <path> [bytes]", mktemp: "mktemp [-d]", which: "which <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnm]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand [-t <tabs>] <path>... [tabs]", strings: "strings [-n <count>] <path>...", unlink: "unlink <path>", base32: "base32 [-w <width>] <path>...", sha224sum: "sha224sum <path>...", numfmt: "numfmt <number>...", column: "column [-t] [-s <sep>] <path>...", cut: "cut [-c <list> | -d <sep> -f <list>] <path>...", sha256sum: "sha256sum <path>...", sha1sum: "sha1sum <path>...", md5sum: "md5sum <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od [-A <radix>] [-N <len>] <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123] <path> <path>", paste: "paste [-d <word>] <path>...", split: "split [-l <lines>] <path> [lines]", join: "join [-t <sep>] <path> <path>", xxd: "xxd [-c <cols>] [-l <len>] [-g <bytes>] <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum <path>...", base64: "base64 [-w <width>] <path>...", fmt: "fmt [-w <width>] <path>... [width]", file: "file [-b] <path>...", tr: "tr [-ds] <set> [set] <path>...", look: "look [-i] <text> <path>...", factor: "factor <number>...", cal: "cal [-y] [month year]", expr: "expr <number> <op> <number>", expand: "expand [-t <tabs>] <path>... [tabs]", fold: "fold [-s] [-w <width>] <path>... [width]", apps: "apps", basename: "basename [-a] [-s <suffix>] <path> [suffix]", cat: "cat [-bEns] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp [-l] <path> <path>", cp: "cp [-f] <from>... <to>", date: "date [+format]", diff: "diff [-q] <path> <path>", dirname: "dirname <path>...", du: "du [-s] [path...]", echo: "echo [text] [> path or >> path]", find: "find [-i] [-type f|d] <text> [folder]", grep: "grep [-ivcnlLwxo] <text> [path...]", head: "head [-n <lines>] [-c <chars>] <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlrS] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-f] <from>... <to>", nl: "nl [-v <start>] [-s <sep>] [-w <width>] [-b <a|t>] <path>...", pwd: "pwd", realpath: "realpath [-em] <path>...", rev: "rev <path>...", rm: "rm [-fr] <path>...", rmdir: "rmdir [-p] <path>...", seq: "seq [-w] [-s <word>] [first [step]] <last>", sort: "sort [-bfnru] <path>...", stat: "stat <path>...", tac: "tac <path>...", tail: "tail [-n <lines>] [-c <chars>] <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-d] [-L <depth>] [path...]", type: "type <name>...", uniq: "uniq [-cdiu] <path>", wc: "wc [-lwcL] <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

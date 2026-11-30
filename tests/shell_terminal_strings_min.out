@@ -1,0 +1,4 @@
+["/home> strings a", "cdef", "ghijkl"]
+["/home> strings -n 2 a", "ab", "cdef", "ghijkl"]
+["/home> strings -n 5 a", "ghijkl"]
+["/home> strings -n", "strings: -n needs a count from 1"]

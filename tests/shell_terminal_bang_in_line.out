@@ -3,5 +3,5 @@
 ["/home> echo echo hi again", "echo hi again"]
 ["/home> echo echo hi again", "echo hi again"]
 ["/home> help echo echo hi again", "usage: echo [text] [> path or >> path]", "usage: echo [text] [> path or >> path]", "help: not a command: hi", "help: not a command: again"]
-["/home> wc", "usage: wc [-lwc] <path>..."]
-["/home> help wc", "usage: wc [-lwc] <path>..."]
+["/home> wc", "usage: wc [-lwcL] <path>..."]
+["/home> help wc", "usage: wc [-lwcL] <path>..."]

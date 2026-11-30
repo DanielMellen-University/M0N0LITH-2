@@ -1,0 +1,17 @@
+# base64 -w wraps at that many characters a line, 76 when left out, and 0 is one line
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo the quick brown fox jumps over the lazy dog and then some more words > n")
+run("base64 n")
+run("base64 -w 20 n")
+run("base64 -w 0 n")
+run("base64 -w")

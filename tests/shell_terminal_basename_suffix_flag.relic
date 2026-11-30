@@ -1,0 +1,15 @@
+# basename -s takes that suffix off each path, as Unix basename -s
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("basename -s .txt /home/a.txt /tmp/b.txt notes.md")
+run("basename notes.txt .txt")
+run("basename -s")

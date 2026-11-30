@@ -1,0 +1,6 @@
+["/home> echo hello > a"]
+["/home> head -c 2 a", "he"]
+["/home> tail -c 3 a", "lo"]
+["/home> head -c 4 a", "hell"]
+["/home> head -c", "head: -c needs a count of characters"]
+["/home> head -n 1 -c 2 a", "head: use -n or -c, not both"]

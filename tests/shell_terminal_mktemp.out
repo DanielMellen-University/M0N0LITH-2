@@ -5,4 +5,4 @@
 ["/home> write /tmp/tmp.0003 x"]
 ["/home> mktemp", "/tmp/tmp.0004"]
 ["/home> cat /tmp/tmp.0001"]
-["/home> mktemp x", "usage: mktemp"]
+["/home> mktemp x", "usage: mktemp [-d]"]
