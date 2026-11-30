@@ -1,0 +1,13 @@
+["/home> write a.txt new"]
+["/home> write b.txt old"]
+["/home> mkdir d"]
+["/home> mv a.txt b.txt", "mv: already there: /home/b.txt"]
+["/home> cat b.txt", "old"]
+["/home> write a.txt new"]
+["/home> mv -f a.txt b.txt"]
+["/home> cat b.txt", "new"]
+a false
+["/home> write a.txt again"]
+["/home> mv -f a.txt d"]
+["/home> ls d", "a.txt"]
+["/home> mv -f", "usage: mv [-f] <from>... <to>"]

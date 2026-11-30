@@ -1,0 +1,26 @@
+# mv -f replaces a file that is already there, and still refuses a folder
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("write a.txt new")
+run("write b.txt old")
+run("mkdir d")
+run("mv a.txt b.txt")
+run("cat b.txt")
+run("write a.txt new")
+run("mv -f a.txt b.txt")
+run("cat b.txt")
+print("a", vfs.exists(t.fs, "/home/a.txt"))
+run("write a.txt again")
+run("mv -f a.txt d")
+run("ls d")
+run("mv -f")
