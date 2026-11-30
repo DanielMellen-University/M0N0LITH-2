@@ -1,0 +1,3 @@
+["/home> grep x a", "ax", "ax", "ax"]
+["/home> grep -m 2 x a", "ax", "ax"]
+["/home> grep -m", "grep: -m needs a count of lines"]

@@ -1,0 +1,2 @@
+["/home> sha256sum -c sums", "a: OK", "a: FAILED"]
+["/home> sha256sum -c", "usage: sha256sum [-c] <path>..."]

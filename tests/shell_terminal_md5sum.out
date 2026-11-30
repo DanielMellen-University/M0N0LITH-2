@@ -3,7 +3,7 @@
 ["/home> write b é€😀"]
 ["/home> md5sum a e b", "b1946ac92492d2347c6235b4d2611184  a", "d41d8cd98f00b204e9800998ecf8427e  e", "6658f1adbc7cd2611d7f66c2b54f6492  b"]
 ["/home> md5sum nope a", "md5sum: not found: /home/nope", "b1946ac92492d2347c6235b4d2611184  a"]
-["/home> md5sum", "usage: md5sum <path>..."]
+["/home> md5sum", "usage: md5sum [-c] <path>..."]
 ["/home> md5sum x55", "04364420e25c512fd958a70738aa8f72  x55"]
 ["/home> md5sum x56", "668a72d5ba17f08e62dabcafad6db14b  x56"]
 ["/home> md5sum x64", "c1bb4f81d892b2d57947682aeb252456  x64"]

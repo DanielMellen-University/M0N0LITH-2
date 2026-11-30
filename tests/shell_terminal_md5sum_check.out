@@ -1,0 +1,2 @@
+["/home> md5sum -c sums", "a: OK", "a: FAILED", "missing: not found"]
+["/home> md5sum -c", "usage: md5sum [-c] <path>..."]

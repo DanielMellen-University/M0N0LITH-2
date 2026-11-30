@@ -4,5 +4,5 @@
 ["/home> sum a e b", "36979     1 a", "00000     0 e", "05917     1 b"]
 ["/home> sum nope a", "sum: not found: /home/nope", "36979     1 a"]
 ["/home> sum /home", "sum: is a folder: /home"]
-["/home> sum", "usage: sum <path>..."]
+["/home> sum", "usage: sum [-rs] <path>..."]
 ["/home> sum big", "05357     3 big"]

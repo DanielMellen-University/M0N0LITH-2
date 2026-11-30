@@ -1,0 +1,5 @@
+["/home> echo hello > a"]
+["/home> echo world > b"]
+["/home> rm -v a b", "removed a", "removed b"]
+["/home> ls a", "ls: not found: /home/a"]
+["/home> rm -v", "usage: rm [-frv] <path>..."]

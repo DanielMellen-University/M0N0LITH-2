@@ -1,0 +1,5 @@
+["/home> sum a", "36979     1 a"]
+["/home> sum -s a", "542 1 a"]
+["/home> sum -r a", "36979     1 a"]
+["/home> sum -rs a", "sum: use -r or -s, not both"]
+["/home> sum -s", "usage: sum [-rs] <path>..."]

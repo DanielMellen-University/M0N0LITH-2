@@ -1,0 +1,6 @@
+["/home> alias ls=echo"]
+["/home> type ls", "ls is an alias for echo"]
+["/home> type -a ls", "ls is an alias for echo", "ls is a command"]
+["/home> type -a pwd", "pwd is a command"]
+["/home> type -a nope", "type: not a command: nope"]
+["/home> type -a", "usage: type [-a] <name>..."]

@@ -3,7 +3,7 @@
 ["/home> write b é€😀"]
 ["/home> sha256sum a e b", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  e", "3c450c81da8a648835414be786eeeac4901ef5230c5c25263f60e2d62ccbf261  b"]
 ["/home> sha256sum nope a", "sha256sum: not found: /home/nope", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a"]
-["/home> sha256sum", "usage: sha256sum <path>..."]
+["/home> sha256sum", "usage: sha256sum [-c] <path>..."]
 ["/home> sha256sum x55", "d5e285683cd4efc02d021a5c62014694958901005d6f71e89e0989fac77e4072  x55"]
 ["/home> sha256sum x56", "04c26261370ee7541549d16dee320c723e3fd14671e66a099afe0a377c16888e  x56"]
 ["/home> sha256sum x64", "7ce100971f64e7001e8fe5a51973ecdfe1ced42befe7ee8d5fd6219506b5393c  x64"]

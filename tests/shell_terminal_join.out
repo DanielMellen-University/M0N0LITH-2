@@ -8,4 +8,4 @@
 ["/home> join a b", "1 apple green", "1 apple sour", "3 cherry red dark red"]
 ["/home> join b a", "3 dark red cherry red", "1 green apple", "1 sour apple"]
 ["/home> join a nope", "join: not found: /home/nope"]
-["/home> join a", "usage: join [-t <sep>] <path> <path>"]
+["/home> join a", "usage: join [-t <sep>] [-a <1|2>] [-v <1|2>] <path> <path>"]

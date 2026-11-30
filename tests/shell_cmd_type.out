@@ -1,4 +1,4 @@
 ["/home> type cat", "cat is a command"]
 ["/home> type ls seq nope type", "ls is a command", "seq is a command", "type: not a command: nope", "type is a command"]
 ["/home> type \"!!\"", "type: not a command: !!"]
-["/home> type", "usage: type <name>..."]
+["/home> type", "usage: type [-a] <name>..."]

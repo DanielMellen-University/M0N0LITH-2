@@ -1,0 +1,3 @@
+["/home> sort a", "a 3", "b 2", "c 1"]
+["/home> sort -k 2 a", "c 1", "b 2", "a 3"]
+["/home> sort -k", "sort: -k needs a field from 1"]

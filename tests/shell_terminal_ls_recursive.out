@@ -1,0 +1,3 @@
+["/home> ls -1R proj", "notes.txt", "src/", "", "proj/src:", "main.relic"]
+["/home> ls -1R", "proj/", "welcome.txt", "", "proj:", "notes.txt", "src/", "", "proj/src:", "main.relic"]
+["/home> ls -dR proj", "proj/"]

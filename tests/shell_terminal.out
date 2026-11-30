@@ -42,7 +42,7 @@
 > touch
   usage: touch [-c] <path>...
 > mv x
-  usage: mv [-f] <from>... <to>
+  usage: mv [-fv] <from>... <to>
 > nope
   unknown: nope
 > echo one two > w.txt
@@ -82,7 +82,7 @@
 > cp nope.txt y
   cp: not found: /home/nope.txt
 > cp c.txt
-  usage: cp [-f] <from>... <to>
+  usage: cp [-fv] <from>... <to>
 > cp c.txt nope/y.txt
   cp: no folder: /home/nope
 > rm cd/c.txt
@@ -117,7 +117,7 @@
 > head /home
   head: is a folder: /home
 > head
-  usage: head [-n <lines>] [-c <chars>] <path>... [lines]
+  usage: head [-n <lines>] [-c <chars>] [-qv] <path>... [lines]
 > rm h.txt
 > rm e.txt
 > echo one > c1.txt
@@ -156,7 +156,7 @@
 > tail /home
   tail: is a folder: /home
 > tail
-  usage: tail [-n <lines>] [-c <chars>] <path>... [lines]
+  usage: tail [-n <lines>] [-c <chars>] [-qv] <path>... [lines]
 > rm t.txt
 > rm e.txt
 > echo Apple pie > g.txt

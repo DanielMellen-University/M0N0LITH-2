@@ -1,4 +1,4 @@
 ["/home> grep cat a.txt", "cat", "the cat"]
 ["/home> grep -x cat a.txt", "cat"]
 ["/home> grep -ix cat a.txt", "cat", "Cat"]
-["/home> grep -x", "usage: grep [-ivcnlLwxo] <text> [path...]"]
+["/home> grep -x", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]

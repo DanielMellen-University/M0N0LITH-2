@@ -1,0 +1,22 @@
+# join -v 1 or -v 2 prints only the lines with no pair from that file, as Unix join -v
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo 1 apple > a")
+run("echo 2 banana >> a")
+run("echo 3 cherry >> a")
+run("echo 3 dark > b")
+run("echo 1 green >> b")
+run("echo 4 nothing >> b")
+run("join -v 1 a b")
+run("join -v 2 a b")
+run("join -v 1 -v 2 a b")
+run("join -v")

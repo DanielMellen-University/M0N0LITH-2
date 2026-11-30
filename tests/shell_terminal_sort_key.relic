@@ -1,0 +1,17 @@
+# sort -k sorts by that field, as Unix sort -k
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "b 2\na 3\nc 1\n")
+run("sort a")
+run("sort -k 2 a")
+run("sort -k")

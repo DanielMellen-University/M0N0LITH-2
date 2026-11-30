@@ -1,0 +1,4 @@
+["/home> du proj", "   3 \"my notes.txt\"", "1200 src/", "1203 characters, 2 files"]
+["/home> du -a proj", "   3 \"my notes.txt\"", "1200 src/main.relic", "1200 src/", "1203 characters, 2 files"]
+["/home> du -as proj", "1203 characters, 2 files"]
+["/home> du -a", "   3 \"proj/my notes.txt\"", "1200 proj/src/main.relic", "1200 proj/src/", "1203 proj/", "  18 welcome.txt", "1221 characters, 3 files"]

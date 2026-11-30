@@ -1,0 +1,17 @@
+# sort -t splits fields on that separator when -k picks a field, as Unix sort -t
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "1,c\n2,a\n3,b\n")
+run("sort -k 2 a")
+run("sort -t , -k 2 a")
+run("sort -t")

@@ -1,0 +1,4 @@
+["/home> paste -s a", "one     two     three"]
+["/home> paste -s a b", "one     two     three", "x       y"]
+["/home> paste -s -d , a", "one,two,three"]
+["/home> paste -s", "usage: paste [-s] [-d <word>] <path>..."]

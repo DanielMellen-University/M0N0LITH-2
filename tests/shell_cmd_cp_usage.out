@@ -1,2 +1,2 @@
-["/home> cp", "usage: cp [-f] <from>... <to>"]
+["/home> cp", "usage: cp [-fv] <from>... <to>"]
 home ["welcome.txt"]

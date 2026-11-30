@@ -110,7 +110,7 @@ mv: already there: /home/notes/todo.txt
 /home> cat
 usage: cat [-bEns] <path>...
 /home> mv a
-usage: mv [-f] <from>... <to>
+usage: mv [-fv] <from>... <to>
 /home> frob
 unknown: frob
 /home> rm notes/old/empty.txt

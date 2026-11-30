@@ -1,0 +1,18 @@
+# tr -c complements the set, as Unix tr -c; with -d it keeps only that set
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "hello 123!!\n")
+run("tr -cd a-z a")
+run("tr -cs a-z a")
+run("tr -c a-z _ a")
+run("tr -c")

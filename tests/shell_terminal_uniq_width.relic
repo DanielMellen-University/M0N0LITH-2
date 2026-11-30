@@ -1,0 +1,17 @@
+# uniq -w compares at most so many characters, as Unix uniq -w
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "aa1\naa2\nbb1\n")
+run("uniq a")
+run("uniq -w 2 a")
+run("uniq -w")
