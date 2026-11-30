@@ -3,6 +3,6 @@
 ["/home> seq -s : 2 2 6", "2:4:6"]
 ["/home> seq -w 8 10", "08", "09", "10"]
 ["/home> seq -w -s , 8 10", "08,09,10"]
-["/home> seq -s", "usage: seq [-w] [-s <word>] [first [step]] <last>"]
+["/home> seq -s", "usage: seq [-w] [-s <word>] [-f <format>] [first [step]] <last>"]
 ["/home> seq -x 3", "seq: unknown option: -x"]
-["/home> seq", "usage: seq [-w] [-s <word>] [first [step]] <last>"]
+["/home> seq", "usage: seq [-w] [-s <word>] [-f <format>] [first [step]] <last>"]
