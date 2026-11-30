@@ -1,0 +1,4 @@
+["/home> head -n 1 a b", "==> a <==", "one", "==> b <==", "three"]
+["/home> head -q -n 1 a b", "one", "three"]
+["/home> tail -q -n 1 a b", "two", "four"]
+["/home> head -q -v a", "head: use -v or -q, not both"]
