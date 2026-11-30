@@ -1,0 +1,3 @@
+["/home> unexpand a.txt", "hello   there", "\tx"]
+["/home> unexpand -a a.txt", "hello\tthere", "\tx"]
+["/home> unexpand -a", "usage: unexpand [-t <tabs>] [-a] <path>... [tabs]"]
