@@ -1,0 +1,19 @@
+# grep -H always names the file, even when only one is searched, as Unix grep -H
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/g.txt", "hit\nmiss\nhit\n")
+run("grep hit g.txt")
+run("grep -H hit g.txt")
+run("grep -H -n hit g.txt")
+run("grep -c hit g.txt")
+run("grep -H -c hit g.txt")
