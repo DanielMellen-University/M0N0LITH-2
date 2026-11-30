@@ -328,7 +328,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 
 | `shell_terminal_yes` | yes prints y, or a given word, until the Terminal's 200 kept lines are full, so the command line itself falls off; a second word is an error |
 
-| `shell_terminal_uname` | uname prints M0N0LITH-2; a word after it is an error |
+| `shell_terminal_uname` | uname prints M0N0LITH-2; -s is the same, -n the hostname, -m relic, and -a all three; a word or an unknown option is an error |
 
 | `shell_terminal_whoami` | whoami prints home, the user of the /home folder; a word after it is an error |
 
