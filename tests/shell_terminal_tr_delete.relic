@@ -1,0 +1,16 @@
+# tr -d drops every character of the set, as Unix tr -d, and leaves the file as it was
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello world > f")
+run("tr -d el f")
+run("cat f")
+run("tr -d")
