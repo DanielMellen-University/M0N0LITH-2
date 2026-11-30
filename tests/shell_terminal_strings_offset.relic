@@ -1,0 +1,20 @@
+# strings -t prints the byte offset of each run, as Unix strings -t
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.bin", "ab\nCD\n")
+run("strings -n 2 a.bin")
+run("strings -n 2 -t d a.bin")
+run("strings -n 2 -t o a.bin")
+run("strings -n 2 -t x a.bin")
+run("strings -t")
+run("strings -t z a.bin")
