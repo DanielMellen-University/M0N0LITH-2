@@ -1,0 +1,4 @@
+["/home> head -n 1 a", "one"]
+["/home> head -v -n 1 a", "==> a <==", "one"]
+["/home> tail -v -n 1 a", "==> a <==", "three"]
+["/home> head -v", "usage: head [-n <lines>] [-c <chars>] [-v] <path>... [lines]"]
