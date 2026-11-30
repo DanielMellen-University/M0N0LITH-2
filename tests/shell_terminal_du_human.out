@@ -1,0 +1,5 @@
+["/home> du -h small.txt", "6 small.txt"]
+["/home> du -h k.txt", "1.0K k.txt"]
+["/home> du -h k2.txt", "1.5K k2.txt"]
+["/home> du -s -h k.txt", "1.0K k.txt"]
+["/home> du -h", "1.0K k.txt", "1.5K k2.txt", "   6 small.txt", "  18 welcome.txt", "2.6K characters, 4 files"]
