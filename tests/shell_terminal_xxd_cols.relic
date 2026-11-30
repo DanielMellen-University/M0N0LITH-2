@@ -1,0 +1,16 @@
+# xxd -c prints that many bytes a line, 16 when left out, and keeps the text in its column
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo hello > a")
+run("xxd a")
+run("xxd -c 4 a")
+run("xxd -c")

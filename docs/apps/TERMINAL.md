@@ -67,7 +67,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `sha1sum path...` | the SHA-1 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha1sum` shows them |
 | `sha256sum path...` | the SHA-256 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha256sum` shows them |
 | `sha224sum path...` | the SHA-224 of each file's bytes (UTF-8) in hex, two spaces, then its path, as GNU `sha224sum` shows them |
-| `xxd path...` | each file's bytes (UTF-8) as `xxd` shows them: the offset, 16 bytes in hex in pairs, then the same bytes as text with a `.` for any outside printable ASCII (`00000000: 6869 0a  hi.`, spaced to line up) |
+| `xxd path...` | each file's bytes (UTF-8) as `xxd` shows them: the offset, 16 bytes in hex in pairs, then the same bytes as text with a `.` for any outside printable ASCII (`00000000: 6869 0a  hi.`, spaced to line up). `-c` sets how many bytes go on a line (`xxd -c 8 notes.txt`) |
 | `od path...` | each file's bytes (UTF-8) as Unix `od` shows them by default: the offset in octal, then 16 bytes as eight two-byte numbers in octal, low byte first; a line the same as the one before is one `*`, and the last line is the size in octal |
 | `type name...` | says of each word whether it is one of these commands: `cat is a command`, or `type: not a command: x`. An alias comes first, as it does when a line runs: `ll is an alias for ls` |
 | `realpath path...` | the path from `/` of each file or folder, with `.`, `..` and repeated slashes worked out. It has to be there |
