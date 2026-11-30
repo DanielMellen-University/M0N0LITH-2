@@ -1,0 +1,5 @@
+["/home> seq -f n=%g 3", "n=1", "n=2", "n=3"]
+["/home> seq -f %d. 2 4", "2.", "3.", "4."]
+["/home> seq -f n=%g -s , 1 3", "n=1,n=2,n=3"]
+["/home> seq -f hello 3", "seq: -f needs %g, %d or %i"]
+["/home> seq -f", "seq: -f needs a format"]

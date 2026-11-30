@@ -1,0 +1,17 @@
+# od -v prints every line, even a repeat, as Unix od -v
+use ../shell/wm
+use std/vfs
+use std/strings
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/x.txt", strings.repeat("x", 32))
+run("od x.txt")
+run("od -v x.txt")

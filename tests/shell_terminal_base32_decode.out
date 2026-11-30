@@ -1,0 +1,6 @@
+["/home> base32 a.txt", "NBSWY3DPBI======"]
+["/home> base32 -d enc.txt", "hello"]
+["/home> base32 -d hi.txt", "hi"]
+["/home> base32 -d wrap.txt", "hello"]
+["/home> base32 -d bad.txt", "base32: invalid input"]
+["/home> base32 -d", "usage: base32 [-w <width>] [-d] <path>..."]

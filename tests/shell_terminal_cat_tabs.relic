@@ -1,0 +1,18 @@
+# cat -T shows a tab as ^I, as Unix cat -T
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "a\tb\nplain\n")
+run("cat a.txt")
+run("cat -T a.txt")
+run("cat -T -E a.txt")
+run("cat -T -n a.txt")

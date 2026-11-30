@@ -1,0 +1,17 @@
+# seq -f prints each number in a format, as Unix seq -f
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("seq -f n=%g 3")
+run("seq -f %d. 2 4")
+run("seq -f n=%g -s , 1 3")
+run("seq -f hello 3")
+run("seq -f")

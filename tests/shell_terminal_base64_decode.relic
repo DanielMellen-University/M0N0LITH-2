@@ -1,0 +1,24 @@
+# base64 -d decodes a file written by base64, as GNU base64 -d
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "hello\n")
+run("base64 a.txt")
+vfs.write(t.fs, "/home/enc.txt", "aGVsbG8K\n")
+run("base64 -d enc.txt")
+vfs.write(t.fs, "/home/hi.txt", "aGkK\n")
+run("base64 -d hi.txt")
+vfs.write(t.fs, "/home/wrap.txt", "aGVs\nbG8K\n")
+run("base64 -d wrap.txt")
+vfs.write(t.fs, "/home/bad.txt", "!!!!\n")
+run("base64 -d bad.txt")
+run("base64 -d")

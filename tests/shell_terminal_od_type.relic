@@ -1,0 +1,20 @@
+# od -t prints bytes as octal, hex or decimal of 1 or 2 bytes, as Unix od -t
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "AB\n")
+run("od -t x1 a.txt")
+run("od -t o1 a.txt")
+run("od -t d1 a.txt")
+run("od -t x2 a.txt")
+run("od -t")
+run("od -t z1 a.txt")

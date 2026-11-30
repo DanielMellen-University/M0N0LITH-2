@@ -1,0 +1,5 @@
+["/home> grep hit a.txt b.txt", "/home/a.txt:hit", "/home/b.txt:hit"]
+["/home> grep -h hit a.txt b.txt", "hit", "hit"]
+["/home> grep hit /home", "/home/a.txt:hit", "/home/b.txt:hit"]
+["/home> grep -h hit /home", "hit", "hit"]
+["/home> grep -H -h hit a.txt", "grep: use -H or -h, not both"]

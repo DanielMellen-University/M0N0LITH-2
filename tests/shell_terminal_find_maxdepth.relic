@@ -1,0 +1,23 @@
+# find -maxdepth N only looks N levels under the start folder
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir a")
+run("mkdir a/b")
+run("echo x > a/b/c.txt")
+run("echo y > a/c.txt")
+run("echo z > c.txt")
+run("find c")
+run("find -maxdepth 1 c")
+run("find -maxdepth 2 c")
+run("find -maxdepth 1 c a")
+run("find -maxdepth")
+run("find -maxdepth 0 c")

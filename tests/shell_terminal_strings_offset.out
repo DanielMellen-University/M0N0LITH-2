@@ -1,0 +1,6 @@
+["/home> strings -n 2 a.bin", "ab", "CD"]
+["/home> strings -n 2 -t d a.bin", "      0 ab", "      3 CD"]
+["/home> strings -n 2 -t o a.bin", "0000000 ab", "0000003 CD"]
+["/home> strings -n 2 -t x a.bin", "0000000 ab", "0000003 CD"]
+["/home> strings -t", "strings: -t needs d, o or x"]
+["/home> strings -t z a.bin", "strings: -t needs d, o or x"]

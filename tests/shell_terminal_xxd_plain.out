@@ -1,0 +1,4 @@
+["/home> xxd -p a.txt", "41420a"]
+["/home> xxd -p x.txt", "787878787878787878787878787878787878787878787878787878787878", "7878"]
+["/home> xxd -p -c 4 a.txt", "41420a"]
+["/home> xxd -p", "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-pu] <path>..."]

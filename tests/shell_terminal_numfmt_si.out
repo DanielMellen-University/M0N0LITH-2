@@ -1,0 +1,6 @@
+["/home> numfmt 1024", "1.0K"]
+["/home> numfmt -S 1024", "1.1k"]
+["/home> numfmt -S 1500", "1.5k"]
+["/home> numfmt -S 1000", "1.0k"]
+["/home> numfmt -S 1000000", "1.0M"]
+["/home> numfmt -S", "usage: numfmt [-S] <number>..."]

@@ -1,0 +1,19 @@
+# grep -C prints the N lines before and after each match, as Unix grep -C
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/g.txt", "a\nb\nhit\nc\nd\nhit\ne\n")
+run("grep -C 1 hit g.txt")
+run("grep -C 1 -n hit g.txt")
+run("grep -C 0 hit g.txt")
+run("grep -C")
+run("grep -C hit g.txt")

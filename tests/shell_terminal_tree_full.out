@@ -1,0 +1,7 @@
+["/home> mkdir a"]
+["/home> mkdir a/b"]
+["/home> echo x > a/b/c.txt"]
+["/home> echo y > a/c.txt"]
+["/home> tree a", "/home/a", "  b/", "    c.txt", "  c.txt", "1 folder, 2 files"]
+["/home> tree -f a", "/home/a", "  /home/a/b/", "    /home/a/b/c.txt", "  /home/a/c.txt", "1 folder, 2 files"]
+["/home> tree -f -L 1 a", "/home/a", "  /home/a/b/", "  /home/a/c.txt", "1 folder, 1 file"]

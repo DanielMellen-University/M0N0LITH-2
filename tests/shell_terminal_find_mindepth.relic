@@ -1,0 +1,23 @@
+# find -mindepth N skips names shallower than N
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("mkdir a")
+run("mkdir a/b")
+run("echo x > a/b/c.txt")
+run("echo y > a/c.txt")
+run("echo z > c.txt")
+run("find c")
+run("find -mindepth 2 c")
+run("find -mindepth 3 c")
+run("find -mindepth 2 -maxdepth 2 c")
+run("find -mindepth")
+run("find -mindepth 0 c")

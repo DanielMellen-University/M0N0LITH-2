@@ -1,0 +1,20 @@
+# grep -h never names the file, even with several paths or a folder, as Unix grep -h
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "hit\n")
+vfs.write(t.fs, "/home/b.txt", "hit\n")
+run("grep hit a.txt b.txt")
+run("grep -h hit a.txt b.txt")
+run("grep hit /home")
+run("grep -h hit /home")
+run("grep -H -h hit a.txt")

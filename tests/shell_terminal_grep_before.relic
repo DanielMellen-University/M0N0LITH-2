@@ -1,0 +1,21 @@
+# grep -B also prints the N lines before each match, as Unix grep -B
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/g.txt", "a\nb\nhit\nc\nd\nhit\ne\n")
+run("grep -B 1 hit g.txt")
+run("grep -B 1 -n hit g.txt")
+run("grep -B 0 hit g.txt")
+vfs.write(t.fs, "/home/o.txt", "x\nhit\nhit\n")
+run("grep -B 1 hit o.txt")
+run("grep -B")
+run("grep -B hit g.txt")

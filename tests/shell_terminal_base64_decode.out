@@ -1,0 +1,6 @@
+["/home> base64 a.txt", "aGVsbG8K"]
+["/home> base64 -d enc.txt", "hello"]
+["/home> base64 -d hi.txt", "hi"]
+["/home> base64 -d wrap.txt", "hello"]
+["/home> base64 -d bad.txt", "base64: invalid input"]
+["/home> base64 -d", "usage: base64 [-w <width>] [-d] <path>..."]

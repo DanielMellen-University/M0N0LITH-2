@@ -1,3 +1,3 @@
 ["/home> grep cat a.txt", "cat", "catalog", "the cat sat", "cat-like", "concatenate"]
 ["/home> grep -w cat a.txt", "cat", "the cat sat", "cat-like"]
-["/home> grep -w", "usage: grep [-ivcnlLwxo] [-m <count>] <text> [path...]"]
+["/home> grep -w", "usage: grep [-ivcnlLwxoHh] [-m <count>] [-A <count>] [-B <count>] [-C <count>] <text> [path...]"]

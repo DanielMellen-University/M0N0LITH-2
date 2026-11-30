@@ -1,0 +1,6 @@
+["/home> grep -A 1 hit g.txt", "hit", "c", "--", "hit", "e"]
+["/home> grep -A 1 -n hit g.txt", "3:hit", "4-c", "--", "6:hit", "7-e"]
+["/home> grep -A 0 hit g.txt", "hit", "hit"]
+["/home> grep -A 1 hit o.txt", "hit", "hit", "x"]
+["/home> grep -A", "grep: -A needs a count of lines"]
+["/home> grep -A hit g.txt", "grep: -A needs a count of lines"]

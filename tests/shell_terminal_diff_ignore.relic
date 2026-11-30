@@ -1,0 +1,21 @@
+# diff -i ignores letter case when comparing lines, as Unix diff -i
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "Hello\nWorld\n")
+vfs.write(t.fs, "/home/b.txt", "hello\nworld\n")
+vfs.write(t.fs, "/home/c.txt", "Hello\nThere\n")
+run("diff a.txt b.txt")
+run("diff -i a.txt b.txt")
+run("diff -i -q a.txt b.txt")
+run("diff -i a.txt c.txt")
+run("diff -i")

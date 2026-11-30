@@ -1,0 +1,4 @@
+["/home> strings a.bin b.bin", "abcd", "efgh"]
+["/home> strings -f a.bin b.bin", "a.bin: abcd", "b.bin: efgh"]
+["/home> strings -f -t d a.bin", "a.bin:       0 abcd"]
+["/home> strings -f", "usage: strings [-n <count>] [-t <radix>] [-f] <path>..."]

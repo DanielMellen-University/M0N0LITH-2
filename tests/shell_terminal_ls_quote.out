@@ -1,0 +1,4 @@
+["/home> ls -1", "a.txt", "\"my file.txt\"", "say\"hi.txt", "welcome.txt"]
+["/home> ls -Q -1", "\"a.txt\"", "\"my file.txt\"", "\"say\\\"hi.txt\"", "\"welcome.txt\""]
+["/home> ls -Q -d a.txt", "\"a.txt\""]
+["/home> ls -Q", "\"a.txt\"  \"my file.txt\"", "\"say\\\"hi.txt\"  \"welcome.txt\""]

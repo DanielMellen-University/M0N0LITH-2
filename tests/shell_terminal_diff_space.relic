@@ -1,0 +1,21 @@
+# diff -w ignores whitespace when comparing lines, as Unix diff -w
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "a b\nc\n")
+vfs.write(t.fs, "/home/b.txt", "ab\nc\n")
+vfs.write(t.fs, "/home/c.txt", "a b\nd\n")
+run("diff a.txt b.txt")
+run("diff -w a.txt b.txt")
+run("diff -w -q a.txt b.txt")
+run("diff -w a.txt c.txt")
+run("diff -w")
