@@ -1,4 +1,4 @@
-# nl -ba is refused, and the file is left as it was.
+# nl -z is refused, and the file is left as it was.
 use ../shell/wm
 use std/vfs
 let t = wm.terminal.init()
@@ -12,6 +12,6 @@ fun run(line)
     wm.terminal.on_key(t, "return")
     print(t.buf)
 vfs.write(t.fs, "/tmp/lines.txt", "one\ntwo")
-run("nl -ba /tmp/lines.txt")
+run("nl -z /tmp/lines.txt")
 print("same", vfs.read(t.fs, "/tmp/lines.txt") == "one\ntwo")
 run("nl /tmp/lines.txt")

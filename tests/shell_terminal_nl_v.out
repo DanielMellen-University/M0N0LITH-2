@@ -4,4 +4,4 @@
 ["/home> nl -v", "nl: -v needs a count from 1"]
 ["/home> nl -v 0 a", "nl: -v needs a count from 1"]
 ["/home> nl -x a", "nl: unknown option: -x"]
-["/home> nl", "usage: nl [-v <start>] [-s <sep>] [-w <width>] <path>..."]
+["/home> nl", "usage: nl [-v <start>] [-s <sep>] [-w <width>] [-b <a|t>] <path>..."]

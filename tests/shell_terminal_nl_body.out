@@ -1,0 +1,6 @@
+["/home> nl a", "  1  x", "  2  ", "  3  y"]
+["/home> nl -b a a", "  1  x", "  2  ", "  3  y"]
+["/home> nl -ba a", "  1  x", "  2  ", "  3  y"]
+["/home> nl -b t a", "  1  x", "  2  y"]
+["/home> nl -bt a", "  1  x", "  2  y"]
+["/home> nl -b", "nl: -b needs a or t"]

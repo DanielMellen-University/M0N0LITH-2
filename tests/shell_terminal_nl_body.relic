@@ -1,0 +1,20 @@
+# nl -b t numbers only non-blank lines, and -b a numbers every line, as Unix nl -b
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a", "x\n\ny\n")
+run("nl a")
+run("nl -b a a")
+run("nl -ba a")
+run("nl -b t a")
+run("nl -bt a")
+run("nl -b")
