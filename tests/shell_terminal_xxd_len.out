@@ -1,0 +1,4 @@
+["/home> echo hello > a"]
+["/home> xxd -l 4 a", "00000000: 6865 6c6c                                hell"]
+["/home> xxd -c 2 -l 4 a", "00000000: 6865  he", "00000002: 6c6c  ll"]
+["/home> xxd -l", "xxd: -l needs a length"]
