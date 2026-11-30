@@ -3,4 +3,4 @@
 ["/home> paste -d :| a b c", "1:x|A", "2:y|B"]
 ["/home> paste -d", "paste: -d needs a word"]
 ["/home> paste -x a", "paste: unknown option: -x"]
-["/home> paste", "usage: paste [-d <word>] <path>..."]
+["/home> paste", "usage: paste [-s] [-d <word>] <path>..."]
