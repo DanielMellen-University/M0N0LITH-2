@@ -1,0 +1,18 @@
+# which -a lists an alias and a command when a name is both
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("alias ls=echo")
+run("which ls")
+run("which -a ls")
+run("which -a pwd")
+run("which -a nope")
+run("which -a")

@@ -90,7 +90,7 @@ Commands split on spaces. A part in double or single quotes is one word with its
 | `mv from... to` | renames, or moves into `to` when it is a folder. With several paths, `to` must be a folder that is there, and each is moved into it in turn; an error for one does not stop the rest. A name already there is not replaced unless `-f` is given, and then only a file (not a folder). The file the next Editor opens goes along with it, and so does the Terminal when it is in the folder moved |
 | `truncate path [bytes]` | sets the file to so many characters (0 when left out), cutting the end or adding spaces, as Unix `truncate -s` does with bytes (`truncate -s 4 notes.txt` or `truncate notes.txt 4`). A missing file is made. A folder is an error |
 | `mktemp` | a new empty file `/tmp/tmp.0001`, then `0002` and on, and prints its path; a name already there is skipped. `-d` makes a folder instead of a file (`mktemp -d`) |
-| `which name...` | each name that is a command or an alias, as a shell's `which` names a command it would run; a name that is not one is an error and the rest still print |
+| `which name...` | each name that is a command or an alias, as a shell's `which` names a command it would run; a name that is not one is an error and the rest still print. `-a` lists an alias and a command when a name is both |
 | `hostname` | the name of this machine, `m0n0lith` |
 | `whoami` | the user of this desktop, `home`, as the folder `/home` is named |
 | `uname` | the name of this system, `M0N0LITH-2`. `-s` is the same, `-n` is the hostname `m0n0lith`, `-m` is `relic`, and `-a` prints all three |
