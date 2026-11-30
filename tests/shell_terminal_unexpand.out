@@ -9,6 +9,6 @@
 ["/home> unexpand missing a", "unexpand: not found: /home/missing", "\tx"]
 ["/home> mkdir d"]
 ["/home> unexpand d", "unexpand: is a folder: /home/d"]
-["/home> unexpand", "usage: unexpand <path>... [tabs]"]
-["/home> unexpand -t", "unexpand: no options, not even -t"]
+["/home> unexpand", "usage: unexpand [-t <tabs>] <path>... [tabs]"]
+["/home> unexpand -t", "unexpand: -t needs a stop from 1"]
 ["/home> unexpand a 0", "unexpand: not a width: 0"]

@@ -1,0 +1,18 @@
+# unexpand -t sets how far apart the tab stops are, and a trailing number still does when -t is left out
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("echo \"    y\" > b")
+run("unexpand b")
+run("unexpand -t 4 b")
+run("unexpand b 4")
+run("unexpand -t")

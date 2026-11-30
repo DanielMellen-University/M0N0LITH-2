@@ -1,0 +1,5 @@
+["/home> echo \"    y\" > b"]
+["/home> unexpand b", "    y"]
+["/home> unexpand -t 4 b", "\ty"]
+["/home> unexpand b 4", "\ty"]
+["/home> unexpand -t", "unexpand: -t needs a stop from 1"]
