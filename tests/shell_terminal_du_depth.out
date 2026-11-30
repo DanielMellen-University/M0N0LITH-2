@@ -1,0 +1,5 @@
+["/home> du -s a", "3 characters, 2 files"]
+["/home> du -d 0 a", "3 characters, 2 files"]
+["/home> du -d 1 a", "2 b/", "1 d.txt", "3 characters, 2 files"]
+["/home> du -d 2 a", "2 b/c.txt", "2 b/", "1 d.txt", "3 characters, 2 files"]
+["/home> du -d", "du: -d needs a depth"]
