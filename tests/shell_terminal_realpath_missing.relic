@@ -1,0 +1,18 @@
+# realpath -m still prints a path that is not there, and -e is the default that it must be
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("touch a")
+run("realpath missing")
+run("realpath -m missing")
+run("realpath -m a ./missing /home/../tmp/x")
+run("realpath -e a")
+run("realpath -e missing")
