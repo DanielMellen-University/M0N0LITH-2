@@ -24,9 +24,9 @@ diff: same lines
 -1 a
 +4 a
 /home> diff a.txt
-usage: diff [-qiw] <path> <path>
+usage: diff [-qiwu] <path> <path>
 /home> diff a.txt b.txt c.txt
-usage: diff [-qiw] <path> <path>
+usage: diff [-qiwu] <path> <path>
 /home> diff a.txt missing.txt
 diff: not found: /home/missing.txt
 /home> diff /home b.txt

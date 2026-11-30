@@ -7,4 +7,4 @@ diff: same lines
 /home> diff -q d1 d3
 diff: folders differ
 /home> diff -q
-usage: diff [-qiw] <path> <path>
+usage: diff [-qiwu] <path> <path>

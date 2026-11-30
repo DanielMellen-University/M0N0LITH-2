@@ -1,0 +1,22 @@
+# diff -u prints a unified diff with 3 lines of context, as Unix diff -u
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "one\ntwo\nthree\nfour\nfive\nsix\nseven\n")
+vfs.write(t.fs, "/home/b.txt", "one\ntwo\n3\nfour\nfive\nsix\nseven\n")
+run("diff -u a.txt b.txt")
+vfs.write(t.fs, "/home/c.txt", "one\ntwo\nthree\nfour\nfive\nsix\nseven\n")
+run("diff -u a.txt c.txt")
+vfs.write(t.fs, "/home/empty.txt", "")
+vfs.write(t.fs, "/home/d.txt", "only\n")
+run("diff -u empty.txt d.txt")
+run("diff -u")

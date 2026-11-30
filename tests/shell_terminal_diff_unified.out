@@ -1,0 +1,4 @@
+["/home> diff -u a.txt b.txt", "--- a.txt", "+++ b.txt", "@@ -1,6 +1,6 @@", " one", " two", "-three", "+3", " four", " five", " six"]
+["/home> diff -u a.txt c.txt", "diff: same lines"]
+["/home> diff -u empty.txt d.txt", "--- empty.txt", "+++ d.txt", "@@ -0,0 +1 @@", "+only"]
+["/home> diff -u", "usage: diff [-qiwu] <path> <path>"]
