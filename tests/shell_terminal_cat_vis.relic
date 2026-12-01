@@ -1,0 +1,18 @@
+# cat -v shows non-printing characters as ^ and M- forms, as Unix cat -v
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "a" + chr(1) + "b\tc\n")
+run("cat a.txt")
+run("cat -v a.txt")
+run("cat -v -T a.txt")
+run("cat -v")
