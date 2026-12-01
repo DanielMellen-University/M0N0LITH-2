@@ -1,0 +1,6 @@
+["/home> cmp a.txt b.txt", "cmp: line 1"]
+["/home> cmp -n 2 a.txt b.txt", "cmp: same"]
+["/home> cmp -n 4 a.txt b.txt", "cmp: line 1"]
+["/home> cmp -s -n 2 a.txt b.txt"]
+["/home> cmp -s -n 4 a.txt b.txt", "cmp: files differ"]
+["/home> cmp -n", "cmp: -n needs a count of characters"]

@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 811 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 824 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -199,6 +199,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_mv_keep` | mv refuses to replace a file that is already there and leaves both unchanged |
 | `shell_terminal_mv_force` | mv -f replaces a file that is already there, and still refuses a folder |
 | `shell_terminal_mv_verbose` | mv -v names each move, as Unix mv -v |
+| `shell_terminal_mv_noclobber` | mv -n leaves a name that is already there, as Unix mv -n, and still wins if -f is also there |
 | `shell_terminal_cp_bytes` | cp copies the exact bytes, adds no newline, and will not write over that copy |
 | `shell_terminal_cp_force` | cp -f replaces a file that is already there, and still refuses a folder |
 | `shell_terminal_cp_dir` | cp copies a folder and what is in it, including into another folder and an empty folder; it refuses a name that is already there, a copy into itself, a missing source and a missing parent |
@@ -219,11 +220,14 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_du_summary` | du -s prints only the total for each path, not a line for each name in a folder |
 | `shell_terminal_du_all` | du -a also lists the names under each folder, as Unix du -a |
 | `shell_terminal_du_human` | du -h prints sizes in K, M and G, as Unix du -h |
+| `shell_terminal_du_total` | du -c prints a grand total after the paths, as Unix du -c |
+| `shell_terminal_du_depth` | du -d lists names only to that depth, as Unix du -d |
 | `shell_terminal_diff` | diff of a changed, added and removed line both ways, the same file, an empty file, a quoted name and a moved line; usage, missing, folder and unknown option errors; two long files that differ all through give the first difference, one change in a long file is still found |
 | `shell_terminal_diff_quiet` | diff -q says only whether two files or folders differ, not the lines |
 | `shell_terminal_diff_ignore` | diff -i ignores letter case when comparing lines, as Unix diff -i |
 | `shell_terminal_diff_space` | diff -w ignores whitespace when comparing lines, as Unix diff -w |
 | `shell_terminal_diff_unified` | diff -u prints a unified diff with 3 lines of context, as Unix diff -u |
+| `shell_terminal_diff_blank` | diff -B ignores blank lines when comparing, as Unix diff -B |
 | `shell_terminal_diff_dir` | diff of two folders names a file only in one and a file whose bytes differ, and says the lines are the same when every file matches; one folder and one file is still an error |
 | `shell_terminal_wc_dir` | wc of a folder counts every file under it and prints a total, including an empty folder and a folder named with /; one file has no total; a missing path does not stop the rest |
 | `shell_terminal_wc_many` | wc of several files with a total, a quoted name, a folder among the paths, errors that do not stop the rest, no total when nothing was counted, and the usage |
@@ -253,6 +257,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_cmp` | cmp says the lines are the same or names the first line that differs, including a file that ends first; a folder, a missing file, a trailing slash and an option are errors, and the files stay as they were |
 | `shell_terminal_cmp_bytes` | cmp -l lists each differing byte, its place from 1 and both values in octal, and names the shorter file when one ends first |
 | `shell_terminal_cmp_silent` | cmp -s prints nothing when the files are the same, and only that they differ when they are not |
+| `shell_terminal_cmp_limit` | cmp -n compares at most that many characters, as Unix cmp -n |
+| `shell_terminal_cmp_skip` | cmp -i skips that many characters of each file first, as Unix cmp -i |
 | `shell_terminal_stat` | stat says a file's length and how many names a folder holds, including an empty folder and `/`; a missing path, a trailing slash and an option are errors |
 | `shell_terminal_stat_terse` | stat -t is a short line, as Unix stat -t |
 | `shell_terminal_recall_dups` | a command repeated immediately is kept once, and the same command later is kept again |
@@ -335,6 +341,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_join_sep` | join -t joins on that field separator, a space when left out |
 | `shell_terminal_join_unpair` | join -a 1 or -a 2 also prints lines with no pair from that file, as Unix join -a |
 | `shell_terminal_join_only` | join -v 1 or -v 2 prints only the lines with no pair from that file, as Unix join -v |
+| `shell_terminal_join_ignore` | join -i ignores letter case when matching the join field, as Unix join -i |
+| `shell_terminal_join_field` | join -1 and -2 join on that field of the first or second file, as Unix join -1 and -2 |
 | `shell_terminal_split` | split cuts a file into pieces of so many lines (1000 when left out) as xaa, xab and on in the current folder, replacing files of those names; a bad count, a folder in the way or a missing file is an error and writes nothing |
 | `shell_terminal_split_lines` | split -l sets how many lines go in each piece, and a trailing number still does when -l is left out |
 | `shell_terminal_split_numeric` | split -d numbers the pieces x00, x01 and on, as Unix split -d |
@@ -430,6 +438,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_sort_key` | sort -k sorts by that field, as Unix sort -k |
 | `shell_terminal_sort_sep` | sort -t splits fields on that separator when -k picks a field, as Unix sort -t |
 | `shell_terminal_sort_human` | sort -h orders by a leading size in K, M or G, as Unix sort -h |
+| `shell_terminal_sort_check` | sort -c checks that the lines are already in order, and names the first that is not, as Unix sort -c |
+| `shell_terminal_sort_out` | sort -o writes the sorted lines to that file, as Unix sort -o |
 
 | `shell_terminal_grep_flags` | grep -i ignores case, -v keeps the lines that do not have the text, -c prints how many lines matched, and -n numbers them, as Unix grep |
 | `shell_terminal_grep_list` | grep -l names only the files that have a match, once each, and is silent when none do |
@@ -476,6 +486,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_date_names` | date +%a %A %b %B %y %w and %u fill in the weekday, the month and the year's last two digits, as GNU date, and 1970-01-01 is a Thursday |
 
 | `shell_terminal_comm_flags` | comm -1, -2 and -3 hide the column of lines only in the first file, only in the second, or in both, as Unix comm |
+| `shell_terminal_comm_ignore` | comm -i ignores letter case when comparing lines, as Unix comm -i |
 
 | `shell_terminal_nl_v` | nl -v starts the numbers at a given count, and later files go on from there, as Unix nl -v |
 | `shell_terminal_nl_sep` | nl -s puts that text between the number and the line, two spaces when left out |
@@ -485,6 +496,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 
 | `shell_terminal_tree_flags` | tree -d lists only folders, and -L stops after so many levels, as Unix tree |
 | `shell_terminal_tree_full` | tree -f prefixes each name with the path from the start folder, as Unix tree -f |
+| `shell_terminal_tree_size` | tree -s prints the size in characters of each name, as Unix tree -s |
+| `shell_terminal_tree_plain` | tree -i prints names without indenting, as Unix tree -i |
 
 | `shell_terminal_paste_d` | paste -d puts those characters between columns, cycling through the word, as Unix paste -d |
 | `shell_terminal_paste_serial` | paste -s joins each file's lines into one line, as Unix paste -s |

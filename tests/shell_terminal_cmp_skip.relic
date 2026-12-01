@@ -1,0 +1,21 @@
+# cmp -i skips that many characters of each file first, as Unix cmp -i
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "xxabc")
+vfs.write(t.fs, "/home/b.txt", "yyabc")
+vfs.write(t.fs, "/home/c.txt", "yyabd")
+run("cmp a.txt b.txt")
+run("cmp -i 2 a.txt b.txt")
+run("cmp -i 2 a.txt c.txt")
+run("cmp -i 2 -n 2 a.txt c.txt")
+run("cmp -i")

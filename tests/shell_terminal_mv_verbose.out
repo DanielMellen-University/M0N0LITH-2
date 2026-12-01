@@ -3,4 +3,4 @@
 ["/home> cat b", "hello"]
 ["/home> mkdir d"]
 ["/home> mv -v b d", "b -> /home/d/b"]
-["/home> mv -v", "usage: mv [-fv] <from>... <to>"]
+["/home> mv -v", "usage: mv [-fvn] <from>... <to>"]

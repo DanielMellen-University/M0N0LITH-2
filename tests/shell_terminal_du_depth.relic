@@ -1,0 +1,22 @@
+# du -d lists names only to that depth, as Unix du -d
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/a")
+vfs.make_dir(t.fs, "/home/a/b")
+vfs.write(t.fs, "/home/a/b/c.txt", "hi")
+vfs.write(t.fs, "/home/a/d.txt", "x")
+run("du -s a")
+run("du -d 0 a")
+run("du -d 1 a")
+run("du -d 2 a")
+run("du -d")

@@ -1,0 +1,20 @@
+# tree -s prints the size in characters of each name, as Unix tree -s
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/a")
+vfs.make_dir(t.fs, "/home/a/b")
+vfs.write(t.fs, "/home/a/b/c.txt", "hi")
+vfs.write(t.fs, "/home/a/d.txt", "x")
+run("tree -s a")
+run("tree -s a/d.txt")
+run("tree -s -Z")

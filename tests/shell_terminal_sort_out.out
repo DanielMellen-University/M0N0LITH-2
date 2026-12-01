@@ -1,0 +1,6 @@
+["/home> sort -o out.txt in.txt"]
+["/home> cat out.txt", "a", "b", "c"]
+["/home> sort -o same.txt same.txt"]
+["/home> cat same.txt", "a", "b"]
+["/home> sort -c -o out.txt in.txt", "sort: use -c or -o, not both"]
+["/home> sort -o", "sort: -o needs a path"]

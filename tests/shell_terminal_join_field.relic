@@ -1,0 +1,18 @@
+# join -1 and -2 join on that field of each file, as Unix join -1 and -2
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "x a one\ny b two\n")
+vfs.write(t.fs, "/home/b.txt", "p a fruit\nq c stone\n")
+run("join a.txt b.txt")
+run("join -1 2 -2 2 a.txt b.txt")
+run("join -1")

@@ -1,0 +1,19 @@
+# comm -i ignores letter case when comparing lines, as Unix comm -i
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "Alpha\nBeta\n")
+vfs.write(t.fs, "/home/b.txt", "alpha\nGamma\n")
+run("comm a.txt b.txt")
+run("comm -i a.txt b.txt")
+run("comm -i -3 a.txt b.txt")
+run("comm -i")

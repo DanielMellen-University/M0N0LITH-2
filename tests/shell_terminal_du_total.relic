@@ -1,0 +1,19 @@
+# du -c prints a grand total after the paths, as Unix du -c
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/a")
+vfs.write(t.fs, "/home/a/x.txt", "ab")
+vfs.write(t.fs, "/home/y.txt", "c")
+run("du -s a")
+run("du -c -s a")
+run("du -c -s a y.txt")
