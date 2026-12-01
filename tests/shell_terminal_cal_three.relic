@@ -1,0 +1,17 @@
+# cal -3 prints the previous month, this one, and the next, as Unix cal -3
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("cal 2 2026")
+run("cal -3 2 2026")
+run("cal -3 12 2026")
+run("cal -3 -y")
+run("cal -3 1")
