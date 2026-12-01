@@ -1,0 +1,17 @@
+# od -j skips that many bytes first, as Unix od -j
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "ABCDEFGH")
+run("od -t x1 -j 4 a.txt")
+run("od -t x1 -j 0 a.txt")
+run("od -j")

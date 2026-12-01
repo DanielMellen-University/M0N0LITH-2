@@ -1,0 +1,3 @@
+["/home> od -t x1 -j 4 a.txt", "0000004 45 46 47 48", "0000010"]
+["/home> od -t x1 -j 0 a.txt", "0000000 41 42 43 44 45 46 47 48", "0000010"]
+["/home> od -j", "od: -j needs a count of bytes"]
