@@ -2237,6 +2237,27 @@ fun _term_tail(s, path, count)
     for line in last_lines(text, count)
         _term_reply(s, line)
 
+# tail -n +N: the lines from line N (1 is the first line) to the end, as Unix tail -n +N.
+fun _term_tail_from(s, path, start)
+    if _term_not_folder(s, "tail", path, false)
+        return
+    let p = _term_path(s, path)
+    if not vfs.exists(s.fs, p)
+        _term_reply(s, "tail: " + _term_missing(s, p))
+        return
+    if vfs.is_dir(s.fs, p)
+        _term_reply(s, "tail: is a folder: " + p)
+        return
+    let lines = strings.lines(vfs.read(s.fs, p))
+    if len(lines) > 1 and lines[len(lines) - 1] == ""
+        lines = slice(lines, 0, len(lines) - 1)
+    let i = start - 1
+    if i < 0
+        i = 0
+    while i < len(lines)
+        _term_reply(s, lines[i])
+        i = i + 1
+
 # One file's matching lines. A folder search names the file, so the same
 # line in two files can be told apart; a single file stays as it was.
 # each non-overlapping match of needle in line, as Unix grep -o; hay is
@@ -6153,17 +6174,25 @@ fun _term_run(s, line)
         # at the end goes for all of them, or -n <lines> as Unix head and tail.
         # With -n, a number at the end is a path. -v always prints the path header, as Unix head -v and tail -v.
         # -q never prints it, as Unix head -q and tail -q.
+        # tail -n +N starts at line N, as Unix tail -n +N.
         let names = []
         let count = none
         let chars = none
         let always = false
         let quiet = false
+        let from_line = false
         let err = none
         let i = 1
         while i < len(parts)
             let word = parts[i]
             if not s.quoted[i] and word == "-n"
-                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                if i + 1 >= len(parts)
+                    err = cmd + ": -n needs a count of lines"
+                else if cmd == "tail" and strings.starts_with(parts[i + 1], "+") and len(parts[i + 1]) > 1 and strings.is_digits(slice(parts[i + 1], 1, len(parts[i + 1]))) and len(parts[i + 1]) <= 7
+                    i = i + 1
+                    count = int(slice(parts[i], 1, len(parts[i])))
+                    from_line = true
+                else if not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
                     err = cmd + ": -n needs a count of lines"
                 else
                     i = i + 1
@@ -6213,6 +6242,8 @@ fun _term_run(s, line)
                         _term_reply(s, "==> " + _term_name(path) + " <==")
                     if cmd == "head"
                         _term_head(s, path, count)
+                    else if from_line
+                        _term_tail_from(s, path, count)
                     else
                         _term_tail(s, path, count)
     else if cmd == "grep"

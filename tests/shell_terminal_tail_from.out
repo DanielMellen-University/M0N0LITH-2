@@ -1,0 +1,5 @@
+["/home> tail -n 2 a.txt", "three", "four"]
+["/home> tail -n +2 a.txt", "two", "three", "four"]
+["/home> tail -n +1 a.txt", "one", "two", "three", "four"]
+["/home> tail -n +5 a.txt"]
+["/home> tail -n +", "tail: -n needs a count of lines"]
