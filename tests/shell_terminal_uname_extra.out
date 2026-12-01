@@ -1,0 +1,7 @@
+["/home> uname -r", "1.0"]
+["/home> uname -v", "demo"]
+["/home> uname -p", "relic"]
+["/home> uname -o", "M0N0LITH-2"]
+["/home> uname -rvpo", "1.0 demo relic M0N0LITH-2"]
+["/home> uname -a", "M0N0LITH-2 m0n0lith 1.0 demo relic relic M0N0LITH-2"]
+["/home> uname", "M0N0LITH-2"]
