@@ -1,0 +1,20 @@
+# split -a sets the length of the suffix, as Unix split -a
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/notes.txt", "a\nb\nc\n")
+run("split -l 1 -a 1 notes.txt")
+run("ls -1 xa xb xc")
+run("cat xa")
+run("cat xb")
+run("cat xc")
+run("split -a")
