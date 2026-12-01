@@ -1,0 +1,6 @@
+["/home> head -n 2 a.txt", "one", "two"]
+["/home> head -n -1 a.txt", "one", "two", "three"]
+["/home> head -n -3 a.txt", "one"]
+["/home> head -n -0 a.txt", "one", "two", "three", "four"]
+["/home> head -n -5 a.txt"]
+["/home> head -n", "head: -n needs a count of lines"]

@@ -1,0 +1,2 @@
+["/home> xxd -p -s 4 a.txt", "45464748"]
+["/home> xxd -s", "xxd: -s needs a count of bytes"]

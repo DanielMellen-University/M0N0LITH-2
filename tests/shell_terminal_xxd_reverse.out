@@ -1,0 +1,3 @@
+["/home> xxd -r -p plain.txt", "hello"]
+["/home> xxd -r dump.txt", "hello"]
+["/home> xxd -r", "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-s <skip>] [-pur] <path>..."]

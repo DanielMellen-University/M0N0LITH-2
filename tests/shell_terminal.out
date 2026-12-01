@@ -38,7 +38,7 @@
 > cat d
   cat: not found: /home/d
 > cat
-  usage: cat [-bEnsT] <path>...
+  usage: cat [-bEnsTvA] <path>...
 > touch
   usage: touch [-c] <path>...
 > mv x
@@ -189,7 +189,7 @@
 > find zzz
   find: nothing named like zzz
 > find
-  usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] <text> [folder]
+  usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] [-size <n>] <text> [folder]
 > cd ..
 > rm fd/notes/todo.txt
 > rm fd/notes

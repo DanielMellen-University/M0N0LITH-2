@@ -8,4 +8,4 @@
 ["/home/w> split -d -l 2 f"]
 ["/home/w> ls", "f  x00  x01  x02"]
 ["/home/w> cat x00 x01 x02", "1", "2", "3", "4", "5"]
-["/home/w> split -d", "usage: split [-l <lines> | -b <chars>] [-d] <path> [lines]"]
+["/home/w> split -d", "usage: split [-l <lines> | -b <chars>] [-d] [-a <len>] <path> [lines]"]

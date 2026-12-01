@@ -1,0 +1,6 @@
+["/home> realpath a.txt", "/home/a.txt"]
+["/home> realpath missing", "realpath: not found: /home/missing"]
+["/home> realpath -q missing"]
+["/home> realpath -q a.txt", "/home/a.txt"]
+["/home> realpath -q a.txt/"]
+["/home> realpath -q", "usage: realpath [-emq] <path>..."]

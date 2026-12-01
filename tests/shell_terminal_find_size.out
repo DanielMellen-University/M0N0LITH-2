@@ -1,0 +1,7 @@
+["/home> find sz", "sz0.txt", "sz2.txt", "sz5.txt"]
+["/home> find -size 5 sz", "sz5.txt"]
+["/home> find -size +2 sz", "sz5.txt"]
+["/home> find -size -2 sz", "sz0.txt"]
+["/home> find -size 0 sz", "sz0.txt"]
+["/home> find -size x sz", "find: not a size: x"]
+["/home> find -size", "find: -size needs a count of characters"]

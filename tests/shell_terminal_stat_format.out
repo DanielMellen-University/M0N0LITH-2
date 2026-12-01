@@ -1,0 +1,8 @@
+["/home> stat a.txt", "file, 5 characters"]
+["/home> stat -c %n a.txt", "a.txt"]
+["/home> stat -c %s a.txt", "5"]
+["/home> stat -c %F a.txt", "file"]
+["/home> stat -c %F /home", "folder"]
+["/home> stat -c %s /home", "0"]
+["/home> stat -c %n:%s:%F%% a.txt", "a.txt:5:file%"]
+["/home> stat -c", "stat: -c needs a format"]

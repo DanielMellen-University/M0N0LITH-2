@@ -1,0 +1,19 @@
+# ls -I leaves out names that contain the text, as Unix ls -I
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/keep.txt", "a")
+vfs.write(t.fs, "/home/skip.log", "b")
+vfs.write(t.fs, "/home/notes.log", "c")
+run("ls -1")
+run("ls -1 -I log")
+run("ls -I")

@@ -1,0 +1,5 @@
+["/home> grep two a.txt", "two"]
+["/home> grep -q two a.txt"]
+["/home> grep -q missing a.txt"]
+["/home> grep -q two missing.txt", "grep: not found: /home/missing.txt"]
+["/home> grep -q", "usage: grep [-ivcnlLwxoHhq] [-m <count>] [-A <count>] [-B <count>] [-C <count>] <text> [path...]"]

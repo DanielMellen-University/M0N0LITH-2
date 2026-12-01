@@ -1,0 +1,2 @@
+["/home> od -t x1 -w 4 a.txt", "0000000 41 42 43 44", "0000004 45 46 47 48", "0000010"]
+["/home> od -w", "od: -w needs a width from 1"]

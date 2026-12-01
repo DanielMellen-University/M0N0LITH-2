@@ -1,0 +1,19 @@
+# md5sum -q with -c prints only the lines that failed, as GNU md5sum --quiet
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/ok.txt", "")
+vfs.write(t.fs, "/home/bad.txt", "x")
+vfs.write(t.fs, "/home/sums.txt", "d41d8cd98f00b204e9800998ecf8427e  ok.txt\nd41d8cd98f00b204e9800998ecf8427e  bad.txt\n")
+run("md5sum -c sums.txt")
+run("md5sum -cq sums.txt")
+run("md5sum -q")

@@ -2,5 +2,5 @@
 ["/home> cat -n a", "     1  one", "     2  ", "     3  ", "     4  two"]
 ["/home> cat -s a", "one", "", "two"]
 ["/home> cat -ns a", "     1  one", "     2  ", "     3  two"]
-["/home> cat", "usage: cat [-bEnsT] <path>..."]
+["/home> cat", "usage: cat [-bEnsTvA] <path>..."]
 ["/home> cat -x a", "cat: unknown option: -x"]

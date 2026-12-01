@@ -1,0 +1,16 @@
+# od -w prints that many bytes a line, as Unix od -w
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "ABCDEFGH")
+run("od -t x1 -w 4 a.txt")
+run("od -w")

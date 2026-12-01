@@ -1,0 +1,6 @@
+["/home> split -l 1 -a 1 notes.txt"]
+["/home> ls -1 xa xb xc", "xa", "xb", "xc"]
+["/home> cat xa", "a"]
+["/home> cat xb", "b"]
+["/home> cat xc", "c"]
+["/home> split -a", "split: -a needs a suffix length from 1"]

@@ -7,5 +7,5 @@
 ["/home/docs/old> realpath \"../../my notes.txt\"", "/home/my notes.txt"]
 ["/home/docs/old> realpath missing ../a.txt", "realpath: not found: /home/docs/old/missing", "/home/docs/a.txt"]
 ["/home/docs/old> realpath ../a.txt/", "realpath: not a folder: /home/docs/a.txt"]
-["/home/docs/old> realpath -e", "usage: realpath [-em] <path>..."]
-["/home/docs/old> realpath", "usage: realpath [-em] <path>..."]
+["/home/docs/old> realpath -e", "usage: realpath [-emq] <path>..."]
+["/home/docs/old> realpath", "usage: realpath [-emq] <path>..."]

@@ -1,0 +1,23 @@
+# find -size keeps files of that many characters, +N larger and -N smaller, as Unix find -size
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/sz5.txt", "hello")
+vfs.write(t.fs, "/home/sz2.txt", "hi")
+vfs.write(t.fs, "/home/sz0.txt", "")
+run("find sz")
+run("find -size 5 sz")
+run("find -size +2 sz")
+run("find -size -2 sz")
+run("find -size 0 sz")
+run("find -size x sz")
+run("find -size")

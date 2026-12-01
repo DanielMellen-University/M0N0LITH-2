@@ -1,0 +1,19 @@
+# truncate -c does not make a missing file, as Unix truncate -c
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("truncate -c missing.txt")
+run("cat missing.txt")
+vfs.write(t.fs, "/home/a.txt", "hello")
+run("truncate -c -s 2 a.txt")
+run("cat a.txt")
+run("truncate -c")

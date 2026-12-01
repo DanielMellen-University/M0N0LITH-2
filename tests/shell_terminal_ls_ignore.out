@@ -1,0 +1,3 @@
+["/home> ls -1", "keep.txt", "notes.log", "skip.log", "welcome.txt"]
+["/home> ls -1 -I log", "keep.txt", "welcome.txt"]
+["/home> ls -I", "ls: -I needs a pattern"]

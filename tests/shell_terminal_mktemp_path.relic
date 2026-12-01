@@ -1,0 +1,21 @@
+# mktemp -p makes the name in that folder, as Unix mktemp -p
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/work")
+run("mktemp -p work")
+run("ls work")
+run("mktemp -p work")
+run("mktemp -p missing")
+vfs.write(t.fs, "/home/a.txt", "x")
+run("mktemp -p a.txt")
+run("mktemp -p")

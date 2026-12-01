@@ -1,0 +1,24 @@
+# test -e, -f and -d print 1 or 0 for a path that is there, a file, or a folder, and [ does the same
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "x")
+run("test -e a.txt")
+run("test -e missing")
+run("test -f a.txt")
+run("test -f /home")
+run("test -d /home")
+run("test -d a.txt")
+run("[ -f a.txt ]")
+run("[ -d /home ]")
+run("[ -e a.txt")
+run("test")

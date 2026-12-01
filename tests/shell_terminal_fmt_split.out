@@ -1,0 +1,4 @@
+["/home> fmt -w 20 a.txt", "one two three four"]
+["/home> fmt -s -w 20 a.txt", "one two", "three four"]
+["/home> fmt -s -w 5 a.txt", "one", "two", "three", "four"]
+["/home> fmt -s", "usage: fmt [-s] [-w <width>] <path>... [width]"]

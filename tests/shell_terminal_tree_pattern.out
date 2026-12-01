@@ -1,0 +1,3 @@
+["/home> tree a", "/home/a", "  keep.txt", "  skip.log", "  sub/", "    keep2.txt", "    other.dat", "1 folder, 4 files"]
+["/home> tree -P keep a", "/home/a", "  keep.txt", "  sub/", "    keep2.txt", "1 folder, 2 files"]
+["/home> tree -P", "tree: -P needs a pattern"]

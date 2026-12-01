@@ -1,0 +1,20 @@
+# realpath -q prints nothing for a path that is wrong, as Unix realpath -q
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "x")
+run("realpath a.txt")
+run("realpath missing")
+run("realpath -q missing")
+run("realpath -q a.txt")
+run("realpath -q a.txt/")
+run("realpath -q")

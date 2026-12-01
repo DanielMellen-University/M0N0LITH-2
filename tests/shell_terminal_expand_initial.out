@@ -1,0 +1,3 @@
+["/home> expand a.txt", "        hello   world"]
+["/home> expand -i a.txt", "        hello\tworld"]
+["/home> expand -i", "usage: expand [-i] [-t <tabs>] <path>... [tabs]"]
