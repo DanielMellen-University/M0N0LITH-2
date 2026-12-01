@@ -10,6 +10,6 @@
 ["/home> cat b", "   "]
 ["/home> mkdir d"]
 ["/home> truncate d", "truncate: is a folder: /home/d"]
-["/home> truncate", "usage: truncate [-s <bytes>] <path> [bytes]"]
+["/home> truncate", "usage: truncate [-s <bytes>] [-c] <path> [bytes]"]
 ["/home> truncate a x", "truncate: not a count: x"]
-["/home> truncate -s 1", "usage: truncate [-s <bytes>] <path> [bytes]"]
+["/home> truncate -s 1", "usage: truncate [-s <bytes>] [-c] <path> [bytes]"]

@@ -1,0 +1,5 @@
+["/home> truncate -c missing.txt"]
+["/home> cat missing.txt", "cat: not found: /home/missing.txt"]
+["/home> truncate -c -s 2 a.txt"]
+["/home> cat a.txt", "he"]
+["/home> truncate -c", "usage: truncate [-s <bytes>] [-c] <path> [bytes]"]
