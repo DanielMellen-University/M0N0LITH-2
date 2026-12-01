@@ -1,0 +1,4 @@
+["/home> echo -e a\\nb", "a", "b"]
+["/home> echo a\\nb", "a\\nb"]
+["/home> echo -e x\\ty", "x\ty"]
+["/home> echo -e", ""]
