@@ -12,7 +12,7 @@ tab: type ex|
 ctrl+u: |
 'help cat t: help cat t|
 tab: help cat t|
-  out: ["/home> help cat t", "tac  tail  touch  tr  tree  truncate  tsort  type"]
+  out: ["/home> help cat t", "tac  tail  test  touch  tr  tree  truncate  tsort  type"]
 ctrl+u: |
 'cat rea: cat rea|
 tab: cat realthing.txt |
