@@ -3,4 +3,4 @@
 ["/home> test a != b", "1"]
 ["/home> test a != a", "0"]
 ["/home> [ a = a ]", "1"]
-["/home> test", "usage: test [-e|-f|-d] <path> | <word> =|!= <word>"]
+["/home> test", "usage: test [-e|-f|-d] <path> | [-z|-n] <word> | <word> =|!= <word>"]

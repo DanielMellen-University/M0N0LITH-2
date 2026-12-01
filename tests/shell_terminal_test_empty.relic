@@ -1,0 +1,18 @@
+# test -z and -n print 1 or 0 for an empty word or a word with text, as Unix test
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("test -z a")
+run("test -n a")
+run("test -z \"\"")
+run("test -n \"\"")
+run("[ -z a ]")
+run("test -z")

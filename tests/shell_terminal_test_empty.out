@@ -1,0 +1,6 @@
+["/home> test -z a", "0"]
+["/home> test -n a", "1"]
+["/home> test -z \"\"", "1"]
+["/home> test -n \"\"", "0"]
+["/home> [ -z a ]", "0"]
+["/home> test -z", "usage: test [-e|-f|-d] <path> | [-z|-n] <word> | <word> =|!= <word>"]

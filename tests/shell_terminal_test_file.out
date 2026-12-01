@@ -7,4 +7,4 @@
 ["/home> [ -f a.txt ]", "1"]
 ["/home> [ -d /home ]", "1"]
 ["/home> [ -e a.txt", "[: missing ]"]
-["/home> test", "usage: test [-e|-f|-d] <path> | <word> =|!= <word>"]
+["/home> test", "usage: test [-e|-f|-d] <path> | [-z|-n] <word> | <word> =|!= <word>"]
