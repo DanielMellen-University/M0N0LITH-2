@@ -1,3 +1,3 @@
-["/home> sort", "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] [-o <path>] <path>..."]
+["/home> sort", "usage: sort [-bfnruhcV] [-k <field>] [-t <sep>] [-o <path>] <path>..."]
 ["/home> sort /tmp/s.txt /tmp/s.txt", "a", "a", "b", "b"]
 same true

@@ -2518,7 +2518,44 @@ fun _sort_human_less(a, b)
         return na < nb
     return a < b
 
-fun _sort_less(a, b, numeric, fold, blanks, field, delim, human)
+# Version order, as Unix sort -V: digit runs compare as numbers (so a2
+# comes before a10), and the rest compare as text.
+fun _is_digit(c)
+    return c >= "0" and c <= "9"
+
+fun _sort_version_less(a, b)
+    let i = 0
+    let j = 0
+    while i < len(a) and j < len(b)
+        if _is_digit(a[i]) and _is_digit(b[j])
+            while i < len(a) and a[i] == "0"
+                i = i + 1
+            while j < len(b) and b[j] == "0"
+                j = j + 1
+            let sa = i
+            let sb = j
+            while i < len(a) and _is_digit(a[i])
+                i = i + 1
+            while j < len(b) and _is_digit(b[j])
+                j = j + 1
+            let la = i - sa
+            let lb = j - sb
+            if la != lb
+                return la < lb
+            let na = slice(a, sa, i)
+            let nb = slice(b, sb, j)
+            if na != nb
+                return na < nb
+        else
+            if a[i] != b[j]
+                return a[i] < b[j]
+            i = i + 1
+            j = j + 1
+    return len(a) - i < len(b) - j
+
+fun _sort_less(a, b, numeric, fold, blanks, field, delim, human, version)
+    if version
+        return _sort_version_less(a, b)
     if human and field == none
         return _sort_human_less(a, b)
     if numeric and field == none
@@ -2528,16 +2565,16 @@ fun _sort_less(a, b, numeric, fold, blanks, field, delim, human)
     return a < b
 
 # True when curr may not follow prev under the same order sort uses.
-fun _sort_disorder(prev, curr, numeric, reverse, unique, fold, blanks, field, delim, human)
-    let less = _sort_less(curr, prev, numeric, fold, blanks, field, delim, human)
-    let more = _sort_less(prev, curr, numeric, fold, blanks, field, delim, human)
+fun _sort_disorder(prev, curr, numeric, reverse, unique, fold, blanks, field, delim, human, version)
+    let less = _sort_less(curr, prev, numeric, fold, blanks, field, delim, human, version)
+    let more = _sort_less(prev, curr, numeric, fold, blanks, field, delim, human, version)
     if unique and not less and not more
         return true
     if reverse
         return more
     return less
 
-fun _term_sort(s, names, numeric, reverse, unique, fold, blanks, field, delim, human, check, output)
+fun _term_sort(s, names, numeric, reverse, unique, fold, blanks, field, delim, human, check, output, version)
     let lines = []
     for path in names
         let some = _term_file_lines(s, "sort", path)
@@ -2546,12 +2583,14 @@ fun _term_sort(s, names, numeric, reverse, unique, fold, blanks, field, delim, h
                 append(lines, line)
     if check
         for i in 1..len(lines)
-            if _sort_disorder(lines[i - 1], lines[i], numeric, reverse, unique, fold, blanks, field, delim, human)
+            if _sort_disorder(lines[i - 1], lines[i], numeric, reverse, unique, fold, blanks, field, delim, human, version)
                 _term_reply(s, "sort: disorder: " + lines[i])
                 return
         return
     let sorted = lists.sort(lines)
-    if human and field == none
+    if version
+        sorted = lists.sort_by(lines, _sort_version_less)
+    else if human and field == none
         sorted = lists.sort_by(lines, _sort_human_less)
     else if numeric and field == none
         sorted = lists.sort_by(lines, _sort_num_less)
@@ -2574,6 +2613,8 @@ fun _term_sort(s, names, numeric, reverse, unique, fold, blanks, field, delim, h
                     same = _sort_key(kept[len(kept) - 1], fold, blanks, field, delim) == _sort_key(line, fold, blanks, field, delim)
                 else if human
                     same = _human_val(kept[len(kept) - 1]) == _human_val(line)
+                else if version
+                    same = not _sort_version_less(kept[len(kept) - 1], line) and not _sort_version_less(line, kept[len(kept) - 1])
                 else
                     same = kept[len(kept) - 1] == line
             if not same
@@ -6277,6 +6318,7 @@ fun _term_run(s, line)
         # -c checks that the lines are already in order and prints the first
         # that is not, as Unix sort -c.
         # -o writes the sorted lines to that file, as Unix sort -o.
+        # -V orders by version numbers in the text, as Unix sort -V.
         let paths = []
         let flags = ""
         let field = none
@@ -6307,7 +6349,7 @@ fun _term_run(s, line)
             else if not s.quoted[i] and strings.starts_with(word, "-") and len(word) > 1
                 let ok = true
                 for c in slice(word, 1, len(word))
-                    if not strings.contains("bfnruhc", c)
+                    if not strings.contains("bfnruhcV", c)
                         ok = false
                 if ok
                     flags = flags + slice(word, 1, len(word))
@@ -6319,14 +6361,16 @@ fun _term_run(s, line)
         if err != none
             _term_reply(s, err)
         else if len(paths) < 1
-            _term_reply(s, "usage: sort [-bfnruhc] [-k <field>] [-t <sep>] [-o <path>] <path>...")
+            _term_reply(s, "usage: sort [-bfnruhcV] [-k <field>] [-t <sep>] [-o <path>] <path>...")
         else
             if strings.contains(flags, "n") and strings.contains(flags, "h")
                 _term_reply(s, "sort: use -n or -h, not both")
+            else if strings.contains(flags, "V") and (strings.contains(flags, "n") or strings.contains(flags, "h"))
+                _term_reply(s, "sort: use -V or -n or -h, not together")
             else if strings.contains(flags, "c") and output != none
                 _term_reply(s, "sort: use -c or -o, not both")
             else
-                _term_sort(s, paths, strings.contains(flags, "n"), strings.contains(flags, "r"), strings.contains(flags, "u"), strings.contains(flags, "f"), strings.contains(flags, "b"), field, delim, strings.contains(flags, "h"), strings.contains(flags, "c"), output)
+                _term_sort(s, paths, strings.contains(flags, "n"), strings.contains(flags, "r"), strings.contains(flags, "u"), strings.contains(flags, "f"), strings.contains(flags, "b"), field, delim, strings.contains(flags, "h"), strings.contains(flags, "c"), output, strings.contains(flags, "V"))
     else if cmd == "uniq"
         # -i treats lines that differ only in letter case as the same, as Unix uniq.
         # -s N skips the first N characters when comparing, as Unix uniq -s.
@@ -8012,7 +8056,7 @@ fun _term_with(names, more)
 let _term_commands = ["alias", "apps", "base32", "base64", "basename", "cal", "cat", "cd", "cksum", "clear", "cmp", "column", "comm", "cp", "cut", "date", "diff", "dirname", "dirs", "dos2unix", "du", "echo", "exit", "expand", "expr", "factor", "file", "find", "fmt", "fold", "grep", "head", "help", "history", "hostname", "join", "look", "ls", "md5sum", "mkdir", "mktemp", "mv", "nl", "numfmt", "od", "open", "paste", "popd", "printf", "pushd", "pwd", "realpath", "rev", "rm", "rmdir", "seq", "sha1sum", "sha224sum", "sha256sum", "sort", "split", "stat", "strings", "sum", "tac", "tail", "touch", "tr", "tree", "truncate", "tsort", "type", "unalias", "uname", "unexpand", "uniq", "unix2dos", "unlink", "wc", "which", "whoami", "workspace", "write", "xxd", "yes"]
 
 # What each command takes, for help with a command's name.
-let _term_usage = {truncate: "truncate [-s <bytes>] [-c] <path> [bytes]", mktemp: "mktemp [-d] [-p <folder>]", which: "which [-a] <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnrmvpo]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand [-t <tabs>] [-a] <path>... [tabs]", strings: "strings [-n <count>] [-t <radix>] [-f] <path>...", unlink: "unlink <path>", base32: "base32 [-w <width>] [-d] <path>...", sha224sum: "sha224sum [-c] <path>...", numfmt: "numfmt [-S] <number>...", column: "column [-t] [-s <sep>] <path>...", cut: "cut [-c <list> | -d <sep> -f <list>] [-s] <path>...", sha256sum: "sha256sum [-c] <path>...", sha1sum: "sha1sum [-c] <path>...", md5sum: "md5sum [-c] <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od [-A <radix>] [-N <len>] [-j <skip>] [-w <width>] [-t <type>] [-v] <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123i] <path> <path>", paste: "paste [-s] [-d <word>] <path>...", split: "split [-l <lines> | -b <chars>] [-d] [-a <len>] <path> [lines]", join: "join [-t <sep>] [-a <1|2>] [-v <1|2>] [-i] [-1 <field>] [-2 <field>] <path> <path>", xxd: "xxd [-c <cols>] [-l <len>] [-g <bytes>] [-pu] <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum [-rs] <path>...", base64: "base64 [-w <width>] [-d] <path>...", fmt: "fmt [-s] [-w <width>] <path>... [width]", file: "file [-bi] <path>...", tr: "tr [-cds] <set> [set] <path>...", look: "look [-i] <text> <path>...", factor: "factor <number>...", cal: "cal [-ym3] [month year]", expr: "expr <number> <op> <number>", expand: "expand [-i] [-t <tabs>] <path>... [tabs]", fold: "fold [-s] [-w <width>] <path>... [width]", apps: "apps", basename: "basename [-a] [-s <suffix>] <path> [suffix]", cat: "cat [-bEnsTvA] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp [-ls] [-n <chars>] [-i <chars>] <path> <path>", cp: "cp [-fv] <from>... <to>", date: "date [+format]", diff: "diff [-qiwuB] <path> <path>", dirname: "dirname <path>...", du: "du [-ashc] [-d <depth>] [path...]", echo: "echo [-e] [text] [> path or >> path]", find: "find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] <text> [folder]", grep: "grep [-ivcnlLwxoHhq] [-m <count>] [-A <count>] [-B <count>] [-C <count>] <text> [path...]", head: "head [-n <lines>] [-c <chars>] [-qv] <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlRrSQh] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-fvn] <from>... <to>", nl: "nl [-v <start>] [-i <step>] [-s <sep>] [-w <width>] [-b <a|t>] <path>...", pwd: "pwd", realpath: "realpath [-emq] <path>...", rev: "rev <path>...", rm: "rm [-frv] <path>...", rmdir: "rmdir [-pv] <path>...", seq: "seq [-w] [-s <word>] [-f <format>] [first [step]] <last>", sort: "sort [-bfnruhc] [-k <field>] [-t <sep>] [-o <path>] <path>...", stat: "stat [-t] [-c <format>] <path>...", tac: "tac [-s <sep>] <path>...", tail: "tail [-n <lines>] [-c <chars>] [-qv] <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-dfis] [-L <depth>] [path...]", type: "type [-a] <name>...", uniq: "uniq [-cdiu] [-s <chars>] [-f <fields>] [-w <chars>] <path>", wc: "wc [-lwcL] <path>...", workspace: "workspace", write: "write <path> <text>"}
+let _term_usage = {truncate: "truncate [-s <bytes>] [-c] <path> [bytes]", mktemp: "mktemp [-d] [-p <folder>]", which: "which [-a] <name>...", hostname: "hostname", whoami: "whoami", uname: "uname [-asnrmvpo]", yes: "yes [word]", unix2dos: "unix2dos <path>...", dos2unix: "dos2unix <path>...", unexpand: "unexpand [-t <tabs>] [-a] <path>... [tabs]", strings: "strings [-n <count>] [-t <radix>] [-f] <path>...", unlink: "unlink <path>", base32: "base32 [-w <width>] [-d] <path>...", sha224sum: "sha224sum [-c] <path>...", numfmt: "numfmt [-S] <number>...", column: "column [-t] [-s <sep>] <path>...", cut: "cut [-c <list> | -d <sep> -f <list>] [-s] <path>...", sha256sum: "sha256sum [-c] <path>...", sha1sum: "sha1sum [-c] <path>...", md5sum: "md5sum [-c] <path>...", open: "open <path>", exit: "exit", unalias: "unalias [-a] <name>...", alias: "alias [name=words...]", od: "od [-A <radix>] [-N <len>] [-j <skip>] [-w <width>] [-t <type>] [-v] <path>...", tsort: "tsort <path>", dirs: "dirs [-c]", popd: "popd", pushd: "pushd [path]", comm: "comm [-123i] <path> <path>", paste: "paste [-s] [-d <word>] <path>...", split: "split [-l <lines> | -b <chars>] [-d] [-a <len>] <path> [lines]", join: "join [-t <sep>] [-a <1|2>] [-v <1|2>] [-i] [-1 <field>] [-2 <field>] <path> <path>", xxd: "xxd [-c <cols>] [-l <len>] [-g <bytes>] [-pu] <path>...", printf: "printf <format> [word...]", cksum: "cksum <path>...", sum: "sum [-rs] <path>...", base64: "base64 [-w <width>] [-d] <path>...", fmt: "fmt [-s] [-w <width>] <path>... [width]", file: "file [-bi] <path>...", tr: "tr [-cds] <set> [set] <path>...", look: "look [-i] <text> <path>...", factor: "factor <number>...", cal: "cal [-ym3] [month year]", expr: "expr <number> <op> <number>", expand: "expand [-i] [-t <tabs>] <path>... [tabs]", fold: "fold [-s] [-w <width>] <path>... [width]", apps: "apps", basename: "basename [-a] [-s <suffix>] <path> [suffix]", cat: "cat [-bEnsTvA] <path>...", cd: "cd [path]", clear: "clear", cmp: "cmp [-ls] [-n <chars>] [-i <chars>] <path> <path>", cp: "cp [-fv] <from>... <to>", date: "date [+format]", diff: "diff [-qiwuB] <path> <path>", dirname: "dirname <path>...", du: "du [-ashc] [-d <depth>] [path...]", echo: "echo [-e] [text] [> path or >> path]", find: "find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] <text> [folder]", grep: "grep [-ivcnlLwxoHhq] [-m <count>] [-A <count>] [-B <count>] [-C <count>] <text> [path...]", head: "head [-n <lines>] [-c <chars>] [-qv] <path>... [lines]", help: "help [command...]", history: "history [-c] [count]", ls: "ls [-1adlRrSQh] [path...]", mkdir: "mkdir [-pv] <path>...", mv: "mv [-fvn] <from>... <to>", nl: "nl [-v <start>] [-i <step>] [-s <sep>] [-w <width>] [-b <a|t>] <path>...", pwd: "pwd", realpath: "realpath [-emq] <path>...", rev: "rev <path>...", rm: "rm [-frv] <path>...", rmdir: "rmdir [-pv] <path>...", seq: "seq [-w] [-s <word>] [-f <format>] [first [step]] <last>", sort: "sort [-bfnruhcV] [-k <field>] [-t <sep>] [-o <path>] <path>...", stat: "stat [-t] [-c <format>] <path>...", tac: "tac [-s <sep>] <path>...", tail: "tail [-n <lines>] [-c <chars>] [-qv] <path>... [lines]", touch: "touch [-c] <path>...", tree: "tree [-dfis] [-L <depth>] [path...]", type: "type [-a] <name>...", uniq: "uniq [-cdiu] [-s <chars>] [-f <fields>] [-w <chars>] <path>", wc: "wc [-lwcL] <path>...", workspace: "workspace", write: "write <path> <text>"}
 
 fun _common_start(names)
     let out = names[0]

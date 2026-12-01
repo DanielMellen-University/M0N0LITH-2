@@ -1,0 +1,4 @@
+["/home> sort a.txt", "a1", "a10", "a1b", "a2"]
+["/home> sort -V a.txt", "a1", "a1b", "a2", "a10"]
+["/home> sort -V -n a.txt", "sort: use -V or -n or -h, not together"]
+["/home> sort -V", "usage: sort [-bfnruhcV] [-k <field>] [-t <sep>] [-o <path>] <path>..."]

@@ -1,0 +1,18 @@
+# sort -V orders by version numbers in the text, as Unix sort -V
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "a10\na2\na1\na1b\n")
+run("sort a.txt")
+run("sort -V a.txt")
+run("sort -V -n a.txt")
+run("sort -V")
