@@ -1,0 +1,21 @@
+# find -path matches the text against the path, not only the name, as Unix find -path
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/keep")
+vfs.write(t.fs, "/home/keep/x.txt", "a")
+vfs.make_dir(t.fs, "/home/other")
+vfs.write(t.fs, "/home/other/keep.txt", "b")
+run("find keep")
+run("find -path keep")
+run("find -path keep/x")
+run("find -path")
