@@ -3464,6 +3464,64 @@ fun _hex(n, width)
 # xxd: a file's bytes (UTF-8) as xxd shows them: the offset, 16 bytes in hex
 # in pairs, then those bytes as text, with a dot for any outside ASCII's
 # printable ones. As many lines as the output keeps, from the end.
+fun _hex_digit(c)
+    let digits = "0123456789abcdef"
+    let want = strings.lower(c)
+    let i = 0
+    while i < 16
+        if digits[i] == want
+            return i
+        i = i + 1
+    return none
+
+fun _xxd_plain_bytes(text)
+    let hexes = ""
+    for c in text
+        if _hex_digit(c) != none
+            hexes = hexes + c
+    if len(hexes) % 2 == 1
+        hexes = slice(hexes, 0, len(hexes) - 1)
+    let out = []
+    let i = 0
+    while i < len(hexes)
+        append(out, _hex_digit(hexes[i]) * 16 + _hex_digit(hexes[i + 1]))
+        i = i + 2
+    return out
+
+fun _xxd_line_bytes(line)
+    let at = strings.find(line, ":")
+    let src = line
+    if at >= 0
+        src = slice(line, at + 1, len(line))
+    let out = []
+    for word in strings.words(src)
+        let ok = len(word) > 0
+        for c in word
+            if _hex_digit(c) == none
+                ok = false
+        if not ok
+            break
+        let hexes = word
+        if len(hexes) % 2 == 1
+            hexes = hexes + "0"
+        let i = 0
+        while i < len(hexes)
+            append(out, _hex_digit(hexes[i]) * 16 + _hex_digit(hexes[i + 1]))
+            i = i + 2
+    return out
+
+fun _term_xxd_reverse(s, path, plain)
+    if _term_file_lines(s, "xxd", path) == none
+        return none
+    let text = vfs.read(s.fs, _term_path(s, path))
+    let bytes = _xxd_plain_bytes(text)
+    if not plain and strings.contains(text, ":")
+        bytes = []
+        for line in strings.lines(text)
+            for b in _xxd_line_bytes(line)
+                append(bytes, b)
+    return _utf8_text(bytes)
+
 fun _term_xxd(s, path, cols, limit, group, plain, upper, skip)
     if _term_file_lines(s, "xxd", path) == none
         return
@@ -6687,6 +6745,7 @@ fun _term_run(s, line)
         # -p prints plain hex, 30 bytes a line when -c is left out, as xxd -p.
         # -u prints hex in capitals, as xxd -u.
         # -s N skips N bytes first, as xxd -s.
+        # -r turns a hex dump back into the file's text, as xxd -r.
         let paths = []
         let cols = 16
         let limit = none
@@ -6695,6 +6754,7 @@ fun _term_run(s, line)
         let upper = false
         let cols_set = false
         let skip = 0
+        let reverse = false
         let err = none
         let i = 1
         while i < len(parts)
@@ -6728,6 +6788,8 @@ fun _term_run(s, line)
                 else
                     i = i + 1
                     skip = int(parts[i])
+            else if not s.quoted[i] and word == "-r"
+                reverse = true
             else if not s.quoted[i] and strings.starts_with(word, "-")
                 err = "xxd: unknown option: " + word
             else
@@ -6736,7 +6798,20 @@ fun _term_run(s, line)
         if err != none
             _term_reply(s, err)
         else if len(paths) < 1
-            _term_reply(s, "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-s <skip>] [-pu] <path>...")
+            _term_reply(s, "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-s <skip>] [-pur] <path>...")
+        else if reverse
+            if len(paths) != 1
+                _term_reply(s, "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-s <skip>] [-pur] <path>...")
+            else
+                let out = _term_xxd_reverse(s, paths[0], plain)
+                if out == none
+                    if vfs.exists(s.fs, _term_path(s, paths[0])) and not vfs.is_dir(s.fs, _term_path(s, paths[0]))
+                        _term_reply(s, "xxd: not valid UTF-8")
+                else if out == ""
+                    none
+                else
+                    for line in strings.lines(out)
+                        _term_reply(s, line)
         else
             if plain and not cols_set
                 cols = 30
