@@ -1,0 +1,6 @@
+["/home> mktemp -p work", "/home/work/tmp.0001"]
+["/home> ls work", "tmp.0001"]
+["/home> mktemp -p work", "/home/work/tmp.0002"]
+["/home> mktemp -p missing", "mktemp: not found: /home/missing"]
+["/home> mktemp -p a.txt", "mktemp: not a folder: /home/a.txt"]
+["/home> mktemp -p", "mktemp: -p needs a folder"]
