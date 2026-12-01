@@ -1,0 +1,4 @@
+["/home> cat a.txt", "ab\tc"]
+["/home> cat -A a.txt", "a^Ab^Ic$"]
+["/home> cat -vET a.txt", "a^Ab^Ic$"]
+["/home> cat -A", "usage: cat [-bEnsTvA] <path>..."]
