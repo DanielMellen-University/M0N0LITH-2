@@ -1,0 +1,20 @@
+# tac -s splits on that separator instead of a newline, as GNU tac -s
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.write(t.fs, "/home/a.txt", "one:two:three:")
+run("tac a.txt")
+run("tac -s : a.txt")
+vfs.write(t.fs, "/home/b.txt", "one:two:three")
+run("tac -s : b.txt")
+run("tac -s")
+run("tac -s :")

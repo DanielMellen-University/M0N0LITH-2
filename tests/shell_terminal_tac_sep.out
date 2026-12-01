@@ -1,0 +1,5 @@
+["/home> tac a.txt", "one:two:three:"]
+["/home> tac -s : a.txt", "three:", "two:", "one:"]
+["/home> tac -s : b.txt", "three", "two:", "one:"]
+["/home> tac -s", "tac: -s needs a separator"]
+["/home> tac -s :", "usage: tac [-s <sep>] <path>..."]
