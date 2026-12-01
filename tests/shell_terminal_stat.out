@@ -4,7 +4,7 @@
 ["/home> stat none", "folder, 0 entries"]
 ["/home> stat /", "folder, 2 entries"]
 ["/home> stat \"my notes.txt\"", "file, 2 characters"]
-["/home> stat", "usage: stat [-t] <path>..."]
+["/home> stat", "usage: stat [-t] [-c <format>] <path>..."]
 ["/home> stat a.txt b.txt", "a.txt: file, 5 characters", "stat: not found: /home/b.txt"]
 ["/home> stat -l", "stat: unknown option: -l"]
 ["/home> stat missing", "stat: not found: /home/missing"]
