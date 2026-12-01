@@ -1,3 +1,3 @@
-["/home> find", "usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] <text> [folder]"]
+["/home> find", "usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] [-size <n>] <text> [folder]"]
 ["/home> find one two", "find: not found: /home/two"]
 ["/home> find welcome", "welcome.txt"]

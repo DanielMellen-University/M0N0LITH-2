@@ -1,4 +1,4 @@
 ["/home> find keep", "keep/", "other/keep.txt"]
 ["/home> find -path keep", "keep/", "keep/x.txt", "other/keep.txt"]
 ["/home> find -path keep/x", "keep/x.txt"]
-["/home> find -path", "usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] <text> [folder]"]
+["/home> find -path", "usage: find [-i] [-type f|d] [-maxdepth <n>] [-mindepth <n>] [-empty] [-path] [-size <n>] <text> [folder]"]
