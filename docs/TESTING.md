@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 845 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 846 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -382,6 +382,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_terminal_open` | open shows a file in a new window in front: a .paint picture in Paint, anything else in the Editor; a missing file or a folder is an error and opens nothing |
 | `shell_terminal_md5sum` | md5sum gives the MD5 of each file's bytes in hex, two spaces and the path, as GNU md5sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
 | `shell_terminal_md5sum_check` | md5sum -c checks each path in a list of HASH and path lines, as GNU md5sum -c |
+| `shell_terminal_md5sum_quiet` | md5sum -q with -c prints only the lines that failed, as GNU md5sum --quiet |
 | `shell_terminal_sha1sum` | sha1sum gives the SHA-1 of each file's bytes in hex, two spaces and the path, as GNU sha1sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |
 | `shell_terminal_sha1sum_check` | sha1sum -c checks each path in a list of HASH and path lines, as GNU sha1sum -c |
 | `shell_terminal_sha256sum` | sha256sum gives the SHA-256 of each file's bytes in hex, two spaces and the path, as GNU sha256sum, for an empty file, ASCII, accented and emoji text, and files of 55, 56, 64 and 3000 bytes across blocks; a missing file does not stop the rest |

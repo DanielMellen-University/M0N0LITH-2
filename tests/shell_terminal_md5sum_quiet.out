@@ -1,0 +1,3 @@
+["/home> md5sum -c sums.txt", "ok.txt: OK", "bad.txt: FAILED"]
+["/home> md5sum -cq sums.txt", "bad.txt: FAILED"]
+["/home> md5sum -q", "usage: md5sum [-cq] <path>..."]
