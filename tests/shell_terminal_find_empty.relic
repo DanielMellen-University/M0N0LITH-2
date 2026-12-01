@@ -1,0 +1,22 @@
+# find -empty keeps only empty files and folders, as Unix find -empty
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/box")
+vfs.write(t.fs, "/home/box/e.txt", "")
+vfs.write(t.fs, "/home/box/else.txt", "hi")
+vfs.make_dir(t.fs, "/home/box/empty")
+vfs.make_dir(t.fs, "/home/box/kept")
+vfs.write(t.fs, "/home/box/kept/x.txt", "x")
+run("find e box")
+run("find -empty e box")
+run("find -empty")
