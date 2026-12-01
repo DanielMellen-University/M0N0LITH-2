@@ -1,4 +1,4 @@
 ["/home> xxd a.txt", "00000000: 4142 0a                                  AB."]
 ["/home> xxd -u a.txt", "00000000: 4142 0A                                  AB."]
 ["/home> xxd -p -u a.txt", "41420A"]
-["/home> xxd -u", "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-pu] <path>..."]
+["/home> xxd -u", "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-s <skip>] [-pu] <path>..."]

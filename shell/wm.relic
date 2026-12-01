@@ -3464,10 +3464,13 @@ fun _hex(n, width)
 # xxd: a file's bytes (UTF-8) as xxd shows them: the offset, 16 bytes in hex
 # in pairs, then those bytes as text, with a dot for any outside ASCII's
 # printable ones. As many lines as the output keeps, from the end.
-fun _term_xxd(s, path, cols, limit, group, plain, upper)
+fun _term_xxd(s, path, cols, limit, group, plain, upper, skip)
     if _term_file_lines(s, "xxd", path) == none
         return
     let bytes = _utf8_bytes(vfs.read(s.fs, _term_path(s, path)))
+    if skip > len(bytes)
+        skip = len(bytes)
+    bytes = slice(bytes, skip, len(bytes))
     if limit != none
         bytes = slice(bytes, 0, math.min(len(bytes), limit))
     # width of the hex field: two digits per byte, a space after each group
@@ -3495,7 +3498,7 @@ fun _term_xxd(s, path, cols, limit, group, plain, upper)
         if plain
             _term_reply(s, hex)
         else
-            let addr = _hex(at, 8)
+            let addr = _hex(at + skip, 8)
             if upper
                 addr = strings.upper(addr)
             _term_reply(s, addr + ": " + strings.pad_right(hex, hex_width, " ") + " " + text)
@@ -6683,6 +6686,7 @@ fun _term_run(s, line)
         # -c N prints N bytes a line, 16 when left out, as xxd -c.
         # -p prints plain hex, 30 bytes a line when -c is left out, as xxd -p.
         # -u prints hex in capitals, as xxd -u.
+        # -s N skips N bytes first, as xxd -s.
         let paths = []
         let cols = 16
         let limit = none
@@ -6690,6 +6694,7 @@ fun _term_run(s, line)
         let plain = false
         let upper = false
         let cols_set = false
+        let skip = 0
         let err = none
         let i = 1
         while i < len(parts)
@@ -6717,6 +6722,12 @@ fun _term_run(s, line)
                 plain = true
             else if not s.quoted[i] and word == "-u"
                 upper = true
+            else if not s.quoted[i] and word == "-s"
+                if i + 1 >= len(parts) or not strings.is_digits(parts[i + 1]) or len(parts[i + 1]) > 6
+                    err = "xxd: -s needs a count of bytes"
+                else
+                    i = i + 1
+                    skip = int(parts[i])
             else if not s.quoted[i] and strings.starts_with(word, "-")
                 err = "xxd: unknown option: " + word
             else
@@ -6725,14 +6736,14 @@ fun _term_run(s, line)
         if err != none
             _term_reply(s, err)
         else if len(paths) < 1
-            _term_reply(s, "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-pu] <path>...")
+            _term_reply(s, "usage: xxd [-c <cols>] [-l <len>] [-g <bytes>] [-s <skip>] [-pu] <path>...")
         else
             if plain and not cols_set
                 cols = 30
             if plain
                 group = 0
             for path in paths
-                _term_xxd(s, path, cols, limit, group, plain, upper)
+                _term_xxd(s, path, cols, limit, group, plain, upper, skip)
     else if cmd == "join"
         # -t SEP joins on that field separator, a space when left out, as
         # Unix join -t. -a 1 or -a 2 also prints lines with no pair from
