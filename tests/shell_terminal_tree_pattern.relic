@@ -1,0 +1,22 @@
+# tree -P keeps only names that contain the text, and the folders that hold them, as Unix tree -P
+use ../shell/wm
+use std/vfs
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+vfs.make_dir(t.fs, "/home/a")
+vfs.write(t.fs, "/home/a/keep.txt", "x")
+vfs.write(t.fs, "/home/a/skip.log", "y")
+vfs.make_dir(t.fs, "/home/a/sub")
+vfs.write(t.fs, "/home/a/sub/keep2.txt", "z")
+vfs.write(t.fs, "/home/a/sub/other.dat", "w")
+run("tree a")
+run("tree -P keep a")
+run("tree -P")
