@@ -1,0 +1,21 @@
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+let original = s.path
+let before = vfs.read(s.fs, original)
+s.text = "first draft"
+
+wm.handle(d, {type: "key_down", key: "f12", ctrl: false})
+wm.key(d, "return")
+print(s.status)
+wm.handle(d, {type: "text", text: "draft copy.txt"})
+wm.key(d, "return")
+print(s.status, s.path, vfs.read(s.fs, s.path), s.disk == s.text)
+print("original kept", before == vfs.read(s.fs, original))
+
+wm.key(d, "!")
+wm.key(d, "ctrl+s")
+print(s.status, vfs.read(s.fs, "/home/draft copy.txt"))

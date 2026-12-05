@@ -819,7 +819,7 @@ fun _key_do(d, k)
 
 # Keys that are not typed text; the apps handle these by name. Letters, digits,
 # punctuation and space come as text events, which carry shift, layout and Unicode.
-let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11"]
+let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11", "f12"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
 let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
@@ -9407,6 +9407,18 @@ fun _editor_load(s, path, text)
 
 fun _editor_opening(s) = "opening" in s and s.opening != none
 
+fun _editor_path_label(ask) = ask.kind + ": "
+
+fun _editor_save_as(s, path)
+    if strings.ends_with(s.opening.text, "/") or strings.ends_with(s.opening.text, "\\") or vfs.is_dir(s.fs, path)
+        s.status = "file path required"
+        return
+    if vfs.exists(s.fs, path)
+        s.status = "file already exists"
+        return
+    if _editor_save(s, path)
+        s.opening = none
+
 # Ctrl+O is modal: only the path is edited until Return or Esc. A failed
 # read changes only the status. Unsaved means different from the last read
 # or save, even after undo or in a new file (where empty text is clean).
@@ -9419,6 +9431,9 @@ fun _editor_open_key(s, k)
         if s.path != ""
             base = paths.dir(s.path)
         let path = paths.normalize(paths.join(base, ask.text))
+        if ask.kind == "save as"
+            _editor_save_as(s, path)
+            return
         if not vfs.exists(s.fs, path)
             ask.confirm = none
             s.status = "no such file: " + path
@@ -9459,7 +9474,7 @@ fun _editor_open_key(s, k)
         ask.text = ""
     else
         ask.text = _typed(ask.text, k)
-    s.status = "open: " + ask.text + "_"
+    s.status = _editor_path_label(ask) + ask.text + "_"
 
 # The cursor is `back` characters before the end of the text (0: at the end, so
 # text set from outside keeps the cursor at its end). A selection runs from the
@@ -9824,6 +9839,23 @@ fun _editor_redo(s)
 # is just written again: nothing is lost.
 let _editor_changed = "changed on disk: ctrl+s again"  # fits the default window's title
 
+# The file name and disk baseline follow a successful VFS write. Update them
+# before committing the workspace so the snapshot records the same file.
+fun _editor_save(s, path)
+    try
+        vfs.write(s.fs, path, s.text)
+    catch err
+        s.status = err.message
+        return false
+    s.path = path
+    s.disk = s.text
+    let saved = _fs_commit()
+    if saved != ""
+        s.status = saved
+    else
+        s.status = "saved"
+    return true
+
 fun _editor_disk_changed(s)
     if not vfs.exists(s.fs, s.path) or vfs.is_dir(s.fs, s.path)
         return false
@@ -10036,7 +10068,7 @@ fun _editor_click(s, x, y)
     s.overwrite = false   # a click is not the second Ctrl+S, so the warning stands
     if _editor_opening(s)
         s.opening.confirm = none
-        s.status = "open: " + s.opening.text + "_"
+        s.status = _editor_path_label(s.opening) + s.opening.text + "_"
         return none   # a path prompt never moves the buffer's cursor
     if "run" in s and s.run != none
         # [stop] is the first six characters of the pane's header. A click
@@ -10616,15 +10648,18 @@ fun _editor_key(s, k)
             s.goto = none
         _editor_find_word(s)
         return
-    if k == "ctrl+o"
+    if k == "ctrl+o" or k == "f12"
         s.overwrite = false
         if "find" in s and s.find != none
             _editor_find_end(s)
         if "goto" in s and s.goto != none
             s.goto = none
             s.status = s.find_was
-        s.opening = {text: "", was: s.status, confirm: none}
-        s.status = "open: _"
+        let kind = "open"
+        if k == "f12"
+            kind = "save as"
+        s.opening = {kind: kind, text: "", was: s.status, confirm: none}
+        s.status = _editor_path_label(s.opening) + "_"
         return
     if k == "ctrl+i"
         s.overwrite = false
@@ -10691,16 +10726,7 @@ fun _editor_key(s, k)
             s.overwrite = true
             return
         s.overwrite = false
-        try
-            vfs.write(s.fs, s.path, s.text)
-            s.disk = s.text
-            let saved = _fs_commit()
-            if saved != ""
-                s.status = saved
-            else
-                s.status = "saved"
-        catch err
-            s.status = err.message
+        _editor_save(s, s.path)
     else if k == "ctrl+z"
         s.overwrite = false
         _editor_undo(s)
