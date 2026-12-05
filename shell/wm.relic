@@ -9420,7 +9420,9 @@ fun _editor_save_as(s, path)
         return
     if vfs.exists(s.fs, path)
         let contents = vfs.read(s.fs, path)
-        if previous == none or previous.path != path or previous.contents != contents
+        let current = path == s.path and contents == s.disk
+        let confirmed = previous != none and previous.path == path and previous.contents == contents
+        if not current and not confirmed
             s.opening.confirm = {path: path, contents: contents}
             s.status = "file exists: return again"
             return
