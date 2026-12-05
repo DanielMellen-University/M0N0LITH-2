@@ -14,3 +14,5 @@ held Return old target
 retyped file exists: return again
 clicked file exists: return again
 saved /tmp/existing.txt first draft!
+changed while confirming file exists: return again new from another app
+saved /tmp/active.txt

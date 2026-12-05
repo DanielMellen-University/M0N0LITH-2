@@ -9410,6 +9410,8 @@ fun _editor_opening(s) = "opening" in s and s.opening != none
 fun _editor_path_label(ask) = ask.kind + ": "
 
 fun _editor_save_as(s, path)
+    let previous = s.opening.confirm
+    s.opening.confirm = none
     if vfs.is_dir(s.fs, path)
         s.status = path + " is a folder"
         return
@@ -9417,8 +9419,9 @@ fun _editor_save_as(s, path)
         s.status = "file path required"
         return
     if vfs.exists(s.fs, path)
-        if s.opening.confirm != path
-            s.opening.confirm = path
+        let contents = vfs.read(s.fs, path)
+        if previous == none or previous.path != path or previous.contents != contents
+            s.opening.confirm = {path: path, contents: contents}
             s.status = "file exists: return again"
             return
     else
