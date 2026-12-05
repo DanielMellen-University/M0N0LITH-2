@@ -9,3 +9,8 @@ file path required
 file path required
 /home/draft copy.txt first draft! first draft! 12
 cancel true saved
+file exists: return again old target
+held Return old target
+retyped file exists: return again
+clicked file exists: return again
+saved /tmp/existing.txt first draft!

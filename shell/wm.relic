@@ -904,8 +904,8 @@ fun handle(d, e)
                 key(d, ch)
     else if e.type == "key_down"
         let k = key_of_event(e)
-        # Holding Return must not confirm discarding unsaved text. Only a
-        # fresh press submits the path prompt or answers its warning.
+        # Only a fresh Return submits a path prompt or confirms replacing
+        # a file or discarding unsaved text.
         let w = focused(d)
         if k == "return" and "repeat" in e and e.repeat and w != none and (w.app.name == "Editor" or w.app.name == "IDE") and _editor_opening(w.state)
             return none
@@ -9417,12 +9417,15 @@ fun _editor_save_as(s, path)
         s.status = "file path required"
         return
     if vfs.exists(s.fs, path)
-        s.status = "file already exists"
-        return
-    let why = _why_not_new(s.fs, path)
-    if why != none
-        s.status = why
-        return
+        if s.opening.confirm != path
+            s.opening.confirm = path
+            s.status = "file exists: return again"
+            return
+    else
+        let why = _why_not_new(s.fs, path)
+        if why != none
+            s.status = why
+            return
     if _editor_save(s, path)
         s.opening = none
 
