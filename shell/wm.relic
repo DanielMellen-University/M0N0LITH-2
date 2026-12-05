@@ -9410,11 +9410,18 @@ fun _editor_opening(s) = "opening" in s and s.opening != none
 fun _editor_path_label(ask) = ask.kind + ": "
 
 fun _editor_save_as(s, path)
-    if strings.ends_with(s.opening.text, "/") or strings.ends_with(s.opening.text, "\\") or vfs.is_dir(s.fs, path)
+    if vfs.is_dir(s.fs, path)
+        s.status = path + " is a folder"
+        return
+    if paths.base(s.opening.text) in ["", ".", ".."]
         s.status = "file path required"
         return
     if vfs.exists(s.fs, path)
         s.status = "file already exists"
+        return
+    let why = _why_not_new(s.fs, path)
+    if why != none
+        s.status = why
         return
     if _editor_save(s, path)
         s.opening = none

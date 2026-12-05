@@ -2,3 +2,10 @@ save as: _
 saved /home/draft copy.txt first draft true
 original kept true
 saved first draft!
+/home is a folder
+no folder: /home/missing
+not a folder: /home/draft copy.txt
+file path required
+file path required
+/home/draft copy.txt first draft! first draft! 12
+cancel true saved

@@ -19,3 +19,15 @@ print("original kept", before == vfs.read(s.fs, original))
 wm.key(d, "!")
 wm.key(d, "ctrl+s")
 print(s.status, vfs.read(s.fs, "/home/draft copy.txt"))
+
+fun type_path(path) = wm.handle(d, {type: "text", text: path})
+
+wm.key(d, "ctrl+a")
+wm.key(d, "f12")
+for path in ["/home", "missing/copy.txt", "draft copy.txt/nested", "not-a-folder/", "not-a-folder/."]
+    wm.key(d, "ctrl+u")
+    type_path(path)
+    wm.key(d, "return")
+    print(s.status)
+print(s.path, s.text, s.disk, s.mark)
+print("cancel", wm.dismiss(d), s.status)
