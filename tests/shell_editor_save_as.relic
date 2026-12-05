@@ -84,3 +84,13 @@ wm.key(d, "left")
 wm.key(d, "right")
 wm.key(d, "return")
 print(s.status, s.path)
+
+wm.key(d, "f12")
+type_path("abcdefghijklmnopqrstuvwxyz0123456789.txt")
+wm.key(d, "home")
+let title = wm.visible_lines(e)[0]
+print("start cursor", title == "Editor [save as: _abcdefghijklmnopqrs] ")
+wm.key(d, "end")
+title = wm.visible_lines(e)[0]
+print("end cursor", title[len(title) - 3] == "_", len(title) <= wm.cols_fit(e))
+wm.dismiss(d)

@@ -9976,8 +9976,17 @@ fun _editor_lines(s)
         head = "Editor [" + s.status + "] OVR "
     let asking = _editor_opening(s) or ("find" in s and s.find != none) or ("goto" in s and s.goto != none)
     if asking and cols > 0 and len(head) > cols
-        # a long find or replace text keeps its end, where the typing is
-        head = "Editor [" + _fit_typing(s.status, cols - 10) + "] "
+        # A long destination follows its cursor, even in the middle of the path.
+        let status = _fit_typing(s.status, cols - 10)
+        if _editor_opening(s) and s.opening.kind == "save as" and s.status == _editor_path_prompt(s.opening)
+            let label = _editor_path_label(s.opening)
+            let room = cols - 10 - len(label)
+            if room >= 2
+                let field = slice(s.status, len(label), len(s.status))
+                status = label + _scroll_to(field, s.opening.at, room)
+            else
+                status = _scroll_to(s.status, len(label) + s.opening.at, math.max(1, cols - 10))
+        head = "Editor [" + status + "] "
     let title = head + s.path + "  (ctrl+s save)"
     if cols > 0 and len(title) > cols
         title = head + s.path
