@@ -11040,6 +11040,7 @@ fun _ide_init() = _ide_state(_editor_init())
 # Both a new buffer and a restored one need all of the IDE's transient fields.
 fun _ide_state(s)
     s.out = []          # the last run's output, then its errors
+    s.out_scroll = 0    # output lines below the viewport
     s.diags = []        # {file, line, col, msg}, in the order they were found
     s.errors = []       # the same entries, plus which output row they sit on
     s.err_at = 0        # which of those Alt+Up, Alt+Down and Enter jump to
@@ -11131,6 +11132,7 @@ fun _ide_remember(s, err)
 
 fun _ide_run(s)
     s.out = []
+    s.out_scroll = 0
     s.diags = []
     s.errors = []
     s.err_at = 0
@@ -11443,6 +11445,15 @@ fun _ide_banner(s)
         return "-- {word} exit {s.exit_code} {s.elapsed_ms}ms --"
     return "-- run {s.elapsed_ms}ms --"
 
+fun _ide_output_rows(s)
+    if s.run != none
+        return _ide_pane - 1
+    return _ide_pane
+
+fun _ide_scroll(s, delta)
+    let limit = math.max(0, len(s.out) - _ide_output_rows(s))
+    s.out_scroll = math.max(0, math.min(limit, s.out_scroll + delta))
+
 # The Editor's lines over the rows left above the pane, then the pane.
 fun _ide_lines(s)
     let pane = []
@@ -11462,12 +11473,9 @@ fun _ide_lines(s)
         append(pane, banner)
         append(pane_err, -1)
     if len(pane) > 0
-        let shown = _ide_pane
-        if s.run != none
-            shown = shown - 1
-        let n = math.min(len(s.out), shown)
-        let first = len(s.out) - n
-        for i in first..len(s.out)
+        let n = math.min(len(s.out), _ide_output_rows(s))
+        let last = len(s.out) - s.out_scroll
+        for i in last - n..last
             let line = s.out[i]
             # An error is often the last row, and the window keeps the end of
             # that row. Cut it here so file:line:col stays on screen. The list
@@ -11533,6 +11541,11 @@ fun _ide_key(s, k)
         _ide_input_key(s, k)
     else if k == "ctrl+r"
         _ide_run(s)
+    else if not _ide_asking(s) and k in ["ctrl+pageup", "ctrl+pagedown"]
+        let page = _ide_output_rows(s) - 1
+        if k == "ctrl+pagedown"
+            page = -page
+        _ide_scroll(s, page)
     else if not _ide_asking(s) and k == "f6" and len(s.errors) > 0
         s.err_focus = not s.err_focus
     else if not _ide_asking(s) and "err_focus" in s and s.err_focus and len(s.errors) > 0 and (k == "up" or k == "down" or k == "return" or k == "enter")

@@ -1,0 +1,26 @@
+use ../shell/wm
+use std/strings
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.ide)
+let s = w.state
+fun clock() = 0
+wm.ide_clock(clock)
+let original = "for i in 0..20\n    print(\"line \" + str(i))"
+s.text = original
+wm.key(d, "f5")
+
+fun last_row()
+    let lines = wm.visible_lines(w)
+    return lines[len(lines) - 1]
+
+print("live", last_row())
+wm.handle(d, {type: "key_down", key: "pageup", ctrl: true})
+print("one page", last_row(), s.text == original, s.back)
+for i in 0..9
+    wm.key(d, "ctrl+pageup")
+print("oldest", last_row())
+wm.key(d, "ctrl+pagedown")
+print("later", last_row())
+wm.key(d, "f5")
+print("rerun", last_row())
