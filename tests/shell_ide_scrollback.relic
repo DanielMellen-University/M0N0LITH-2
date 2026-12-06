@@ -24,3 +24,15 @@ wm.key(d, "ctrl+pagedown")
 print("later", last_row())
 wm.key(d, "f5")
 print("rerun", last_row())
+
+fun has(line)
+    for row in wm.visible_lines(w)
+        if strings.contains(row, line)
+            return true
+    return false
+
+print("live banner", has("-- run exit 0 0ms --"), has("below"))
+wm.key(d, "ctrl+pageup")
+print("above tail", has("5 below | -- run exit 0 0ms --"))
+wm.key(d, "ctrl+pagedown")
+print("live again", has("-- run exit 0 0ms --"), has("below"))

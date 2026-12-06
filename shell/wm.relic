@@ -11470,6 +11470,8 @@ fun _ide_lines(s)
     # stays last, which is where a waiting run is typed.
     let banner = _ide_banner(s)
     if banner != none
+        if s.out_scroll > 0
+            banner = "{s.out_scroll} below | " + banner
         append(pane, banner)
         append(pane_err, -1)
     if len(pane) > 0
