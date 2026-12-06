@@ -39,3 +39,21 @@ wm.key(d, "k")
 click(0, 0)
 click(59, 35)
 print("whole canvas is not a change", len(s.undo) == n)
+
+# a restart keeps the crop tool: the snapshot accepts it.
+let dir = "ws-paint-crop"
+wipe(dir)
+wm.workspace_open(dir)
+let d2 = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(d2)
+let w2 = wm.launch(d2, wm.paint_app)
+let s2 = w2.state
+wm.key(d2, "k")
+print("tool before", s2.tool, w2.app.lines(s2))
+print("snapshot ok", wm.workspace_flush() == "")
+wm.workspace_open(dir)
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(restored)
+let r2 = restored.windows[0].state
+print("tool after", r2.tool, restored.windows[0].app.lines(r2))
+wipe(dir)

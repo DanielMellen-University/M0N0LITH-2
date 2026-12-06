@@ -5,3 +5,6 @@ undone 2 2 2 1 0 1
 pending ["Paint [edited] black crop corner set picture.paint"]
 cancelled ["Paint [edited] black crop 1 picture.paint"] none
 whole canvas is not a change true
+tool before crop ["Paint [new file] black crop 1 picture.paint"]
+snapshot ok true
+tool after crop ["Paint [new file] black crop 1 picture.paint"]
