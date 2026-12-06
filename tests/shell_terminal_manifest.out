@@ -1,0 +1,39 @@
+/home> manifest proj list.txt
+manifest: wrote 2 files to /home/list.txt
+/home> cat list.txt
+notes.txt
+src/main.relic
+/home> manifest proj proj/list.txt
+manifest: wrote 5 files to /home/proj/list.txt
+/home> cat proj/list.txt
+a.txt
+a/b.txt
+notes.txt
+src/main.relic
+z.txt
+/home> manifest proj proj/list.txt
+manifest: wrote 6 files to /home/proj/list.txt
+/home> cat proj/list.txt
+a.txt
+a/b.txt
+list.txt
+notes.txt
+src/main.relic
+z.txt
+/home> manifest proj
+usage: manifest <folder> <file>
+/home> manifest missing out.txt
+manifest: not found: /home/missing
+/home> manifest proj/notes.txt out.txt
+manifest: not a folder: /home/proj/notes.txt
+/home> manifest proj proj
+manifest: is a folder: /home/proj
+/home> manifest proj no/such/list.txt
+manifest: no folder: /home/no/such
+/home> manifest proj new/
+manifest: no folder: /home/new
+/home> manifest empty empty.txt
+manifest: wrote 0 files to /home/empty.txt
+empty true
+committed ["g1\n"]
+["/home> cat list.txt", "a.txt"]

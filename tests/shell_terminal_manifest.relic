@@ -1,0 +1,81 @@
+# manifest writes the files under a folder, one relative path a line, sorted.
+use ../shell/wm
+use std/vfs
+use std/files
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    for l in t.buf
+        print(l)
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+fun rund(d, line)
+    for c in line
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+    return wm.focused(d).state.buf
+vfs.make_dir(t.fs, "/home/proj")
+vfs.make_dir(t.fs, "/home/proj/src")
+vfs.write(t.fs, "/home/proj/src/main.relic", "print(1)\n")
+vfs.write(t.fs, "/home/proj/notes.txt", "x")
+run("manifest proj list.txt")
+run("cat list.txt")
+
+# sorted, relative paths, nested folders; a second run lists the manifest
+# itself, since it was already there when the command ran.
+vfs.write(t.fs, "/home/proj/z.txt", "z")
+vfs.make_dir(t.fs, "/home/proj/a")
+vfs.write(t.fs, "/home/proj/a/b.txt", "b")
+vfs.write(t.fs, "/home/proj/a.txt", "a")
+run("manifest proj proj/list.txt")
+run("cat proj/list.txt")
+run("manifest proj proj/list.txt")
+run("cat proj/list.txt")
+
+# a missing folder, and a file where a folder should be, are errors.
+run("manifest proj")
+run("manifest missing out.txt")
+run("manifest proj/notes.txt out.txt")
+
+# the destination must take a file: a folder, a missing parent, a trailing slash.
+run("manifest proj proj")
+run("manifest proj no/such/list.txt")
+run("manifest proj new/")
+
+# an empty folder writes an empty file and reports 0 files.
+vfs.make_dir(t.fs, "/home/empty")
+run("manifest empty empty.txt")
+print("empty", vfs.exists(t.fs, "/home/empty.txt") and vfs.read(t.fs, "/home/empty.txt") == "")
+
+# the written manifest is committed: after a restart the file is still there.
+wipe("ws-terminal-manifest")
+wm.workspace_open("ws-terminal-manifest")
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.launch(d, wm.terminal)
+wm.workspace_bind(d)
+let ts = wm.focused(d).state
+vfs.make_dir(ts.fs, "/home/proj")
+vfs.write(ts.fs, "/home/proj/a.txt", "a")
+rund(d, "manifest proj list.txt")
+print("committed", [files.read("ws-terminal-manifest/COMMITTED")])
+wm.workspace_flush()
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open("ws-terminal-manifest")
+wm.workspace_bind(restored)
+let rs = restored.windows[0].state
+rs.buf = []
+rund(restored, "cat list.txt")
+print(rs.buf)
+wipe("ws-terminal-manifest")
