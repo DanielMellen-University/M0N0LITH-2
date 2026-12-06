@@ -1,0 +1,34 @@
+# manifest writes the files under a folder, one relative path a line, sorted.
+use ../shell/wm
+use std/vfs
+use std/files
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    for l in t.buf
+        print(l)
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+fun rund(d, line)
+    for c in line
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+    return wm.focused(d).state.buf
+vfs.make_dir(t.fs, "/home/proj")
+vfs.make_dir(t.fs, "/home/proj/src")
+vfs.write(t.fs, "/home/proj/src/main.relic", "print(1)\n")
+vfs.write(t.fs, "/home/proj/notes.txt", "x")
+run("manifest proj list.txt")
+run("cat list.txt")

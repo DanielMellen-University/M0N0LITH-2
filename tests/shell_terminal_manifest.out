@@ -1,0 +1,5 @@
+/home> manifest proj list.txt
+manifest: wrote 2 files to /home/list.txt
+/home> cat list.txt
+notes.txt
+src/main.relic
