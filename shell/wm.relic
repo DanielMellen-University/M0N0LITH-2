@@ -8579,7 +8579,7 @@ fun _term_key(s, k)
                 _term_replace_selection(s, sel, text)
             return
         let typed = _typed("", k)
-        if typed != ""
+        if typed != "" or k in ["delete", "backspace", "ctrl+d", "ctrl+backspace", "ctrl+delete"]
             _term_replace_selection(s, sel, typed)
             return
     s.mark = none
