@@ -75,3 +75,17 @@ print("short earliest", last_row())
 w.height = 200
 print("clamped after grow", last_row(), has("line 0"))
 wm.key(d, "ctrl+shift+pagedown")
+
+s.text = original + "\nprint(missing)"
+wm.key(d, "f5")
+wm.key(d, "ctrl+shift+pageup")
+print("older output", has("line 0"), has(":3:"))
+wm.key(d, "f6")
+print("focus revealed", has(":3:"), s.err_focus)
+wm.key(d, "ctrl+shift+pageup")
+wm.key(d, "ctrl+e")
+print("diagnostic revealed", has(":3:"), s.err_line == 3, s.err_col > 0)
+wm.key(d, "ctrl+shift+pageup")
+s.errors = []
+wm.key(d, "ctrl+e")
+print("restored jump revealed", has(":3:"))

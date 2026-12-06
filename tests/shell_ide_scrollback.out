@@ -17,3 +17,7 @@ short live line 19 true
 short page line 16
 short earliest line 3
 clamped after grow line 5 true
+older output true false
+focus revealed true true
+diagnostic revealed true true true
+restored jump revealed true

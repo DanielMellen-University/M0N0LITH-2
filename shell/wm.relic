@@ -11401,12 +11401,21 @@ fun _ide_jump(s, d)
     _editor_set_pos(s, ide_diag.cursor_at(s.text, d.line, d.col))
 
 # Ctrl+E, Enter, or Alt+Up and Alt+Down: the cursor to the selected error.
+fun _ide_reveal_diag(s, at)
+    let rows = _ide_output_rows(s)
+    let last = len(s.out) - s.out_scroll
+    if at < last - rows
+        _ide_scroll(s, last - rows - at)
+    else if at >= last
+        _ide_scroll(s, last - at - 1)
+
 fun _ide_to_error(s)
     if "errors" in s and len(s.errors) > 0
         let i = 0
         if "err_at" in s
             i = math.max(0, math.min(s.err_at, len(s.errors) - 1))
         let e = s.errors[i]
+        _ide_reveal_diag(s, e.at)
         if e.file != "" and not ide_diag.same_file(s.path, e.file)
             return
         s.err_line = e.line
@@ -11416,6 +11425,13 @@ fun _ide_to_error(s)
         return
     if s.err_line == none
         return
+    # A workspace keeps the output rows and jump target. Look up the
+    # diagnostic row when there is no live run's error list.
+    for at in 0..len(s.out)
+        let d = ide_diag.parse_line(s.out[at])
+        if d != none and d.line == s.err_line and ide_diag.same_file(s.path, d.file)
+            _ide_reveal_diag(s, at)
+            break
     let col = 1
     if "err_col" in s and s.err_col != none
         col = s.err_col
@@ -11566,6 +11582,8 @@ fun _ide_key(s, k)
         _ide_run(s)
     else if not _ide_asking(s) and k == "f6" and len(s.errors) > 0
         s.err_focus = not s.err_focus
+        if s.err_focus
+            _ide_reveal_diag(s, s.errors[s.err_at].at)
     else if not _ide_asking(s) and "err_focus" in s and s.err_focus and len(s.errors) > 0 and (k == "up" or k == "down" or k == "return" or k == "enter")
         if k == "up"
             s.err_at = math.max(0, s.err_at - 1)
@@ -11574,6 +11592,8 @@ fun _ide_key(s, k)
         else
             _ide_to_error(s)
             s.err_focus = false
+            return
+        _ide_reveal_diag(s, s.errors[s.err_at].at)
     else if not _ide_asking(s) and (k == "alt+up" or k == "alt+down") and len(s.errors) > 0
         if k == "alt+up"
             s.err_at = math.max(0, s.err_at - 1)
