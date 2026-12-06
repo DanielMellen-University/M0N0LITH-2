@@ -107,6 +107,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Mouse wheel over the window | moves the selection a row a notch, without bringing the window to the front; nothing while a name is typed |
 | A letter or digit | the next name that starts with it, any case, going round |
 | Return, Ctrl+Down | opens the selected row |
+| Ctrl+F | filters the current folder by name. Type a substring, use Up or Down to move through matches, and press Return to apply or Esc to clear |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: type the name, Return renames, Esc, a click or another key gives up |

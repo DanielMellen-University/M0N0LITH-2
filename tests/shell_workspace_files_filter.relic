@@ -1,0 +1,23 @@
+use ../shell/wm
+use std/vfs
+
+let dir = "ws-files-filter"
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+let w = wm.launch(d, wm.files_app)
+let s = w.state
+vfs.write(s.fs, "/home/first.txt", "first")
+vfs.write(s.fs, "/home/matching.txt", "match")
+wm.key(d, "ctrl+f")
+wm.handle(d, {type: "text", text: "match"})
+wm.key(d, "return")
+wm.visible_lines(w)
+print("filtered", s.sel, s.names[s.sel])
+wm.workspace_flush()
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(restored)
+let other = restored.windows[0]
+wm.visible_lines(other)
+print("restored", other.state.sel, other.state.names[other.state.sel], len(other.state.names))

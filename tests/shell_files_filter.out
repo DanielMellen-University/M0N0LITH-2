@@ -1,0 +1,24 @@
+typing filter: REPORT_ ["..", "Alpha report.txt", "monthly Report.txt"]
+applied filter: REPORT ["..", "Alpha report.txt", "monthly Report.txt"]
+Editor /home/monthly Report.txt
+Esc true
+all Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
+empty filter: absent (no matches) [".."]
+cleared true
+dropped filter: wrong _ [".."]
+pasted filter: report ["..", "Alpha report.txt", "monthly Report.txt"]
+matching selection monthly Report.txt
+expanded Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
+kept selection monthly Report.txt
+navigate while typing monthly Report.txt true
+opened highlighted /home/monthly Report.txt
+reopened filter: Report_ ["..", "Alpha report.txt", "monthly Report.txt"]
+edited filter: Repo_ ["..", "Alpha report.txt", "monthly Report.txt"]
+empty applied Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
+entered folder Files: /home/Report folder ["..", "inside.txt"]
+history restored folder Files: /home ["..", "Alpha report.txt", "Report folder", "monthly Report.txt", "other.txt", "welcome.txt"]
+filtered count 3 of 5 items ["..", "Alpha report.txt", "Report folder", "monthly Report.txt"]
+filtered by size 3 of 5 items ["..", "Alpha report.txt", "monthly Report.txt", "Report folder"]
+root has no parent row filter: missing (no matches) []
+stayed at root /
+root cleared Files: / ["home", "tmp"]

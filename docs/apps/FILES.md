@@ -18,6 +18,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Mouse wheel over the window | moves the selection a row a notch, as Up and Down do, without bringing the window to the front; it gives up a Delete question, and does nothing while a name is typed |
 | A letter or digit | the next name that starts with it, in any case, going round to the top (never `..`) |
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
+| Ctrl+F | filters the current folder by name. Type a substring, use Up or Down to move through matches, and press Return to apply or Esc to clear |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: the title reads `rename: name_` with its name to edit (Backspace, Ctrl+Backspace, Ctrl+U, Ctrl+V), Return renames it in the same folder and Esc, a click in the window, or another key such as an arrow gives up (that key then does what it does). A name too long for the title shows its end, `rename: ...end_`. Not over a name that is there (`already there: name`), and not to a name with a `/` |
@@ -56,3 +57,9 @@ Files reads the folder again on every frame and every key, so it follows changes
 ## In the code
 
 `files_app` in `shell/wm.relic`, `_files_*`. The folder flags come from `vfs.entries` (Relic 1.0.42), so a big folder is read once per frame. Left, Right and Ctrl+C reuse `_files_up`, `_files_open` and `_files_full`, so they behave as Backspace, Return and the Editor's path do. Ctrl+V and Ctrl+D both go through `_files_copy_in`, which picks a free name with `_copy_name` and copies with `_copy_path`, the same copy the Terminal's `cp` uses (a folder copy that fails part way is removed). A paste, a duplicate and a new file or folder all end in `_files_added`, which commits the workspace and selects the new row. Tests: the `shell_files_*` goldens (see [the test list](../TESTING.md)).
+
+## Filtering names
+
+Ctrl+F searches for a substring in file and folder names, ignoring case. The rows update as you type. Ctrl+V pastes the clipboard’s first line, Ctrl+Backspace removes a word, and Ctrl+U clears the query. Return applies the filter and Ctrl+F edits it again. The parent row stays available. F5 shows the filtered count and the folder’s total.
+
+Esc or leaving the folder clears the filter. A workspace saves the selected name’s position in the full list so the same entry stays selected after restarting.
