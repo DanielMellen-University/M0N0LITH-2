@@ -14,3 +14,5 @@ interrupt /home> _ none
 /home> echo words^C
 cut /home> echo _ new none
 pasted cut /home> echo old_ new none
+typed Unicode /home> echo é_ new none
+typed space /home> echo  _ new none

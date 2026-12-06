@@ -8572,6 +8572,11 @@ fun _term_key(s, k)
         if k == "ctrl+x"
             _term_replace_selection(s, sel, "")
         return
+    if sel != none
+        let typed = _typed("", k)
+        if typed != ""
+            _term_replace_selection(s, sel, typed)
+            return
     s.mark = none
     if k == "left" and sel != none
         s.left = n - sel[0]
