@@ -9428,7 +9428,13 @@ fun _files_key(s, k)
             if name != ".."
                 n = n + 1
         if _files_has_filter(s)
-            s.note = "{n} of {len(vfs.entries(s.fs, s.path))} items"
+            # the filtered count, and the folder's total as shown (hidden
+            # names do not count while they are hidden)
+            let total = 0
+            for e in vfs.entries(s.fs, s.path)
+                if _files_show_hidden(s) or not strings.starts_with(e[0], ".")
+                    total = total + 1
+            s.note = "{n} of {total} items"
         else
             let word = "items"
             if n == 1
