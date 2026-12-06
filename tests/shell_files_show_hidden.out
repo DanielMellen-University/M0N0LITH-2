@@ -5,3 +5,8 @@ kept note.txt
 on hidden .hidden
 ["Files: /tmp", "> ..", "  note.txt"]
 after hiding .. true
+["Files: /tmp", "> ..", "  .hidden", "  .profile", "  note.txt"]
+back on .. false
+on profile .profile
+["Files: /tmp", "> ..", "  note.txt"]
+lost hidden selection .. true
