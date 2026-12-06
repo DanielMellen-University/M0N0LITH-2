@@ -12309,12 +12309,16 @@ fun _paint_name_key(s, k)
     else if len(k) == 1
         s.naming = s.naming + k
 
-# Esc gives up typing a name; otherwise Paint does not take it.
+# Esc gives up typing a name, or a crop corner still waiting for its pair;
+# otherwise Paint does not take it.
 fun _paint_escape(s)
-    if s.naming == none
-        return false
-    s.naming = none
-    return true
+    if s.naming != none
+        s.naming = none
+        return true
+    if s.tool == "crop" and s.anchor != none
+        s.anchor = none
+        return true
+    return false
 
 fun _paint_key(s, k)
     # a key ends a stroke or a shape still held, so a Ctrl+Z in the middle of

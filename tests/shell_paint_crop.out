@@ -2,3 +2,5 @@ tool ["Paint [new file] black crop 1 picture.paint"]
 corner ["Paint [new file] black crop corner set picture.paint"]
 cropped 2 2 2 2 0 2 0 0 1 ["Paint [edited] black crop 1 picture.paint"]
 undone 2 2 2 1 0 1
+pending ["Paint [edited] black crop corner set picture.paint"]
+cancelled ["Paint [edited] black crop 1 picture.paint"] none
