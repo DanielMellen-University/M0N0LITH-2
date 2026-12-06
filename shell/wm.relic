@@ -8560,6 +8560,10 @@ fun _term_key(s, k)
         _term_extend(s, _word_right(s.input, n - left))
         return
     let sel = _term_selection(s)
+    if sel != none and k == "ctrl+c"
+        _clip.text = slice(s.input, sel[0], sel[1])
+        _clip.cut = none
+        return
     s.mark = none
     if k == "left" and sel != none
         s.left = n - sel[0]

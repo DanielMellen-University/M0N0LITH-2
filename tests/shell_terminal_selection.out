@@ -8,3 +8,7 @@ end /home> abcde_ 3
 previous word /home> echo two _words 14
 two words /home> echo _two words 14
 next word /home> echo two_ words 14
+copied /home> echo _words 10
+clipboard words
+interrupt /home> _ none
+/home> echo words^C
