@@ -1,0 +1,25 @@
+# k picks the crop tool; two clicks crop the rectangle into the upper left.
+use ../shell/wm
+use std/files
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.paint_app)
+let s = w.state
+fun at(cx, cy) = s.cells[cy * 60 + cx]
+fun cell(cx, cy) = [6 + cx * 4 + 2, 40 + cy * 4 + 2]
+fun click(cx, cy)
+    let p = cell(cx, cy)
+    w.app.on_click(s, p[0], p[1])
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+# a 3 by 2 block of red at (10,5) to (12,6), and a black cell at (20,10)
+s.cells[5 * 60 + 10] = 2
+s.cells[5 * 60 + 11] = 2
+s.cells[5 * 60 + 12] = 2
+s.cells[6 * 60 + 10] = 2
+s.cells[6 * 60 + 12] = 2
+s.cells[10 * 60 + 20] = 1
+wm.key(d, "k")
+print("tool", w.app.lines(s))

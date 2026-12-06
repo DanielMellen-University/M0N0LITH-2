@@ -12341,6 +12341,8 @@ fun _paint_key(s, k)
         s.tool = "oval"
     else if k == "O"
         s.tool = "fill oval"
+    else if k == "k"
+        s.tool = "crop"
     else if k == "n"
         s.naming = ""
     else if k == "c"
