@@ -1,0 +1,31 @@
+extend /home> abc_de 5
+shrink /home> abcd_e 5
+collapse /home> abcd_e none
+right edge /home> abcde_ none
+home /home> _abcde 5
+back at anchor /home> abcde_ 5
+end /home> abcde_ 3
+previous word /home> echo two _words 14
+two words /home> echo _two words 14
+next word /home> echo two_ words 14
+copied /home> echo _words 10
+clipboard words
+interrupt /home> _ none
+/home> echo words^C
+cut /home> echo _ new none
+pasted cut /home> echo old_ new none
+typed Unicode /home> echo é_ new none
+typed space /home> echo  _ new none
+paste replaces range /home> echo   old_ none
+delete with Backspace /home> echo   _ none
+delete with Ctrl+Delete /home> echo   _ none
+clear output only /home> echo   _again 12
+escape handled true
+escaped /home> echo   _again none
+recall /home> echo   again_ none
+wraps /home> _12345678901234567890123456 78901234567890
+mark 8.0 2.0 26.0
+mark 0.0 3.0 14.0
+scroll hides marks 0
+caret at start /home> _12345678901234567890123456 3
+click in selected viewport 2 none

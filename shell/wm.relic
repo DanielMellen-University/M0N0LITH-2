@@ -8,7 +8,7 @@
 # what fits, and that is what desktop.relic draws. An app may also have:
 #   tail: true, pinned: n   keep the first n lines and the last ones (Terminal, Editor, IDE, Notes)
 #   selected(state)         the line to keep in view (Files)
-#   marks(state)            highlighted [line, from, to] parts (the Editor and IDE selection)
+#   marks(state)            highlighted [line, from, to] parts (selected text)
 #   on_escape(state)        takes Escape when no menu is open; true if it used it (the IDE)
 #   on_drag(state, x, y)    the pointer moved with the button held after a press inside (Paint)
 #   paint(state)            colored [x, y, w, h, r, g, b] boxes under the text, in window content coordinates (Paint, Snake)
@@ -992,7 +992,7 @@ fun visible_lines(w)
         w.state.shown_lines = shown
     return out
 
-# The highlighted parts (the Editor's selection) as [x, y, w, h] boxes, for the
+# The highlighted parts of selected text as [x, y, w, h] boxes, for the
 # lines the last visible_lines(w) gave. An app with marks(state) gives them as
 # [line, from, to] in the lines it returned.
 fun _mark_boxes(w, marks)
@@ -1375,7 +1375,7 @@ fun _term_init()
     if _shell_term.cwd != none and vfs.is_dir(_shell_fs, _shell_term.cwd)
         cwd = _shell_term.cwd
     _shell_term.cwd = none
-    return {buf: ["Terminal. Type help."], input: "", left: 0, cwd: cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+    return {buf: ["Terminal. Type help."], input: "", left: 0, mark: none, cwd: cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
 
 
 # A line cut into pieces of at most width characters, so a long line wraps
@@ -1470,10 +1470,22 @@ fun _term_scrolled_lines(s, prompt)
     append(out, _fit("-- " + str(s.scroll) + " more below: pagedown --", s.cols, false))
     return out
 
+fun _term_prompt_count(s, prompt)
+    return math.max(1, int((len(prompt) + s.cols - 1) / s.cols))
+
+# While selecting, keep the moving end in view even when the prompt fills the window.
+fun _term_prompt_first(s, prompt)
+    let first = math.max(0, _term_prompt_count(s, prompt) - s.rows)
+    if s.find == none and _term_selection(s) != none
+        let caret = len(s.cwd) + 2 + len(s.input) - _term_left(s)
+        first = math.min(first, int(caret / s.cols))
+    return first
+
 # The output and the prompt, wrapped to cols. Once visible_lines has set rows,
 # only the last rows rows are built: wrapping all 200 kept lines each frame took
 # about 0.24 s after cat of a file with one 200,000-character line.
 fun _term_lines(s)
+    s.marks = []
     s.cwd = _existing_dir(s.fs, s.cwd)   # another Terminal may have removed or moved it
     let prompt = _term_prompt(s)
     let out = []
@@ -1488,7 +1500,14 @@ fun _term_lines(s)
         for piece in _wrap(prompt, s.cols)
             append(out, piece)
         return out
-    let parts = [_wrap_last(prompt, s.cols, s.rows)]   # last line first
+    let first = _term_prompt_first(s, prompt)
+    let prompt_end = math.min(first + s.rows, _term_prompt_count(s, prompt))
+    let pieces = []
+    for row in first..prompt_end
+        let from = row * s.cols
+        append(pieces, slice(prompt, from, math.min(len(prompt), from + s.cols)))
+    let parts = [pieces]   # last line first
+    let prompt_rows = len(pieces)
     let have = len(parts[0])
     let i = len(s.buf) - 1
     while i >= 0 and have < s.rows
@@ -1501,7 +1520,31 @@ fun _term_lines(s)
         for piece in parts[j]
             append(out, piece)
         j = j - 1
+    if s.find == none
+        _term_prompt_marks(s, first, prompt_rows, len(out) - prompt_rows)
     return out
+
+# Marks use the wrapped prompt's columns, including the folder and caret.
+fun _term_prompt_marks(s, first, count, row)
+    let sel = _term_selection(s)
+    if sel == none
+        return
+    let head = len(s.cwd) + 2
+    if len(s.input) - _term_left(s) == sel[0]
+        head = head + 1
+    let start = head + sel[0]
+    let end = head + sel[1]
+    for piece in first..first + count
+        let at = piece * s.cols
+        let lo = math.max(0, start - at)
+        let hi = math.min(s.cols, end - at)
+        if lo < hi
+            append(s.marks, [row + piece - first, lo, hi])
+
+fun _term_marks(s)
+    if not "marks" in s
+        return []
+    return s.marks
 
 # A click on the line being typed puts the cursor at the character clicked
 # (past its end: at the end); a click on the output does nothing.
@@ -1514,11 +1557,12 @@ fun _term_click(s, x, y)
     let row = int((y - text_top) / line_height)
     let head = len(s.cwd) + 2   # "/home> "
     let at = len(s.input) - _term_left(s)
-    let total = len(_wrap_last(s.cwd + "> " + s.input + "_", s.cols, s.rows * 4))
-    let pieces = math.min(total, len(lines))
+    let prompt = _term_prompt(s)
+    let first = _term_prompt_first(s, prompt)
+    let pieces = math.min(s.rows, _term_prompt_count(s, prompt) - first)
     if row >= len(lines) or row < len(lines) - pieces
         return none
-    let piece = total - (len(lines) - row)
+    let piece = first + row - (len(lines) - pieces)
     let col = 0
     if x >= text_left
         col = int((x - text_left) / char_width)
@@ -1527,6 +1571,7 @@ fun _term_click(s, x, y)
         off = off - 1   # the "_" takes a column
     off = math.max(0, math.min(len(s.input), off))
     s.left = len(s.input) - off
+    s.mark = none
     return none
 
 # Older output falls off the top, so `cat` of a big file cannot grow the buffer (and the frame time) without limit.
@@ -8355,11 +8400,11 @@ fun _term_complete(s)
 # Ctrl+V: the clipboard's first line. A path with a space that is there (what
 # Files' Ctrl+C copies) goes in quotes, so it stays one word; not when a
 # quote is already open or the paste goes on a word typed so far.
-fun _term_paste(s)
+fun _term_paste(s, before)
     let text = _clip_line()
     if not strings.contains(text, " ") or not strings.starts_with(text, "/") or not vfs.exists(s.fs, paths.normalize(text))
         return text
-    if s.input != "" and not strings.ends_with(s.input, " ")
+    if before != "" and not strings.ends_with(before, " ")
         return text
     if strings.contains(text, "\"")
         return "'" + text + "'"
@@ -8429,6 +8474,24 @@ fun _term_left(s)
         return 0
     return math.max(0, math.min(s.left, len(s.input)))
 
+# The mark is the command offset where Shift movement began.
+fun _term_selection(s)
+    let at = len(s.input) - _term_left(s)
+    if s.mark == none or s.mark == at
+        return none
+    return [math.min(at, s.mark), math.max(at, s.mark)]
+
+fun _term_extend(s, to)
+    if s.mark == none
+        s.mark = len(s.input) - _term_left(s)
+    s.left = len(s.input) - to
+
+fun _term_replace_selection(s, sel, text)
+    let after = slice(s.input, sel[1], len(s.input))
+    s.input = slice(s.input, 0, sel[0]) + text + after
+    s.left = len(after)
+    s.mark = none
+
 # The wheel scrolls the output three rows a notch, the same way Page Up and
 # Page Down do; a turn down at the prompt does nothing.
 fun _term_wheel(s, dy)
@@ -8455,14 +8518,17 @@ fun _term_search_done(s)
     if s.found < len(s.past)
         s.input = s.past[s.found]
         s.left = 0
+        s.mark = none
     s.find = none
 
-# Esc gives up a Ctrl+R search, leaving the line as it was.
+# Esc gives up the history search or clears the selection.
 fun _term_escape(s)
-    if not "find" in s or s.find == none
-        return false
-    s.find = none
-    return true
+    if "find" in s and s.find != none
+        s.find = none
+        return true
+    let selected = _term_selection(s) != none
+    s.mark = none
+    return selected
 
 # A key during a Ctrl+R search. True when it was used up; false when the
 # search ended and the key still has to do its own work.
@@ -8528,7 +8594,53 @@ fun _term_key(s, k)
     s.scroll = 0
     let n = len(s.input)
     let left = _term_left(s)
-    if k == "left" or k == "ctrl+b"
+    if k == "shift+left"
+        _term_extend(s, math.max(0, n - left - 1))
+        return
+    if k == "shift+right"
+        _term_extend(s, math.min(n, n - left + 1))
+        return
+    if k == "shift+home"
+        _term_extend(s, 0)
+        return
+    if k == "shift+end"
+        _term_extend(s, n)
+        return
+    if k == "ctrl+shift+left"
+        _term_extend(s, _word_left(s.input, n - left))
+        return
+    if k == "ctrl+shift+right"
+        _term_extend(s, _word_right(s.input, n - left))
+        return
+    let sel = _term_selection(s)
+    if sel != none and (k == "ctrl+c" or k == "ctrl+x")
+        _clip.text = slice(s.input, sel[0], sel[1])
+        _clip.cut = none
+        if k == "ctrl+x"
+            _term_replace_selection(s, sel, "")
+        return
+    if sel != none
+        if k == "ctrl+v"
+            let text = _term_paste(s, slice(s.input, 0, sel[0]))
+            if text != ""
+                _term_replace_selection(s, sel, text)
+            return
+        let typed = _typed("", k)
+        if typed != "" or k in ["delete", "backspace", "ctrl+d", "ctrl+backspace", "ctrl+delete"]
+            _term_replace_selection(s, sel, typed)
+            return
+    if k == "ctrl+l"
+        s.buf = []
+        return
+    if k in ["left", "right", "home", "end", "ctrl+b", "ctrl+f", "ctrl+a", "ctrl+e", "ctrl+k",
+        "ctrl+left", "ctrl+right", "ctrl+delete", "ctrl+t", "delete", "ctrl+d",
+        "return", "enter", "up", "down", "ctrl+c", "ctrl+backspace", "tab", "ctrl+u", "ctrl+y", "backspace"] or _typed("", k) != ""
+        s.mark = none
+    if k == "left" and sel != none
+        s.left = n - sel[0]
+    else if k == "right" and sel != none
+        s.left = n - sel[1]
+    else if k == "left" or k == "ctrl+b"
         s.left = math.min(n, left + 1)   # Ctrl+B and Ctrl+F as in a shell
     else if k == "right" or k == "ctrl+f"
         s.left = math.max(0, left - 1)
@@ -8699,15 +8811,13 @@ fun _term_edit(s, k)
             else
                 s.input = s.past[len(s.past) - s.back]
     else if k == "ctrl+v"
-        s.input = s.input + _term_paste(s)
+        s.input = s.input + _term_paste(s, s.input)
     else if k == "ctrl+c"
         # gives up the line, as a shell does: shown with ^C, not run, not kept
         _term_reply(s, s.cwd + "> " + s.input + "^C")
         s.input = ""
         s.back = 0
         s.draft = ""
-    else if k == "ctrl+l"
-        s.buf = []   # what clear does, keeping the line being typed
     else if k == "ctrl+backspace"
         s.input = _drop_word(s.input)
     else if k == "tab"
@@ -12522,7 +12632,7 @@ fun _snake_paint(s)
 
 let clicker = {name: "Clicker", width: 180, height: 60, init: _clicker_init, lines: _clicker_lines, on_click: _clicker_click, on_key: _clicker_key}
 let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _notes_lines, on_click: _notes_click, on_key: _notes_key, tail: true, pinned: 1}
-let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
+let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, marks: _term_marks, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
 let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_wheel: _ide_wheel, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
@@ -12762,7 +12872,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1"}
     if w.app == "Editor"
