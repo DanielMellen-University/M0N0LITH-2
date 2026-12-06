@@ -22,3 +22,7 @@ focus revealed true true
 diagnostic revealed true true true
 restored jump revealed true
 header returns to tail line 19 true
+retained 200 true false line 25
+retained tail line 219
+diagnostic retained 200 true
+output shares the limit true false

@@ -100,3 +100,15 @@ for i in 0..len(visible)
         let y = w.y + wm.title_height + wm.text_top + i * wm.line_height
         wm.click(d, w.x + wm.text_left, y)
 print("header returns to tail", last_row(), s.back == before_header)
+
+s.text = "for i in 0..220\n    print(\"line \" + str(i))"
+wm.key(d, "f5")
+wm.key(d, "ctrl+shift+pageup")
+print("retained", len(s.out), has("line 20"), has("line 19"), last_row())
+wm.key(d, "ctrl+shift+pagedown")
+print("retained tail", last_row())
+s.text = s.text + "\nprint(missing)"
+wm.key(d, "f5")
+print("diagnostic retained", len(s.out), has(":3:"))
+wm.key(d, "ctrl+shift+pageup")
+print("output shares the limit", has("line 21"), has("line 20"))

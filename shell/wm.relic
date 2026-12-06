@@ -11176,8 +11176,12 @@ fun _ide_run(s)
 # After a run stopped or paused: keep the last lines, then the error if any.
 fun _ide_after(s, rt)
     _ide_mark_time(s, s.run_t0)
-    if len(rt.out) > _ide_out_keep
-        s.out = slice(rt.out, len(rt.out) - _ide_out_keep, len(rt.out))
+    # A diagnostic or step-budget notice takes one of the retained slots.
+    let keep = _ide_out_keep
+    if rt.err != none
+        keep = keep - 1
+    if len(rt.out) > keep
+        s.out = slice(rt.out, len(rt.out) - keep, len(rt.out))
         rt.out = s.out
     if rt.waiting != none
         s.run = rt
@@ -11303,6 +11307,8 @@ fun _ide_escape(s)
         s.exit_code = 130
         if "run_t0" in s
             _ide_mark_time(s, s.run_t0)
+        if len(s.out) >= _ide_out_keep
+            s.out = slice(s.out, len(s.out) - _ide_out_keep + 1, len(s.out))
         append(s.out, "stopped")
         return true
     if "err_focus" in s and s.err_focus
