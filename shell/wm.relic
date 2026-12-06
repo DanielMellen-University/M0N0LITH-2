@@ -8844,6 +8844,8 @@ fun _files_lines(s)
         out[0] = "filter: " + s.filter.text
         if s.filter.editing
             out[0] = out[0] + "_"
+        else if len(names) == 0 or (len(names) == 1 and names[0] == "..")
+            out[0] = out[0] + " (no matches)"
         if cols > 0
             out[0] = _fit_typing(out[0], cols)
     _files_clamp_selection(s, names)
