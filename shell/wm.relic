@@ -12224,6 +12224,8 @@ fun _paint_click(s, x, y)
             for x in 0..x1 - x0 + 1
                 cropped[y * _paint_w + x] = s.cells[(y0 + y) * _paint_w + x0 + x]
         s.anchor = none
+        if cropped == s.cells
+            return   # a crop that changes nothing is not an undo step
         _paint_snapshot(s)
         s.cells = cropped
         s.status = "edited"
