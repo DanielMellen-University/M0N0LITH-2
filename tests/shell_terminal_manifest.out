@@ -20,3 +20,9 @@ list.txt
 notes.txt
 src/main.relic
 z.txt
+/home> manifest proj
+usage: manifest <folder> <file>
+/home> manifest missing out.txt
+manifest: not found: /home/missing
+/home> manifest proj/notes.txt out.txt
+manifest: not a folder: /home/proj/notes.txt

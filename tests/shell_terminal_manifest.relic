@@ -43,3 +43,8 @@ run("manifest proj proj/list.txt")
 run("cat proj/list.txt")
 run("manifest proj proj/list.txt")
 run("cat proj/list.txt")
+
+# a missing folder, and a file where a folder should be, are errors.
+run("manifest proj")
+run("manifest missing out.txt")
+run("manifest proj/notes.txt out.txt")
