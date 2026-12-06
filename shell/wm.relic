@@ -8722,9 +8722,13 @@ fun _term_edit(s, k)
         s.input = _typed(s.input, k)
 
 # Files: browse the shared VFS. Click a row or use up/down/return/backspace.
-fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name"}
+fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name", hidden: false}
 
 fun _files_has_filter(s) = "filter" in s and s.filter != none
+
+# Whether dot-prefixed names are shown in this window. States built before
+# the field existed (an older workspace snapshot) count as not showing them.
+fun _files_show_hidden(s) = "hidden" in s and s.hidden
 
 # Largest size first, then the name, for Ctrl+S in Files.
 fun _files_size_less(a, b)
@@ -8748,8 +8752,9 @@ fun _files_names(s)
     if _files_has_filter(s)
         query = strings.lower(s.filter.text)
     for e in vfs.entries(s.fs, s.path)
-        if query == "" or strings.contains(strings.lower(e[0]), query)
-            append(rows, e)
+        if _files_show_hidden(s) or not strings.starts_with(e[0], ".")
+            if query == "" or strings.contains(strings.lower(e[0]), query)
+                append(rows, e)
     if "sort" in s and s.sort == "size"
         # largest first; a folder's size is how many items it has, a file's is its characters
         let ranked = []

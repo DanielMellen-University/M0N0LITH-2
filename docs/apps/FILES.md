@@ -4,7 +4,7 @@ A file browser over the desktop's filesystem, the same one the Terminal, the Edi
 
 ## What it shows
 
-The first line is `Files: ` and the current folder. In a narrow window the start of the path gives way to `...`, so the end of it, the folder you are in, stays readable. Below it is one row per entry, with `..` first everywhere but `/`. Folders end in `/`. The selected row starts with `> `.
+The first line is `Files: ` and the current folder. In a narrow window the start of the path gives way to `...`, so the end of it, the folder you are in, stays readable. Below it is one row per entry, with `..` first everywhere but `/`. Folders end in `/`. The selected row starts with `> `. Names that start with a dot are not shown.
 
 A long list scrolls just far enough to keep the selected row in view; the title line always stays.
 
