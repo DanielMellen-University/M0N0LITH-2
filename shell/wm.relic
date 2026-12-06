@@ -9205,7 +9205,10 @@ fun _files_wheel(s, dy)
 
 fun _files_info(s, names)
     if len(names) == 0
-        s.note = "empty folder: " + s.path
+        if _files_has_filter(s)
+            s.note = "no matching names"
+        else
+            s.note = "empty folder: " + s.path
         return
     let name = names[s.sel]
     if name == ".."
@@ -9387,10 +9390,13 @@ fun _files_key(s, k)
         for name in names
             if name != ".."
                 n = n + 1
-        let word = "items"
-        if n == 1
-            word = "item"
-        s.note = str(n) + " " + word
+        if _files_has_filter(s)
+            s.note = "{n} of {len(vfs.entries(s.fs, s.path))} items"
+        else
+            let word = "items"
+            if n == 1
+                word = "item"
+            s.note = str(n) + " " + word
     else if k == "ctrl+l"
         # type a folder path, Return goes there
         s.renaming = {from: none, text: s.path, kind: "goto"}
