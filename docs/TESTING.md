@@ -573,7 +573,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_copy_dir` | Ctrl+C on a folder copies its path with no slash, and on .. it copies nothing |
 | `shell_files_paste` | Ctrl+V pastes a copy of the file, and then the folder with what is in it, that Ctrl+C copied into the folder shown and selects it; the originals stay; a folder pastes at `/` |
 | `shell_files_paste_refused` | Ctrl+V pastes nothing and says why for an empty clipboard, text that is not a path, a missing path, a folder into itself or one inside it, and `/`; the next key puts the title back |
-| `shell_files_paste_free_name` | Ctrl+V onto a name that is taken pastes `x copy.txt`, then `x copy 2.txt`, and `b copy` for a folder; a name with no dot, one starting with a dot and one with two dots; a copy of a copy; a freed name is used again |
+| `shell_files_paste_free_name` | Ctrl+V onto a name that is taken pastes `x copy.txt`, then `x copy 2.txt`, and `b copy` for a folder; a name with no dot, one starting with a dot (shown with Ctrl+H first) and one with two dots; a copy of a copy; a freed name is used again |
 | `shell_files_duplicate` | Ctrl+D duplicates a file, a copy and a folder with what is in it under a free name and selects the copy; nothing on `..` or on a row removed since the last draw; the clipboard is not set |
 | `shell_files_right_stay` | Right enters a folder and does nothing on a file or on .. |
 | `shell_files_left_root` | Left at / does not move |
