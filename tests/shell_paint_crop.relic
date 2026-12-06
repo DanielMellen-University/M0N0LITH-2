@@ -23,3 +23,7 @@ s.cells[6 * 60 + 12] = 2
 s.cells[10 * 60 + 20] = 1
 wm.key(d, "k")
 print("tool", w.app.lines(s))
+click(10, 5)
+print("corner", w.app.lines(s))
+click(12, 6)
+print("cropped", at(0, 0), at(1, 0), at(2, 0), at(0, 1), at(1, 1), at(2, 1), at(3, 0), at(0, 2), len(s.undo), w.app.lines(s))
