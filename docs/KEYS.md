@@ -231,6 +231,7 @@ While a run waits for input:
 | i | the color picker: the next click on the canvas takes its color, then the tool before comes back |
 | l, r, o | the line, rectangle and ellipse tools: press at one end or corner, drag to the other |
 | R, O | the filled rectangle and filled ellipse |
+| k | the crop tool: the first click sets one corner, the next crops the rectangle between the corners into the upper left; Esc gives up the corner |
 | c | clears the canvas |
 | h, v | mirrors the picture left to right, or top to bottom |
 | t | turns the picture a half turn |
