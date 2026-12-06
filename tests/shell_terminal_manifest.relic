@@ -53,3 +53,8 @@ run("manifest proj/notes.txt out.txt")
 run("manifest proj proj")
 run("manifest proj no/such/list.txt")
 run("manifest proj new/")
+
+# an empty folder writes an empty file and reports 0 files.
+vfs.make_dir(t.fs, "/home/empty")
+run("manifest empty empty.txt")
+print("empty", vfs.exists(t.fs, "/home/empty.txt") and vfs.read(t.fs, "/home/empty.txt") == "")

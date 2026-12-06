@@ -32,3 +32,6 @@ manifest: is a folder: /home/proj
 manifest: no folder: /home/no/such
 /home> manifest proj new/
 manifest: no folder: /home/new
+/home> manifest empty empty.txt
+manifest: wrote 0 files to /home/empty.txt
+empty true
