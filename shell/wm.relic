@@ -9224,6 +9224,7 @@ fun _files_info(s, names)
         s.note = name + "  " + str(n) + " " + word
 
 fun _files_filter_key(s, k)
+    let before = s.filter.text
     if k == "return" or k == "enter"
         s.filter.editing = false
         if s.filter.text == ""
@@ -9236,6 +9237,14 @@ fun _files_filter_key(s, k)
         s.filter.text = ""
     else
         s.filter.text = _typed(s.filter.text, k)
+    if _files_has_filter(s) and s.filter.text != before
+        let names = _files_names(s)
+        _files_clamp_selection(s, names)
+        if s.filter.text != "" and len(names) > 0 and (s.stale or names[s.sel] == "..")
+            if names[0] == ".." and len(names) > 1
+                s.sel = 1
+            else
+                s.sel = 0
 
 fun _files_key(s, k)
     if "renaming" in s and s.renaming != none
