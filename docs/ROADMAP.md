@@ -43,6 +43,7 @@ Closed Nov 7 2026 for the behavior the Linux GUI walkthrough demonstrated, inclu
 
 - [x] Files name filter. Ctrl+F narrows the current folder by filename substring. Return applies the filter, and Escape or leaving the folder clears it.
 - [x] Editor and IDE Save As. F12 writes the current buffer to a new VFS path, confirms an overwrite, and commits the new path with the workspace. Model tests cover the prompt, IDE module resolution, and restart.
+- [x] IDE output scrollback. Ctrl+Page Up and Ctrl+Page Down or the mouse wheel browse retained output while keeping the input prompt available. Diagnostic navigation brings the matching output row into view.
 
 ## Accepted (Nov 7 2026)
 

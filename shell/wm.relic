@@ -821,7 +821,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11", "f12"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -10246,6 +10246,9 @@ fun _editor_click(s, x, y)
                 if strings.starts_with(lines[li], "-- output (ctrl+e")
                     _ide_to_error(s)
                     return none
+                if lines[li] == "-- output --" and s.out_scroll > 0
+                    s.out_scroll = 0
+                    return none
     let pos = _editor_point(s, x, y, false)
     if pos == none
         return none
@@ -11212,6 +11215,7 @@ fun _ide_init() = _ide_state(_editor_init())
 # Both a new buffer and a restored one need all of the IDE's transient fields.
 fun _ide_state(s)
     s.out = []          # the last run's output, then its errors
+    s.out_scroll = 0    # output lines below the viewport
     s.diags = []        # {file, line, col, msg}, in the order they were found
     s.errors = []       # the same entries, plus which output row they sit on
     s.err_at = 0        # which of those Alt+Up, Alt+Down and Enter jump to
@@ -11303,6 +11307,7 @@ fun _ide_remember(s, err)
 
 fun _ide_run(s)
     s.out = []
+    s.out_scroll = 0
     s.diags = []
     s.errors = []
     s.err_at = 0
@@ -11343,8 +11348,12 @@ fun _ide_run(s)
 # After a run stopped or paused: keep the last lines, then the error if any.
 fun _ide_after(s, rt)
     _ide_mark_time(s, s.run_t0)
-    if len(rt.out) > _ide_out_keep
-        s.out = slice(rt.out, len(rt.out) - _ide_out_keep, len(rt.out))
+    # A diagnostic or step-budget notice takes one of the retained slots.
+    let keep = _ide_out_keep
+    if rt.err != none
+        keep = keep - 1
+    if len(rt.out) > keep
+        s.out = slice(rt.out, len(rt.out) - keep, len(rt.out))
         rt.out = s.out
     if rt.waiting != none
         s.run = rt
@@ -11415,6 +11424,7 @@ fun _ide_input_key(s, k)
 
 fun _ide_input_edit(s, k)
     if k == "return" or k == "enter"
+        s.out_scroll = 0
         let rt = s.run
         let line = s.input
         s.input = ""
@@ -11465,9 +11475,12 @@ fun _ide_escape(s)
         s.run = none
         s.input = ""
         s.status = "stopped"
+        s.out_scroll = 0
         s.exit_code = 130
         if "run_t0" in s
             _ide_mark_time(s, s.run_t0)
+        if len(s.out) >= _ide_out_keep
+            s.out = slice(s.out, len(s.out) - _ide_out_keep + 1, len(s.out))
         append(s.out, "stopped")
         return true
     if "err_focus" in s and s.err_focus
@@ -11569,12 +11582,21 @@ fun _ide_jump(s, d)
     _editor_set_pos(s, ide_diag.cursor_at(s.text, d.line, d.col))
 
 # Ctrl+E, Enter, or Alt+Up and Alt+Down: the cursor to the selected error.
+fun _ide_reveal_diag(s, at)
+    let rows = _ide_output_rows(s)
+    let last = len(s.out) - s.out_scroll
+    if at < last - rows
+        _ide_scroll(s, last - rows - at)
+    else if at >= last
+        _ide_scroll(s, last - at - 1)
+
 fun _ide_to_error(s)
     if "errors" in s and len(s.errors) > 0
         let i = 0
         if "err_at" in s
             i = math.max(0, math.min(s.err_at, len(s.errors) - 1))
         let e = s.errors[i]
+        _ide_reveal_diag(s, e.at)
         if e.file != "" and not ide_diag.same_file(s.path, e.file)
             return
         s.err_line = e.line
@@ -11584,6 +11606,13 @@ fun _ide_to_error(s)
         return
     if s.err_line == none
         return
+    # A workspace keeps the output rows and jump target. Look up the
+    # diagnostic row when there is no live run's error list.
+    for at in 0..len(s.out)
+        let d = ide_diag.parse_line(s.out[at])
+        if d != none and d.line == s.err_line and ide_diag.same_file(s.path, d.file)
+            _ide_reveal_diag(s, at)
+            break
     let col = 1
     if "err_col" in s and s.err_col != none
         col = s.err_col
@@ -11615,6 +11644,24 @@ fun _ide_banner(s)
         return "-- {word} exit {s.exit_code} {s.elapsed_ms}ms --"
     return "-- run {s.elapsed_ms}ms --"
 
+fun _ide_output_rows(s)
+    let limit = _ide_pane
+    let reserved = 3   # the title, output header and run status
+    if s.run != none
+        limit = limit - 1
+        reserved = reserved + 1
+    if s.rows > 0
+        return math.max(1, math.min(limit, s.rows - reserved))
+    return limit
+
+fun _ide_scroll(s, delta)
+    let limit = math.max(0, len(s.out) - _ide_output_rows(s))
+    s.out_scroll = math.max(0, math.min(limit, s.out_scroll + delta))
+
+fun _ide_wheel(s, dy)
+    if not _ide_asking(s)
+        _ide_scroll(s, dy * 3)
+
 # The Editor's lines over the rows left above the pane, then the pane.
 fun _ide_lines(s)
     let pane = []
@@ -11631,15 +11678,15 @@ fun _ide_lines(s)
     # stays last, which is where a waiting run is typed.
     let banner = _ide_banner(s)
     if banner != none
+        if s.out_scroll > 0
+            banner = "{s.out_scroll} below | " + banner
         append(pane, banner)
         append(pane_err, -1)
     if len(pane) > 0
-        let shown = _ide_pane
-        if s.run != none
-            shown = shown - 1
-        let n = math.min(len(s.out), shown)
-        let first = len(s.out) - n
-        for i in first..len(s.out)
+        _ide_scroll(s, 0)
+        let n = math.min(len(s.out), _ide_output_rows(s))
+        let last = len(s.out) - s.out_scroll
+        for i in last - n..last
             let line = s.out[i]
             # An error is often the last row, and the window keeps the end of
             # that row. Cut it here so file:line:col stays on screen. The list
@@ -11696,7 +11743,16 @@ fun _ide_key(s, k)
     # changed-on-disk warning the way every Editor key but Ctrl+S does.
     if k != "ctrl+s"
         s.overwrite = false
-    if s.run != none and k == "ctrl+s"
+    if not _ide_asking(s) and k in ["ctrl+pageup", "ctrl+pagedown"]
+        let page = math.max(1, _ide_output_rows(s) - 1)
+        if k == "ctrl+pagedown"
+            page = -page
+        _ide_scroll(s, page)
+    else if not _ide_asking(s) and k == "ctrl+shift+pageup"
+        _ide_scroll(s, len(s.out))
+    else if not _ide_asking(s) and k == "ctrl+shift+pagedown"
+        s.out_scroll = 0
+    else if s.run != none and k == "ctrl+s"
         # saving does not stop a run that waits for input (decided Oct 31)
         _editor_key(s, k)
         if s.status == "saved"
@@ -11707,6 +11763,8 @@ fun _ide_key(s, k)
         _ide_run(s)
     else if not _ide_asking(s) and k == "f6" and len(s.errors) > 0
         s.err_focus = not s.err_focus
+        if s.err_focus
+            _ide_reveal_diag(s, s.errors[s.err_at].at)
     else if not _ide_asking(s) and "err_focus" in s and s.err_focus and len(s.errors) > 0 and (k == "up" or k == "down" or k == "return" or k == "enter")
         if k == "up"
             s.err_at = math.max(0, s.err_at - 1)
@@ -11715,6 +11773,8 @@ fun _ide_key(s, k)
         else
             _ide_to_error(s)
             s.err_focus = false
+            return
+        _ide_reveal_diag(s, s.errors[s.err_at].at)
     else if not _ide_asking(s) and (k == "alt+up" or k == "alt+down") and len(s.errors) > 0
         if k == "alt+up"
             s.err_at = math.max(0, s.err_at - 1)
@@ -12440,7 +12500,7 @@ let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _n
 let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
 let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
-let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
+let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_wheel: _ide_wheel, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
 let paint_app = {name: "Paint", width: 256, height: 190, init: _paint_init, lines: _paint_lines, on_click: _paint_click, on_key: _paint_key, on_drag: _paint_drag, on_escape: _paint_escape, paint: _paint_paint}
 let snake = {name: "Snake", width: 210, height: 170, init: _snake_init, lines: _snake_lines, on_click: _snake_click, on_key: _snake_key, on_tick: _snake_tick, paint: _snake_paint}
 

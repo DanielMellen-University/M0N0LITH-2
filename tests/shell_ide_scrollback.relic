@@ -1,0 +1,124 @@
+use ../shell/wm
+use std/strings
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.ide)
+let s = w.state
+fun clock() = 0
+wm.ide_clock(clock)
+let original = "for i in 0..20\n    print(\"line \" + str(i))"
+s.text = original
+wm.key(d, "f5")
+
+fun last_row()
+    let lines = wm.visible_lines(w)
+    return lines[len(lines) - 1]
+
+print("live", last_row())
+wm.handle(d, {type: "key_down", key: "pageup", ctrl: true})
+print("one page", last_row(), s.text == original, s.back)
+for i in 0..9
+    wm.key(d, "ctrl+pageup")
+print("oldest", last_row())
+wm.key(d, "ctrl+pagedown")
+print("later", last_row())
+wm.key(d, "f5")
+print("rerun", last_row())
+
+fun has(line)
+    for row in wm.visible_lines(w)
+        if strings.contains(row, line)
+            return true
+    return false
+
+print("live banner", has("-- run exit 0 0ms --"), has("below"))
+wm.key(d, "ctrl+pageup")
+print("above tail", has("5 below | -- run exit 0 0ms --"))
+wm.key(d, "ctrl+pagedown")
+print("live again", has("-- run exit 0 0ms --"), has("below"))
+
+let other = wm.launch(d, wm.notes)
+other.x = 410
+other.y = 250
+wm.handle(d, {type: "mouse_move", x: w.x + 8, y: w.y + 40})
+wm.handle(d, {type: "wheel", dy: 1})
+print("wheel older", last_row(), wm.focused(d).id == other.id)
+wm.handle(d, {type: "wheel", dy: -2})
+print("wheel newer", last_row())
+
+wm.restore(d, w.id)
+s.text = "use std/os\n" + original + "\nprint(os.prompt(\"> \"))"
+wm.key(d, "f5")
+wm.key(d, "ctrl+pageup")
+wm.handle(d, {type: "text", text: "answer"})
+print("waiting", has("line 15"), has("4 below"), last_row())
+wm.key(d, "return")
+print("sent", last_row(), s.out_scroll)
+wm.key(d, "f5")
+wm.key(d, "ctrl+pageup")
+wm.dismiss(d)
+print("stopped", last_row(), s.out_scroll)
+
+s.text = original
+wm.key(d, "f5")
+wm.handle(d, {type: "key_down", key: "pageup", ctrl: true, shift: true})
+print("earliest", last_row())
+wm.handle(d, {type: "key_down", key: "pagedown", ctrl: true, shift: true})
+print("latest", last_row())
+
+w.height = 102
+print("short live", last_row(), has("line 16"))
+wm.key(d, "ctrl+pageup")
+print("short page", last_row())
+wm.key(d, "ctrl+shift+pageup")
+print("short earliest", last_row())
+w.height = 200
+print("clamped after grow", last_row(), has("line 0"))
+wm.key(d, "ctrl+shift+pagedown")
+
+s.text = original + "\nprint(missing)"
+wm.key(d, "f5")
+wm.key(d, "ctrl+shift+pageup")
+print("older output", has("line 0"), has(":3:"))
+wm.key(d, "f6")
+print("focus revealed", has(":3:"), s.err_focus)
+wm.key(d, "ctrl+shift+pageup")
+wm.key(d, "ctrl+e")
+print("diagnostic revealed", has(":3:"), s.err_line == 3, s.err_col > 0)
+wm.key(d, "ctrl+shift+pageup")
+s.errors = []
+wm.key(d, "ctrl+e")
+print("restored jump revealed", has(":3:"))
+
+s.text = original
+wm.key(d, "f5")
+wm.key(d, "ctrl+pageup")
+let visible = wm.visible_lines(w)
+let before_header = s.back
+for i in 0..len(visible)
+    if visible[i] == "-- output --"
+        let y = w.y + wm.title_height + wm.text_top + i * wm.line_height
+        wm.click(d, w.x + wm.text_left, y)
+print("header returns to tail", last_row(), s.back == before_header)
+
+s.text = "for i in 0..220\n    print(\"line \" + str(i))"
+wm.key(d, "f5")
+wm.key(d, "ctrl+shift+pageup")
+print("retained", len(s.out), has("line 20"), has("line 19"), last_row())
+wm.key(d, "ctrl+shift+pagedown")
+print("retained tail", last_row())
+s.text = s.text + "\nprint(missing)"
+wm.key(d, "f5")
+print("diagnostic retained", len(s.out), has(":3:"))
+wm.key(d, "ctrl+shift+pageup")
+print("output shares the limit", has("line 21"), has("line 20"))
+
+wm.key(d, "ctrl+pageup")
+let scroll = s.out_scroll
+wm.key(d, "ctrl+f")
+wm.key(d, "ctrl+pageup")
+print("find takes keys", s.out_scroll == scroll)
+wm.dismiss(d)
+let before = s.back
+wm.key(d, "pageup")
+print("source pages separately", s.back > before, s.out_scroll == scroll)

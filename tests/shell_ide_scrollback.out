@@ -1,0 +1,30 @@
+live line 19
+one page line 14 true 0
+oldest line 5
+later line 10
+rerun line 19
+live banner true false
+above tail true
+live again true false
+wheel older line 16 true
+wheel newer line 19
+waiting true true > answer_
+sent answer 0
+stopped stopped 0
+earliest line 5
+latest line 19
+short live line 19 true
+short page line 16
+short earliest line 3
+clamped after grow line 5 true
+older output true false
+focus revealed true true
+diagnostic revealed true true true
+restored jump revealed true
+header returns to tail line 19 true
+retained 200 true false line 25
+retained tail line 219
+diagnostic retained 200 true
+output shares the limit true false
+find takes keys true
+source pages separately true true
