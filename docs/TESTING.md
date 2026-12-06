@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 854 tests in all, and CI runs them on Linux and Windows. The 36 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 857 tests in all, and CI runs them on Linux and Windows. The 37 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -631,6 +631,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_open_path` | Ctrl+O and Cmd+O, absolute and relative paths, normalization and spaces, the Files load, the new save name and changed-on-disk warning, empty and long prompts, no old undo or redo, and `/home` for an unnamed buffer |
 | `shell_editor_open_refuse` | missing files, folders, trailing slashes and paths through files leave text, filename, cursor, selection, disk baseline and both histories intact; Esc restores status, modal keys and clicks cannot edit, and the next Editor's filename stays |
 | `shell_editor_open_unsaved` | warning before discarding unsaved text, Esc keeps edits, Return again opens; held Return cannot confirm, keys, clicks, path changes and missing targets disarm; same-path reload, undo back to clean and unnamed drafts |
+| `shell_editor_save_as` | F12, path editing and validation, existing-file confirmation, keeping the buffer, and saving to the new name |
 | `shell_editor_open_status` | Editor status on opening: open, new file, or why not |
 | `shell_editor_stale` | Editor reports a file removed before opening |
 | `shell_editor_edges` | Editor empty buffers, line edges and failed saves |
@@ -731,6 +732,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_div_zero` | dividing by zero is an error and names its line |
 | `shell_ide_comment_undo` | commenting a line is one undo step |
 | `shell_ide_unsaved` | Ctrl+R runs the buffer, not the older text saved in the file |
+| `shell_ide_save_as` | Save As clears old diagnostics, relative imports follow the new path, and the prompt waits until the program stops requesting input |
 | `shell_ide_open_path` | shared path prompt and confirmation, IDE shortcuts stay modal, Esc keeps the buffer and errors, a successful open clears output and diagnostics, relative opens, refusals, and Ctrl+O while waiting for input |
 | `shell_ide_goto` | Ctrl+G in the IDE goes to that line of the program |
 
@@ -801,6 +803,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_damaged` | truncated, invalid and checksum failures and newer uncommitted files are renamed with exact bytes; notices append and clear; old valid generations and partials are removed; the four highest damaged ids survive; damaged names never install or hold a store or count toward the name cap, but reserve ids; held stores keep every byte |
 | `shell_workspace_clipboard` | the clipboard comes back after a restart with its windows and with none, special characters kept; 65,536 characters kept and longer text left out while the snapshot is still written; old snapshots leave the clipboard alone |
 | `shell_workspace_paint_undo` | Paint undo and redo canvases match a window that never restarted; the 20 step cap, the 32,768 character budget dropping oldest undo then oldest redo, and old snapshots starting empty |
+| `shell_workspace_save_as` | Save As commits the new file and path in the same generation, Ctrl+S works after restart, and pending destinations are transient |
 | `shell_workspace_scroll` | Terminal scroll comes back after a restart, including the rows-below note; at the prompt the field is left out; a hand-written scroll is restored and a bad one rejects the generation |
 | `shell_workspace_snake` | Snake's board after restart: ready stays ready, a game in play comes back paused with the same body, food, score and seed and then plays step for step like the window that never stopped; over and won boards come back as they were; old snapshots open a new game |
 | `shell_workspace_undo` | Editor and IDE undo and redo match uninterrupted edits and cursor/selection placement after restart; newest-step and shared text caps, old snapshots, and mismatched steps that clear history without changing text |

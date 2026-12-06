@@ -1,0 +1,60 @@
+use ../shell/wm
+use std/vfs
+use std/files
+use std/strings
+
+let dir = "ws-save-as"
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+let w = wm.launch(d, wm.editor)
+let s = w.state
+let original = vfs.read(s.fs, s.path)
+s.text = "fresh draft"
+wm.key(d, "f12")
+wm.handle(d, {type: "text", text: "/tmp/draft.txt"})
+wm.key(d, "return")
+print(s.status, s.path, s.disk)
+# Load the generation Save As itself wrote, before a quit or idle flush.
+let again = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(again)
+let restored = again.windows[0].state
+print(restored.path, restored.text, restored.disk)
+print("files", vfs.read(restored.fs, restored.path), vfs.read(restored.fs, "/home/welcome.txt") == original)
+wm.key(again, "!")
+wm.key(again, "ctrl+s")
+print(restored.status, vfs.read(restored.fs, "/tmp/draft.txt"))
+wm.key(again, "f12")
+wm.handle(again, {type: "text", text: "/tmp/unfinished"})
+wm.workspace_flush()
+let last = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(last)
+let final = last.windows[0].state
+print("transient", final.path, "opening" in final and final.opening != none, vfs.exists(final.fs, "/tmp/unfinished"))
+# The old run must be cleared before the renamed IDE is written to disk.
+let i = wm.launch(last, wm.ide)
+i.state.text = "print(missing)"
+wm.key(last, "f5")
+print("old error", len(i.state.out) > 0)
+wm.key(last, "f12")
+wm.handle(last, {type: "text", text: "/tmp/project.relic"})
+wm.key(last, "return")
+let reopened = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(reopened)
+let project = reopened.windows[1].state
+print("IDE restored", project.path, project.out, project.err_line)
+
+let editor = reopened.windows[0]
+wm.restore(reopened, editor.id)
+let pointer = files.read(dir + "/COMMITTED")
+wm.workspace_fault("partial-generation")
+wm.key(reopened, "f12")
+wm.handle(reopened, {type: "text", text: "/tmp/retry.txt"})
+wm.key(reopened, "return")
+print("failed save", strings.contains(editor.state.status, "save failed"), files.read(dir + "/COMMITTED") == pointer, editor.state.path)
+wm.workspace_fault(none)
+wm.key(reopened, "ctrl+s")
+print("retry saved", editor.state.status, vfs.read(editor.state.fs, editor.state.path))

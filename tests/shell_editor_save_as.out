@@ -1,0 +1,28 @@
+save as: _
+saved /home/draft copy.txt first draft true
+original kept true
+saved first draft!
+/home is a folder
+no folder: /home/missing
+not a folder: /home/draft copy.txt
+file path required
+file path required
+/home/draft copy.txt first draft! first draft! 12
+cancel true saved
+file exists: return again old target
+held Return old target
+retyped file exists: return again
+clicked file exists: return again
+saved /tmp/existing.txt first draft!
+changed while confirming file exists: return again new from another app
+saved /tmp/active.txt
+same file saved first draft!?
+same file changed file exists: return again external
+save as: c_opy.tx
+saved /tmp/copy.txt
+start cursor true
+end cursor true true
+buffer kept true true true
+undo after Save As /tmp/final.txt first draft!? first draft!?#
+redo after Save As /tmp/final.txt first draft!?#
+next file /home/welcome.txt

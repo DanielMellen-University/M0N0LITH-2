@@ -1,0 +1,23 @@
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.ide)
+let s = w.state
+vfs.make_dir(s.fs, "/home/project")
+vfs.write(s.fs, "/home/project/helper.relic", "fun answer() = 42")
+s.text = "use helper\nprint(helper.answer())"
+wm.key(d, "ctrl+r")
+print("before", len(s.errors) > 0)
+wm.key(d, "f12")
+wm.handle(d, {type: "text", text: "project/main.relic"})
+wm.key(d, "f5")
+print("prompt", s.status, len(s.errors) > 0)
+wm.key(d, "return")
+print(s.status, s.path, s.out, s.errors)
+wm.key(d, "f5")
+print(s.status, s.out)
+s.text = "use std/os\nprint(os.read_line())"
+wm.key(d, "f5")
+wm.key(d, "f12")
+print("while waiting", s.run != none, s.opening == none, [s.input])
