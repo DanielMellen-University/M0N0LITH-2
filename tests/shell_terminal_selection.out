@@ -5,3 +5,6 @@ right edge /home> abcde_ none
 home /home> _abcde 5
 back at anchor /home> abcde_ 5
 end /home> abcde_ 3
+previous word /home> echo two _words 14
+two words /home> echo _two words 14
+next word /home> echo two_ words 14
