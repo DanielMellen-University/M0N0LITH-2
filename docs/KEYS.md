@@ -187,6 +187,9 @@ Every Editor key, plus:
 
 | Input | What it does |
 |---|---|
+| Ctrl+Page Up, Ctrl+Page Down | pages through the retained IDE output, including while a program waits for input |
+| Ctrl+Shift+Page Up, Ctrl+Shift+Page Down | jumps to the oldest or newest retained output |
+| Mouse wheel over the IDE | scrolls output three lines a notch |
 | Ctrl+R, F5, Ctrl+Return | runs the program in the buffer, saved or not. While a run waits for input, it starts the run again |
 | Ctrl+E, a click on an error row or the header, or Enter on the focused error | puts the cursor on that error's line and column. The error line stays highlighted. F6 focuses the list (Up and Down move, Enter jumps). Alt+Down and Alt+Up move to the next or previous error and jump. An error in another file does not move the cursor |
 | Click `[stop]` | while a run waits for input, stops it. A click past those six characters does not |

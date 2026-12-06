@@ -26,3 +26,5 @@ retained 200 true false line 25
 retained tail line 219
 diagnostic retained 200 true
 output shares the limit true false
+find takes keys true
+source pages separately true true

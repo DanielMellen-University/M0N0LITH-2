@@ -112,3 +112,13 @@ wm.key(d, "f5")
 print("diagnostic retained", len(s.out), has(":3:"))
 wm.key(d, "ctrl+shift+pageup")
 print("output shares the limit", has("line 21"), has("line 20"))
+
+wm.key(d, "ctrl+pageup")
+let scroll = s.out_scroll
+wm.key(d, "ctrl+f")
+wm.key(d, "ctrl+pageup")
+print("find takes keys", s.out_scroll == scroll)
+wm.dismiss(d)
+let before = s.back
+wm.key(d, "pageup")
+print("source pages separately", s.back > before, s.out_scroll == scroll)
