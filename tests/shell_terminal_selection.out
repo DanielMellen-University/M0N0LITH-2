@@ -19,3 +19,7 @@ typed space /home> echo  _ new none
 paste replaces range /home> echo   old_ none
 delete with Backspace /home> echo   _ none
 delete with Ctrl+Delete /home> echo   _ none
+clear output only /home> echo   _again 12
+escape handled true
+escaped /home> echo   _again none
+recall /home> echo   again_ none

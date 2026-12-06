@@ -8474,14 +8474,17 @@ fun _term_search_done(s)
     if s.found < len(s.past)
         s.input = s.past[s.found]
         s.left = 0
+        s.mark = none
     s.find = none
 
-# Esc gives up a Ctrl+R search, leaving the line as it was.
+# Esc gives up the history search or clears the selection.
 fun _term_escape(s)
-    if not "find" in s or s.find == none
-        return false
-    s.find = none
-    return true
+    if "find" in s and s.find != none
+        s.find = none
+        return true
+    let selected = _term_selection(s) != none
+    s.mark = none
+    return selected
 
 # A key during a Ctrl+R search. True when it was used up; false when the
 # search ended and the key still has to do its own work.
@@ -8582,7 +8585,13 @@ fun _term_key(s, k)
         if typed != "" or k in ["delete", "backspace", "ctrl+d", "ctrl+backspace", "ctrl+delete"]
             _term_replace_selection(s, sel, typed)
             return
-    s.mark = none
+    if k == "ctrl+l"
+        s.buf = []
+        return
+    if k in ["left", "right", "home", "end", "ctrl+b", "ctrl+f", "ctrl+a", "ctrl+e", "ctrl+k",
+        "ctrl+left", "ctrl+right", "ctrl+delete", "ctrl+t", "delete", "ctrl+d",
+        "return", "enter", "up", "down", "ctrl+c", "ctrl+backspace", "tab", "ctrl+u", "ctrl+y", "backspace"] or _typed("", k) != ""
+        s.mark = none
     if k == "left" and sel != none
         s.left = n - sel[0]
     else if k == "right" and sel != none
@@ -8765,8 +8774,6 @@ fun _term_edit(s, k)
         s.input = ""
         s.back = 0
         s.draft = ""
-    else if k == "ctrl+l"
-        s.buf = []   # what clear does, keeping the line being typed
     else if k == "ctrl+backspace"
         s.input = _drop_word(s.input)
     else if k == "tab"
