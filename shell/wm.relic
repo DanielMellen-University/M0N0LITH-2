@@ -8824,8 +8824,12 @@ fun _files_lines(s)
     if "cols" in s
         cols = s.cols
     let label = "Files: "
-    if "sort" in s and s.sort == "size"
+    if "sort" in s and s.sort == "size" and _files_show_hidden(s)
+        label = "Files (size, hidden): "
+    else if "sort" in s and s.sort == "size"
         label = "Files (size): "
+    else if _files_show_hidden(s)
+        label = "Files (hidden): "
     let out = [_fit_path(label, s.path, cols)]
     if "renaming" in s and s.renaming != none
         let label = "rename: "
