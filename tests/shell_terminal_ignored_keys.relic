@@ -1,4 +1,4 @@
-# Terminal keys with no action there: Escape, Shift with an arrow, Ctrl+W,
+# Terminal keys with no action there: Escape, Shift with Up or Down, Ctrl+W,
 # Alt+Backspace and F1 leave the line and the cursor alone, at the end of
 # the line and in the middle of it.
 use ../shell/wm
@@ -16,8 +16,8 @@ fun prompt()
     let lines = wm.terminal.lines(t)
     return lines[len(lines) - 1]
 typed("ab cd")
-keys(["escape", "shift+left", "ctrl+w", "alt+backspace"])
+keys(["escape", "shift+up", "ctrl+w", "alt+backspace"])
 print([t.input], t.left, prompt())
 keys(["left", "left"])
-keys(["escape", "shift+left", "shift+right", "ctrl+w", "alt+backspace", "f1"])
+keys(["escape", "shift+up", "shift+down", "ctrl+w", "alt+backspace", "f1"])
 print([t.input], t.left, prompt())

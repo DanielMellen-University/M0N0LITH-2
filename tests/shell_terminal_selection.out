@@ -1,0 +1,4 @@
+extend /home> abc_de 5
+shrink /home> abcd_e 5
+collapse /home> abcd_e none
+right edge /home> abcde_ none

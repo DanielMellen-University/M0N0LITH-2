@@ -1375,7 +1375,7 @@ fun _term_init()
     if _shell_term.cwd != none and vfs.is_dir(_shell_fs, _shell_term.cwd)
         cwd = _shell_term.cwd
     _shell_term.cwd = none
-    return {buf: ["Terminal. Type help."], input: "", left: 0, cwd: cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
+    return {buf: ["Terminal. Type help."], input: "", left: 0, mark: none, cwd: cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: [], back: 0, draft: "", scroll: 0, find: none, found: 0}
 
 
 # A line cut into pieces of at most width characters, so a long line wraps
@@ -1527,6 +1527,7 @@ fun _term_click(s, x, y)
         off = off - 1   # the "_" takes a column
     off = math.max(0, math.min(len(s.input), off))
     s.left = len(s.input) - off
+    s.mark = none
     return none
 
 # Older output falls off the top, so `cat` of a big file cannot grow the buffer (and the frame time) without limit.
@@ -8429,6 +8430,18 @@ fun _term_left(s)
         return 0
     return math.max(0, math.min(s.left, len(s.input)))
 
+# The mark is the command offset where Shift movement began.
+fun _term_selection(s)
+    let at = len(s.input) - _term_left(s)
+    if s.mark == none or s.mark == at
+        return none
+    return [math.min(at, s.mark), math.max(at, s.mark)]
+
+fun _term_extend(s, to)
+    if s.mark == none
+        s.mark = len(s.input) - _term_left(s)
+    s.left = len(s.input) - to
+
 # The wheel scrolls the output three rows a notch, the same way Page Up and
 # Page Down do; a turn down at the prompt does nothing.
 fun _term_wheel(s, dy)
@@ -8528,7 +8541,19 @@ fun _term_key(s, k)
     s.scroll = 0
     let n = len(s.input)
     let left = _term_left(s)
-    if k == "left" or k == "ctrl+b"
+    if k == "shift+left"
+        _term_extend(s, math.max(0, n - left - 1))
+        return
+    if k == "shift+right"
+        _term_extend(s, math.min(n, n - left + 1))
+        return
+    let sel = _term_selection(s)
+    s.mark = none
+    if k == "left" and sel != none
+        s.left = n - sel[0]
+    else if k == "right" and sel != none
+        s.left = n - sel[1]
+    else if k == "left" or k == "ctrl+b"
         s.left = math.min(n, left + 1)   # Ctrl+B and Ctrl+F as in a shell
     else if k == "right" or k == "ctrl+f"
         s.left = math.max(0, left - 1)
@@ -12731,7 +12756,7 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name"}
     if w.app == "Editor"
