@@ -48,3 +48,8 @@ run("cat proj/list.txt")
 run("manifest proj")
 run("manifest missing out.txt")
 run("manifest proj/notes.txt out.txt")
+
+# the destination must take a file: a folder, a missing parent, a trailing slash.
+run("manifest proj proj")
+run("manifest proj no/such/list.txt")
+run("manifest proj new/")

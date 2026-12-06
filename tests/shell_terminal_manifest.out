@@ -26,3 +26,9 @@ usage: manifest <folder> <file>
 manifest: not found: /home/missing
 /home> manifest proj/notes.txt out.txt
 manifest: not a folder: /home/proj/notes.txt
+/home> manifest proj proj
+manifest: is a folder: /home/proj
+/home> manifest proj no/such/list.txt
+manifest: no folder: /home/no/such
+/home> manifest proj new/
+manifest: no folder: /home/new
