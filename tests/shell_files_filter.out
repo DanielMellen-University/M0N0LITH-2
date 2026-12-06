@@ -15,3 +15,5 @@ opened highlighted /home/monthly Report.txt
 reopened filter: Report_ ["..", "Alpha report.txt", "monthly Report.txt"]
 edited filter: Repo_ ["..", "Alpha report.txt", "monthly Report.txt"]
 empty applied Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
+entered folder Files: /home/Report folder ["..", "inside.txt"]
+history restored folder Files: /home ["..", "Alpha report.txt", "Report folder", "monthly Report.txt", "other.txt", "welcome.txt"]

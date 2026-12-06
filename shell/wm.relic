@@ -8736,6 +8736,8 @@ fun _files_names(s)
     let old_path = s.path
     s.path = _existing_dir(s.fs, s.path)
     s.recovered = old_path != s.path
+    if _files_has_filter(s) and s.filter.path != s.path
+        s.filter = none
     let names = []
     let dirs = []   # dirs[i]: names[i] is a folder (".." is not marked)
     if s.path != "/"
@@ -9224,6 +9226,10 @@ fun _files_info(s, names)
         s.note = name + "  " + str(n) + " " + word
 
 fun _files_filter_key(s, k)
+    if s.filter.path != s.path or not vfs.is_dir(s.fs, s.path)
+        _files_names(s)
+        if not _files_has_filter(s)
+            return
     let before = s.filter.text
     if k == "return" or k == "enter"
         s.filter.editing = false
