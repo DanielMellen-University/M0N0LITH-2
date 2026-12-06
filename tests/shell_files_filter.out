@@ -19,3 +19,6 @@ entered folder Files: /home/Report folder ["..", "inside.txt"]
 history restored folder Files: /home ["..", "Alpha report.txt", "Report folder", "monthly Report.txt", "other.txt", "welcome.txt"]
 filtered count 3 of 5 items ["..", "Alpha report.txt", "Report folder", "monthly Report.txt"]
 filtered by size 3 of 5 items ["..", "Alpha report.txt", "monthly Report.txt", "Report folder"]
+root has no parent row filter: missing (no matches) []
+stayed at root /
+root cleared Files: / ["home", "tmp"]
