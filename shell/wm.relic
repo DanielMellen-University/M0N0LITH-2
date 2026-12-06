@@ -9898,13 +9898,19 @@ fun _editor_save(s, path)
     catch err
         s.status = err.message
         return false
+    let from = s.path
     s.path = path
     s.disk = s.text
-    let saved = _fs_commit()
-    if saved != ""
-        s.status = saved
-    else
-        s.status = "saved"
+    if from != path and "run" in s
+        _ide_state(s)   # the previous run used a different file path
+    try
+        let saved = _fs_commit()
+        if saved != ""
+            s.status = saved
+        else
+            s.status = "saved"
+    catch err
+        s.status = err.message
     return true
 
 fun _editor_disk_changed(s)
