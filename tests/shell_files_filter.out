@@ -10,3 +10,5 @@ pasted filter: report ["..", "Alpha report.txt", "monthly Report.txt"]
 matching selection monthly Report.txt
 expanded Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
 kept selection monthly Report.txt
+navigate while typing monthly Report.txt true
+opened highlighted /home/monthly Report.txt

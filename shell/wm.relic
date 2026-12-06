@@ -9250,7 +9250,7 @@ fun _files_key(s, k)
     if "renaming" in s and s.renaming != none
         _files_rename_key(s, k)
         return
-    if _files_has_filter(s) and s.filter.editing
+    if _files_has_filter(s) and s.filter.editing and not k in ["up", "down", "pageup", "pagedown", "home", "end"]
         _files_filter_key(s, k)
         return
     let names = _files_names(s)
