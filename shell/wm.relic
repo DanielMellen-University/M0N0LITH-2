@@ -10068,6 +10068,9 @@ fun _editor_click(s, x, y)
                 if strings.starts_with(lines[li], "-- output (ctrl+e")
                     _ide_to_error(s)
                     return none
+                if lines[li] == "-- output --" and s.out_scroll > 0
+                    s.out_scroll = 0
+                    return none
     let pos = _editor_point(s, x, y, false)
     if pos == none
         return none

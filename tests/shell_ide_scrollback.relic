@@ -89,3 +89,14 @@ wm.key(d, "ctrl+shift+pageup")
 s.errors = []
 wm.key(d, "ctrl+e")
 print("restored jump revealed", has(":3:"))
+
+s.text = original
+wm.key(d, "f5")
+wm.key(d, "ctrl+pageup")
+let visible = wm.visible_lines(w)
+let before_header = s.back
+for i in 0..len(visible)
+    if visible[i] == "-- output --"
+        let y = w.y + wm.title_height + wm.text_top + i * wm.line_height
+        wm.click(d, w.x + wm.text_left, y)
+print("header returns to tail", last_row(), s.back == before_header)
