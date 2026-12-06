@@ -47,7 +47,7 @@ fun draw_window(d, w)
     let lines = wm.visible_lines(w)
     for b in wm.error_boxes(w)   # the IDE's error line, behind the selection
         draw_box(b, 255, 214, 153)
-    for b in wm.mark_boxes(w)   # the Editor's selection, behind its text
+    for b in wm.mark_boxes(w)   # the selection, behind the text
         draw_box(b, 170, 200, 240)
     let row = 0
     for line in lines
