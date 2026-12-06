@@ -58,3 +58,24 @@ run("manifest proj new/")
 vfs.make_dir(t.fs, "/home/empty")
 run("manifest empty empty.txt")
 print("empty", vfs.exists(t.fs, "/home/empty.txt") and vfs.read(t.fs, "/home/empty.txt") == "")
+
+# the written manifest is committed: after a restart the file is still there.
+wipe("ws-terminal-manifest")
+wm.workspace_open("ws-terminal-manifest")
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.launch(d, wm.terminal)
+wm.workspace_bind(d)
+let ts = wm.focused(d).state
+vfs.make_dir(ts.fs, "/home/proj")
+vfs.write(ts.fs, "/home/proj/a.txt", "a")
+rund(d, "manifest proj list.txt")
+print("committed", [files.read("ws-terminal-manifest/COMMITTED")])
+wm.workspace_flush()
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open("ws-terminal-manifest")
+wm.workspace_bind(restored)
+let rs = restored.windows[0].state
+rs.buf = []
+rund(restored, "cat list.txt")
+print(rs.buf)
+wipe("ws-terminal-manifest")
