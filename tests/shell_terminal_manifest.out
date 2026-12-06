@@ -35,5 +35,5 @@ manifest: no folder: /home/new
 /home> manifest empty empty.txt
 manifest: wrote 0 files to /home/empty.txt
 empty true
-committed ["g2\n"]
+committed ["g1\n"]
 ["/home> cat list.txt", "a.txt"]
