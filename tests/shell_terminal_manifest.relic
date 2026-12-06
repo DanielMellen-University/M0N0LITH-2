@@ -32,3 +32,14 @@ vfs.write(t.fs, "/home/proj/src/main.relic", "print(1)\n")
 vfs.write(t.fs, "/home/proj/notes.txt", "x")
 run("manifest proj list.txt")
 run("cat list.txt")
+
+# sorted, relative paths, nested folders; a second run lists the manifest
+# itself, since it was already there when the command ran.
+vfs.write(t.fs, "/home/proj/z.txt", "z")
+vfs.make_dir(t.fs, "/home/proj/a")
+vfs.write(t.fs, "/home/proj/a/b.txt", "b")
+vfs.write(t.fs, "/home/proj/a.txt", "a")
+run("manifest proj proj/list.txt")
+run("cat proj/list.txt")
+run("manifest proj proj/list.txt")
+run("cat proj/list.txt")
