@@ -8547,6 +8547,12 @@ fun _term_key(s, k)
     if k == "shift+right"
         _term_extend(s, math.min(n, n - left + 1))
         return
+    if k == "shift+home"
+        _term_extend(s, 0)
+        return
+    if k == "shift+end"
+        _term_extend(s, n)
+        return
     let sel = _term_selection(s)
     s.mark = none
     if k == "left" and sel != none
