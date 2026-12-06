@@ -1,0 +1,9 @@
+saved /tmp/draft.txt fresh draft
+/tmp/draft.txt fresh draft fresh draft
+files fresh draft true
+saved fresh draft!
+transient /tmp/draft.txt false false
+old error true
+IDE restored /tmp/project.relic [] none
+failed save true true /tmp/retry.txt
+retry saved saved fresh draft!
