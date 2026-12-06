@@ -1,0 +1,5 @@
+typing filter: REPORT_ ["..", "Alpha report.txt", "monthly Report.txt"]
+applied filter: REPORT ["..", "Alpha report.txt", "monthly Report.txt"]
+Editor /home/monthly Report.txt
+Esc true
+all Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
