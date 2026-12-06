@@ -60,6 +60,8 @@ let text_top = 6         # and this far below the title bar
 let _shell_fs = vfs.new()
 # The file Editor opens next. Files sets it when you open a file.
 let _shell_open = {path: "/home/welcome.txt"}
+let _editor_recent = []
+let _recent_limit = 8
 let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
 # The desktop whose windows are stored with the vfs. Tests leave this unset,
 # so a save stays the files alone, as it did before windows were recorded.
@@ -821,7 +823,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11", "f12"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "g", "k", "n", "o", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -9464,10 +9466,18 @@ fun _editor_init()
         _editor_load(s, path, text)
     return s
 
+fun _recent_record(path)
+    let updated = [path]
+    for old in _editor_recent
+        if old != path and len(updated) < _recent_limit
+            append(updated, old)
+    _editor_recent = updated
+
 # A successful read, whether picked in Files or typed here. Never carry an
 # undo step, selection or search from one file into the next. Like a new
 # window opened from Files, the cursor starts at the end.
 fun _editor_load(s, path, text)
+    _recent_record(path)
     s.path = path
     s.text = text
     s.disk = text
@@ -9486,6 +9496,23 @@ fun _editor_load(s, path, text)
     s.opening = none
 
 fun _editor_opening(s) = "opening" in s and s.opening != none
+
+fun _editor_recent_open(s) = _editor_opening(s) and s.opening.kind == "recent"
+
+fun _recent_lines(s)
+    s.marks = []
+    let cols = 0
+    if "cols" in s
+        cols = s.cols
+    let out = ["Recent documents"]
+    if len(s.opening.paths) == 0
+        append(out, "No recent documents")
+    for i in 0..len(s.opening.paths)
+        let prefix = "  "
+        if i == s.opening.at
+            prefix = "> "
+        append(out, _fit_path(prefix, s.opening.paths[i], cols))
+    return out
 
 fun _editor_path_label(ask) = ask.kind + ": "
 
@@ -9583,6 +9610,8 @@ fun _editor_open_path(s, path, trailing_slash)
 # or save, even after undo or in a new file (where empty text is clean).
 fun _editor_open_key(s, k)
     let ask = s.opening
+    if ask.kind == "recent"
+        return
     if k == "return" or k == "enter"
         if ask.text == ""
             return
@@ -10059,6 +10088,8 @@ fun first_lines(text, count)
 # view, the others their start. s.marks gets the selected part of each line as
 # [line, from, to] (line 0 is the title), for marks().
 fun _editor_lines(s)
+    if _editor_recent_open(s)
+        return _recent_lines(s)
     let cols = 0
     if "cols" in s and s.cols > 0
         cols = s.cols
@@ -10217,6 +10248,8 @@ fun _ide_hit(s, x, y)
 fun _editor_click(s, x, y)
     s.press = none
     s.overwrite = false   # a click is not the second Ctrl+S, so the warning stands
+    if _editor_recent_open(s)
+        return none
     if _editor_opening(s)
         s.opening.confirm = none
         s.status = _editor_path_prompt(s.opening)
@@ -10802,13 +10835,16 @@ fun _editor_key(s, k)
             s.goto = none
         _editor_find_word(s)
         return
-    if k == "ctrl+o" or k == "f12"
+    if k in ["ctrl+o", "f12", "ctrl+shift+o"]
         s.overwrite = false
         if "find" in s and s.find != none
             _editor_find_end(s)
         if "goto" in s and s.goto != none
             s.goto = none
             s.status = s.find_was
+        if k == "ctrl+shift+o"
+            s.opening = {kind: "recent", paths: _editor_recent, at: 0, was: s.status, confirm: none}
+            return
         let kind = "open"
         if k == "f12"
             kind = "save as"
@@ -11669,6 +11705,9 @@ fun _ide_wheel(s, dy)
 
 # The Editor's lines over the rows left above the pane, then the pane.
 fun _ide_lines(s)
+    if _editor_recent_open(s)
+        s.err_marks = []
+        return _recent_lines(s)
     let pane = []
     let pane_err = []
     if len(s.out) > 0
