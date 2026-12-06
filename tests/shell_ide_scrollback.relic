@@ -65,3 +65,13 @@ wm.handle(d, {type: "key_down", key: "pageup", ctrl: true, shift: true})
 print("earliest", last_row())
 wm.handle(d, {type: "key_down", key: "pagedown", ctrl: true, shift: true})
 print("latest", last_row())
+
+w.height = 102
+print("short live", last_row(), has("line 16"))
+wm.key(d, "ctrl+pageup")
+print("short page", last_row())
+wm.key(d, "ctrl+shift+pageup")
+print("short earliest", last_row())
+w.height = 200
+print("clamped after grow", last_row(), has("line 0"))
+wm.key(d, "ctrl+shift+pagedown")

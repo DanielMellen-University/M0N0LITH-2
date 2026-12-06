@@ -13,3 +13,7 @@ sent answer 0
 stopped stopped 0
 earliest line 5
 latest line 19
+short live line 19 true
+short page line 16
+short earliest line 3
+clamped after grow line 5 true

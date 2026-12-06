@@ -11448,9 +11448,14 @@ fun _ide_banner(s)
     return "-- run {s.elapsed_ms}ms --"
 
 fun _ide_output_rows(s)
+    let limit = _ide_pane
+    let reserved = 3   # the title, output header and run status
     if s.run != none
-        return _ide_pane - 1
-    return _ide_pane
+        limit = limit - 1
+        reserved = reserved + 1
+    if s.rows > 0
+        return math.max(1, math.min(limit, s.rows - reserved))
+    return limit
 
 fun _ide_scroll(s, delta)
     let limit = math.max(0, len(s.out) - _ide_output_rows(s))
@@ -11481,6 +11486,7 @@ fun _ide_lines(s)
         append(pane, banner)
         append(pane_err, -1)
     if len(pane) > 0
+        _ide_scroll(s, 0)
         let n = math.min(len(s.out), _ide_output_rows(s))
         let last = len(s.out) - s.out_scroll
         for i in last - n..last
@@ -11541,7 +11547,7 @@ fun _ide_key(s, k)
     if k != "ctrl+s"
         s.overwrite = false
     if not _ide_asking(s) and k in ["ctrl+pageup", "ctrl+pagedown"]
-        let page = _ide_output_rows(s) - 1
+        let page = math.max(1, _ide_output_rows(s) - 1)
         if k == "ctrl+pagedown"
             page = -page
         _ide_scroll(s, page)
