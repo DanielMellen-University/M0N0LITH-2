@@ -8887,9 +8887,14 @@ fun _files_saved_selection(s)
     let start = 0
     if s.path != "/"
         start = 1
+    # The saved row is in the listing as shown, so dot-prefixed names that
+    # are hidden do not take a row.
+    let at = start
     for i in 0..len(entries)
-        if entries[i][0] == selected
-            return start + i
+        if _files_show_hidden(s) or not strings.starts_with(entries[i][0], ".")
+            if entries[i][0] == selected
+                return at
+            at = at + 1
     return 0
 
 # Go to the parent folder with the folder you were in selected, so going back
@@ -12629,7 +12634,13 @@ fun _fields_of(w, lines)
         return _sf_lines(lines, "buf", s.buf) and _sf_lines(lines, "past", s.past)
     if name == "Files"
         let sel = _files_saved_selection(s)
-        return _sf(lines, "path", s.path) and _sf(lines, "sel", str(sel))
+        if not _sf(lines, "path", s.path) or not _sf(lines, "sel", str(sel))
+            return false
+        # Only a window showing hidden names writes the preference; older
+        # snapshots without it open with them hidden, as a new window does.
+        if _files_show_hidden(s) and not _sf(lines, "hidden", "1")
+            return false
+        return true
     if name == "Editor" or name == "IDE"
         if not _sf(lines, "path", s.path) or not _sf(lines, "text", s.text) or not _sf(lines, "back", str(s.back))
             return false
@@ -12747,7 +12758,7 @@ fun _restore_state(w)
             scroll = int(f.scroll)
         return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
-        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name"}
+        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1"}
     if w.app == "Editor"
         return _restore_editor(f)
     if w.app == "IDE"
