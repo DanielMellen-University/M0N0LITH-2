@@ -1,0 +1,5 @@
+before true
+prompt save as: project/main.relic_ true
+saved /home/project/main.relic [] []
+ran ["42"]
+while waiting true true [""]

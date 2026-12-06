@@ -41,6 +41,8 @@ Closed Nov 7 2026 for the behavior the Linux GUI walkthrough demonstrated, inclu
 - [x] Files new file and new folder (Nov 21 2026, on the project owner's request for more features): Ctrl+N and Ctrl+Shift+N (Cmd+N and Cmd+Shift+N on macOS) type a name in the title as F2 does, and Return makes an empty file or folder in the folder shown and selects it. A new file is the one the next Editor opens. Tests `shell_files_new` and `shell_ctrl_shift_n`. The GUI was not walked through; this does not extend the Nov 7 GUI pass. See [Files](apps/FILES.md).
 - [x] Window snap (Nov 21 2026, on the project owner's request for more features): a title drag let go on the desktop's left or right edge fills that half above the taskbar, on the top edge it maximizes, and dragging a snapped window away gives back its size. The desktop itself still stays 640 by 480. Test `shell_window_snap`. The GUI was not walked through; this does not extend the Nov 7 GUI pass. See [Windows](apps/WINDOWS.md).
 
+- [x] Files name filter. Ctrl+F narrows the current folder by filename substring. Return applies the filter, and Escape or leaving the folder clears it.
+- [x] Editor and IDE Save As. F12 writes the current buffer to a new VFS path, confirms an overwrite, and commits the new path with the workspace. Model tests cover the prompt, IDE module resolution, and restart.
 - [x] IDE output scrollback. Ctrl+Page Up and Ctrl+Page Down or the mouse wheel browse retained output while keeping the input prompt available. Diagnostic navigation brings the matching output row into view.
 
 ## Accepted (Nov 7 2026)

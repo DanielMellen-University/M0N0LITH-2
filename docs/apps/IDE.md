@@ -4,6 +4,8 @@ The Editor on a Relic program, plus a way to run it inside the desktop. Its wind
 
 The title reads `IDE [status] path  (ctrl+s save, ctrl+r run)`. Every Editor key works the same way, including undo, selection and the changed-on-disk warning on Ctrl+S (see [the Editor](EDITOR.md)). Ctrl+R, F5, Ctrl+E, Ctrl+/ and a key typed while a run waits for input cancel that warning too; only a second Ctrl+S with nothing in between overwrites.
 
+F12 saves the buffer to a different VFS path using the Editor's Save As prompt. Changing the filename clears the previous run's output and diagnostics. The next run resolves relative modules from the new path. Finish or stop a run that is waiting for input before using F12.
+
 ## Running
 
 Ctrl+R (or F5, or Ctrl+Return) runs the text in the buffer, saved or not. The program runs in Relic's self-hosted interpreter (`selfhost/interp` from the pinned Relic), inside the desktop: there is no separate process.
