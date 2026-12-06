@@ -8,3 +8,6 @@ above tail true
 live again true false
 wheel older line 16 true
 wheel newer line 19
+waiting true true > answer_
+sent answer 0
+stopped stopped 0

@@ -11245,6 +11245,7 @@ fun _ide_input_key(s, k)
 
 fun _ide_input_edit(s, k)
     if k == "return" or k == "enter"
+        s.out_scroll = 0
         let rt = s.run
         let line = s.input
         s.input = ""
@@ -11295,6 +11296,7 @@ fun _ide_escape(s)
         s.run = none
         s.input = ""
         s.status = "stopped"
+        s.out_scroll = 0
         s.exit_code = 130
         if "run_t0" in s
             _ide_mark_time(s, s.run_t0)
@@ -11455,7 +11457,7 @@ fun _ide_scroll(s, delta)
     s.out_scroll = math.max(0, math.min(limit, s.out_scroll + delta))
 
 fun _ide_wheel(s, dy)
-    if s.run == none and not _ide_asking(s)
+    if not _ide_asking(s)
         _ide_scroll(s, dy * 3)
 
 # The Editor's lines over the rows left above the pane, then the pane.
@@ -11538,7 +11540,12 @@ fun _ide_key(s, k)
     # changed-on-disk warning the way every Editor key but Ctrl+S does.
     if k != "ctrl+s"
         s.overwrite = false
-    if s.run != none and k == "ctrl+s"
+    if not _ide_asking(s) and k in ["ctrl+pageup", "ctrl+pagedown"]
+        let page = _ide_output_rows(s) - 1
+        if k == "ctrl+pagedown"
+            page = -page
+        _ide_scroll(s, page)
+    else if s.run != none and k == "ctrl+s"
         # saving does not stop a run that waits for input (decided Oct 31)
         _editor_key(s, k)
         if s.status == "saved"
@@ -11547,11 +11554,6 @@ fun _ide_key(s, k)
         _ide_input_key(s, k)
     else if k == "ctrl+r"
         _ide_run(s)
-    else if not _ide_asking(s) and k in ["ctrl+pageup", "ctrl+pagedown"]
-        let page = _ide_output_rows(s) - 1
-        if k == "ctrl+pagedown"
-            page = -page
-        _ide_scroll(s, page)
     else if not _ide_asking(s) and k == "f6" and len(s.errors) > 0
         s.err_focus = not s.err_focus
     else if not _ide_asking(s) and "err_focus" in s and s.err_focus and len(s.errors) > 0 and (k == "up" or k == "down" or k == "return" or k == "enter")
