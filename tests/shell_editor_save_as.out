@@ -22,3 +22,7 @@ save as: c_opy.tx
 saved /tmp/copy.txt
 start cursor true
 end cursor true true
+buffer kept true true true
+undo after Save As /tmp/final.txt first draft!? first draft!?#
+redo after Save As /tmp/final.txt first draft!?#
+next file /home/welcome.txt

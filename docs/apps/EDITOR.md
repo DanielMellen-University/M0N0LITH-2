@@ -100,6 +100,10 @@ Ctrl+S writes the whole buffer to the file. If the save fails, the status says w
 
 The Terminal, Files and the IDE can change the same file while the Editor has it open. The Editor remembers the file as it last read or saved it. If the file on disk is different when you press Ctrl+S, it writes nothing and shows `changed on disk: ctrl+s again`. A second Ctrl+S right after overwrites; any other key, or a click or a drag, in between cancels that. A file removed meanwhile is simply written again.
 
+F12 saves the buffer as another file. Type an absolute VFS path or a path relative to the current file's folder, or to `/home` when the buffer has no filename. Left, Right, Home and End move in the path, Delete and Backspace edit, Ctrl+Backspace removes a word, Ctrl+U clears, and Ctrl+V pastes the clipboard's first line. Return saves and Esc cancels. A folder or missing parent leaves the prompt open so you can correct the path.
+
+If the destination already exists, the title asks for a second Return. A held Return, an intervening key or click, or a change to the destination's contents requires a new confirmation. The current file can be saved in one step when its contents still match the last read or save. After Save As, Ctrl+S uses the new path, and the buffer keeps its cursor, selection, undo and redo. With a workspace open, the new path and file are committed together.
+
 ## Long text
 
 Only the lines that fit the window are built each frame, so a file of thousands of lines, or a single line of 200,000 characters, stays quick. A line wider than the window is cut at its edge; the line with the cursor scrolls sideways to keep the cursor in view. The cursor is drawn as `_`.
