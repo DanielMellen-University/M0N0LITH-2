@@ -8,7 +8,7 @@
 # what fits, and that is what desktop.relic draws. An app may also have:
 #   tail: true, pinned: n   keep the first n lines and the last ones (Terminal, Editor, IDE, Notes)
 #   selected(state)         the line to keep in view (Files)
-#   marks(state)            highlighted [line, from, to] parts (the Editor and IDE selection)
+#   marks(state)            highlighted [line, from, to] parts (selected text)
 #   on_escape(state)        takes Escape when no menu is open; true if it used it (the IDE)
 #   on_drag(state, x, y)    the pointer moved with the button held after a press inside (Paint)
 #   paint(state)            colored [x, y, w, h, r, g, b] boxes under the text, in window content coordinates (Paint, Snake)
@@ -992,7 +992,7 @@ fun visible_lines(w)
         w.state.shown_lines = shown
     return out
 
-# The highlighted parts (the Editor's selection) as [x, y, w, h] boxes, for the
+# The highlighted parts of selected text as [x, y, w, h] boxes, for the
 # lines the last visible_lines(w) gave. An app with marks(state) gives them as
 # [line, from, to] in the lines it returned.
 fun _mark_boxes(w, marks)
@@ -1474,6 +1474,7 @@ fun _term_scrolled_lines(s, prompt)
 # only the last rows rows are built: wrapping all 200 kept lines each frame took
 # about 0.24 s after cat of a file with one 200,000-character line.
 fun _term_lines(s)
+    s.marks = []
     s.cwd = _existing_dir(s.fs, s.cwd)   # another Terminal may have removed or moved it
     let prompt = _term_prompt(s)
     let out = []
@@ -1489,6 +1490,7 @@ fun _term_lines(s)
             append(out, piece)
         return out
     let parts = [_wrap_last(prompt, s.cols, s.rows)]   # last line first
+    let prompt_rows = len(parts[0])
     let have = len(parts[0])
     let i = len(s.buf) - 1
     while i >= 0 and have < s.rows
@@ -1501,7 +1503,32 @@ fun _term_lines(s)
         for piece in parts[j]
             append(out, piece)
         j = j - 1
+    if s.find == none
+        let first = math.max(0, int((len(prompt) + s.cols - 1) / s.cols) - prompt_rows)
+        _term_prompt_marks(s, first, prompt_rows, len(out) - prompt_rows)
     return out
+
+# Marks use the wrapped prompt's columns, including the folder and caret.
+fun _term_prompt_marks(s, first, count, row)
+    let sel = _term_selection(s)
+    if sel == none
+        return
+    let head = len(s.cwd) + 2
+    if len(s.input) - _term_left(s) == sel[0]
+        head = head + 1
+    let start = head + sel[0]
+    let end = head + sel[1]
+    for piece in first..first + count
+        let at = piece * s.cols
+        let lo = math.max(0, start - at)
+        let hi = math.min(s.cols, end - at)
+        if lo < hi
+            append(s.marks, [row + piece - first, lo, hi])
+
+fun _term_marks(s)
+    if not "marks" in s
+        return []
+    return s.marks
 
 # A click on the line being typed puts the cursor at the character clicked
 # (past its end: at the end); a click on the output does nothing.
@@ -12563,7 +12590,7 @@ fun _snake_paint(s)
 
 let clicker = {name: "Clicker", width: 180, height: 60, init: _clicker_init, lines: _clicker_lines, on_click: _clicker_click, on_key: _clicker_key}
 let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _notes_lines, on_click: _notes_click, on_key: _notes_key, tail: true, pinned: 1}
-let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
+let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, marks: _term_marks, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
 let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_wheel: _ide_wheel, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}

@@ -4,8 +4,8 @@
 # Files' rename), double and triple clicks, drags in and out of windows, clock
 # ticks and Escape, on a desktop where Files, Paint and the IDE share one filesystem.
 # Nothing may fail, and after every step each window's lines fit it and its
-# boxes stay inside its content, and the Editor's and the IDE's cursor and
-# selection end stay inside their text.
+# boxes stay inside its content, and the Terminal, Editor and IDE cursors
+# and selection ends stay inside their text.
 use ../shell/wm
 let seed = 0
 fun rnd(n)
@@ -20,13 +20,21 @@ fun check(step, what)
         if len(lines) > wm.rows_fit(w)
             print("step", step, what, w.app.name, "too many lines")
             bad = bad + 1
-        if "marks" in w.app
-            let n = len(w.state.text)
-            if w.state.back < 0 or w.state.back > n or (w.state.mark != none and (w.state.mark < 0 or w.state.mark > n))
-                print("step", step, what, w.app.name, "cursor out", w.state.back, w.state.mark, n)
+        if w.app.name in ["Editor", "IDE", "Terminal"]
+            let n = 0
+            let left = 0
+            if w.app.name == "Terminal"
+                n = len(w.state.input)
+                left = w.state.left
+            else
+                n = len(w.state.text)
+                left = w.state.back
+            let mark = w.state.mark
+            if left < 0 or left > n or (mark != none and (mark < 0 or mark > n))
+                print("step", step, what, w.app.name, "cursor out", left, mark, n)
                 bad = bad + 1
         let top = w.y + wm.title_height
-        for b in wm.paint_boxes(w)
+        for b in wm.paint_boxes(w) + wm.mark_boxes(w)
             if b[0] < w.x or b[1] < top or b[0] + b[2] > w.x + w.width or b[1] + b[3] > top + w.height or b[2] <= 0 or b[3] <= 0
                 print("step", step, what, w.app.name, "box out", b)
                 bad = bad + 1
