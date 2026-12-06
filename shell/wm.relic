@@ -9228,6 +9228,12 @@ fun _files_filter_key(s, k)
         s.filter.editing = false
         if s.filter.text == ""
             s.filter = none
+    else if k == "ctrl+v"
+        s.filter.text = s.filter.text + _clip_line()
+    else if k == "ctrl+backspace"
+        s.filter.text = _drop_word(s.filter.text)
+    else if k == "ctrl+u"
+        s.filter.text = ""
     else
         s.filter.text = _typed(s.filter.text, k)
 

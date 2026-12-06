@@ -5,3 +5,5 @@ Esc true
 all Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
 empty filter: absent (no matches) [".."]
 cleared true
+dropped filter: wrong _ [".."]
+pasted filter: report ["..", "Alpha report.txt", "monthly Report.txt"]
