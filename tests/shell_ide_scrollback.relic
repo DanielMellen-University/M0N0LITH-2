@@ -36,3 +36,12 @@ wm.key(d, "ctrl+pageup")
 print("above tail", has("5 below | -- run exit 0 0ms --"))
 wm.key(d, "ctrl+pagedown")
 print("live again", has("-- run exit 0 0ms --"), has("below"))
+
+let other = wm.launch(d, wm.notes)
+other.x = 410
+other.y = 250
+wm.handle(d, {type: "mouse_move", x: w.x + 8, y: w.y + 40})
+wm.handle(d, {type: "wheel", dy: 1})
+print("wheel older", last_row(), wm.focused(d).id == other.id)
+wm.handle(d, {type: "wheel", dy: -2})
+print("wheel newer", last_row())
