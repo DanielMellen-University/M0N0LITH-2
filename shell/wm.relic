@@ -9299,6 +9299,11 @@ fun _files_key(s, k)
         else
             s.filter = {text: "", editing: true, path: s.path}
         return
+    if k == "ctrl+h"
+        # show the dot-prefixed names, or hide them again; the selected name
+        # stays selected when it is still listed (_files_names looks it up)
+        s.hidden = not _files_show_hidden(s)
+        return
     if k == "f2"
         if len(names) > 0 and names[s.sel] != ".." and not s.stale
             let full = _files_full(s, names[s.sel])

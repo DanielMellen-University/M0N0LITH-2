@@ -1,0 +1,7 @@
+["Files: /tmp", "> ..", "  note.txt"]
+selected note.txt
+["Files: /tmp", "  ..", "  .hidden", "  .profile", "> note.txt"]
+kept note.txt
+on hidden .hidden
+["Files: /tmp", "> ..", "  note.txt"]
+after hiding .. true

@@ -1,0 +1,24 @@
+# Ctrl+H shows the dot-prefixed names, and again hides them.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let s = f.state
+let fs = s.fs
+fun show() = wm.visible_lines(f)
+vfs.write(fs, "/tmp/.hidden", "h")
+vfs.write(fs, "/tmp/.profile", "p")
+vfs.write(fs, "/tmp/note.txt", "n")
+s.path = "/tmp"
+print(show())
+wm.key(d, "down")
+print("selected", s.names[s.sel])
+wm.key(d, "ctrl+h")
+print(show())
+print("kept", s.names[s.sel])
+wm.key(d, "up")
+wm.key(d, "up")
+print("on hidden", s.names[s.sel])
+wm.key(d, "ctrl+h")
+print(show())
+print("after hiding", s.names[s.sel], s.stale)
