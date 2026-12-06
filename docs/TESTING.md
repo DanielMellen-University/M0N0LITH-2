@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 861 tests in all, and CI runs them on Linux and Windows. The 38 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 864 tests in all, and CI runs them on Linux and Windows. The 39 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -570,10 +570,11 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_empty_root` | an empty root has no rows, and letters, arrows, Delete, F2 and Return change nothing |
 | `shell_files_delete_gone` | a second Delete after the file is already gone does not remove the row that took its place |
 | `shell_files_two_windows` | two Files windows keep their own folders, and Down in one leaves the other alone |
+| `shell_files_hidden_two` | two Files windows keep their own hidden setting |
 | `shell_files_copy_dir` | Ctrl+C on a folder copies its path with no slash, and on .. it copies nothing |
 | `shell_files_paste` | Ctrl+V pastes a copy of the file, and then the folder with what is in it, that Ctrl+C copied into the folder shown and selects it; the originals stay; a folder pastes at `/` |
 | `shell_files_paste_refused` | Ctrl+V pastes nothing and says why for an empty clipboard, text that is not a path, a missing path, a folder into itself or one inside it, and `/`; the next key puts the title back |
-| `shell_files_paste_free_name` | Ctrl+V onto a name that is taken pastes `x copy.txt`, then `x copy 2.txt`, and `b copy` for a folder; a name with no dot, one starting with a dot and one with two dots; a copy of a copy; a freed name is used again |
+| `shell_files_paste_free_name` | Ctrl+V onto a name that is taken pastes `x copy.txt`, then `x copy 2.txt`, and `b copy` for a folder; a name with no dot, one starting with a dot (shown with Ctrl+H first) and one with two dots; a copy of a copy; a freed name is used again |
 | `shell_files_duplicate` | Ctrl+D duplicates a file, a copy and a folder with what is in it under a free name and selects the copy; nothing on `..` or on a row removed since the last draw; the clipboard is not set |
 | `shell_files_right_stay` | Right enters a folder and does nothing on a file or on .. |
 | `shell_files_left_root` | Left at / does not move |
@@ -584,7 +585,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_jump_same` | the only name starting with a letter stays selected when that letter is pressed again |
 | `shell_files_sees_new` | a file written by another app shows up on the next draw, and the selection stays on its name |
 | `shell_files_sorted` | names are shown in order, with .. first |
-| `shell_files_dotfile` | a name that starts with a dot is listed |
+| `shell_files_dotfile` | a name that starts with a dot is hidden until Ctrl+H shows it |
+| `shell_files_show_hidden` | Ctrl+H shows the dot-prefixed names and again hides them, keeping the selected row while it is listed, with `Files (hidden):` in the title (also with size sort), and F5 counting the folder as shown |
 | `shell_files_delete_last` | deleting the last row leaves the selection on the row before it |
 | `shell_files_rename_title_click` | a click on the title gives up a rename and does not open a row |
 | `shell_files_note_next` | the already-there note from a rename clears on the next key |
@@ -807,6 +809,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_clipboard` | the clipboard comes back after a restart with its windows and with none, special characters kept; 65,536 characters kept and longer text left out while the snapshot is still written; old snapshots leave the clipboard alone |
 | `shell_workspace_paint_undo` | Paint undo and redo canvases match a window that never restarted; the 20 step cap, the 32,768 character budget dropping oldest undo then oldest redo, and old snapshots starting empty |
 | `shell_workspace_files_filter` | Restoring the selected match to the full directory listing |
+| `shell_workspace_files_hidden` | a Files window showing hidden names keeps that preference after a restart, and a filtered selection is saved in the listing as shown |
 | `shell_workspace_save_as` | Save As commits the new file and path in the same generation, Ctrl+S works after restart, and pending destinations are transient |
 | `shell_workspace_scroll` | Terminal scroll comes back after a restart, including the rows-below note; at the prompt the field is left out; a hand-written scroll is restored and a bad one rejects the generation |
 | `shell_workspace_snake` | Snake's board after restart: ready stays ready, a game in play comes back paused with the same body, food, score and seed and then plays step for step like the window that never stopped; over and won boards come back as they were; old snapshots open a new game |

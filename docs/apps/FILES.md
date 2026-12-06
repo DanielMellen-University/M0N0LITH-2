@@ -4,7 +4,7 @@ A file browser over the desktop's filesystem, the same one the Terminal, the Edi
 
 ## What it shows
 
-The first line is `Files: ` and the current folder. In a narrow window the start of the path gives way to `...`, so the end of it, the folder you are in, stays readable. Below it is one row per entry, with `..` first everywhere but `/`. Folders end in `/`. The selected row starts with `> `.
+The first line is `Files: ` and the current folder. In a narrow window the start of the path gives way to `...`, so the end of it, the folder you are in, stays readable. Below it is one row per entry, with `..` first everywhere but `/`. Folders end in `/`. The selected row starts with `> `. Names that start with a dot are not shown; Ctrl+H shows them, and pressing it again hides them.
 
 A long list scrolls just far enough to keep the selected row in view; the title line always stays.
 
@@ -19,6 +19,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | A letter or digit | the next name that starts with it, in any case, going round to the top (never `..`) |
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
 | Ctrl+F | filters the current folder by name. Type a substring, use Up or Down to move through matches, and press Return to apply or Esc to clear |
+| Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: the title reads `rename: name_` with its name to edit (Backspace, Ctrl+Backspace, Ctrl+U, Ctrl+V), Return renames it in the same folder and Esc, a click in the window, or another key such as an arrow gives up (that key then does what it does). A name too long for the title shows its end, `rename: ...end_`. Not over a name that is there (`already there: name`), and not to a name with a `/` |

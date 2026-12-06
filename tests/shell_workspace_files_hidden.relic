@@ -1,0 +1,49 @@
+# A Files window showing hidden names keeps that preference over a restart,
+# and a filtered selection is saved in the listing as shown.
+use ../shell/wm
+use std/vfs
+
+let dir = "ws-files-hidden"
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+let w = wm.launch(d, wm.files_app)
+let s = w.state
+vfs.write(s.fs, "/tmp/.hidden", "h")
+vfs.write(s.fs, "/tmp/note.txt", "n")
+s.path = "/tmp"
+wm.visible_lines(w)
+wm.key(d, "ctrl+h")
+wm.key(d, "down")
+print("showing", s.names[s.sel])
+wm.workspace_flush()
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(restored)
+let other = restored.windows[0]
+wm.visible_lines(other)
+print("restored", other.state.sel, other.state.names[other.state.sel], wm.visible_lines(other)[0])
+
+let dir2 = "ws-files-hidden-filter"
+let d2 = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir2)
+wm.workspace_bind(d2)
+let w2 = wm.launch(d2, wm.files_app)
+let s2 = w2.state
+vfs.write(s2.fs, "/tmp/.hidden-match.txt", "h")
+vfs.write(s2.fs, "/tmp/match.txt", "m")
+vfs.write(s2.fs, "/tmp/other.txt", "o")
+s2.path = "/tmp"
+wm.visible_lines(w2)
+wm.key(d2, "ctrl+f")
+wm.handle(d2, {type: "text", text: "match"})
+wm.key(d2, "return")
+wm.visible_lines(w2)
+print("filtered", s2.sel, s2.names[s2.sel])
+wm.workspace_flush()
+let restored2 = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir2)
+wm.workspace_bind(restored2)
+let other2 = restored2.windows[0]
+wm.visible_lines(other2)
+print("restored", other2.state.sel, other2.state.names[other2.state.sel], len(other2.state.names))

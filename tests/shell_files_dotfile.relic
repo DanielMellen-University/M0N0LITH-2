@@ -1,4 +1,4 @@
-# A name that starts with a dot is listed. Nothing is hidden.
+# A name that starts with a dot is hidden until Ctrl+H shows it.
 use ../shell/wm
 use std/vfs
 let d = wm.new_desktop(640, 480, wm.default_apps())

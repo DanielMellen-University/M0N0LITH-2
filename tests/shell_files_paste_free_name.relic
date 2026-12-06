@@ -29,7 +29,10 @@ fun paste_twice(name)
 paste_twice("x.txt")
 paste_twice("b")
 paste_twice("README")
+# a name starting with a dot is hidden until Ctrl+H shows it
+wm.key(d, "ctrl+h")
 paste_twice(".profile")
+wm.key(d, "ctrl+h")
 paste_twice("data.tar.gz")
 print(vfs.read(fs, "/tmp/a/x copy 2.txt"), vfs.read(fs, "/tmp/a/b copy/in.txt"), vfs.list(fs, "/tmp/a/b"))
 # a copy of a copy gets " copy" after its own name

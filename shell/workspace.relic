@@ -626,7 +626,11 @@ fun _session_values(win)
         return true
     if win.app == "Files"
         let sel = _parse_int(f.sel, 0, 100000)
-        return _path_ok(f.path) and sel != none
+        if not _path_ok(f.path) or sel == none
+            return false
+        if "hidden" in f and f.hidden != "0" and f.hidden != "1"
+            return false
+        return true
     if win.app == "Editor"
         return _editor_fields_ok(f)
     if win.app == "IDE"
@@ -711,6 +715,8 @@ fun _field_optional(app, key)
     if app == "Terminal" and key == "scroll"
         return true
     if (app == "Editor" or app == "IDE") and (key == "query" or key == "case" or key == "hl")
+        return true
+    if app == "Files" and key == "hidden"
         return true
     return false
 

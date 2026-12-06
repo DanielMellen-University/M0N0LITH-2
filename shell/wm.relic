@@ -8832,9 +8832,13 @@ fun _term_edit(s, k)
         s.input = _typed(s.input, k)
 
 # Files: browse the shared VFS. Click a row or use up/down/return/backspace.
-fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name"}
+fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name", hidden: false}
 
 fun _files_has_filter(s) = "filter" in s and s.filter != none
+
+# Whether dot-prefixed names are shown in this window. States built before
+# the field existed (an older workspace snapshot) count as not showing them.
+fun _files_show_hidden(s) = "hidden" in s and s.hidden
 
 # Largest size first, then the name, for Ctrl+S in Files.
 fun _files_size_less(a, b)
@@ -8858,8 +8862,9 @@ fun _files_names(s)
     if _files_has_filter(s)
         query = strings.lower(s.filter.text)
     for e in vfs.entries(s.fs, s.path)
-        if query == "" or strings.contains(strings.lower(e[0]), query)
-            append(rows, e)
+        if _files_show_hidden(s) or not strings.starts_with(e[0], ".")
+            if query == "" or strings.contains(strings.lower(e[0]), query)
+                append(rows, e)
     if "sort" in s and s.sort == "size"
         # largest first; a folder's size is how many items it has, a file's is its characters
         let ranked = []
@@ -8929,8 +8934,12 @@ fun _files_lines(s)
     if "cols" in s
         cols = s.cols
     let label = "Files: "
-    if "sort" in s and s.sort == "size"
+    if "sort" in s and s.sort == "size" and _files_show_hidden(s)
+        label = "Files (size, hidden): "
+    else if "sort" in s and s.sort == "size"
         label = "Files (size): "
+    else if _files_show_hidden(s)
+        label = "Files (hidden): "
     let out = [_fit_path(label, s.path, cols)]
     if "renaming" in s and s.renaming != none
         let label = "rename: "
@@ -8988,9 +8997,14 @@ fun _files_saved_selection(s)
     let start = 0
     if s.path != "/"
         start = 1
+    # The saved row is in the listing as shown, so dot-prefixed names that
+    # are hidden do not take a row.
+    let at = start
     for i in 0..len(entries)
-        if entries[i][0] == selected
-            return start + i
+        if _files_show_hidden(s) or not strings.starts_with(entries[i][0], ".")
+            if entries[i][0] == selected
+                return at
+            at = at + 1
     return 0
 
 # Go to the parent folder with the folder you were in selected, so going back
@@ -9404,6 +9418,11 @@ fun _files_key(s, k)
         else
             s.filter = {text: "", editing: true, path: s.path}
         return
+    if k == "ctrl+h"
+        # show the dot-prefixed names, or hide them again; the selected name
+        # stays selected when it is still listed (_files_names looks it up)
+        s.hidden = not _files_show_hidden(s)
+        return
     if k == "f2"
         if len(names) > 0 and names[s.sel] != ".." and not s.stale
             let full = _files_full(s, names[s.sel])
@@ -9519,7 +9538,13 @@ fun _files_key(s, k)
             if name != ".."
                 n = n + 1
         if _files_has_filter(s)
-            s.note = "{n} of {len(vfs.entries(s.fs, s.path))} items"
+            # the filtered count, and the folder's total as shown (hidden
+            # names do not count while they are hidden)
+            let total = 0
+            for e in vfs.entries(s.fs, s.path)
+                if _files_show_hidden(s) or not strings.starts_with(e[0], ".")
+                    total = total + 1
+            s.note = "{n} of {total} items"
         else
             let word = "items"
             if n == 1
@@ -12725,7 +12750,13 @@ fun _fields_of(w, lines)
         return _sf_lines(lines, "buf", s.buf) and _sf_lines(lines, "past", s.past)
     if name == "Files"
         let sel = _files_saved_selection(s)
-        return _sf(lines, "path", s.path) and _sf(lines, "sel", str(sel))
+        if not _sf(lines, "path", s.path) or not _sf(lines, "sel", str(sel))
+            return false
+        # Only a window showing hidden names writes the preference; older
+        # snapshots without it open with them hidden, as a new window does.
+        if _files_show_hidden(s) and not _sf(lines, "hidden", "1")
+            return false
+        return true
     if name == "Editor" or name == "IDE"
         if not _sf(lines, "path", s.path) or not _sf(lines, "text", s.text) or not _sf(lines, "back", str(s.back))
             return false
@@ -12843,7 +12874,7 @@ fun _restore_state(w)
             scroll = int(f.scroll)
         return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
-        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name"}
+        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1"}
     if w.app == "Editor"
         return _restore_editor(f)
     if w.app == "IDE"

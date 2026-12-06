@@ -1,0 +1,19 @@
+["Files: /tmp", "> ..", "  note.txt"]
+selected note.txt
+["Files (hidden): /tmp", "  ..", "  .hidden", "  .profile", "> note.txt"]
+kept note.txt
+on hidden .hidden
+["Files: /tmp", "> ..", "  note.txt"]
+after hiding .. true
+["Files (hidden): /tmp", "> ..", "  .hidden", "  .profile", "  note.txt"]
+back on .. false
+on profile .profile
+["Files: /tmp", "> ..", "  note.txt"]
+lost hidden selection .. true
+Files (hidden): /tmp
+Files (size, hidden): /tmp
+Files (hidden): /tmp
+Files: /tmp
+1 of 1 items
+1 of 3 items
+3 items

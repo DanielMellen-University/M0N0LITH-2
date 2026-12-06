@@ -1,0 +1,22 @@
+# Two Files windows keep their own hidden setting.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let s = f.state
+let fs = s.fs
+vfs.write(fs, "/tmp/.hidden", "h")
+vfs.write(fs, "/tmp/note.txt", "n")
+s.path = "/tmp"
+let g = wm.launch(d, wm.files_app)
+g.state.path = "/tmp"
+print(wm.visible_lines(f))
+print(wm.visible_lines(g))
+wm.restore(d, f.id)
+wm.key(d, "ctrl+h")
+print(wm.visible_lines(f))
+print(wm.visible_lines(g))
+wm.restore(d, g.id)
+wm.key(d, "ctrl+h")
+print(wm.visible_lines(f))
+print(wm.visible_lines(g))
