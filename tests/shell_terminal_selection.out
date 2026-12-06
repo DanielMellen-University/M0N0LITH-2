@@ -27,3 +27,5 @@ wraps /home> _12345678901234567890123456 78901234567890
 mark 8.0 2.0 26.0
 mark 0.0 3.0 14.0
 scroll hides marks 0
+caret at start /home> _12345678901234567890123456 3
+click in selected viewport 2 none

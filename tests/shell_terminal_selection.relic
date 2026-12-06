@@ -83,3 +83,13 @@ wm.visible_lines(w)
 keys(["pageup"])
 wm.visible_lines(w)
 print("scroll hides marks", len(wm.mark_boxes(w)))
+keys(["end", "ctrl+u"])
+for i in 0..15
+    type("1234567890")
+keys(["shift+home"])
+let view = wm.visible_lines(w)
+print("caret at start", view[0], len(wm.mark_boxes(w)))
+let x = w.x + wm.text_left + 10 * wm.char_width
+let y = w.y + wm.title_height + wm.text_top
+wm.click(d, x, y)
+print("click in selected viewport", len(w.state.input) - w.state.left, w.state.mark)

@@ -1470,6 +1470,17 @@ fun _term_scrolled_lines(s, prompt)
     append(out, _fit("-- " + str(s.scroll) + " more below: pagedown --", s.cols, false))
     return out
 
+fun _term_prompt_count(s, prompt)
+    return math.max(1, int((len(prompt) + s.cols - 1) / s.cols))
+
+# While selecting, keep the moving end in view even when the prompt fills the window.
+fun _term_prompt_first(s, prompt)
+    let first = math.max(0, _term_prompt_count(s, prompt) - s.rows)
+    if s.find == none and _term_selection(s) != none
+        let caret = len(s.cwd) + 2 + len(s.input) - _term_left(s)
+        first = math.min(first, int(caret / s.cols))
+    return first
+
 # The output and the prompt, wrapped to cols. Once visible_lines has set rows,
 # only the last rows rows are built: wrapping all 200 kept lines each frame took
 # about 0.24 s after cat of a file with one 200,000-character line.
@@ -1489,8 +1500,14 @@ fun _term_lines(s)
         for piece in _wrap(prompt, s.cols)
             append(out, piece)
         return out
-    let parts = [_wrap_last(prompt, s.cols, s.rows)]   # last line first
-    let prompt_rows = len(parts[0])
+    let first = _term_prompt_first(s, prompt)
+    let prompt_end = math.min(first + s.rows, _term_prompt_count(s, prompt))
+    let pieces = []
+    for row in first..prompt_end
+        let from = row * s.cols
+        append(pieces, slice(prompt, from, math.min(len(prompt), from + s.cols)))
+    let parts = [pieces]   # last line first
+    let prompt_rows = len(pieces)
     let have = len(parts[0])
     let i = len(s.buf) - 1
     while i >= 0 and have < s.rows
@@ -1504,7 +1521,6 @@ fun _term_lines(s)
             append(out, piece)
         j = j - 1
     if s.find == none
-        let first = math.max(0, int((len(prompt) + s.cols - 1) / s.cols) - prompt_rows)
         _term_prompt_marks(s, first, prompt_rows, len(out) - prompt_rows)
     return out
 
@@ -1541,11 +1557,12 @@ fun _term_click(s, x, y)
     let row = int((y - text_top) / line_height)
     let head = len(s.cwd) + 2   # "/home> "
     let at = len(s.input) - _term_left(s)
-    let total = len(_wrap_last(s.cwd + "> " + s.input + "_", s.cols, s.rows * 4))
-    let pieces = math.min(total, len(lines))
+    let prompt = _term_prompt(s)
+    let first = _term_prompt_first(s, prompt)
+    let pieces = math.min(s.rows, _term_prompt_count(s, prompt) - first)
     if row >= len(lines) or row < len(lines) - pieces
         return none
-    let piece = total - (len(lines) - row)
+    let piece = first + row - (len(lines) - pieces)
     let col = 0
     if x >= text_left
         col = int((x - text_left) / char_width)
