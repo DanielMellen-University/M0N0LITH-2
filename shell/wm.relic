@@ -8356,11 +8356,11 @@ fun _term_complete(s)
 # Ctrl+V: the clipboard's first line. A path with a space that is there (what
 # Files' Ctrl+C copies) goes in quotes, so it stays one word; not when a
 # quote is already open or the paste goes on a word typed so far.
-fun _term_paste(s)
+fun _term_paste(s, before)
     let text = _clip_line()
     if not strings.contains(text, " ") or not strings.starts_with(text, "/") or not vfs.exists(s.fs, paths.normalize(text))
         return text
-    if s.input != "" and not strings.ends_with(s.input, " ")
+    if before != "" and not strings.ends_with(before, " ")
         return text
     if strings.contains(text, "\"")
         return "'" + text + "'"
@@ -8573,6 +8573,11 @@ fun _term_key(s, k)
             _term_replace_selection(s, sel, "")
         return
     if sel != none
+        if k == "ctrl+v"
+            let text = _term_paste(s, slice(s.input, 0, sel[0]))
+            if text != ""
+                _term_replace_selection(s, sel, text)
+            return
         let typed = _typed("", k)
         if typed != ""
             _term_replace_selection(s, sel, typed)
@@ -8753,7 +8758,7 @@ fun _term_edit(s, k)
             else
                 s.input = s.past[len(s.past) - s.back]
     else if k == "ctrl+v"
-        s.input = s.input + _term_paste(s)
+        s.input = s.input + _term_paste(s, s.input)
     else if k == "ctrl+c"
         # gives up the line, as a shell does: shown with ^C, not run, not kept
         _term_reply(s, s.cwd + "> " + s.input + "^C")
