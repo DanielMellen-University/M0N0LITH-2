@@ -72,6 +72,8 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Typing | adds to the command line at the cursor |
 | Click the line being typed | puts the cursor there |
 | Left, Right, Home, End | move the cursor in the line (Ctrl+B, Ctrl+F, Ctrl+A and Ctrl+E too, as in a shell) |
+| Shift+Left, Shift+Right, Shift+Home, Shift+End | select text in the command line. Ctrl+Shift+Left and Ctrl+Shift+Right select by word |
+| Ctrl+X | cuts the selected text to the desktop clipboard |
 | Ctrl+K | removes the rest of the line after the cursor |
 | Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept over a restart) |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
@@ -84,7 +86,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$`, `!^` and `!*` are the last word of the one before, its first word after the command, and all of them; `!!` in a longer line is the whole command before |
 | Ctrl+V | adds the first line of the clipboard |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
-| Ctrl+C | gives up the line: shown with ^C, not run |
+| Ctrl+C | copies the selection, or interrupts the command line with ^C when the selection is empty |
 | Ctrl+R | searches back through the remembered commands: type some text and the line shows `search: text_` and the newest command with it in. Ctrl+R again finds an older one, Backspace shortens the text, Return runs the one found, another key puts it on the line to edit, and Ctrl+C, Ctrl+G or Esc gives up with the line as it was |
 | Ctrl+Backspace | removes the last word |
 | Ctrl+L | empties the output, like `clear` |
