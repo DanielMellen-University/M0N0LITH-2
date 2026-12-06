@@ -2,3 +2,4 @@
 dismiss true
 /home/alpha.txt alpha
 ["Recent documents", "> /home/welcome.txt", "  /home/alpha.txt", "  /home/beta.relic"]
+["Recent documents", "  /home/welcome.txt", "  /home/alpha.txt", "> /home/beta.relic"]
