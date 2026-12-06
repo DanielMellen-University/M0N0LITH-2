@@ -21,6 +21,7 @@ let restored = wm.new_desktop(640, 480, wm.default_apps())
 wm.workspace_open(dir)
 wm.workspace_bind(restored)
 let other = restored.windows[0]
+wm.visible_lines(other)
 print("restored", other.state.sel, other.state.names[other.state.sel], wm.visible_lines(other)[0])
 
 let dir2 = "ws-files-hidden-filter"
