@@ -9262,7 +9262,10 @@ fun _files_key(s, k)
     s.confirm = none
     s.note = none
     if k == "ctrl+f"
-        s.filter = {text: "", editing: true, path: s.path}
+        if _files_has_filter(s)
+            s.filter.editing = true
+        else
+            s.filter = {text: "", editing: true, path: s.path}
         return
     if k == "f2"
         if len(names) > 0 and names[s.sel] != ".." and not s.stale

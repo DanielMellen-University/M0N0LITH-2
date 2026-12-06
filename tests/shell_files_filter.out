@@ -12,3 +12,6 @@ expanded Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.tx
 kept selection monthly Report.txt
 navigate while typing monthly Report.txt true
 opened highlighted /home/monthly Report.txt
+reopened filter: Report_ ["..", "Alpha report.txt", "monthly Report.txt"]
+edited filter: Repo_ ["..", "Alpha report.txt", "monthly Report.txt"]
+empty applied Files: /home ["..", "Alpha report.txt", "monthly Report.txt", "other.txt", "welcome.txt"]
