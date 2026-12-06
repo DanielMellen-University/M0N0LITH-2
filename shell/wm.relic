@@ -8442,6 +8442,12 @@ fun _term_extend(s, to)
         s.mark = len(s.input) - _term_left(s)
     s.left = len(s.input) - to
 
+fun _term_replace_selection(s, sel, text)
+    let after = slice(s.input, sel[1], len(s.input))
+    s.input = slice(s.input, 0, sel[0]) + text + after
+    s.left = len(after)
+    s.mark = none
+
 # The wheel scrolls the output three rows a notch, the same way Page Up and
 # Page Down do; a turn down at the prompt does nothing.
 fun _term_wheel(s, dy)
@@ -8560,9 +8566,11 @@ fun _term_key(s, k)
         _term_extend(s, _word_right(s.input, n - left))
         return
     let sel = _term_selection(s)
-    if sel != none and k == "ctrl+c"
+    if sel != none and (k == "ctrl+c" or k == "ctrl+x")
         _clip.text = slice(s.input, sel[0], sel[1])
         _clip.cut = none
+        if k == "ctrl+x"
+            _term_replace_selection(s, sel, "")
         return
     s.mark = none
     if k == "left" and sel != none

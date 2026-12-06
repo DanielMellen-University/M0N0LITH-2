@@ -12,3 +12,5 @@ copied /home> echo _words 10
 clipboard words
 interrupt /home> _ none
 /home> echo words^C
+cut /home> echo _ new none
+pasted cut /home> echo old_ new none
