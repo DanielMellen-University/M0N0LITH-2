@@ -12196,7 +12196,8 @@ fun _paint_click(s, x, y)
     s.naming = none   # a click gives up a save-as name, as Esc does, then does what it does
     s.last = none
     s.stroke = false
-    s.anchor = none
+    if not (s.tool == "crop" and s.anchor != none)
+        s.anchor = none
     let sw = _paint_swatch_at(x, y)
     if sw != none
         _paint_choose(s, sw)
@@ -12208,6 +12209,26 @@ fun _paint_click(s, x, y)
         # the color under the click, then back to the tool before; not an edit
         _paint_choose(s, s.cells[c[1] * _paint_w + c[0]])
         s.tool = s.tool_before
+        return
+    if s.tool == "crop"
+        if s.anchor == none
+            s.anchor = c   # the first corner; the next click crops
+            return
+        # the rectangle between the corners, moved into the upper left
+        let x0 = math.min(s.anchor[0], c[0])
+        let x1 = math.max(s.anchor[0], c[0])
+        let y0 = math.min(s.anchor[1], c[1])
+        let y1 = math.max(s.anchor[1], c[1])
+        let cropped = _paint_blank()
+        for y in 0..y1 - y0 + 1
+            for x in 0..x1 - x0 + 1
+                cropped[y * _paint_w + x] = s.cells[(y0 + y) * _paint_w + x0 + x]
+        s.anchor = none
+        if cropped == s.cells
+            return   # a crop that changes nothing is not an undo step
+        _paint_snapshot(s)
+        s.cells = cropped
+        s.status = "edited"
         return
     if s.tool == "fill" and s.cells[c[1] * _paint_w + c[0]] == s.color
         return   # a fill that would change nothing is not an undo step
@@ -12227,7 +12248,7 @@ fun _paint_click(s, x, y)
 
 # Dragging off the canvas pauses the stroke; it goes on from where it comes back.
 fun _paint_drag(s, x, y)
-    if s.anchor != none
+    if s.anchor != none and s.tool != "crop"
         _paint_shape(s, _paint_cell_near(x, y))
         return
     if not s.stroke
@@ -12290,12 +12311,16 @@ fun _paint_name_key(s, k)
     else if len(k) == 1
         s.naming = s.naming + k
 
-# Esc gives up typing a name; otherwise Paint does not take it.
+# Esc gives up typing a name, or a crop corner still waiting for its pair;
+# otherwise Paint does not take it.
 fun _paint_escape(s)
-    if s.naming == none
-        return false
-    s.naming = none
-    return true
+    if s.naming != none
+        s.naming = none
+        return true
+    if s.tool == "crop" and s.anchor != none
+        s.anchor = none
+        return true
+    return false
 
 fun _paint_key(s, k)
     # a key ends a stroke or a shape still held, so a Ctrl+Z in the middle of
@@ -12341,6 +12366,8 @@ fun _paint_key(s, k)
         s.tool = "oval"
     else if k == "O"
         s.tool = "fill oval"
+    else if k == "k"
+        s.tool = "crop"
     else if k == "n"
         s.naming = ""
     else if k == "c"
@@ -12454,6 +12481,8 @@ fun _paint_lines(s)
         tool = s.tool
     else if s.tool == "fill rect" or s.tool == "fill oval"
         tool = "filled " + slice(s.tool, 5, len(s.tool))
+    else if s.tool == "crop" and s.anchor != none
+        tool = "crop corner set"
     else if s.tool != "brush"
         tool = "{s.tool} {s.size}"
     return ["Paint [{s.status}] {_paint_names[s.color]} {tool} {paths.base(s.path)}"]

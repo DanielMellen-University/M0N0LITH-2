@@ -554,7 +554,7 @@ fun _path_ok(p)
     return _valid_path(p)
 
 fun _paint_tool_ok(s)
-    return s == "brush" or s == "fill" or s == "pick" or s == "line" or s == "rect" or s == "oval" or s == "fill rect" or s == "fill oval"
+    return s == "brush" or s == "fill" or s == "pick" or s == "line" or s == "rect" or s == "oval" or s == "fill rect" or s == "fill oval" or s == "crop"
 
 fun _session_need(app)
     if app == "Terminal"
