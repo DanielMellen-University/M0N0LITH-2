@@ -200,8 +200,10 @@ fun menu_matches(d)
             append(out, a)
     return out
 
-# Start menu rows, bottom up from the taskbar: [x, y, w, h] of row i.
-fun menu_item_box(d, i)
+# The row above the Start menu rows that shows the typed query, when there is one.
+fun menu_query_box(d)
+    let n = len(menu_matches(d))
+    return [0, bar_top(d) - (n + 1) * menu_row, 120, menu_row]
     let n = len(menu_matches(d))
     return [0, bar_top(d) - (n - i) * menu_row, 120, menu_row]
 
