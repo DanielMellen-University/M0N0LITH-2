@@ -767,15 +767,18 @@ fun key(d, k)
 fun _key_do(d, k)
     if d.menu_open and (k == "up" or k == "down" or k == "return")
         # the open Start menu takes Up, Down and Return: move the marked row
-        # (round at the ends) and launch it
-        let n = len(d.apps)
+        # (round at the ends) and launch it; with no match they do nothing
+        let found = menu_matches(d)
+        let n = len(found)
+        if n == 0
+            return
         if k == "up"
             d.menu_sel = (d.menu_sel + n - 1) % n
         else if k == "down"
             d.menu_sel = (d.menu_sel + 1) % n
         else
             d.menu_open = false
-            launch(d, d.apps[d.menu_sel])
+            launch(d, found[d.menu_sel])
         return
     if d.menu_open and len(k) == 1
         # typing filters the menu: the letter joins the query, as in a search box

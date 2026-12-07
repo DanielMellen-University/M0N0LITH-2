@@ -1,2 +1,6 @@
 open true ["Clicker", "Notes", "Terminal", "Files", "Editor", "IDE", "Paint", "Snake"]
 TE ["Notes", "Terminal"] 0
+down 1 Terminal
+down 0 Notes
+up 1 Terminal
+launched false Terminal 1
