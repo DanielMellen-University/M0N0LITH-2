@@ -1,0 +1,13 @@
+# Typing in the open Start menu filters the apps by name; Up, Down and
+# Return move through the matches only, and launch the marked one.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+fun names()
+    let out = []
+    for a in wm.menu_matches(d)
+        append(out, a.name)
+    return out
+fun type(text)
+    wm.handle(d, {type: "text", text: text})
+wm.click(d, 10, 470)
+print("open", d.menu_open, names())

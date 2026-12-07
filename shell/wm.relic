@@ -184,13 +184,25 @@ fun _existing_dir(fs, p)
     return x
 
 fun new_desktop(width, height, apps)
-    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, overflow_open: false, next_id: 1, drag: none, clicks: 1, pointer: none}
+    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, menu_query: "", overflow_open: false, next_id: 1, drag: none, clicks: 1, pointer: none}
 
 fun bar_top(d) = d.height - bar_height
 
+# The apps the open Start menu shows: every app, or those whose name holds
+# the typed query, case-insensitive, in app order.
+fun menu_matches(d)
+    if d.menu_query == ""
+        return d.apps
+    let out = []
+    let q = strings.lower(d.menu_query)
+    for a in d.apps
+        if strings.contains(strings.lower(a.name), q)
+            append(out, a)
+    return out
+
 # Start menu rows, bottom up from the taskbar: [x, y, w, h] of row i.
 fun menu_item_box(d, i)
-    let n = len(d.apps)
+    let n = len(menu_matches(d))
     return [0, bar_top(d) - (n - i) * menu_row, 120, menu_row]
 
 # Taskbar button i: [x, y, w, h]. Buttons run left to right in the order of shown_tabs(d).
@@ -527,9 +539,10 @@ fun click(d, x, y)
 
 # A press while the Start menu is open: the app it picked, or none.
 fun _click_menu(d, x, y)
-    for i in 0..len(d.apps)
+    let apps = menu_matches(d)
+    for i in 0..len(apps)
         if _inside(menu_item_box(d, i), x, y)
-            launch(d, d.apps[i])
+            launch(d, apps[i])
             return "launch"
     return none
 
