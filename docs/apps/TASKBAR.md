@@ -2,6 +2,10 @@
 
 The 24 pixel bar along the bottom of the desktop: the Start button at the left, then one button per window, in the order the windows were opened. The functions behind it are in [How the shell is put together](../SHELL.md#the-taskbar).
 
+## The Start menu
+
+Clicking Start opens the menu of apps, stacked upward from the bar; clicking a row launches that app. Up, Down and Return move the marked row and launch it, going round at the ends, and the first row is marked each time it opens. Typing while the menu is open searches it: only the apps whose name holds what was typed stay, case-insensitive, and the query shows in a row above them. Backspace edits the query, and Escape clears it first, then closes the menu. Opening the menu again starts the search empty.
+
 ## Window buttons
 
 - Clicking a button brings its window to the front. If that window is already in front, the click minimizes it, and clicking again restores it.

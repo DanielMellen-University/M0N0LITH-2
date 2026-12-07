@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 866 tests in all, and CI runs them on Linux and Windows. The 39 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 867 tests in all, and CI runs them on Linux and Windows. The 39 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -40,6 +40,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_maximize_keys` | F11 maximizes and puts back the window with focus and no app sees it; nothing with no window; a minimized window is skipped |
 | `shell_close_focus` | closing a focused window gives focus to the next window down, closing another leaves focus alone, closing the last leaves none |
 | `shell_start_menu` | the Start button opens and closes the menu; Up, Down and Return on the open menu |
+| `shell_start_search` | typing in the open Start menu filters the apps by name, case-insensitive; Up, Down and Return move through the matches only; Backspace edits the query, Escape clears it first and then closes the menu, a click launches the matched app, reopening starts the search empty, and with no match the keys do nothing and the menu stays open |
 | `shell_menu_all_rows` | every Start menu row launches its app, in the documented order, with the first row marked on each open |
 | `shell_menu_focus` | keyboard focus while the Start menu or the +N list is open |
 | `shell_menu_edges` | Start menu row and taskbar hit boundaries |
