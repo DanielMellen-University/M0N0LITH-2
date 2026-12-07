@@ -732,8 +732,13 @@ fun release(d)
 # goes to the window on top when its app has on_escape (the IDE stops a run
 # waiting for input), and gives true when something took it; desktop.relic
 # quits on an Escape that nothing took. Quitting is not how a menu closes.
-# With a workspace open, quit writes the snapshot first.
+# With a workspace open, quit writes the snapshot first. A typed Start menu
+# query goes first: Escape clears it and leaves the menu open.
 fun dismiss(d)
+    if d.menu_open and d.menu_query != ""
+        d.menu_query = ""
+        d.menu_sel = 0
+        return true
     let was_open = d.menu_open or d.overflow_open
     d.menu_open = false
     d.overflow_open = false
@@ -788,6 +793,12 @@ fun _key_do(d, k)
     if d.menu_open and k == "space"
         d.menu_query = d.menu_query + " "
         d.menu_sel = 0
+        return
+    if d.menu_open and k == "backspace"
+        # Backspace edits the query; with none left the menu keeps it
+        if d.menu_query != ""
+            d.menu_query = slice(d.menu_query, 0, len(d.menu_query) - 1)
+            d.menu_sel = 0
         return
     if k == "ctrl+tab"
         for i in 0..len(d.windows)

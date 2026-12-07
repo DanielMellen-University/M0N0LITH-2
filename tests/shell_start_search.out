@@ -4,3 +4,7 @@ down 1 Terminal
 down 0 Notes
 up 1 Terminal
 launched false Terminal 1
+reopened true TE ["Notes", "Terminal"]
+esc clears true  ["Clicker", "Notes", "Terminal", "Files", "Editor", "IDE", "Paint", "Snake"]
+esc closes false
+back t ["Notes", "Terminal", "Editor", "Paint"]
