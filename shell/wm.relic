@@ -561,7 +561,8 @@ fun _click_overflow_list(d, x, y)
 fun _click_bar(d, x, y, menu_was_open, overflow_was_open)
     if x < start_width
         d.menu_open = not menu_was_open
-        d.menu_sel = 0   # the keys start from the first row each time it opens
+        d.menu_sel = 0   # the keys start from the first row, and the search
+        d.menu_query = ""   # starts empty, each time it opens
         return "start"
     let ob = overflow_box(d)
     if ob != none and _inside(ob, x, y)
