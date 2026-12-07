@@ -69,27 +69,26 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 
 | Input | What it does |
 |---|---|
-| Typing | adds to the command line at the cursor |
+| Typing | inserts at the cursor, replacing any selection |
 | Click the line being typed | puts the cursor there |
-| Left, Right, Home, End | move the cursor in the line (Ctrl+B, Ctrl+F, Ctrl+A and Ctrl+E too, as in a shell) |
+| Left, Right, Home, End | move the cursor in the line (Ctrl+B, Ctrl+F, Ctrl+A and Ctrl+E too, as in a shell). With a selection, Left and Right go to its start or end |
 | Shift+Left, Shift+Right, Shift+Home, Shift+End | select text in the command line. Ctrl+Shift+Left and Ctrl+Shift+Right select by word |
 | Ctrl+X | cuts the selected text to the desktop clipboard |
+| Esc | clears the selection without changing the command |
 | Ctrl+K | removes the rest of the line after the cursor |
 | Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept over a restart) |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
-| Ctrl+S | sorts the folder by size, largest first (a folder's size is how many items it has, a file's is its characters), and the title reads `Files (size):`; press again to go back to the usual order, keeping the selected name |
-| Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
 | Ctrl+Left, Ctrl+Right | move the cursor by words |
-| Delete, Ctrl+D | removes the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
-| Ctrl+Delete | removes on to the end of the next word |
-| Backspace, Ctrl+H | removes the character before the cursor |
+| Delete, Ctrl+D | removes the selection or the character after the cursor; Ctrl+D on an empty line does nothing (it does not close the window) |
+| Ctrl+Delete | removes the selection or deletes to the end of the next word |
+| Backspace, Ctrl+H | removes the selection or the character before the cursor |
 | Return | runs the command; `!!` runs the one before again, `!N` command N of `history`, `!-N` the command N back, `^old^new` the one before with `old` changed to `new`, and `!$`, `!^` and `!*` are the last word of the one before, its first word after the command, and all of them; `!!` in a longer line is the whole command before |
-| Ctrl+V | adds the first line of the clipboard |
+| Ctrl+V | pastes the first line of the clipboard at the cursor, replacing any selection |
 | Up, Down | the command before, or after, from the last 50 run; Down past the newest gives back the line being typed. Ctrl+P and Ctrl+N do the same, as in a shell |
 | Ctrl+C | copies the selection, or interrupts the command line with ^C when the selection is empty |
 | Ctrl+R | searches back through the remembered commands: type some text and the line shows `search: text_` and the newest command with it in. Ctrl+R again finds an older one, Backspace shortens the text, Return runs the one found, another key puts it on the line to edit, and Ctrl+C, Ctrl+G or Esc gives up with the line as it was |
-| Ctrl+Backspace | removes the last word |
-| Ctrl+L | empties the output, like `clear` |
+| Ctrl+Backspace | removes the selection or the word before the cursor |
+| Ctrl+L | empties the output, like `clear`, without changing the command or its selection |
 | Ctrl+U | removes everything before the cursor, as in a shell (all of it at the end) |
 | Tab | completes a command or alias name (after `help` or `type` too, and an alias after `unalias`), or a file or folder name (in quotes when it has a space); lists the choices when it cannot add more |
 | Page Up, Page Down (or with Shift) | scroll the kept output back or forward a window at a time; any other key goes back to the prompt |
@@ -109,7 +108,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Mouse wheel over the window | moves the selection a row a notch, without bringing the window to the front; nothing while a name is typed |
 | A letter or digit | the next name that starts with it, any case, going round |
 | Return, Ctrl+Down | opens the selected row |
-| Ctrl+F | filters the current folder by name. Type a substring, use Up or Down to move through matches, and press Return to apply or Esc to clear |
+| Ctrl+F | filters names in the current folder. Type part of a name (case does not matter), use Up or Down to move through the matches, and press Return to keep the filter. Ctrl+F edits it again; Esc or changing folders clears it |
 | Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed, and the title reads `Files (hidden):` while they are shown |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |

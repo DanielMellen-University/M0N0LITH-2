@@ -18,7 +18,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Mouse wheel over the window | moves the selection a row a notch, as Up and Down do, without bringing the window to the front; it gives up a Delete question, and does nothing while a name is typed |
 | A letter or digit | the next name that starts with it, in any case, going round to the top (never `..`) |
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
-| Ctrl+F | filters the current folder by name. Type a substring, use Up or Down to move through matches, and press Return to apply or Esc to clear |
+| Ctrl+F | filters names in the current folder. Type part of a name (case does not matter), use Up or Down to move through the matches, and press Return to keep the filter. Ctrl+F edits it again; Esc or changing folders clears it |
 | Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
