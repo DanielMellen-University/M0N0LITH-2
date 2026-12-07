@@ -10,3 +10,5 @@ esc closes false
 back t ["Notes", "Terminal", "Editor", "Paint"]
 launch Terminal false
 reopened query empty: true rows: 8 marked: 0
+none [] 0
+still open true 2
