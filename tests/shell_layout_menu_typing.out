@@ -1,3 +1,4 @@
 menu true
-text q
+text empty: true
 sel 0
+query q

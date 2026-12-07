@@ -1,21 +1,24 @@
-# Keyboard focus around the Start menu and the hidden-windows list: keys go to
-# the window on top while either is open and do not close it; a window launched
-# from the menu takes the keys; closing a menu with Escape (dismiss) or a click
-# on the desktop keeps the focus where it was.
+# Keyboard focus around the Start menu and the hidden-windows list: typing
+# while the menu is open searches it instead of reaching the window on top;
+# other keys still go to the window on top while either is open and do not
+# close it; a window launched from the menu takes the keys; closing a menu
+# with Escape (dismiss) or a click on the desktop keeps the focus where it was.
 use ../shell/wm
 let d = wm.new_desktop(640, 480, wm.default_apps())
 fun type(text)
     wm.handle(d, {type: "text", text: text})
 let n = wm.launch(d, wm.notes)
 wm.click(d, 10, 470)
-type("ab")
-print("menu open while typing:", d.menu_open, n.state.text)
-let row = wm.menu_item_box(d, 2)   # Terminal
+type("term")
+print("menu open while typing:", d.menu_open, "notes empty:", n.state.text == "", "matches:", len(wm.menu_matches(d)))
+let row = wm.menu_item_box(d, 0)   # Terminal, the only match
 print(wm.click(d, row[0] + 5, row[1] + 5), wm.focused(d).app.name, d.menu_open)
 type("pwd")
-print("terminal input:", wm.focused(d).state.input, "notes:", n.state.text)
+print("terminal input:", wm.focused(d).state.input, "notes empty:", n.state.text == "")
 wm.click(d, 10, 470)
-print("dismiss:", wm.dismiss(d), wm.focused(d).app.name)
+let took = wm.dismiss(d)
+wm.dismiss(d)
+print("dismiss:", took, wm.focused(d).app.name)
 type("x")
 print("terminal input:", wm.focused(d).state.input)
 wm.click(d, 10, 470)

@@ -777,6 +777,15 @@ fun _key_do(d, k)
             d.menu_open = false
             launch(d, d.apps[d.menu_sel])
         return
+    if d.menu_open and len(k) == 1
+        # typing filters the menu: the letter joins the query, as in a search box
+        d.menu_query = d.menu_query + k
+        d.menu_sel = 0
+        return
+    if d.menu_open and k == "space"
+        d.menu_query = d.menu_query + " "
+        d.menu_sel = 0
+        return
     if k == "ctrl+tab"
         for i in 0..len(d.windows)
             if not d.windows[i].minimized
