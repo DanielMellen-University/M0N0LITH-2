@@ -6,3 +6,4 @@ again 2160 true edited
 eraser 2160 0 2 ["Paint [edited] eraser 1 picture.paint"]
 eraser again 2160 true
 saved saved paint 60 36 333333333333333333333333333333333333333333333333333333333333 38
+kept line 5 3 2160 0 ["Paint [edited] green line 3 picture.paint"]
