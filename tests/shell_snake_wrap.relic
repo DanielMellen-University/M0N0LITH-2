@@ -57,3 +57,15 @@ s.next_at = none
 wm.tick(d, 5000)
 wm.tick(d, 5150)
 print("wrap into body", s.state, s.body[len(s.body) - 1], len(s.body))
+
+# v in a ready game toggles wrap without starting it, and a capital V
+# toggles the same way.
+wm.key(d, "n")
+let held = s.body[len(s.body) - 1]
+wm.key(d, "v")
+print("v does not start", s.state, s.wrap, s.body[len(s.body) - 1] == held)
+wm.tick(d, 6000)
+wm.tick(d, 7000)
+print("ready does not move", s.body[len(s.body) - 1] == held)
+wm.key(d, "V")
+print("capital V toggles", s.wrap)
