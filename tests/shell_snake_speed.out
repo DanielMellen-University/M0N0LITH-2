@@ -1,4 +1,7 @@
 default speed 2
+ready slow arrows or space to start  slow
+ready normal arrows or space to start
+ready fast arrows or space to start  fast
 slow 1
 slow at 219 [7, 5]
 slow at 220 [8, 5]

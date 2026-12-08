@@ -12884,6 +12884,10 @@ fun _snake_click(s, x, y) = none
 fun _snake_lines(s)
     let help = {ready: "arrows or space to start", playing: "space to pause", paused: "paused: space to go on", over: "game over: r to play", won: "you won! r to play again"}
     let line = help[s.state]
+    if s.speed == 1
+        line = line + "  slow"
+    else if s.speed == 3
+        line = line + "  fast"
     if "save_note" in s and s.save_note != ""
         line = s.save_note
     return ["Snake  score {s.score}  best {s.best}", line]
