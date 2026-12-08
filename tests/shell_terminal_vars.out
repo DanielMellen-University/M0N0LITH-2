@@ -33,3 +33,8 @@
 ["/home> echo $_OK", "yes"]
 ["/home> set F="]
 ["/home> env", "A=one", "B=two", "F=", "MSG=hello world", "_OK=yes"]
+["/home> write notes.txt hello vars"]
+["/home> set F=notes.txt"]
+["/home> cat $F", "hello vars"]
+["/home> cat $F $F", "hello vars", "hello vars"]
+["/home> cat \"$F\"", "cat: not found: /home/$F"]
