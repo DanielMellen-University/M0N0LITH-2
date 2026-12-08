@@ -13098,7 +13098,18 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
+        # Aliases come back as name=value lines, split on the first `=`, so
+        # a value may hold `=` itself. A snapshot from before this feature
+        # has no field and starts with none.
+        let aliases = {}
+        if "aliases" in f
+            let rows = workspace.unpack_lines(f.aliases, 100000)
+            if rows != none
+                for row in rows
+                    let at = strings.find(row, "=")
+                    if at >= 0
+                        aliases[slice(row, 0, at)] = slice(row, at + 1, len(row))
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: aliases, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1", preview: none}
     if w.app == "Editor"

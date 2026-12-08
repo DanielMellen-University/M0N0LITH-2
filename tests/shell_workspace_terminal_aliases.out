@@ -3,3 +3,6 @@
 saved field true
 saved ll true
 saved up true
+["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
+["/home> up"]
+["/> pwd", "/"]
