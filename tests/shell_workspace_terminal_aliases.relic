@@ -44,7 +44,10 @@ fun term_body(aliases)
     let fields = [["cwd", "/home"], ["input", ""], ["draft", ""], ["buf", workspace.pack_lines(["one", "two"])], ["past", workspace.pack_lines([])], ["left", "0"], ["back", "0"]]
     if aliases != none
         append(fields, ["aliases", workspace.pack_lines(aliases)])
-    let body = "S W Terminal 1 24 20 280 120 0\n"
+    # The snapshot also carries the default filesystem, so loading it does
+    # not clear /home: a restored Terminal keeps its cwd instead of
+    # falling back to /.
+    let body = "D /home\nD /tmp\nS W Terminal 1 24 20 280 120 0\n"
     for row in fields
         body = body + "S F " + row[0] + " " + workspace.escape(row[1]) + "\n"
     return body
@@ -81,6 +84,13 @@ run(restored, "alias")
 run(restored, "up")
 run(restored, "pwd")
 
+# Back to the first desktop: open_term switched the workspace directory
+# and the bound desktop, so a later flush would write the wrong store.
+# The Terminal comes back from the snapshot just flushed, aliases intact.
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+t = d.windows[0].state
+
 # Unalias before a restart drops the alias from the snapshot.
 run(t, "unalias ll")
 wm.workspace_flush()
@@ -89,6 +99,9 @@ print("after unalias no ll", not strings.contains(aliases_field(gen(dir)), "ll=l
 print("after unalias up", strings.contains(aliases_field(gen(dir)), "up=cd"))
 let kept = open_term("ws-aliases-restore", ["up=cd .."])
 run(kept, "alias")
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+t = d.windows[0].state
 
 # Redefining an alias persists the new value, not the old one.
 run(t, "alias \"up=echo second\"")
@@ -100,6 +113,9 @@ print("after redefine old gone", not strings.contains(aliases_field(gen(dir)), "
 let redefined = open_term("ws-aliases-restore", ["up=echo second"])
 run(redefined, "alias up")
 run(redefined, "up")
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+t = d.windows[0].state
 
 # Empty aliases write no field.
 run(t, "unalias -a")
