@@ -4,3 +4,5 @@ cursor move keeps it ["Type something (saved):", "a_b"]
 typed clears it ["Type something:", "ac_b"]
 saved with the cursor in the middle ["Type something (saved):", "a_cb"]
 file true
+edited and saved again ["Type something (saved):", "ad_cb"]
+file true
