@@ -724,6 +724,8 @@ fun _field_optional(app, key)
         return true
     if app == "Files" and key == "hidden"
         return true
+    if app == "Clicker" and (key == "total" or key == "peak")
+        return true
     return false
 
 fun _finish_window(win)

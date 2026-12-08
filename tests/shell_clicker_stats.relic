@@ -84,3 +84,18 @@ let ptr = files.read("ws-clicker-stats/COMMITTED")
 let gen = slice(ptr, 0, len(ptr) - 1)
 let body = files.read("ws-clicker-stats/" + gen + ".m2ws")
 print("saved", strings.find(body, "F total 3") >= 0, strings.find(body, "F peak 12") >= 0)
+# a restart brings the total and the peak back, a Clicker never clicked
+# comes back with both at 0, and the stats line itself stays off
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open("ws-clicker-stats")
+wm.workspace_bind(restored)
+let back = restored.windows[0]
+let fresh = restored.windows[1]
+print("restored", back.state.count, back.state.total, back.state.peak)
+print("restored fresh", fresh.state.count, fresh.state.total, fresh.state.peak)
+print(wm.visible_lines(back))
+wm.restore(restored, back.id)
+wm.key(restored, "space")
+print("after restore space", back.state.count, back.state.total, back.state.peak)
+wm.key(restored, "s")
+print(wm.visible_lines(back))

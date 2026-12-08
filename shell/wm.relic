@@ -13113,7 +13113,13 @@ fun _restore_state(w)
     if w.app == "Notes"
         return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false}
     if w.app == "Clicker"
-        return {count: int(f.count), before: none, typing: false}
+        let total = 0
+        let peak = 0
+        if "total" in f
+            total = int(f.total)
+        if "peak" in f
+            peak = int(f.peak)
+        return {count: int(f.count), before: none, typing: false, total: total, peak: peak, show_stats: false}
     if w.app == "Paint"
         let cells = []
         for c in f.cells
