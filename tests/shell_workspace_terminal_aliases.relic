@@ -1,0 +1,46 @@
+# Terminal aliases are written into the workspace snapshot, sorted by name,
+# when at least one is defined.
+use ../shell/wm
+use std/files
+use std/strings
+use std/vfs
+
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+
+fun run(t, line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+
+fun gen(dir)
+    return files.read(dir + "/" + strings.trim(files.read(dir + "/COMMITTED")) + ".m2ws")
+
+fun aliases_field(gen_text)
+    for line in strings.split(gen_text, "\n")
+        if strings.starts_with(line, "S F aliases ")
+            return line
+    return ""
+
+let dir = "ws-terminal-aliases"
+wipe(dir)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+let w = wm.launch(d, wm.terminal)
+let t = w.state
+run(t, "alias ll=ls \"up=cd ..\"")
+run(t, "alias")
+wm.workspace_flush()
+print("saved field", strings.contains(gen(dir), "S F aliases "))
+print("saved ll", strings.contains(aliases_field(gen(dir)), "ll=ls"))
+print("saved up", strings.contains(aliases_field(gen(dir)), "up=cd"))
+wipe(dir)

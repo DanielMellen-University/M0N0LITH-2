@@ -1,0 +1,5 @@
+["/home> alias ll=ls \"up=cd ..\""]
+["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
+saved field true
+saved ll true
+saved up true

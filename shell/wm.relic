@@ -4307,7 +4307,7 @@ fun _term_od(s, path, limit, radix, typ, size, verbose, skip, cols)
 
 # alias: alias name=words makes name stand for those words as the first word
 # of a line, as in a shell (alias up="cd .."); alias alone lists them in
-# order of name, and alias name shows one. Not kept over a restart.
+# order of name, and alias name shows one. Kept over a restart.
 fun _term_alias(s, words)
     if len(words) == 0
         let names = lists.sort(s.aliases)
@@ -12955,6 +12955,16 @@ fun _fields_of(w, lines)
         # 0 is what a snapshot from before scroll was stored already means.
         if _term_scroll(s) != 0 and not _sf(lines, "scroll", str(_term_scroll(s)))
             return false
+        # Aliases are sorted by name, and only written when there is at least
+        # one; an empty map writes no field, as a snapshot from before this
+        # feature already means.
+        let names = lists.sort(s.aliases)
+        if len(names) > 0
+            let rows = []
+            for name in names
+                append(rows, name + "=" + s.aliases[name])
+            if not _sf_lines(lines, "aliases", rows)
+                return false
         return _sf_lines(lines, "buf", s.buf) and _sf_lines(lines, "past", s.past)
     if name == "Files"
         let sel = _files_saved_selection(s)
