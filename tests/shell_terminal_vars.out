@@ -20,3 +20,8 @@
 ["/home> echo '$F'", "$F"]
 ["/home> echo \"$UNDEF\"", "$UNDEF"]
 ["/home> echo x \"$F\" y", "x $F y"]
+["/home> unset F"]
+["/home> env", "A=one", "B=two", "MSG=hello world"]
+["/home> unset NOPE", "unset: not found: NOPE"]
+["/home> unset", "usage: unset <name>..."]
+["/home> echo $F", ""]
