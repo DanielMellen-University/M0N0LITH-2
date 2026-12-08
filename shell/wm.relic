@@ -1115,12 +1115,35 @@ fun _shown(w, lines, rows, tail)
 
 # ---- small apps ----
 
-fun _clicker_init() = {count: 0, before: none, typing: false}
-fun _clicker_lines(s) = ["Clicks: {s.count}", "Click here to count."]
+fun _clicker_init() = {count: 0, before: none, typing: false, total: 0, peak: 0, show_stats: false}
+# A Clicker restored from a snapshot written before statistics existed has
+# no total, peak or show_stats yet; all three start at 0 or off.
+fun _clicker_stats(s)
+    if not "total" in s
+        s.total = 0
+    if not "peak" in s
+        s.peak = 0
+    if not "show_stats" in s
+        s.show_stats = false
+fun _clicker_lines(s)
+    if "show_stats" in s and s.show_stats
+        let total = 0
+        let peak = 0
+        if "total" in s
+            total = s.total
+        if "peak" in s
+            peak = s.peak
+        return ["Clicks: {s.count}", "Total {total}  Peak {peak}"]
+    return ["Clicks: {s.count}", "Click here to count."]
 fun _clicker_click(s, x, y)
+    _clicker_stats(s)
     s.before = none
     s.count = s.count + 1
+    s.total = s.total + 1
+    if s.count > s.peak
+        s.peak = s.count
 fun _clicker_key(s, k)
+    _clicker_stats(s)
     let before = s.before   # what the last key, if a Delete or Ctrl+X, cleared
     let typing = "typing" in s and s.typing
     s.before = none
@@ -1139,8 +1162,15 @@ fun _clicker_key(s, k)
                 s.before = s.count
             s.count = n
             s.typing = true
+        # typing sets the count without adding to the total, but the peak
+        # follows it up
+        if s.count > s.peak
+            s.peak = s.count
     else if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
         s.count = s.count + 1   # + (or = without Shift) pairs with -, Up with Down
+        s.total = s.total + 1
+        if s.count > s.peak
+            s.peak = s.count
     else if k == "backspace" and typing
         # the last digit of the number just typed, not one count
         s.count = int(s.count / 10)
@@ -1150,6 +1180,9 @@ fun _clicker_key(s, k)
         s.count = math.max(0, s.count - 1)   # a miscount taken back, never below 0
     else if k == "pageup"
         s.count = s.count + 10   # ten at a time, for a count kept elsewhere
+        s.total = s.total + 1
+        if s.count > s.peak
+            s.peak = s.count
     else if k == "pagedown"
         s.count = math.max(0, s.count - 10)
     else if k == "delete"
@@ -1176,6 +1209,12 @@ fun _clicker_key(s, k)
         if strings.is_digits(line) and len(line) <= 9 and int(line) != s.count
             s.before = s.count
             s.count = int(line)
+            # pasting sets the count without adding to the total, but the
+            # peak follows it up
+            if s.count > s.peak
+                s.peak = s.count
+    else if k == "s"
+        s.show_stats = not s.show_stats
 
 # What typing key k does to text: backspace drops the last character, space and
 # any single character except a newline are added. Return is handled separately
@@ -12962,7 +13001,15 @@ fun _fields_of(w, lines)
     if name == "Notes"
         return _sf(lines, "text", s.text) and _sf(lines, "left", str(_notes_left(s)))
     if name == "Clicker"
-        return _sf(lines, "count", str(s.count))
+        if not _sf(lines, "count", str(s.count))
+            return false
+        # A total or peak of 0 is left out, as Files leaves hidden out; a
+        # snapshot without them restores both as 0.
+        if "total" in s and s.total != 0 and not _sf(lines, "total", str(s.total))
+            return false
+        if "peak" in s and s.peak != 0 and not _sf(lines, "peak", str(s.peak))
+            return false
+        return true
     if name == "Paint"
         let digits = _paint_digits(s.cells)
         if digits == none
@@ -13066,7 +13113,13 @@ fun _restore_state(w)
     if w.app == "Notes"
         return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false}
     if w.app == "Clicker"
-        return {count: int(f.count), before: none, typing: false}
+        let total = 0
+        let peak = 0
+        if "total" in f
+            total = int(f.total)
+        if "peak" in f
+            peak = int(f.peak)
+        return {count: int(f.count), before: none, typing: false, total: total, peak: peak, show_stats: false}
     if w.app == "Paint"
         let cells = []
         for c in f.cells

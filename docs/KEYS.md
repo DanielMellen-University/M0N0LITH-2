@@ -43,6 +43,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+C | copies the count, as a number, to the clipboard |
 | Ctrl+V | sets the count to the whole number (up to 9 digits) on the first line of the clipboard; anything else is left alone. Ctrl+Z right after brings the count before it back |
 | 0 to 9 | types the count, up to 9 digits; Backspace drops the last digit; Ctrl+Z right after brings the old count back |
+| s | swaps the second line between the plain text and the total clicks and peak count |
 
 ## Notes
 

@@ -1,0 +1,101 @@
+# Clicker statistics: pressing s swaps the second line to the total clicks
+# and the peak count, and pressing s again swaps back. The total counts
+# every click, Space, Return, +, Up and Page Up; the peak is the highest
+# count ever reached.
+use ../shell/wm
+use std/files
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let s = w.state
+print(wm.visible_lines(w))
+wm.click(d, w.x + 5, w.y + 16 + 5)
+wm.key(d, "space")
+wm.key(d, "return")
+print("counts", s.count, s.total, s.peak)
+wm.key(d, "s")
+print(wm.visible_lines(w))
+fun copy(text)
+    # a Notes window copies its whole line and closes, and focus goes back
+    # to the Clicker
+    let n = wm.launch(d, wm.notes)
+    wm.handle(d, {type: "text", text: text})
+    wm.key(d, "ctrl+c")
+    wm.close(d, n.id)
+# typing a number and pasting one set the count without adding to the
+# total, but the peak follows the count up
+wm.key(d, "7")
+print("typed 7", s.count, s.total, s.peak)
+wm.key(d, "5")
+print("typed 75", s.count, s.total, s.peak)
+copy("42")
+wm.key(d, "ctrl+v")
+print("pasted 42", s.count, s.total, s.peak)
+print(wm.visible_lines(w))
+# Delete and Ctrl+X set the count back to 0 but keep the total and the
+# peak; Ctrl+Z brings the count back without rewinding either
+wm.key(d, "delete")
+print("delete", s.count, s.total, s.peak)
+wm.key(d, "space")
+print("space", s.count, s.total, s.peak)
+wm.key(d, "ctrl+x")
+print("ctrl+x", s.count, s.total, s.peak)
+wm.key(d, "ctrl+z")
+print("ctrl+z", s.count, s.total, s.peak)
+print(wm.visible_lines(w))
+# s again swaps the second line back to the plain text, and a third s
+# shows the stats again
+wm.key(d, "s")
+print(wm.visible_lines(w))
+print("off", s.show_stats)
+wm.key(d, "s")
+print(wm.visible_lines(w))
+# a second Clicker window counts on its own, with its own total and peak,
+# and its own stats line
+let w2 = wm.launch(d, wm.clicker)
+let t = w2.state
+wm.key(d, "space")
+wm.key(d, "space")
+print("second", t.count, t.total, t.peak, s.count, s.total, s.peak)
+wm.key(d, "s")
+print(wm.visible_lines(w2))
+print(wm.visible_lines(w))
+# the total and the peak are written into the workspace snapshot, and a
+# Clicker never clicked writes neither
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+wipe("ws-clicker-stats")
+let d3 = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open("ws-clicker-stats")
+wm.workspace_bind(d3)
+let w3 = wm.launch(d3, wm.clicker)
+let u = w3.state
+wm.key(d3, "space")
+wm.key(d3, "space")
+wm.key(d3, "pageup")
+wm.key(d3, "7")
+print("saved counts", u.count, u.total, u.peak)
+let w4 = wm.launch(d3, wm.clicker)
+wm.workspace_flush()
+let ptr = files.read("ws-clicker-stats/COMMITTED")
+let gen = slice(ptr, 0, len(ptr) - 1)
+let body = files.read("ws-clicker-stats/" + gen + ".m2ws")
+print("saved", strings.find(body, "F total 3") >= 0, strings.find(body, "F peak 12") >= 0)
+# a restart brings the total and the peak back, a Clicker never clicked
+# comes back with both at 0, and the stats line itself stays off
+let restored = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open("ws-clicker-stats")
+wm.workspace_bind(restored)
+let back = restored.windows[0]
+let fresh = restored.windows[1]
+print("restored", back.state.count, back.state.total, back.state.peak)
+print("restored fresh", fresh.state.count, fresh.state.total, fresh.state.peak)
+print(wm.visible_lines(back))
+wm.restore(restored, back.id)
+wm.key(restored, "space")
+print("after restore space", back.state.count, back.state.total, back.state.peak)
+wm.key(restored, "s")
+print(wm.visible_lines(back))
