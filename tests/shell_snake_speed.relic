@@ -69,3 +69,7 @@ wm.tick(d, 4299)
 print("slow next at 4299", s.body[len(s.body) - 1])
 wm.tick(d, 4370)
 print("slow next at 4370", s.body[len(s.body) - 1])
+# A new game keeps the speed setting.
+wm.key(d, "3")
+wm.key(d, "n")
+print("n keeps speed", s.speed, s.state, wm.visible_lines(w)[1])
