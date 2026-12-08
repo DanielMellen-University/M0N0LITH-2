@@ -1,0 +1,19 @@
+# Ctrl+S in Notes writes the line to /home/notes.txt and the heading says so.
+use ../shell/wm
+use std/vfs
+let n = wm.notes.init()
+let t = wm.terminal.init()
+fun key(k)
+    wm.notes.on_key(n, k)
+fun type(text)
+    for ch in text
+        if ch == " "
+            key("space")
+        else
+            key(ch)
+fun show(label)
+    print(label, wm.notes.lines(n))
+type("ab")
+key("ctrl+s")
+show("saved")
+print("file", vfs.read(t.fs, "/home/notes.txt") == "ab\n")
