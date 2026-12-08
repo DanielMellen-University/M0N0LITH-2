@@ -54,3 +54,14 @@ keys(["ctrl+shift+c"])
 print("shown move", s.count_note, title())
 keys(["left"])
 print("after move", s.count_note, title())
+# the IDE shares the Editor key, and its title shows the count too
+let i = wm.launch(d, wm.ide)
+let t = i.state
+i.width = 600
+fun ititle() = wm.visible_lines(i)[0]
+t.text = "print 1\nprint 2"
+t.back = 0
+t.mark = none
+print("ide before", ititle())
+wm.key(d, "ctrl+shift+c")
+print("ide count", t.count_note, ititle())

@@ -10,3 +10,5 @@ shown words 3, chars 13 Editor [open] /home/welcome.txt  words 3, chars 13
 after edit none Editor [edited] /home/welcome.txt  (ctrl+s save)
 shown move words 3, chars 13 Editor [open] /home/welcome.txt  words 3, chars 13
 after move none Editor [open] /home/welcome.txt  (ctrl+s save)
+ide before IDE [open] /home/welcome.txt  (ctrl+s save, ctrl+r run)
+ide count words 4, chars 15 IDE [open] /home/welcome.txt  words 4, chars 15
