@@ -1162,6 +1162,10 @@ fun _clicker_key(s, k)
                 s.before = s.count
             s.count = n
             s.typing = true
+        # typing sets the count without adding to the total, but the peak
+        # follows it up
+        if s.count > s.peak
+            s.peak = s.count
     else if k == "space" or k == "return" or k == "+" or k == "=" or k == "up"
         s.count = s.count + 1   # + (or = without Shift) pairs with -, Up with Down
         s.total = s.total + 1
@@ -1205,6 +1209,10 @@ fun _clicker_key(s, k)
         if strings.is_digits(line) and len(line) <= 9 and int(line) != s.count
             s.before = s.count
             s.count = int(line)
+            # pasting sets the count without adding to the total, but the
+            # peak follows it up
+            if s.count > s.peak
+                s.peak = s.count
     else if k == "s"
         s.show_stats = not s.show_stats
 
