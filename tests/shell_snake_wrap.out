@@ -1,3 +1,7 @@
 default wrap false
 wrap on true arrows or space to start  wrap
 wrap off false arrows or space to start
+right edge wraps [0, 5] playing
+left edge wraps [23, 5] playing
+bottom edge wraps [5, 0] playing
+top edge wraps [5, 15] playing

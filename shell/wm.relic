@@ -12839,7 +12839,22 @@ fun _snake_step(s)
     if len(s.turns) > 0
         s.dir = remove(s.turns, 0)
     let h = s.body[len(s.body) - 1]
-    let n = [h[0] + s.dir[0], h[1] + s.dir[1]]
+    let nx = h[0] + s.dir[0]
+    let ny = h[1] + s.dir[1]
+    if s.wrap
+        # One step past an edge reappears on the opposite edge, the same
+        # as wrapping the coordinates modulo the board, before the
+        # self-collision check below, so wrapping into its own body
+        # still ends the game.
+        if nx < 0
+            nx = _snake_w - 1
+        else if nx >= _snake_w
+            nx = 0
+        if ny < 0
+            ny = _snake_h - 1
+        else if ny >= _snake_h
+            ny = 0
+    let n = [nx, ny]
     let eats = s.food != none and n[0] == s.food[0] and n[1] == s.food[1]
     let tail = none
     if not eats

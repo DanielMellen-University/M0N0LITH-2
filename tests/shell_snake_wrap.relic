@@ -9,3 +9,38 @@ wm.key(d, "v")
 print("wrap on", s.wrap, wm.visible_lines(w)[1])
 wm.key(d, "v")
 print("wrap off", s.wrap, wm.visible_lines(w)[1])
+
+# Crossing each of the four edges wraps to the opposite edge.
+wm.key(d, "v")
+s.body = [[21, 5], [22, 5], [23, 5]]
+s.dir = [1, 0]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 1000)
+wm.tick(d, 1150)
+print("right edge wraps", s.body[len(s.body) - 1], s.state)
+s.body = [[2, 5], [1, 5], [0, 5]]
+s.dir = [-1, 0]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 2000)
+wm.tick(d, 2150)
+print("left edge wraps", s.body[len(s.body) - 1], s.state)
+s.body = [[5, 13], [5, 14], [5, 15]]
+s.dir = [0, 1]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 3000)
+wm.tick(d, 3150)
+print("bottom edge wraps", s.body[len(s.body) - 1], s.state)
+s.body = [[5, 2], [5, 1], [5, 0]]
+s.dir = [0, -1]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 4000)
+wm.tick(d, 4150)
+print("top edge wraps", s.body[len(s.body) - 1], s.state)
