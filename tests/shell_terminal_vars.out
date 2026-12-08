@@ -16,3 +16,7 @@
 ["/home> echo $UNDEF", ""]
 ["/home> echo a $UNDEF b", "a  b"]
 ["/home> echo $UNDEF end", " end"]
+["/home> echo \"$F\"", "$F"]
+["/home> echo '$F'", "$F"]
+["/home> echo \"$UNDEF\"", "$UNDEF"]
+["/home> echo x \"$F\" y", "x $F y"]
