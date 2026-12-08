@@ -1,0 +1,23 @@
+# Editor Ctrl+Shift+C shows the whole file's word and character count in the
+# title until the next edit or cursor move.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+e.width = 600
+fun title() = wm.visible_lines(e)[0]
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+print("key", wm.key_of_event({type: "key_down", key: "c", ctrl: true, shift: true, alt: false}))
+s.text = "one two three\nfour five"
+s.back = 0
+s.mark = none
+print("before", title())
+keys(["ctrl+shift+c"])
+print("count", s.count_note, s.status, title())
+# a narrow window keeps the count and lets the path give way
+e.width = 320
+print("narrow", title())
+e.width = 600
+print("wide again", title())

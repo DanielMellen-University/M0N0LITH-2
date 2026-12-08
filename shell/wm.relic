@@ -9816,7 +9816,7 @@ fun _editor_init()
     let disk = none
     if status == "open"
         disk = text
-    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none}
+    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none}
     if status == "open"
         _editor_load(s, path, text)
     return s
@@ -9835,6 +9835,7 @@ fun _editor_load(s, path, text)
     s.redo = []
     s.back = 0
     s.mark = none
+    s.count_note = none
     s.find = none
     s.replacing = none
     s.goto = none
@@ -10028,6 +10029,7 @@ fun _editor_change(s, at, count, added)
     _editor_set_pos(s, at + len(added))
     s.mark = none
     s.hl = none   # a find's highlights belonged to the text before this edit
+    s.count_note = none
     s.status = "edited"
 
 # Typing replaces the selection, if there is one; else it goes in at the cursor.
@@ -10273,6 +10275,7 @@ fun _word_right(text, pos)
 fun _editor_move(s, k)
     let sel = _editor_selection(s)
     s.mark = none
+    s.count_note = none
     if sel != none and k == "left"
         _editor_set_pos(s, sel[0])
     else if sel != none and k == "right"
@@ -10431,10 +10434,16 @@ fun _editor_lines(s)
                 status = _scroll_to(s.status, len(label) + s.opening.at, math.max(1, cols - 10))
         head = "Editor [" + status + "] "
     let title = head + s.path + "  (ctrl+s save)"
+    if "count_note" in s and s.count_note != none
+        title = head + s.path + "  " + s.count_note
     if cols > 0 and len(title) > cols
-        title = head + s.path
-        if len(head) + 4 <= cols
-            title = _fit_path(head, s.path, cols)
+        if "count_note" in s and s.count_note != none
+            # the count stays in view; the path gives way first
+            title = _fit_path(head, s.path, cols - len(s.count_note) - 2) + "  " + s.count_note
+        else
+            title = head + s.path
+            if len(head) + 4 <= cols
+                title = _fit_path(head, s.path, cols)
     let rows = s.rows
     if rows >= 2
         rows = rows - 1   # the title takes one
@@ -11091,6 +11100,19 @@ fun _editor_row_col(s)
     let line = len(strings.split(slice(s.text, 0, start), "\n"))
     return [line, col]
 
+# Words are maximal runs of characters that are not a space, tab, newline or
+# carriage return; chars count every character, newlines included.
+fun _editor_count_words(text)
+    let words = 0
+    let in_word = false
+    for c in text
+        if c == " " or c == "\t" or c == "\n" or c == "\r"
+            in_word = false
+        else if not in_word
+            words = words + 1
+            in_word = true
+    return words
+
 fun _editor_line_span(s)
     let sel = _editor_selection(s)
     if sel == none
@@ -11454,6 +11476,11 @@ fun _editor_key(s, k)
                 to = at
             s.mark = len(s.text) - a
             _editor_set_pos(s, to + 1)
+    else if k == "ctrl+shift+c"
+        # the whole file's words and characters, in the title until the
+        # next edit or cursor move
+        s.overwrite = false
+        s.count_note = "words " + str(_editor_count_words(s.text)) + ", chars " + str(len(s.text))
     else if k == "ctrl+b"
         # to the bracket that matches the one at the cursor, or the one just
         # before it: ( ) [ ] { }, counting the pairs in between

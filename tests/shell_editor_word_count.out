@@ -1,0 +1,5 @@
+key ctrl+shift+c
+before Editor [open] /home/welcome.txt  (ctrl+s save)
+count words 5, chars 23 open Editor [open] /home/welcome.txt  words 5, chars 23
+narrow Editor [open] ...txt  words 5, chars 23
+wide again Editor [open] /home/welcome.txt  words 5, chars 23
