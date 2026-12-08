@@ -1,6 +1,8 @@
 # Snake: keys 1, 2 and 3 set slow, normal and fast speed, shown by the step
 # interval: 220 ms, 150 ms and 90 ms at score 0.
 use ../shell/wm
+use std/files
+use std/strings
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let w = wm.launch(d, wm.snake)
 let s = w.state
@@ -73,3 +75,38 @@ print("slow next at 4370", s.body[len(s.body) - 1])
 wm.key(d, "3")
 wm.key(d, "n")
 print("n keeps speed", s.speed, s.state, wm.visible_lines(w)[1])
+# Persistence: slow and fast survive a restart, and normal speed writes no
+# speed field at all.
+fun gen(dir)
+    let name = strings.trim(files.read(dir + "/COMMITTED"))
+    return files.read(dir + "/" + name + ".m2ws")
+
+fun reopen(dir)
+    print("flush ok", wm.workspace_flush() == "")
+    wm.workspace_open(dir)
+    let d = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_bind(d)
+    print("load ok", wm.workspace_notice() == "")
+    return d
+
+let dir = "ws-snake-speed"
+wm.workspace_open(dir)
+let live = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(live)
+let ls = wm.launch(live, wm.snake).state
+wm.key(live, "1")
+let back = reopen(dir)
+print("slow stored", strings.contains(gen(dir), "S F speed 1"))
+let rs = back.windows[0].state
+print("restored slow", rs.speed, wm.visible_lines(back.windows[0])[1])
+wm.key(back, "3")
+back = reopen(dir)
+print("fast stored", strings.contains(gen(dir), "S F speed 3"))
+rs = back.windows[0].state
+print("restored fast", rs.speed, wm.visible_lines(back.windows[0])[1])
+wm.key(back, "2")
+back = reopen(dir)
+print("normal stored", strings.contains(gen(dir), "F speed"))
+rs = back.windows[0].state
+print("restored normal", rs.speed, wm.visible_lines(back.windows[0])[1])
+files.remove_tree(dir)

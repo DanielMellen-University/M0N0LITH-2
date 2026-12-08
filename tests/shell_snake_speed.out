@@ -16,3 +16,15 @@ due step [8, 5]
 slow next at 4299 [8, 5]
 slow next at 4370 [9, 5]
 n keeps speed 3 ready arrows or space to start  fast
+flush ok true
+load ok true
+slow stored true
+restored slow 1 arrows or space to start  slow
+flush ok true
+load ok true
+fast stored true
+restored fast 3 arrows or space to start  fast
+flush ok true
+load ok true
+normal stored false
+restored normal 2 arrows or space to start

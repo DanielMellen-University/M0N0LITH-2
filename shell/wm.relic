@@ -12758,6 +12758,8 @@ fun _snake_restore(f)
     s.next_at = none
     s.food = food
     s.best = math.max(s.score, _snake_read_best(s.fs))
+    if "speed" in f
+        s.speed = int(f.speed)
     return s
 
 fun _snake_reset(s)
@@ -13112,6 +13114,8 @@ fun _fields_of(w, lines)
         if s.food != none
             food = str(s.food[0]) + "," + str(s.food[1])
         if not _sf(lines, "body", workspace.pack_snake_body(s.body)) or not _sf(lines, "food", food)
+            return false
+        if s.speed != 2 and not _sf(lines, "speed", str(s.speed))
             return false
         return _sf(lines, "state", state) and _sf(lines, "seed", str(s.seed))
     return false
