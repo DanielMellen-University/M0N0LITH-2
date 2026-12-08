@@ -8,3 +8,5 @@ case search: DEEP ["sub/deep.txt"]
 all ["docs/guide.txt", "notes.md", "readme.txt", "sub/deep.txt", "sub/other.md"]
 no matches no matches: zzz ["..", "docs", "notes.md", "readme.txt", "sub"]
 stayed /tmp/search
+deep result search: deep ["sub/deep.txt"]
+editor /tmp/search/sub/deep.txt DEEP
