@@ -4307,7 +4307,7 @@ fun _term_od(s, path, limit, radix, typ, size, verbose, skip, cols)
 
 # alias: alias name=words makes name stand for those words as the first word
 # of a line, as in a shell (alias up="cd .."); alias alone lists them in
-# order of name, and alias name shows one. Not kept over a restart.
+# order of name, and alias name shows one. Kept over a restart.
 fun _term_alias(s, words)
     if len(words) == 0
         let names = lists.sort(s.aliases)
@@ -12955,6 +12955,16 @@ fun _fields_of(w, lines)
         # 0 is what a snapshot from before scroll was stored already means.
         if _term_scroll(s) != 0 and not _sf(lines, "scroll", str(_term_scroll(s)))
             return false
+        # Aliases are sorted by name, and only written when there is at least
+        # one; an empty map writes no field, as a snapshot from before this
+        # feature already means.
+        let names = lists.sort(s.aliases)
+        if len(names) > 0
+            let rows = []
+            for name in names
+                append(rows, name + "=" + s.aliases[name])
+            if not _sf_lines(lines, "aliases", rows)
+                return false
         return _sf_lines(lines, "buf", s.buf) and _sf_lines(lines, "past", s.past)
     if name == "Files"
         let sel = _files_saved_selection(s)
@@ -13088,7 +13098,18 @@ fun _restore_state(w)
         let scroll = 0
         if "scroll" in f
             scroll = int(f.scroll)
-        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: {}, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
+        # Aliases come back as name=value lines, split on the first `=`, so
+        # a value may hold `=` itself. A snapshot from before this feature
+        # has no field and starts with none.
+        let aliases = {}
+        if "aliases" in f
+            let rows = workspace.unpack_lines(f.aliases, 100000)
+            if rows != none
+                for row in rows
+                    let at = strings.find(row, "=")
+                    if at >= 0
+                        aliases[slice(row, 0, at)] = slice(row, at + 1, len(row))
+        return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: aliases, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1", preview: none}
     if w.app == "Editor"

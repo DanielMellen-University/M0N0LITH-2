@@ -1,0 +1,195 @@
+# Terminal aliases are written into the workspace snapshot, sorted by name,
+# when at least one is defined, and parsed back on restore.
+use ../shell/wm
+use ../shell/workspace
+use std/files
+use std/strings
+use std/vfs
+
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+
+fun run(t, line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+
+fun gen(dir)
+    return files.read(dir + "/" + strings.trim(files.read(dir + "/COMMITTED")) + ".m2ws")
+
+fun aliases_field(gen_text)
+    for line in strings.split(gen_text, "\n")
+        if strings.starts_with(line, "S F aliases ")
+            return line
+    return ""
+
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+fun term_body(aliases)
+    let fields = [["cwd", "/home"], ["input", ""], ["draft", ""], ["buf", workspace.pack_lines(["one", "two"])], ["past", workspace.pack_lines([])], ["left", "0"], ["back", "0"]]
+    if aliases != none
+        append(fields, ["aliases", workspace.pack_lines(aliases)])
+    # The snapshot also carries the default filesystem, so loading it does
+    # not clear /home: a restored Terminal keeps its cwd instead of
+    # falling back to /.
+    let body = "D /home\nD /tmp\nS W Terminal 1 24 20 280 120 0\n"
+    for row in fields
+        body = body + "S F " + row[0] + " " + workspace.escape(row[1]) + "\n"
+    return body
+
+# A Terminal restored from a snapshot file holding the alias lines, as the
+# workspace loader builds one; rows is the alias lines.
+fun open_term(dir, rows)
+    wipe(dir)
+    files.make_dir(dir)
+    files.write(dir + "/g1.m2ws", image(term_body(rows)))
+    files.write(dir + "/COMMITTED", "g1\n")
+    let d = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_open(dir)
+    wm.workspace_bind(d)
+    return d.windows[0].state
+
+let dir = "ws-terminal-aliases"
+wipe(dir)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+let w = wm.launch(d, wm.terminal)
+let t = w.state
+run(t, "alias ll=ls \"up=cd ..\"")
+run(t, "alias")
+wm.workspace_flush()
+print("saved field", strings.contains(gen(dir), "S F aliases "))
+print("saved ll", strings.contains(aliases_field(gen(dir)), "ll=ls"))
+print("saved up", strings.contains(aliases_field(gen(dir)), "up=cd"))
+
+# Restore parses the field back: the aliases list, and one runs after it.
+let restored = open_term("ws-aliases-restore", ["ll=ls", "up=cd .."])
+run(restored, "alias")
+run(restored, "up")
+run(restored, "pwd")
+
+# Back to the first desktop: open_term switched the workspace directory
+# and the bound desktop, so a later flush would write the wrong store.
+# The Terminal comes back from the snapshot just flushed, aliases intact.
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+t = d.windows[0].state
+
+# Unalias before a restart drops the alias from the snapshot.
+run(t, "unalias ll")
+wm.workspace_flush()
+print("after unalias field", strings.contains(gen(dir), "S F aliases "))
+print("after unalias no ll", not strings.contains(aliases_field(gen(dir)), "ll=ls"))
+print("after unalias up", strings.contains(aliases_field(gen(dir)), "up=cd"))
+let kept = open_term("ws-aliases-restore", ["up=cd .."])
+run(kept, "alias")
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+t = d.windows[0].state
+
+# Redefining an alias persists the new value, not the old one.
+run(t, "alias \"up=echo second\"")
+run(t, "alias up")
+wm.workspace_flush()
+print("after redefine field", strings.contains(gen(dir), "S F aliases "))
+print("after redefine new", strings.contains(aliases_field(gen(dir)), "up=echo"))
+print("after redefine old gone", not strings.contains(aliases_field(gen(dir)), "up=cd"))
+let redefined = open_term("ws-aliases-restore", ["up=echo second"])
+run(redefined, "alias up")
+run(redefined, "up")
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+t = d.windows[0].state
+
+# Empty aliases write no field.
+run(t, "unalias -a")
+wm.workspace_flush()
+print("empty no field", not strings.contains(gen(dir), "S F aliases "))
+
+# A real restart loads the snapshot now that the field is optional.
+let rdir = "ws-aliases-restart"
+wipe(rdir)
+let rd = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(rdir)
+wm.workspace_bind(rd)
+let rw = wm.launch(rd, wm.terminal)
+let rt = rw.state
+run(rt, "alias ll=ls \"up=cd ..\"")
+wm.workspace_flush()
+let back = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(rdir)
+wm.workspace_bind(back)
+let bt = back.windows[0].state
+run(bt, "alias")
+run(bt, "mkdir d")
+run(bt, "cd d")
+run(bt, "up")
+run(bt, "pwd")
+wipe(rdir)
+
+# A snapshot from before this feature has no aliases field and still loads.
+let odir = "ws-aliases-old"
+wipe(odir)
+files.make_dir(odir)
+files.write(odir + "/g1.m2ws", image(term_body(none)))
+files.write(odir + "/COMMITTED", "g1\n")
+let od = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(odir)
+wm.workspace_bind(od)
+let ot = od.windows[0].state
+print("old notice", [wm.workspace_notice()])
+run(ot, "alias")
+wipe(odir)
+
+# A corrupt alias line rejects the generation, and the healthy window in the
+# older generation still loads.
+let bdir = "ws-aliases-bad"
+wipe(bdir)
+files.make_dir(bdir)
+files.write(bdir + "/g1.m2ws", image("F /kept old\n" + term_body(["ll=ls"])))
+files.write(bdir + "/COMMITTED", "g2\n")
+for bad in [["a/b=ls"], ["e=echo \"one"], ["ll"]]
+    files.write(bdir + "/g2.m2ws", image("F /kept new\n" + term_body(bad)))
+    wm.workspace_open(bdir)
+    let bd = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_bind(bd)
+    let bts = bd.windows[0].state
+    print("bad", bad, [wm.workspace_notice()], vfs.read(wm.terminal.init().fs, "/kept"))
+    run(bts, "alias")
+wipe(bdir)
+
+# An alias whose value holds spaces and `=` survives a restart.
+let edir = "ws-aliases-eq"
+wipe(edir)
+let ed = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(edir)
+wm.workspace_bind(ed)
+let ew = wm.launch(ed, wm.terminal)
+let et = ew.state
+run(et, "alias \"eq=echo a=b\"")
+wm.workspace_flush()
+let eback = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(edir)
+wm.workspace_bind(eback)
+let ebt = eback.windows[0].state
+run(ebt, "alias eq")
+run(ebt, "eq")
+wipe(edir)
+wipe(dir)
+wipe("ws-aliases-restore")

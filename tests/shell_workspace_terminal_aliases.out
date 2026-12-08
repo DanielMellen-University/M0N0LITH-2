@@ -1,0 +1,39 @@
+["/home> alias ll=ls \"up=cd ..\""]
+["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
+saved field true
+saved ll true
+saved up true
+["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
+["/home> up"]
+["/> pwd", "/"]
+["/home> unalias ll"]
+after unalias field true
+after unalias no ll true
+after unalias up true
+["/home> alias", "alias up=\"cd ..\""]
+["/home> alias \"up=echo second\""]
+["/home> alias up", "alias up=\"echo second\""]
+after redefine field true
+after redefine new true
+after redefine old gone true
+["/home> alias up", "alias up=\"echo second\""]
+["/home> up", "second"]
+["/home> unalias -a"]
+empty no field true
+["/home> alias ll=ls \"up=cd ..\""]
+["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
+["/home> mkdir d"]
+["/home> cd d"]
+["/home/d> up"]
+["/home> pwd", "/home"]
+old notice [""]
+["/home> alias"]
+bad ["a/b=ls"] ["workspace: committed image invalid; recovered g1"] old
+["/home> alias", "alias ll=ls"]
+bad ["e=echo \"one"] ["workspace: committed image invalid; recovered g1"] old
+["/home> alias", "alias ll=ls"]
+bad ["ll"] ["workspace: committed image invalid; recovered g1"] old
+["/home> alias", "alias ll=ls"]
+["/home> alias \"eq=echo a=b\""]
+["/home> alias eq", "alias eq=\"echo a=b\""]
+["/home> eq", "a=b"]

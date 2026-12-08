@@ -608,6 +608,29 @@ fun _editor_fields_ok(f)
                 size = size + len(step.removed) + len(step.added)
     return size <= max_history_text
 
+# An alias name, as _term_alias enforces it: non-empty, no `/` or space,
+# no leading `-`.
+fun _alias_name_ok(name)
+    return name != "" and not strings.contains(name, "/") and not strings.contains(name, " ") and not strings.starts_with(name, "-")
+
+# An alias value parses, as _split_words reads it: a quote only opens at
+# the start of a word, and an open quote must close.
+fun _alias_value_ok(value)
+    let q = ""
+    let inside = false
+    for c in value
+        if q != ""
+            if c == q
+                q = ""
+        else if (c == "\"" or c == "'") and not inside
+            q = c
+            inside = true
+        else if c == " "
+            inside = false
+        else
+            inside = true
+    return q == ""
+
 fun _session_values(win)
     let f = win.fields
     if win.app == "Terminal"
@@ -623,6 +646,14 @@ fun _session_values(win)
             return false
         if "scroll" in f and _parse_int(f.scroll, 0, 1000000) == none
             return false
+        if "aliases" in f
+            let rows = unpack_lines(f.aliases, 100000)
+            if rows == none
+                return false
+            for row in rows
+                let at = strings.find(row, "=")
+                if at < 0 or not _alias_name_ok(slice(row, 0, at)) or not _alias_value_ok(slice(row, at + 1, len(row)))
+                    return false
         return true
     if win.app == "Files"
         let sel = _parse_int(f.sel, 0, 100000)
@@ -719,6 +750,8 @@ fun _field_optional(app, key)
     if key == "undo" or key == "redo"
         return app == "Editor" or app == "IDE" or app == "Paint"
     if app == "Terminal" and key == "scroll"
+        return true
+    if app == "Terminal" and key == "aliases"
         return true
     if (app == "Editor" or app == "IDE") and (key == "query" or key == "case" or key == "hl")
         return true
