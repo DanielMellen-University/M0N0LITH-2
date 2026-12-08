@@ -1,0 +1,2 @@
+usual ["..", "a.txt", "b.txt", "m.md", "z.md"]
+type ["..", "m.md", "z.md", "a.txt", "b.txt"]

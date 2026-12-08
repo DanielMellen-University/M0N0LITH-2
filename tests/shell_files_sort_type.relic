@@ -1,0 +1,18 @@
+# Files Ctrl+S sorts the folder by type: the extension after the last dot,
+# then the name. Mixed extensions order by extension, not by name.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+fun names()
+    wm.visible_lines(f)
+    return f.state.names
+vfs.write(fs, "/tmp/d/z.md", "zzzz")
+vfs.write(fs, "/tmp/d/a.txt", "a")
+vfs.write(fs, "/tmp/d/m.md", "mmm")
+vfs.write(fs, "/tmp/d/b.txt", "bb")
+f.state.path = "/tmp/d"
+print("usual", names())
+f.state.sort = "type"
+print("type", names())
