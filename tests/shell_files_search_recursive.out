@@ -21,3 +21,6 @@ up path /tmp
 txt again search: txt ["search/docs/guide.txt", "search/readme.txt", "search/sub/deep.txt"]
 went root Files: / ["home", "tmp"]
 root path /
+hidden off search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]
+hidden on search: txt [".hidden/inner.txt", ".secret.txt", "docs/guide.txt", "readme.txt", "sub/deep.txt"]
+hidden off again search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]

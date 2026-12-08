@@ -9665,6 +9665,14 @@ fun _files_filter_key(s, k)
             else
                 s.sel = 0
 
+# Whether any part of a relative path starts with a dot, so it counts as
+# hidden the way a dot-prefixed name does in the folder listing.
+fun _files_search_hidden(rel)
+    for part in strings.split(rel, "/")
+        if strings.starts_with(part, ".")
+            return true
+    return false
+
 # The files under the search base whose relative path holds the query,
 # case-insensitive, sorted; an empty query lists them all. Reuses the
 # Terminal manifest walk, so folders are walked the same way.
@@ -9676,7 +9684,8 @@ fun _files_search_run(s)
     let results = []
     for rel in lists.sort(all)
         if query == "" or strings.contains(strings.lower(rel), query)
-            append(results, rel)
+            if _files_show_hidden(s) or not _files_search_hidden(rel)
+                append(results, rel)
     if len(results) == 0
         # no matches: the note says so in the title, and the window stays
         # in the folder it searched
@@ -9757,6 +9766,9 @@ fun _files_key(s, k)
         # show the dot-prefixed names, or hide them again; the selected name
         # stays selected when it is still listed (_files_names looks it up)
         s.hidden = not _files_show_hidden(s)
+        if _files_has_search(s) and s.search.results != none
+            # results follow the setting too, so they are run again
+            _files_search_run(s)
         return
     if k == "f2"
         if len(names) > 0 and names[s.sel] != ".." and not s.stale
