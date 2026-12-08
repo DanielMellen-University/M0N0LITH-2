@@ -36,3 +36,9 @@ vfs.make_dir(fs, "/tmp/d/beta")
 vfs.make_dir(fs, "/tmp/d/alpha")
 f.state.sort = "type"
 print("folders", names())
+# A name with no dot sorts before every extension, and equal extensions
+# break ties by name
+vfs.write(fs, "/tmp/d/zebra", "z")
+vfs.write(fs, "/tmp/d/apple", "a")
+f.state.sort = "type"
+print("noext", names())
