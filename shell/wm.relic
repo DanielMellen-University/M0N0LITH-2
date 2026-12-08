@@ -9019,6 +9019,10 @@ fun _files_names(s)
     let old_path = s.path
     s.path = _existing_dir(s.fs, s.path)
     s.recovered = old_path != s.path
+    if _files_has_search(s) and s.path != s.search.base
+        # leaving the folder searched clears the search, as leaving the
+        # folder clears a filter; every folder change funnels through here
+        s.search = none
     if _files_has_search(s) and s.search.results != none and s.path == s.search.base
         # search results: relative paths, files only, in the order the
         # search ran them; the selection keeps its name as usual
