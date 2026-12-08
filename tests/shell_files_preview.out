@@ -1,0 +1,3 @@
+["Files: /tmp", "> ..", "  a.txt", "  b.txt", "  c.bin", "  empty.txt", "  nonl.txt", "  sub/"]
+["Files: /tmp", "  ..", "  a.txt", "> b.txt", "  c.bin", "  empty.txt", "  nonl.txt", "  sub/"]
+["Preview: b.txt", "one", "two", "three"]

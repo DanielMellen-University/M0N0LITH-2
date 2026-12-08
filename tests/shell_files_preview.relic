@@ -1,0 +1,30 @@
+# Ctrl+P shows the selected text file's first lines; Esc closes the preview.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+fun show() = wm.visible_lines(f)
+fun full() = f.app.lines(f.state)
+let long = ""
+for i in 0..100
+    long = long + "x"
+let a = ""
+for i in 1..13
+    if i == 3
+        a = a + long + "\n"
+    else
+        a = a + "line " + str(i) + "\n"
+vfs.write(fs, "/tmp/a.txt", a)
+vfs.write(fs, "/tmp/b.txt", "one\ntwo\nthree\n")
+vfs.write(fs, "/tmp/c.bin", "a" + chr(0) + "b")
+vfs.write(fs, "/tmp/empty.txt", "")
+vfs.write(fs, "/tmp/nonl.txt", "first\nsecond")
+vfs.make_dir(fs, "/tmp/sub")
+f.state.path = "/tmp"
+print(show())
+wm.key(d, "down")
+wm.key(d, "down")
+print(show())
+wm.key(d, "ctrl+p")
+print(show())
