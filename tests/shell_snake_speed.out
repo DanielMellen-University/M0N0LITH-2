@@ -1,0 +1,10 @@
+default speed 2
+slow 1
+slow at 219 [7, 5]
+slow at 220 [8, 5]
+normal 2
+normal at 149 [7, 5]
+normal at 150 [8, 5]
+fast 3
+fast at 89 [7, 5]
+fast at 90 [8, 5]

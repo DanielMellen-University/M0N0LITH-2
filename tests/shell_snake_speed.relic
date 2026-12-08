@@ -1,0 +1,43 @@
+# Snake: keys 1, 2 and 3 set slow, normal and fast speed, shown by the step
+# interval: 220 ms, 150 ms and 90 ms at score 0.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.snake)
+let s = w.state
+print("default speed", s.speed)
+s.body = [[5, 5], [6, 5], [7, 5]]
+s.food = [20, 10]
+s.dir = [1, 0]
+s.state = "playing"
+s.score = 0
+# Slow: no step at 219 ms after the beat starts, one step at 220 ms.
+wm.key(d, "1")
+print("slow", s.speed)
+s.next_at = none
+wm.tick(d, 1000)
+wm.tick(d, 1219)
+print("slow at 219", s.body[len(s.body) - 1])
+wm.tick(d, 1220)
+print("slow at 220", s.body[len(s.body) - 1])
+# Normal: no step at 149 ms, one step at 150 ms.
+wm.key(d, "2")
+print("normal", s.speed)
+s.body = [[5, 5], [6, 5], [7, 5]]
+s.dir = [1, 0]
+s.next_at = none
+wm.tick(d, 2000)
+wm.tick(d, 2149)
+print("normal at 149", s.body[len(s.body) - 1])
+wm.tick(d, 2150)
+print("normal at 150", s.body[len(s.body) - 1])
+# Fast: no step at 89 ms, one step at 90 ms.
+wm.key(d, "3")
+print("fast", s.speed)
+s.body = [[5, 5], [6, 5], [7, 5]]
+s.dir = [1, 0]
+s.next_at = none
+wm.tick(d, 3000)
+wm.tick(d, 3089)
+print("fast at 89", s.body[len(s.body) - 1])
+wm.tick(d, 3090)
+print("fast at 90", s.body[len(s.body) - 1])
