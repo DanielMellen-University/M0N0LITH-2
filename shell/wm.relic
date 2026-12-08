@@ -13185,7 +13185,7 @@ fun _restore_state(w)
                     break
         return s
     if w.app == "Notes"
-        return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false}
+        return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false, saved: ""}
     if w.app == "Clicker"
         let total = 0
         let peak = 0
