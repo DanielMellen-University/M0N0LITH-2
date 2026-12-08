@@ -136,4 +136,21 @@ let ot = od.windows[0].state
 print("old notice", [wm.workspace_notice()])
 run(ot, "alias")
 wipe(odir)
+
+# A corrupt alias line rejects the generation, and the healthy window in the
+# older generation still loads.
+let bdir = "ws-aliases-bad"
+wipe(bdir)
+files.make_dir(bdir)
+files.write(bdir + "/g1.m2ws", image("F /kept old\n" + term_body(["ll=ls"])))
+files.write(bdir + "/COMMITTED", "g2\n")
+for bad in [["a/b=ls"], ["e=echo \"one"], ["ll"]]
+    files.write(bdir + "/g2.m2ws", image("F /kept new\n" + term_body(bad)))
+    wm.workspace_open(bdir)
+    let bd = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_bind(bd)
+    let bts = bd.windows[0].state
+    print("bad", bad, [wm.workspace_notice()], vfs.read(wm.terminal.init().fs, "/kept"))
+    run(bts, "alias")
+wipe(bdir)
 wipe(dir)

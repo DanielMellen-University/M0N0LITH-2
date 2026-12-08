@@ -28,3 +28,9 @@ empty no field true
 ["/home> pwd", "/home"]
 old notice [""]
 ["/home> alias"]
+bad ["a/b=ls"] ["workspace: committed image invalid; recovered g1"] old
+["/home> alias", "alias ll=ls"]
+bad ["e=echo \"one"] ["workspace: committed image invalid; recovered g1"] old
+["/home> alias", "alias ll=ls"]
+bad ["ll"] ["workspace: committed image invalid; recovered g1"] old
+["/home> alias", "alias ll=ls"]
