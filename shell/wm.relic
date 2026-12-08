@@ -9576,6 +9576,11 @@ fun _files_rename_key(s, k)
         _files_key(s, k)
 
 fun _files_escape(s)
+    if _files_has_search(s)
+        # Esc gives up the search first, back to the folder listing
+        s.search = none
+        s.note = none
+        return true
     if "preview" in s and s.preview != none
         s.preview = none
         return true

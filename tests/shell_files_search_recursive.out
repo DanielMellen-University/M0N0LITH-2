@@ -10,3 +10,8 @@ no matches no matches: zzz ["..", "docs", "notes.md", "readme.txt", "sub"]
 stayed /tmp/search
 deep result search: deep ["sub/deep.txt"]
 editor /tmp/search/sub/deep.txt DEEP
+prompt esc true
+after prompt esc Files: /tmp/search ["..", "docs", "notes.md", "readme.txt", "sub"]
+results again search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]
+results esc true
+after results esc Files: /tmp/search ["..", "docs", "notes.md", "readme.txt", "sub"]
