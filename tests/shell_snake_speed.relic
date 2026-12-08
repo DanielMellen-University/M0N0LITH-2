@@ -11,6 +11,11 @@ wm.key(d, "2")
 print("ready normal", wm.visible_lines(w)[1])
 wm.key(d, "3")
 print("ready fast", wm.visible_lines(w)[1])
+wm.key(d, "1")
+let held = s.body[len(s.body) - 1]
+wm.tick(d, 1000)
+wm.tick(d, 2000)
+print("ready keys do not start", s.state, s.body[len(s.body) - 1] == held)
 s.body = [[5, 5], [6, 5], [7, 5]]
 s.food = [20, 10]
 s.dir = [1, 0]
