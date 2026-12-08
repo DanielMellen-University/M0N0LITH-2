@@ -1,0 +1,29 @@
+# Files Ctrl+Shift+F opens a search prompt; typing edits the query, and the
+# folder listing stays while it is typed.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/tmp/search/sub")
+vfs.make_dir(fs, "/tmp/search/docs")
+vfs.write(fs, "/tmp/search/readme.txt", "R")
+vfs.write(fs, "/tmp/search/notes.md", "N")
+vfs.write(fs, "/tmp/search/sub/deep.txt", "DEEP")
+vfs.write(fs, "/tmp/search/sub/other.md", "O")
+vfs.write(fs, "/tmp/search/docs/guide.txt", "G")
+f.state.path = "/tmp/search"
+fun type_text(text) = wm.handle(d, {type: "text", text: text})
+fun show(label)
+    let lines = wm.visible_lines(f)
+    print(label, lines[0], f.state.names)
+show("folder")
+wm.key(d, "ctrl+shift+f")
+type_text("deep")
+show("typing")
+wm.key(d, "backspace")
+show("edited")
+wm.key(d, "ctrl+u")
+show("cleared")
+type_text("txt")
+show("typed again")
