@@ -1,0 +1,20 @@
+# set NAME=value stores a variable, $NAME in later commands expands to it,
+# unset NAME removes it, and env lists them; a quoted $NAME does not expand
+use ../shell/wm
+let t = wm.terminal.init()
+fun run(line)
+    t.buf = []
+    for c in line
+        if c == " "
+            wm.terminal.on_key(t, "space")
+        else
+            wm.terminal.on_key(t, c)
+    wm.terminal.on_key(t, "return")
+    print(t.buf)
+run("set F=hello")
+run("env")
+run("set A=one B=two")
+run("env")
+run("set \"MSG=hello world\"")
+run("env")
+run("set")

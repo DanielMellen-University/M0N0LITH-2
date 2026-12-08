@@ -1,0 +1,7 @@
+["/home> set F=hello"]
+["/home> env", "F=hello"]
+["/home> set A=one B=two"]
+["/home> env", "A=one", "B=two", "F=hello"]
+["/home> set \"MSG=hello world\""]
+["/home> env", "A=one", "B=two", "F=hello", "MSG=hello world"]
+["/home> set", "A=one", "B=two", "F=hello", "MSG=hello world"]
