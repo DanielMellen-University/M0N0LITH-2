@@ -184,14 +184,31 @@ fun _existing_dir(fs, p)
     return x
 
 fun new_desktop(width, height, apps)
-    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, overflow_open: false, next_id: 1, drag: none, clicks: 1, pointer: none}
+    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, menu_query: "", overflow_open: false, next_id: 1, drag: none, clicks: 1, pointer: none}
 
 fun bar_top(d) = d.height - bar_height
 
+# The apps the open Start menu shows: every app, or those whose name holds
+# the typed query, case-insensitive, in app order.
+fun menu_matches(d)
+    if d.menu_query == ""
+        return d.apps
+    let out = []
+    let q = strings.lower(d.menu_query)
+    for a in d.apps
+        if strings.contains(strings.lower(a.name), q)
+            append(out, a)
+    return out
+
 # Start menu rows, bottom up from the taskbar: [x, y, w, h] of row i.
 fun menu_item_box(d, i)
-    let n = len(d.apps)
+    let n = len(menu_matches(d))
     return [0, bar_top(d) - (n - i) * menu_row, 120, menu_row]
+
+# The row above the Start menu rows that shows the typed query, when there is one.
+fun menu_query_box(d)
+    let n = len(menu_matches(d))
+    return [0, bar_top(d) - (n + 1) * menu_row, 120, menu_row]
 
 # Taskbar button i: [x, y, w, h]. Buttons run left to right in the order of shown_tabs(d).
 fun tab_box(d, i)
@@ -527,9 +544,10 @@ fun click(d, x, y)
 
 # A press while the Start menu is open: the app it picked, or none.
 fun _click_menu(d, x, y)
-    for i in 0..len(d.apps)
+    let apps = menu_matches(d)
+    for i in 0..len(apps)
         if _inside(menu_item_box(d, i), x, y)
-            launch(d, d.apps[i])
+            launch(d, apps[i])
             return "launch"
     return none
 
@@ -548,7 +566,8 @@ fun _click_overflow_list(d, x, y)
 fun _click_bar(d, x, y, menu_was_open, overflow_was_open)
     if x < start_width
         d.menu_open = not menu_was_open
-        d.menu_sel = 0   # the keys start from the first row each time it opens
+        d.menu_sel = 0   # the keys start from the first row, and the search
+        d.menu_query = ""   # starts empty, each time it opens
         return "start"
     let ob = overflow_box(d)
     if ob != none and _inside(ob, x, y)
@@ -719,8 +738,13 @@ fun release(d)
 # goes to the window on top when its app has on_escape (the IDE stops a run
 # waiting for input), and gives true when something took it; desktop.relic
 # quits on an Escape that nothing took. Quitting is not how a menu closes.
-# With a workspace open, quit writes the snapshot first.
+# With a workspace open, quit writes the snapshot first. A typed Start menu
+# query goes first: Escape clears it and leaves the menu open.
 fun dismiss(d)
+    if d.menu_open and d.menu_query != ""
+        d.menu_query = ""
+        d.menu_sel = 0
+        return true
     let was_open = d.menu_open or d.overflow_open
     d.menu_open = false
     d.overflow_open = false
@@ -754,15 +778,33 @@ fun key(d, k)
 fun _key_do(d, k)
     if d.menu_open and (k == "up" or k == "down" or k == "return")
         # the open Start menu takes Up, Down and Return: move the marked row
-        # (round at the ends) and launch it
-        let n = len(d.apps)
+        # (round at the ends) and launch it; with no match they do nothing
+        let found = menu_matches(d)
+        let n = len(found)
+        if n == 0
+            return
         if k == "up"
             d.menu_sel = (d.menu_sel + n - 1) % n
         else if k == "down"
             d.menu_sel = (d.menu_sel + 1) % n
         else
             d.menu_open = false
-            launch(d, d.apps[d.menu_sel])
+            launch(d, found[d.menu_sel])
+        return
+    if d.menu_open and len(k) == 1
+        # typing filters the menu: the letter joins the query, as in a search box
+        d.menu_query = d.menu_query + k
+        d.menu_sel = 0
+        return
+    if d.menu_open and k == "space"
+        d.menu_query = d.menu_query + " "
+        d.menu_sel = 0
+        return
+    if d.menu_open and k == "backspace"
+        # Backspace edits the query; with none left the menu keeps it
+        if d.menu_query != ""
+            d.menu_query = slice(d.menu_query, 0, len(d.menu_query) - 1)
+            d.menu_sel = 0
         return
     if k == "ctrl+tab"
         for i in 0..len(d.windows)

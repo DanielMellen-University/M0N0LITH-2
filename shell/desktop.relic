@@ -84,13 +84,18 @@ fun draw_overflow(d)
             graphics.text(b[0] + 6, b[1] + 3, slice(hidden[i].app.name, 0, int((b[2] - 8) / wm.char_width)), 20, 20, 20)
 
 fun draw_menu(d)
-    for i in 0..len(d.apps)
+    if d.menu_query != ""
+        let q = wm.menu_query_box(d)
+        draw_box(q, 200, 210, 240)
+        graphics.text(q[0] + 6, q[1] + 3, slice(d.menu_query + "_", 0, int((q[2] - 8) / wm.char_width)), 20, 20, 20)
+    let apps = wm.menu_matches(d)
+    for i in 0..len(apps)
         let b = wm.menu_item_box(d, i)
         if i == d.menu_sel
             draw_box(b, 180, 200, 235)   # the row Up, Down and Return act on
         else
             draw_box(b, 220, 220, 225)
-        graphics.text(b[0] + 6, b[1] + 3, d.apps[i].name, 20, 20, 20)
+        graphics.text(b[0] + 6, b[1] + 3, apps[i].name, 20, 20, 20)
 
 fun draw_notice(d)
     let note = wm.workspace_notice()

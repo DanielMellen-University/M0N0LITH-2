@@ -1,9 +1,11 @@
-# A letter with the Start menu open types into the focused app and leaves the menu open.
+# A letter with the Start menu open searches it and leaves the menu open; the
+# focused app does not get the letter.
 use ../shell/wm
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let w = wm.launch(d, wm.notes)
 wm.click(d, 10, 470)
 wm.key(d, "q")
 print("menu", d.menu_open)
-print("text", w.state.text)
+print("text empty:", w.state.text == "")
 print("sel", d.menu_sel)
+print("query", d.menu_query)

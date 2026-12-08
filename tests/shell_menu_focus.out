@@ -1,6 +1,6 @@
-menu open while typing: true ab
+menu open while typing: true notes empty: true matches: 1
 launch Terminal false
-terminal input: pwd notes: ab
+terminal input: pwd notes empty: true
 dismiss: true Terminal
 terminal input: pwdx
 desktop false Terminal

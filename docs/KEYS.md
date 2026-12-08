@@ -9,6 +9,8 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Click Start | opens the Start menu, or closes it |
 | Click a Start menu row | launches that app |
 | Up, Down, Return (menu open) | move the marked row of the Start menu, going round at the ends, and launch it; the first row is marked each time it opens |
+| Typing (menu open) | searches the Start menu: only the apps whose name holds what was typed stay, case-insensitive |
+| Backspace (menu open) | edits the search |
 | Drag a title bar | moves the window (not a maximized one) |
 | Let go of a title drag on the desktop's left or right edge | snaps the window to that half of the desktop; on the top edge it maximizes; dragging a snapped window away gives back its size |
 | Double-click a title bar | maximizes the window, or puts a maximized one back |
@@ -25,7 +27,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+M | minimizes the window with focus, as its _ box does |
 | F11 | maximizes the window with focus, or puts it back, as its ^ box does |
 | Ctrl+1 to Ctrl+9 | brings the window of that taskbar button (counting in the order opened) to the front, restoring it if minimized |
-| Escape | closes the Start menu or the +N list; else gives up what the window on top is asking for (an open path, find, replace or line number in the Editor or the IDE, a name in Paint or Files, a delete question in Files), stops an IDE run that waits for input, or drops a selection in the Editor or the IDE; else quits the desktop (the in-memory files are lost). A held, repeating Escape does not quit |
+| Escape | clears a typed Start menu search first, then closes the Start menu or the +N list; else gives up what the window on top is asking for (an open path, find, replace or line number in the Editor or the IDE, a name in Paint or Files, a delete question in Files), stops an IDE run that waits for input, or drops a selection in the Editor or the IDE; else quits the desktop (the in-memory files are lost). A held, repeating Escape does not quit |
 
 ## Clicker
 
