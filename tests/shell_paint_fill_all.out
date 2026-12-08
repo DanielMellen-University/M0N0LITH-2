@@ -3,3 +3,5 @@ a 1 1 1 2160 0 1 ["Paint [edited] black 1 picture.paint"]
 ctrl+z 2 3 8 0 2157 0 1
 ctrl+y 1 1 1 2160 0 1 0
 again 2160 true edited
+eraser 2160 0 2 ["Paint [edited] eraser 1 picture.paint"]
+eraser again 2160 true
