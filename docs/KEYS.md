@@ -113,6 +113,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | A letter or digit | the next name that starts with it, any case, going round |
 | Return, Ctrl+Down | opens the selected row |
 | Ctrl+F | filters names in the current folder. Type part of a name (case does not matter), use Up or Down to move through the matches, and press Return to keep the filter. Ctrl+F edits it again; Esc or changing folders clears it |
+| Ctrl+Shift+F | searches below the folder shown: type part of a name or a path (case does not matter), Return lists every matching file with its relative path, Esc or changing folders clears it; hidden files follow Ctrl+H |
 | Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed, and the title reads `Files (hidden):` while they are shown |
 | Ctrl+P | shows the first ten lines of the selected text file, the title reading `Preview: name`; a folder, `..`, or a file that is not text says so in the title instead. Esc or Ctrl+P again closes it, and any other key closes it and acts as usual; the filter, sort and selection are untouched |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
