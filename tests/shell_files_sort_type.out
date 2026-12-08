@@ -1,2 +1,6 @@
 usual ["..", "a.txt", "b.txt", "m.md", "z.md"]
 type ["..", "m.md", "z.md", "a.txt", "b.txt"]
+cycle-usual ["..", "a.txt", "b.txt", "m.md", "z.md"]
+cycle-size ["..", "z.md", "m.md", "b.txt", "a.txt"]
+cycle-type ["..", "m.md", "z.md", "a.txt", "b.txt"]
+cycle-back ["..", "a.txt", "b.txt", "m.md", "z.md"]

@@ -16,3 +16,12 @@ f.state.path = "/tmp/d"
 print("usual", names())
 f.state.sort = "type"
 print("type", names())
+# Ctrl+S cycles name, size, type, and back to name
+f.state.sort = "name"
+print("cycle-usual", names())
+wm.key(d, "ctrl+s")
+print("cycle-size", names())
+wm.key(d, "ctrl+s")
+print("cycle-type", names())
+wm.key(d, "ctrl+s")
+print("cycle-back", names())

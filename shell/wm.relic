@@ -9744,9 +9744,11 @@ fun _files_key(s, k)
         s.renaming = {from: none, text: s.path, kind: "goto"}
         return
     else if k == "ctrl+s"
-        # by size, or back to the folder's usual order
-        if not ("sort" in s) or s.sort != "size"
+        # name, size, type, and back to name
+        if not ("sort" in s) or s.sort == "name"
             s.sort = "size"
+        else if s.sort == "size"
+            s.sort = "type"
         else
             s.sort = "name"
         # keep the selected name; _files_names looks it up
