@@ -235,6 +235,7 @@ While a run waits for input:
 | R, O | the filled rectangle and filled ellipse |
 | k | the crop tool: the first click sets one corner, the next crops the rectangle between the corners into the upper left; Esc gives up the corner |
 | c | clears the canvas |
+| a | fills every cell with the current color, white with the eraser; a canvas already all that color is not a change |
 | h, v | mirrors the picture left to right, or top to bottom |
 | t | turns the picture a half turn |
 | p | swaps the paper and the ink (white and black); other colors stay |

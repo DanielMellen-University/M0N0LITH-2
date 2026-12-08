@@ -12468,6 +12468,16 @@ fun _paint_key(s, k)
             _paint_snapshot(s)
             s.cells = _paint_blank()
             s.status = "edited"
+    else if k == "a"
+        # fills every cell with the current color, white with the eraser,
+        # as one undo step; a canvas already all that color is not a change
+        let filled = []
+        for i in 0..len(s.cells)
+            append(filled, s.color)
+        if filled != s.cells
+            _paint_snapshot(s)
+            s.cells = filled
+            s.status = "edited"
     else if k == "h" or k == "v"
         # mirrors the picture left to right, or top to bottom, as one undo step
         let flipped = _paint_flip(s.cells, k == "h")
