@@ -13,3 +13,6 @@
 ["/home> echo $", "$"]
 ["/home> alias \"e=echo $F\""]
 ["/home> e", "$F"]
+["/home> echo $UNDEF", ""]
+["/home> echo a $UNDEF b", "a  b"]
+["/home> echo $UNDEF end", " end"]
