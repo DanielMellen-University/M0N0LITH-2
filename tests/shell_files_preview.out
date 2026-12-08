@@ -8,3 +8,6 @@
 ["Files: /tmp", "  ..", "  a.txt", "  b.txt", "  c.bin", "  empty.txt", "> nonl.txt", "  sub/"]
 ["Preview: nonl.txt", "first", "second"]
 ["Files: /tmp", "  ..", "  a.txt", "  b.txt", "  c.bin", "  empty.txt", "> nonl.txt", "  sub/"]
+["no preview: sub is a folder", "  ..", "  a.txt", "  b.txt", "  c.bin", "  empty.txt", "  nonl.txt", "> sub/"]
+["no preview: ..", "> ..", "  a.txt", "  b.txt", "  c.bin", "  empty.txt", "  nonl.txt", "  sub/"]
+["no preview: c.bin is not text", "  ..", "  a.txt", "  b.txt", "> c.bin", "  empty.txt", "  nonl.txt", "  sub/"]
