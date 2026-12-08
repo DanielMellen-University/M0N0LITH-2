@@ -21,3 +21,19 @@ e.width = 320
 print("narrow", title())
 e.width = 600
 print("wide again", title())
+# words are runs of non-space characters: extra spaces and blank lines add none
+s.text = "one   two\n\nthree  "
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("spaces", s.count_note, title())
+s.text = "a\tb"
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("tab", s.count_note, title())
+s.text = ""
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("empty", s.count_note, title())

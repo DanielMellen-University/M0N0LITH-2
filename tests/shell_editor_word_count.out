@@ -3,3 +3,6 @@ before Editor [open] /home/welcome.txt  (ctrl+s save)
 count words 5, chars 23 open Editor [open] /home/welcome.txt  words 5, chars 23
 narrow Editor [open] ...txt  words 5, chars 23
 wide again Editor [open] /home/welcome.txt  words 5, chars 23
+spaces words 3, chars 18 Editor [open] /home/welcome.txt  words 3, chars 18
+tab words 2, chars 3 Editor [open] /home/welcome.txt  words 2, chars 3
+empty words 0, chars 0 Editor [open] /home/welcome.txt  words 0, chars 0
