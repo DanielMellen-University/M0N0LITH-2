@@ -58,4 +58,13 @@ let restored = restore_term(["ll=ls", "up=cd .."])
 run(restored, "alias")
 run(restored, "up")
 run(restored, "pwd")
+
+# Unalias before a restart drops the alias from the snapshot.
+run(t, "unalias ll")
+wm.workspace_flush()
+print("after unalias field", strings.contains(gen(dir), "S F aliases "))
+print("after unalias no ll", not strings.contains(aliases_field(gen(dir)), "ll=ls"))
+print("after unalias up", strings.contains(aliases_field(gen(dir)), "up=cd"))
+let kept = restore_term(["up=cd .."])
+run(kept, "alias")
 wipe(dir)

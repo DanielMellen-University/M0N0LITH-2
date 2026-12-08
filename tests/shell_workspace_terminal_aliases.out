@@ -6,3 +6,8 @@ saved up true
 ["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
 ["/home> up"]
 ["/> pwd", "/"]
+["/home> unalias ll"]
+after unalias field true
+after unalias no ll true
+after unalias up true
+["/home> alias", "alias up=\"cd ..\""]
