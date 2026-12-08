@@ -1,0 +1,11 @@
+# Snake: v toggles wrap mode, where the snake reappears on the opposite
+# edge instead of dying on a wall. The help line names wrap while it is on.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.snake)
+let s = w.state
+print("default wrap", s.wrap)
+wm.key(d, "v")
+print("wrap on", s.wrap, wm.visible_lines(w)[1])
+wm.key(d, "v")
+print("wrap off", s.wrap, wm.visible_lines(w)[1])

@@ -12739,7 +12739,8 @@ fun _paint_paint(s)
 # clock from wm.tick, and only while its window is focused. Arrows or W A S D
 # turn it (not straight back), Space pauses and goes on, R starts again after
 # a game ends. Eating the red food makes it one longer and a little faster;
-# running into a wall or itself ends the game. The best score is kept in
+# running into a wall or itself ends the game, unless wrap mode (V) is on,
+# when the snake reappears on the opposite edge instead. The best score is kept in
 # _snake_best_path in the desktop's files, read when a game starts and
 # written when it is beaten.
 let _snake_w = 24
@@ -12762,7 +12763,7 @@ fun _snake_read_best(fs)
     return 0
 
 fun _snake_init()
-    let s = {now: 0, seed: 1, fs: _shell_fs, best: 0, speed: 2}
+    let s = {now: 0, seed: 1, fs: _shell_fs, best: 0, speed: 2, wrap: false}
     _snake_reset(s)
     return s
 
@@ -12776,7 +12777,7 @@ fun _snake_restore(f)
         food = [int(parts[0]), int(parts[1])]
     let h = body[len(body) - 1]
     let neck = body[len(body) - 2]
-    let s = {now: 0, seed: workspace.parse_snake_seed(f.seed), fs: _shell_fs, best: 0, speed: 2}
+    let s = {now: 0, seed: workspace.parse_snake_seed(f.seed), fs: _shell_fs, best: 0, speed: 2, wrap: false}
     s.body = body
     s.dir = [h[0] - neck[0], h[1] - neck[1]]
     s.turns = []
@@ -12894,6 +12895,11 @@ fun _snake_key(s, k)
                 append(s.turns, d)
         if s.state == "ready"
             s.state = "playing"
+    else if k == "v"
+        # V toggles wrap mode: the snake reappears on the opposite edge
+        # instead of dying on a wall. It works in any state and never
+        # starts the game.
+        s.wrap = not s.wrap
     else if k == "1" or k == "2" or k == "3"
         # 1 slow, 2 normal, 3 fast: in any state, and never starts the game
         s.speed = int(k)
@@ -12913,6 +12919,8 @@ fun _snake_click(s, x, y) = none
 fun _snake_lines(s)
     let help = {ready: "arrows or space to start", playing: "space to pause", paused: "paused: space to go on", over: "game over: r to play", won: "you won! r to play again"}
     let line = help[s.state]
+    if s.wrap
+        line = line + "  wrap"
     if s.speed == 1
         line = line + "  slow"
     else if s.speed == 3
