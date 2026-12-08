@@ -25,3 +25,9 @@ wm.key(d, "ctrl+s")
 print("cycle-type", names())
 wm.key(d, "ctrl+s")
 print("cycle-back", names())
+# The title names the type sort, with hidden shown too
+f.state.sort = "type"
+wm.key(d, "ctrl+h")
+print("type-hidden", wm.visible_lines(f)[0])
+wm.key(d, "ctrl+h")
+print("type-shown", wm.visible_lines(f)[0])

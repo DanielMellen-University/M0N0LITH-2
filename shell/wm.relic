@@ -9116,6 +9116,10 @@ fun _files_lines(s)
         label = "Files (size, hidden): "
     else if "sort" in s and s.sort == "size"
         label = "Files (size): "
+    else if "sort" in s and s.sort == "type" and _files_show_hidden(s)
+        label = "Files (type, hidden): "
+    else if "sort" in s and s.sort == "type"
+        label = "Files (type): "
     else if _files_show_hidden(s)
         label = "Files (hidden): "
     let out = [_fit_path(label, s.path, cols)]
