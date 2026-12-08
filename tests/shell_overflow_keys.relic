@@ -1,4 +1,5 @@
-# Up and Down with the +N list open move the marked row of hidden windows.
+# Up, Down and Return with the +N list open: the keys move a marked row
+# of hidden windows, and Return restores that window and closes the list.
 use ../shell/wm
 let d = wm.new_desktop(640, 480, wm.default_apps())
 for i in 0..15
@@ -22,3 +23,7 @@ print("down at end", d.overflow_sel)
 wm.key(d, "up")
 print("up", d.overflow_sel)
 print("still open", d.overflow_open, wm.focused(d).id)
+let hidden = wm.hidden_tabs(d)
+print("return restores", hidden[d.overflow_sel].id)
+wm.key(d, "return")
+print("after return", d.overflow_open, wm.focused(d).id, ids(wm.hidden_tabs(d)))

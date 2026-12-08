@@ -806,11 +806,20 @@ fun _key_do(d, k)
             d.menu_query = slice(d.menu_query, 0, len(d.menu_query) - 1)
             d.menu_sel = 0
         return
-    if d.overflow_open and (k == "up" or k == "down")
-        # the open +N list takes Up and Down: move the marked row, stopping
-        # at the first and last row; the window on top never sees them
+    if d.overflow_open and (k == "up" or k == "down" or k == "return")
+        # the open +N list takes Up, Down and Return: move the marked row,
+        # stopping at the first and last row, and Return restores that window
+        # and closes the list; the window on top never sees them
         let n = overflow_shown(d)
         if n == 0
+            d.overflow_open = false
+            return
+        if k == "return"
+            let hidden = hidden_tabs(d)
+            if d.overflow_sel >= n
+                d.overflow_sel = n - 1   # rows went away while the list was open
+            d.overflow_open = false
+            restore(d, hidden[d.overflow_sel].id)
             return
         if k == "up"
             if d.overflow_sel > 0

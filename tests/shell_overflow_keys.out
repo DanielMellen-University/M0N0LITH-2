@@ -4,3 +4,5 @@ down down 2
 down at end 2
 up 1
 still open true 15
+return restores 13
+after return false 13 [12, 14, 15]
