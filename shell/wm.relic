@@ -4348,6 +4348,23 @@ fun _term_var_ok(name)
             return false
     return true
 
+# Expand $NAME words to their values, or empty when not set. Only words that
+# were not quoted, and never the words an alias put in (those stay as the
+# alias wrote them). A lone $, $$, or a $ not followed by a valid name stays.
+fun _term_expand_vars(s, parts, quoted, alias_n)
+    let out = []
+    for i in 0..len(parts)
+        let word = parts[i]
+        if i >= alias_n and not quoted[i] and len(word) > 1 and word[0] == "$"
+            let name = slice(word, 1, len(word))
+            if _term_var_ok(name)
+                if name in s.vars
+                    word = s.vars[name]
+                else
+                    word = ""
+        append(out, word)
+    return out
+
 # alias: alias name=words makes name stand for those words as the first word
 # of a line, as in a shell (alias up="cd .."); alias alone lists them in
 # order of name, and alias name shows one. Kept over a restart.
@@ -6247,14 +6264,17 @@ fun _term_run(s, line)
         s.vars = {}
     if len(parts) == 0
         return
+    let alias_n = 0
     if "aliases" in s and parts[0] in s.aliases and not s.quoted[0]
         # an alias: its words in place of the first one, once (not again for
         # an alias inside it), as a shell does
         let own = _split_words(s.aliases[parts[0]])
         parts = own.words + slice(parts, 1, len(parts))
         s.quoted = own.quoted + slice(s.quoted, 1, len(s.quoted))
+        alias_n = len(own.words)
         if len(parts) == 0
             return
+    parts = _term_expand_vars(s, parts, s.quoted, alias_n)
     let cmd = parts[0]
     if cmd in _path_commands
         for word in slice(parts, 1, len(parts))
