@@ -6,3 +6,6 @@ saved with the cursor in the middle ["Type something (saved):", "a_cb"]
 file true
 edited and saved again ["Type something (saved):", "ad_cb"]
 file true
+empty line still saves ["Type something (saved):", "_"]
+exists true
+file true
