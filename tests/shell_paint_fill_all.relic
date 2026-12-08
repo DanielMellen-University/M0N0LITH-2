@@ -17,3 +17,7 @@ s.cells[35 * 60 + 59] = 8
 print("start", at(0, 0), at(10, 5), at(59, 35), count(0), len(s.undo), w.app.lines(s))
 w.app.on_key(s, "a")
 print("a", at(0, 0), at(10, 5), at(59, 35), count(1), count(0), len(s.undo), w.app.lines(s))
+w.app.on_key(s, "ctrl+z")
+print("ctrl+z", at(0, 0), at(10, 5), at(59, 35), count(1), count(0), len(s.undo), len(s.redo))
+w.app.on_key(s, "ctrl+y")
+print("ctrl+y", at(0, 0), at(10, 5), at(59, 35), count(1), count(0), len(s.undo), len(s.redo))
