@@ -720,6 +720,8 @@ fun _field_optional(app, key)
         return app == "Editor" or app == "IDE" or app == "Paint"
     if app == "Terminal" and key == "scroll"
         return true
+    if app == "Terminal" and key == "aliases"
+        return true
     if (app == "Editor" or app == "IDE") and (key == "query" or key == "case" or key == "hl")
         return true
     if app == "Files" and key == "hidden"

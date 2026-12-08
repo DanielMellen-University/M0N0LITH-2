@@ -18,3 +18,13 @@ after redefine new true
 after redefine old gone true
 ["/home> alias up", "alias up=\"echo second\""]
 ["/home> up", "second"]
+["/home> unalias -a"]
+empty no field true
+["/home> alias ll=ls \"up=cd ..\""]
+["/home> alias", "alias ll=ls", "alias up=\"cd ..\""]
+["/home> mkdir d"]
+["/home> cd d"]
+["/home/d> up"]
+["/home> pwd", "/home"]
+old notice [""]
+["/home> alias"]

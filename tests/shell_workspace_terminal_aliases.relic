@@ -31,6 +31,24 @@ fun aliases_field(gen_text)
             return line
     return ""
 
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+fun term_body(aliases)
+    let fields = [["cwd", "/home"], ["input", ""], ["draft", ""], ["buf", workspace.pack_lines(["one", "two"])], ["past", workspace.pack_lines([])], ["left", "0"], ["back", "0"]]
+    if aliases != none
+        append(fields, ["aliases", workspace.pack_lines(aliases)])
+    let body = "S W Terminal 1 24 20 280 120 0\n"
+    for row in fields
+        body = body + "S F " + row[0] + " " + workspace.escape(row[1]) + "\n"
+    return body
+
 # A Terminal state restored from a fields map, as the workspace loader
 # builds one; rows is the alias lines, or none for no aliases field.
 fun restore_term(rows)
@@ -78,4 +96,44 @@ print("after redefine old gone", not strings.contains(aliases_field(gen(dir)), "
 let redefined = restore_term(["up=echo second"])
 run(redefined, "alias up")
 run(redefined, "up")
+
+# Empty aliases write no field.
+run(t, "unalias -a")
+wm.workspace_flush()
+print("empty no field", not strings.contains(gen(dir), "S F aliases "))
+
+# A real restart loads the snapshot now that the field is optional.
+let rdir = "ws-aliases-restart"
+wipe(rdir)
+let rd = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(rdir)
+wm.workspace_bind(rd)
+let rw = wm.launch(rd, wm.terminal)
+let rt = rw.state
+run(rt, "alias ll=ls \"up=cd ..\"")
+wm.workspace_flush()
+let back = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(rdir)
+wm.workspace_bind(back)
+let bt = back.windows[0].state
+run(bt, "alias")
+run(bt, "mkdir d")
+run(bt, "cd d")
+run(bt, "up")
+run(bt, "pwd")
+wipe(rdir)
+
+# A snapshot from before this feature has no aliases field and still loads.
+let odir = "ws-aliases-old"
+wipe(odir)
+files.make_dir(odir)
+files.write(odir + "/g1.m2ws", image(term_body(none)))
+files.write(odir + "/COMMITTED", "g1\n")
+let od = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(odir)
+wm.workspace_bind(od)
+let ot = od.windows[0].state
+print("old notice", [wm.workspace_notice()])
+run(ot, "alias")
+wipe(odir)
 wipe(dir)
