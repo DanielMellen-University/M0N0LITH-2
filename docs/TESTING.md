@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 867 tests in all, and CI runs them on Linux and Windows. The 39 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 868 tests in all, and CI runs them on Linux and Windows. The 39 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -588,6 +588,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_sees_new` | a file written by another app shows up on the next draw, and the selection stays on its name |
 | `shell_files_sorted` | names are shown in order, with .. first |
 | `shell_files_dotfile` | a name that starts with a dot is hidden until Ctrl+H shows it |
+| `shell_files_preview` | Ctrl+P shows the first ten lines of the selected text file (long lines cut to the window), Esc or Ctrl+P again closes it and any other key closes it and acts as usual, and a folder, `..`, or a file that is not text says so in the title instead; the filter, sort and selection are untouched |
 | `shell_files_show_hidden` | Ctrl+H shows the dot-prefixed names and again hides them, keeping the selected row while it is listed, with `Files (hidden):` in the title (also with size sort), and F5 counting the folder as shown |
 | `shell_files_delete_last` | deleting the last row leaves the selection on the row before it |
 | `shell_files_rename_title_click` | a click on the title gives up a rename and does not open a row |

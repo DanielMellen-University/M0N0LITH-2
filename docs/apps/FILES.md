@@ -20,6 +20,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
 | Ctrl+F | filters names in the current folder. Type part of a name (case does not matter), use Up or Down to move through the matches, and press Return to keep the filter. Ctrl+F edits it again; Esc or changing folders clears it |
 | Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed |
+| Ctrl+P | shows the first ten lines of the selected text file, the title reading `Preview: name`; a folder, `..`, or a file that is not text says so in the title instead. Esc or Ctrl+P again closes it, and any other key closes it and acts as usual; the filter, sort and selection are untouched |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: the title reads `rename: name_` with its name to edit (Backspace, Ctrl+Backspace, Ctrl+U, Ctrl+V), Return renames it in the same folder and Esc, a click in the window, or another key such as an arrow gives up (that key then does what it does). A name too long for the title shows its end, `rename: ...end_`. Not over a name that is there (`already there: name`), and not to a name with a `/` |
@@ -64,3 +65,7 @@ Files reads the folder again on every frame and every key, so it follows changes
 Ctrl+F searches for a substring in file and folder names, ignoring case. The rows update as you type. Ctrl+V pastes the clipboard’s first line, Ctrl+Backspace removes a word, and Ctrl+U clears the query. Return applies the filter and Ctrl+F edits it again. The parent row stays available. F5 shows the filtered count and the folder’s total.
 
 Esc or leaving the folder clears the filter. A workspace saves the selected name’s position in the full list so the same entry stays selected after restarting.
+
+## Previewing a text file
+
+Ctrl+P shows the first ten lines of the selected text file, the title reading `Preview: name`. A file counts as text when every character is a tab, newline, carriage return, or printable; anything else is not text, and a folder, `..`, or a file that is not text says so in the title instead. The preview is transient: it is not saved with the workspace. Esc or Ctrl+P again closes it, and any other key closes it and acts as usual, so the filter, sort and selection are untouched.
