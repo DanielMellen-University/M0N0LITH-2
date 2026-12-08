@@ -1,0 +1,15 @@
+# Clicker statistics: pressing s swaps the second line to the total clicks
+# and the peak count, and pressing s again swaps back. The total counts
+# every click, Space, Return, +, Up and Page Up; the peak is the highest
+# count ever reached.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.clicker)
+let s = w.state
+print(wm.visible_lines(w))
+wm.click(d, w.x + 5, w.y + 16 + 5)
+wm.key(d, "space")
+wm.key(d, "return")
+print("counts", s.count, s.total, s.peak)
+wm.key(d, "s")
+print(wm.visible_lines(w))
