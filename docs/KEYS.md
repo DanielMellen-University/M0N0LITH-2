@@ -259,5 +259,6 @@ With Shift or Caps Lock a letter works as its small one (`F` is the fill tool), 
 | Space or P | pauses and goes on; also starts a game |
 | R or Return | plays again after a game ends |
 | N | a new game at any time, giving up the one going on |
+| V | toggles wrap mode: the snake reappears on the opposite edge instead of dying on a wall |
 
 The letters work the same with Shift or Caps Lock.
