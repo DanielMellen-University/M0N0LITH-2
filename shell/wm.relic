@@ -863,7 +863,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11", "f12"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "f", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, F, G, K, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -1294,6 +1294,11 @@ fun _notes_save(s)
         s.saved = "saved"
 
 fun _notes_key(s, k)
+    if k == "ctrl+shift+f"
+        # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
+        # F joined _ctrl_shift_keys
+        _notes_key(s, "ctrl+f")
+        return
     if k == "ctrl+s"
         _notes_save(s)
         return
@@ -8712,6 +8717,11 @@ fun _term_search_key(s, k)
     return false
 
 fun _term_key(s, k)
+    if k == "ctrl+shift+f"
+        # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
+        # F joined _ctrl_shift_keys
+        _term_key(s, "ctrl+f")
+        return
     if "find" in s and s.find != none and _term_search_key(s, k)
         return
     if k == "ctrl+r"
@@ -11166,6 +11176,11 @@ fun _editor_trim_lines(s)
 
 fun _editor_key(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
+    if k == "ctrl+shift+f"
+        # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
+        # F joined _ctrl_shift_keys
+        _editor_key(s, "ctrl+f")
+        return
     if _editor_opening(s)
         _editor_open_key(s, k)
         return
