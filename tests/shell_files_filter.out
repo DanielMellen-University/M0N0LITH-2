@@ -21,4 +21,4 @@ filtered count 3 of 5 items ["..", "Alpha report.txt", "Report folder", "monthly
 filtered by size 3 of 5 items ["..", "Alpha report.txt", "monthly Report.txt", "Report folder"]
 root has no parent row filter: missing (no matches) []
 stayed at root /
-root cleared Files: / ["home", "tmp"]
+root cleared Files (type): / ["home", "tmp"]
