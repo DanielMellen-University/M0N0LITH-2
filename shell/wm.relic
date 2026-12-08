@@ -1297,6 +1297,7 @@ fun _notes_key(s, k)
     if k == "ctrl+s"
         _notes_save(s)
         return
+    let old = s.text
     if k == "ctrl+v" and _clip_line() == ""
         return
     if k == "ctrl+h"
@@ -1379,6 +1380,8 @@ fun _notes_key(s, k)
             after = slice(after, 1, len(after))
         s.text = s.text + after
         s.left = len(after)
+    if s.text != old
+        s.saved = ""
 
 fun _notes_edit(s, k)
     if k == "ctrl+u" or k == "ctrl+x" or k == "ctrl+backspace" or (k == "ctrl+v" and _clip_line() != "")

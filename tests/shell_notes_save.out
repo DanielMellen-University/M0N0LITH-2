@@ -1,2 +1,4 @@
 saved ["Type something (saved):", "ab_"]
 file true
+cursor move keeps it ["Type something (saved):", "a_b"]
+typed clears it ["Type something:", "ac_b"]
