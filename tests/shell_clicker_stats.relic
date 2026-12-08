@@ -30,3 +30,31 @@ copy("42")
 wm.key(d, "ctrl+v")
 print("pasted 42", s.count, s.total, s.peak)
 print(wm.visible_lines(w))
+# Delete and Ctrl+X set the count back to 0 but keep the total and the
+# peak; Ctrl+Z brings the count back without rewinding either
+wm.key(d, "delete")
+print("delete", s.count, s.total, s.peak)
+wm.key(d, "space")
+print("space", s.count, s.total, s.peak)
+wm.key(d, "ctrl+x")
+print("ctrl+x", s.count, s.total, s.peak)
+wm.key(d, "ctrl+z")
+print("ctrl+z", s.count, s.total, s.peak)
+print(wm.visible_lines(w))
+# s again swaps the second line back to the plain text, and a third s
+# shows the stats again
+wm.key(d, "s")
+print(wm.visible_lines(w))
+print("off", s.show_stats)
+wm.key(d, "s")
+print(wm.visible_lines(w))
+# a second Clicker window counts on its own, with its own total and peak,
+# and its own stats line
+let w2 = wm.launch(d, wm.clicker)
+let t = w2.state
+wm.key(d, "space")
+wm.key(d, "space")
+print("second", t.count, t.total, t.peak, s.count, s.total, s.peak)
+wm.key(d, "s")
+print(wm.visible_lines(w2))
+print(wm.visible_lines(w))

@@ -5,3 +5,14 @@ typed 7 7 3 7
 typed 75 75 3 75
 pasted 42 42 3 75
 ["Clicks: 42", "Total 3  Peak 75"]
+delete 0 3 75
+space 1 4 75
+ctrl+x 0 4 75
+ctrl+z 1 4 75
+["Clicks: 1", "Total 4  Peak 75"]
+["Clicks: 1", "Click here to count."]
+off false
+["Clicks: 1", "Total 4  Peak 75"]
+second 2 2 2 1 4 75
+["Clicks: 2", "Total 2  Peak 2"]
+["Clicks: 1", "Total 4  Peak 75"]
