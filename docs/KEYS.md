@@ -112,6 +112,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Return, Ctrl+Down | opens the selected row |
 | Ctrl+F | filters names in the current folder. Type part of a name (case does not matter), use Up or Down to move through the matches, and press Return to keep the filter. Ctrl+F edits it again; Esc or changing folders clears it |
 | Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed, and the title reads `Files (hidden):` while they are shown |
+| Ctrl+P | shows the first ten lines of the selected text file, the title reading `Preview: name`; a folder, `..`, or a file that is not text says so in the title instead. Esc or Ctrl+P again closes it, and any other key closes it and acts as usual; the filter, sort and selection are untouched |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
 | Ctrl+Shift+Return | opens the selected file in a new IDE in front; a `.paint` picture still opens in Paint, and a folder or `..` stays put |
 | F2 | renames the selected row: type the name, Return renames, Esc, a click or another key gives up |
