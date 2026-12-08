@@ -6,3 +6,5 @@ wide again Editor [open] /home/welcome.txt  words 5, chars 23
 spaces words 3, chars 18 Editor [open] /home/welcome.txt  words 3, chars 18
 tab words 2, chars 3 Editor [open] /home/welcome.txt  words 2, chars 3
 empty words 0, chars 0 Editor [open] /home/welcome.txt  words 0, chars 0
+shown words 3, chars 13 Editor [open] /home/welcome.txt  words 3, chars 13
+after edit none Editor [edited] /home/welcome.txt  (ctrl+s save)
