@@ -1,0 +1,60 @@
+# Files Ctrl+S sorts the folder by type: the extension after the last dot,
+# then the name. Mixed extensions order by extension, not by name.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/tmp/d")
+fun names()
+    wm.visible_lines(f)
+    return f.state.names
+vfs.write(fs, "/tmp/d/z.md", "zzzz")
+vfs.write(fs, "/tmp/d/a.txt", "a")
+vfs.write(fs, "/tmp/d/m.md", "mmm")
+vfs.write(fs, "/tmp/d/b.txt", "bb")
+f.state.path = "/tmp/d"
+print("usual", names())
+f.state.sort = "type"
+print("type", names())
+# Ctrl+S cycles name, size, type, and back to name
+f.state.sort = "name"
+print("cycle-usual", names())
+wm.key(d, "ctrl+s")
+print("cycle-size", names())
+wm.key(d, "ctrl+s")
+print("cycle-type", names())
+wm.key(d, "ctrl+s")
+print("cycle-back", names())
+# The title names the type sort, with hidden shown too
+f.state.sort = "type"
+wm.key(d, "ctrl+h")
+print("type-hidden", wm.visible_lines(f)[0])
+wm.key(d, "ctrl+h")
+print("type-shown", wm.visible_lines(f)[0])
+# Folders have no extension, so they group first by name
+vfs.make_dir(fs, "/tmp/d/beta")
+vfs.make_dir(fs, "/tmp/d/alpha")
+f.state.sort = "type"
+print("folders", names())
+# A name with no dot sorts before every extension, and equal extensions
+# break ties by name
+vfs.write(fs, "/tmp/d/zebra", "z")
+vfs.write(fs, "/tmp/d/apple", "a")
+f.state.sort = "type"
+print("noext", names())
+# The selected name stays selected in every mode
+fun pick(name)
+    wm.visible_lines(f)
+    for i in 0..len(f.state.names)
+        if f.state.names[i] == name
+            f.state.sel = i
+pick("b.txt")
+f.state.sort = "name"
+print("sel-name", names(), "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("sel-size", names(), "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("sel-type", names(), "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("sel-back", names(), "sel", f.state.names[f.state.sel])

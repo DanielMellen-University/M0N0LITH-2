@@ -8970,6 +8970,12 @@ fun _files_size_less(a, b)
         return a[0] > b[0]
     return a[1] < b[1]
 
+# By extension, then by name, for Ctrl+S in Files.
+fun _files_type_less(a, b)
+    if a[0] != b[0]
+        return a[0] < b[0]
+    return a[1] < b[1]
+
 fun _files_names(s)
     let old_path = s.path
     s.path = _existing_dir(s.fs, s.path)
@@ -9001,6 +9007,20 @@ fun _files_names(s)
                 n = vfs.size(s.fs, full)
             append(ranked, [n, e[0], e[1]])
         ranked = lists.sort_by(ranked, _files_size_less)
+        rows = []
+        for r in ranked
+            append(rows, [r[1], r[2]])
+    else if "sort" in s and s.sort == "type"
+        # by extension, then by name; a name with no dot has no extension
+        # and sorts first, so folders group first by name
+        let ranked = []
+        for e in rows
+            let at = strings.find_last(e[0], ".")
+            let ext = ""
+            if at >= 0
+                ext = slice(e[0], at + 1, len(e[0]))
+            append(ranked, [ext, e[0], e[1]])
+        ranked = lists.sort_by(ranked, _files_type_less)
         rows = []
         for r in ranked
             append(rows, [r[1], r[2]])
@@ -9096,6 +9116,10 @@ fun _files_lines(s)
         label = "Files (size, hidden): "
     else if "sort" in s and s.sort == "size"
         label = "Files (size): "
+    else if "sort" in s and s.sort == "type" and _files_show_hidden(s)
+        label = "Files (type, hidden): "
+    else if "sort" in s and s.sort == "type"
+        label = "Files (type): "
     else if _files_show_hidden(s)
         label = "Files (hidden): "
     let out = [_fit_path(label, s.path, cols)]
@@ -9724,9 +9748,11 @@ fun _files_key(s, k)
         s.renaming = {from: none, text: s.path, kind: "goto"}
         return
     else if k == "ctrl+s"
-        # by size, or back to the folder's usual order
-        if not ("sort" in s) or s.sort != "size"
+        # name, size, type, and back to name
+        if not ("sort" in s) or s.sort == "name"
             s.sort = "size"
+        else if s.sort == "size"
+            s.sort = "type"
         else
             s.sort = "name"
         # keep the selected name; _files_names looks it up

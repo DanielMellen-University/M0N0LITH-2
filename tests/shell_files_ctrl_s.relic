@@ -1,7 +1,7 @@
-# Files Ctrl+S sorts the folder by size, largest first: a folder's size is
-# how many items it has, a file's is its characters. The title reads
-# Files (size): and the selected name stays. A second Ctrl+S goes back to
-# the usual order.
+# Files Ctrl+S cycles the sort: by size, largest first, then by type, then
+# back to the usual order. A folder's size is how many items it has, a
+# file's is its characters; type is the extension after the last dot. The
+# title names the sort and the selected name stays.
 use ../shell/wm
 use std/vfs
 let d = wm.new_desktop(640, 480, wm.default_apps())
@@ -28,6 +28,8 @@ fun pick(name)
 pick("small.txt")
 wm.key(d, "ctrl+s")
 print("size", names(), "title", wm.visible_lines(f)[0], "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("type", names(), "title", wm.visible_lines(f)[0], "sel", f.state.names[f.state.sel])
 wm.key(d, "ctrl+s")
 print("back", names(), "title", wm.visible_lines(f)[0], "sel", f.state.names[f.state.sel])
 # equal sizes keep a stable name order

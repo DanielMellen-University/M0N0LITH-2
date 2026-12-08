@@ -38,7 +38,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | Ctrl+I | the selected row's name, size in characters or how many items a folder has, in the title; on `..`, the folder above |
 | Ctrl+Shift+C | copies just the selected row's name to the clipboard, not the whole path; on `..` it copies nothing |
 | Ctrl+T | opens a new Terminal in the folder shown, in front |
-| Ctrl+S | sorts the folder by size, largest first (a folder's size is how many items it has, a file's is its characters), and the title reads `Files (size):`; press again to go back to the usual order, keeping the selected name |
+| Ctrl+S | cycles the sort: by size, largest first (a folder's size is how many items it has, a file's is its characters), then by type (the extension after the last dot; names with no extension sort first, then by extension, then by name), then back to the usual order by name; the title reads `Files (size):` or `Files (type):`, keeping the selected name |
 | Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
 | F5 | how many items are in the folder shown, not counting `..`, in the title (`3 items`) |
 | Alt+Left, Alt+Right | goes back or forward through the folders this window has opened, as a browser does; a folder that is no longer there is skipped past; at either end the key does nothing |
