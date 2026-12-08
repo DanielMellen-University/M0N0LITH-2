@@ -28,3 +28,7 @@ flush ok true
 load ok true
 normal stored false
 restored normal 2 arrows or space to start
+old load ok true
+old snapshot normal 2 arrows or space to start
+bad speed notice workspace: committed image invalid; recovered g1
+bad speed recovers old 2
