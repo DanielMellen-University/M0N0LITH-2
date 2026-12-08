@@ -9,3 +9,4 @@ file true
 empty line still saves ["Type something (saved):", "_"]
 exists true
 file true
+terminal true
