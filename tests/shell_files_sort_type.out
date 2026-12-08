@@ -6,3 +6,4 @@ cycle-type ["..", "m.md", "z.md", "a.txt", "b.txt"]
 cycle-back ["..", "a.txt", "b.txt", "m.md", "z.md"]
 type-hidden Files (type, hidden): /tmp/d
 type-shown Files (type): /tmp/d
+folders ["..", "alpha", "beta", "m.md", "z.md", "a.txt", "b.txt"]

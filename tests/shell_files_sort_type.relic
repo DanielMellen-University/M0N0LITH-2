@@ -31,3 +31,8 @@ wm.key(d, "ctrl+h")
 print("type-hidden", wm.visible_lines(f)[0])
 wm.key(d, "ctrl+h")
 print("type-shown", wm.visible_lines(f)[0])
+# Folders have no extension, so they group first by name
+vfs.make_dir(fs, "/tmp/d/beta")
+vfs.make_dir(fs, "/tmp/d/alpha")
+f.state.sort = "type"
+print("folders", names())
