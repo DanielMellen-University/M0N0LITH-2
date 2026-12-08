@@ -69,3 +69,7 @@ wm.tick(d, 7000)
 print("ready does not move", s.body[len(s.body) - 1] == held)
 wm.key(d, "V")
 print("capital V toggles", s.wrap)
+
+# A new game keeps the wrap setting.
+wm.key(d, "n")
+print("n keeps wrap", s.wrap, s.state, wm.visible_lines(w)[1])
