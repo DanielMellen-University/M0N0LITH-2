@@ -45,3 +45,12 @@ keys(["ctrl+shift+c"])
 print("shown", s.count_note, title())
 keys(["X"])
 print("after edit", s.count_note, title())
+# a cursor move clears it too
+s.text = "one two three"
+s.back = 0
+s.mark = none
+s.status = "open"
+keys(["ctrl+shift+c"])
+print("shown move", s.count_note, title())
+keys(["left"])
+print("after move", s.count_note, title())
