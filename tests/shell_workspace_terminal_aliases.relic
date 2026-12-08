@@ -49,13 +49,17 @@ fun term_body(aliases)
         body = body + "S F " + row[0] + " " + workspace.escape(row[1]) + "\n"
     return body
 
-# A Terminal state restored from a fields map, as the workspace loader
-# builds one; rows is the alias lines, or none for no aliases field.
-fun restore_term(rows)
-    let f = {cwd: "/home", input: "", draft: "", buf: workspace.pack_lines(["Terminal. Type help."]), past: workspace.pack_lines([]), left: "0", back: "0"}
-    if rows != none
-        f.aliases = workspace.pack_lines(rows)
-    return wm._restore_state({app: "Terminal", fields: f})
+# A Terminal restored from a snapshot file holding the alias lines, as the
+# workspace loader builds one; rows is the alias lines.
+fun open_term(dir, rows)
+    wipe(dir)
+    files.make_dir(dir)
+    files.write(dir + "/g1.m2ws", image(term_body(rows)))
+    files.write(dir + "/COMMITTED", "g1\n")
+    let d = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_open(dir)
+    wm.workspace_bind(d)
+    return d.windows[0].state
 
 let dir = "ws-terminal-aliases"
 wipe(dir)
@@ -72,7 +76,7 @@ print("saved ll", strings.contains(aliases_field(gen(dir)), "ll=ls"))
 print("saved up", strings.contains(aliases_field(gen(dir)), "up=cd"))
 
 # Restore parses the field back: the aliases list, and one runs after it.
-let restored = restore_term(["ll=ls", "up=cd .."])
+let restored = open_term("ws-aliases-restore", ["ll=ls", "up=cd .."])
 run(restored, "alias")
 run(restored, "up")
 run(restored, "pwd")
@@ -83,7 +87,7 @@ wm.workspace_flush()
 print("after unalias field", strings.contains(gen(dir), "S F aliases "))
 print("after unalias no ll", not strings.contains(aliases_field(gen(dir)), "ll=ls"))
 print("after unalias up", strings.contains(aliases_field(gen(dir)), "up=cd"))
-let kept = restore_term(["up=cd .."])
+let kept = open_term("ws-aliases-restore", ["up=cd .."])
 run(kept, "alias")
 
 # Redefining an alias persists the new value, not the old one.
@@ -93,7 +97,7 @@ wm.workspace_flush()
 print("after redefine field", strings.contains(gen(dir), "S F aliases "))
 print("after redefine new", strings.contains(aliases_field(gen(dir)), "up=echo"))
 print("after redefine old gone", not strings.contains(aliases_field(gen(dir)), "up=cd"))
-let redefined = restore_term(["up=echo second"])
+let redefined = open_term("ws-aliases-restore", ["up=echo second"])
 run(redefined, "alias up")
 run(redefined, "up")
 
@@ -172,3 +176,4 @@ run(ebt, "alias eq")
 run(ebt, "eq")
 wipe(edir)
 wipe(dir)
+wipe("ws-aliases-restore")
