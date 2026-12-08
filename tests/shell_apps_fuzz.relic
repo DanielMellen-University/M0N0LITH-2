@@ -68,8 +68,17 @@ for seed0 in [5, 6, 7]
         if not vfs.is_dir(fs, f.state.path)
             note("Files in a missing folder")
         let prefix = "Files: "
-        if "sort" in f.state and f.state.sort == "size"
+        let hidden = "hidden" in f.state and f.state.hidden
+        if "sort" in f.state and f.state.sort == "size" and hidden
+            prefix = "Files (size, hidden): "
+        else if "sort" in f.state and f.state.sort == "size"
             prefix = "Files (size): "
+        else if "sort" in f.state and f.state.sort == "type" and hidden
+            prefix = "Files (type, hidden): "
+        else if "sort" in f.state and f.state.sort == "type"
+            prefix = "Files (type): "
+        else if hidden
+            prefix = "Files (hidden): "
         # a narrow window shortens the path the same way the title does
         let want = prefix + f.state.path
         let cols = 0
