@@ -184,7 +184,7 @@ fun _existing_dir(fs, p)
     return x
 
 fun new_desktop(width, height, apps)
-    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, menu_query: "", overflow_open: false, next_id: 1, drag: none, clicks: 1, pointer: none}
+    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, menu_query: "", overflow_open: false, overflow_sel: 0, next_id: 1, drag: none, clicks: 1, pointer: none}
 
 fun bar_top(d) = d.height - bar_height
 
@@ -805,6 +805,19 @@ fun _key_do(d, k)
         if d.menu_query != ""
             d.menu_query = slice(d.menu_query, 0, len(d.menu_query) - 1)
             d.menu_sel = 0
+        return
+    if d.overflow_open and (k == "up" or k == "down")
+        # the open +N list takes Up and Down: move the marked row, stopping
+        # at the first and last row; the window on top never sees them
+        let n = overflow_shown(d)
+        if n == 0
+            return
+        if k == "up"
+            if d.overflow_sel > 0
+                d.overflow_sel = d.overflow_sel - 1
+        else
+            if d.overflow_sel < n - 1
+                d.overflow_sel = d.overflow_sel + 1
         return
     if k == "ctrl+tab"
         for i in 0..len(d.windows)

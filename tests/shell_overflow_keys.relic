@@ -1,0 +1,24 @@
+# Up and Down with the +N list open move the marked row of hidden windows.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+for i in 0..15
+    wm.launch(d, wm.notes)
+fun ids(ws)
+    let out = []
+    for w in ws
+        append(out, w.id)
+    return out
+fun open()
+    let b = wm.overflow_box(d)
+    wm.click(d, b[0], b[1])
+print("hidden", ids(wm.hidden_tabs(d)))
+open()
+print("opened", d.overflow_open, d.overflow_sel)
+wm.key(d, "down")
+wm.key(d, "down")
+print("down down", d.overflow_sel)
+wm.key(d, "down")
+print("down at end", d.overflow_sel)
+wm.key(d, "up")
+print("up", d.overflow_sel)
+print("still open", d.overflow_open, wm.focused(d).id)
