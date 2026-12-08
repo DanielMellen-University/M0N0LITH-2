@@ -807,9 +807,9 @@ fun _key_do(d, k)
             d.menu_sel = 0
         return
     if d.overflow_open and (k == "up" or k == "down" or k == "return")
-        # the open +N list takes Up, Down and Return: move the marked row,
-        # stopping at the first and last row, and Return restores that window
-        # and closes the list; the window on top never sees them
+        # the open +N list takes Up, Down and Return: move the marked row
+        # (round at the ends) and Return restores that window and closes the
+        # list; the window on top never sees them
         let n = overflow_shown(d)
         if n == 0
             d.overflow_open = false
@@ -822,11 +822,9 @@ fun _key_do(d, k)
             restore(d, hidden[d.overflow_sel].id)
             return
         if k == "up"
-            if d.overflow_sel > 0
-                d.overflow_sel = d.overflow_sel - 1
+            d.overflow_sel = (d.overflow_sel + n - 1) % n
         else
-            if d.overflow_sel < n - 1
-                d.overflow_sel = d.overflow_sel + 1
+            d.overflow_sel = (d.overflow_sel + 1) % n
         return
     if k == "ctrl+tab"
         for i in 0..len(d.windows)

@@ -1,8 +1,8 @@
 hidden [12, 13, 14]
 opened true 0
 down down 2
-down at end 2
-up 1
+down at end 0
+up 2
 still open true 15
-return restores 13
-after return false 13 [12, 14, 15]
+return restores 14
+after return false 14 [12, 13, 15]
