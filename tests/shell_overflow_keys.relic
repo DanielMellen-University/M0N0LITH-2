@@ -1,6 +1,7 @@
 # Up, Down and Return with the +N list open: the keys move a marked row
 # of hidden windows, and Return restores that window and closes the list.
-# A mouse click still picks its own row and marks it.
+# A mouse click still picks its own row and marks it, and opening the list
+# again starts at the first row.
 use ../shell/wm
 let d = wm.new_desktop(640, 480, wm.default_apps())
 for i in 0..15
@@ -33,3 +34,11 @@ open()
 let hidden2 = wm.hidden_tabs(d)
 let row = wm.overflow_item_box(d, 1)
 print("click row", hidden2[1].id, wm.click(d, row[0] + 5, row[1] + 5), wm.focused(d).id, d.overflow_sel)
+# opening the list again starts at the first row
+open()
+print("reopened", d.overflow_open, d.overflow_sel)
+wm.key(d, "down")
+print("down", d.overflow_sel)
+print("escape", wm.dismiss(d), d.overflow_open, d.overflow_sel)
+open()
+print("reopened after escape", d.overflow_open, d.overflow_sel)

@@ -574,6 +574,8 @@ fun _click_bar(d, x, y, menu_was_open, overflow_was_open)
     let ob = overflow_box(d)
     if ob != none and _inside(ob, x, y)
         d.overflow_open = not overflow_was_open
+        if d.overflow_open
+            d.overflow_sel = 0   # the keys start from the first row each time it opens
         return "overflow"
     let t = shown_tabs(d)
     for i in 0..len(t)
@@ -750,6 +752,7 @@ fun dismiss(d)
     let was_open = d.menu_open or d.overflow_open
     d.menu_open = false
     d.overflow_open = false
+    d.overflow_sel = 0
     if was_open
         return true
     # then the window on top, if its app takes Esc (the IDE stops a waiting run)
