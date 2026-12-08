@@ -552,11 +552,13 @@ fun _click_menu(d, x, y)
     return none
 
 # A press while the hidden-windows list is open: the window it picked (restored
-# and in front, so it gets a tab), or none.
+# and in front, so it gets a tab), or none. The click picks its own row, not
+# the marked one, and marks the row it picked.
 fun _click_overflow_list(d, x, y)
     let hidden = hidden_tabs(d)
     for i in 0..overflow_shown(d)
         if _inside(overflow_item_box(d, i), x, y)
+            d.overflow_sel = i
             restore(d, hidden[i].id)
             return "tab"
     return none
