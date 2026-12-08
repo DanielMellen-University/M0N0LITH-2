@@ -3,6 +3,8 @@
 # every click, Space, Return, +, Up and Page Up; the peak is the highest
 # count ever reached.
 use ../shell/wm
+use std/files
+use std/strings
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let w = wm.launch(d, wm.clicker)
 let s = w.state
@@ -58,3 +60,27 @@ print("second", t.count, t.total, t.peak, s.count, s.total, s.peak)
 wm.key(d, "s")
 print(wm.visible_lines(w2))
 print(wm.visible_lines(w))
+# the total and the peak are written into the workspace snapshot, and a
+# Clicker never clicked writes neither
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+wipe("ws-clicker-stats")
+let d3 = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open("ws-clicker-stats")
+wm.workspace_bind(d3)
+let w3 = wm.launch(d3, wm.clicker)
+let u = w3.state
+wm.key(d3, "space")
+wm.key(d3, "space")
+wm.key(d3, "pageup")
+wm.key(d3, "7")
+print("saved counts", u.count, u.total, u.peak)
+let w4 = wm.launch(d3, wm.clicker)
+wm.workspace_flush()
+let ptr = files.read("ws-clicker-stats/COMMITTED")
+let gen = slice(ptr, 0, len(ptr) - 1)
+let body = files.read("ws-clicker-stats/" + gen + ".m2ws")
+print("saved", strings.find(body, "F total 3") >= 0, strings.find(body, "F peak 12") >= 0)

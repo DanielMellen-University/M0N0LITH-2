@@ -13001,7 +13001,15 @@ fun _fields_of(w, lines)
     if name == "Notes"
         return _sf(lines, "text", s.text) and _sf(lines, "left", str(_notes_left(s)))
     if name == "Clicker"
-        return _sf(lines, "count", str(s.count))
+        if not _sf(lines, "count", str(s.count))
+            return false
+        # A total or peak of 0 is left out, as Files leaves hidden out; a
+        # snapshot without them restores both as 0.
+        if "total" in s and s.total != 0 and not _sf(lines, "total", str(s.total))
+            return false
+        if "peak" in s and s.peak != 0 and not _sf(lines, "peak", str(s.peak))
+            return false
+        return true
     if name == "Paint"
         let digits = _paint_digits(s.cells)
         if digits == none

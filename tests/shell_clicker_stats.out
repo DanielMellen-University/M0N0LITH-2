@@ -16,3 +16,5 @@ off false
 second 2 2 2 1 4 75
 ["Clicks: 2", "Total 2  Peak 2"]
 ["Clicks: 1", "Total 4  Peak 75"]
+saved counts 7 3 12
+saved true true

@@ -646,7 +646,13 @@ fun _session_values(win)
         let left = _parse_int(f.left, 0, max_file)
         return left != none and left <= len(f.text)
     if win.app == "Clicker"
-        return _parse_int(f.count, 0, 1000000000) != none
+        if _parse_int(f.count, 0, 1000000000) == none
+            return false
+        if "total" in f and _parse_int(f.total, 0, 1000000000) == none
+            return false
+        if "peak" in f and _parse_int(f.peak, 0, 1000000000) == none
+            return false
+        return true
     if win.app == "Paint"
         if not _valid_path(f.path) or not _paint_tool_ok(f.tool)
             return false
