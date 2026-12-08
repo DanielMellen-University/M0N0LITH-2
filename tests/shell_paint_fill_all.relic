@@ -21,3 +21,7 @@ w.app.on_key(s, "ctrl+z")
 print("ctrl+z", at(0, 0), at(10, 5), at(59, 35), count(1), count(0), len(s.undo), len(s.redo))
 w.app.on_key(s, "ctrl+y")
 print("ctrl+y", at(0, 0), at(10, 5), at(59, 35), count(1), count(0), len(s.undo), len(s.redo))
+# filling again with the color already everywhere is not a change
+let n = len(s.undo)
+w.app.on_key(s, "a")
+print("again", count(1), len(s.undo) == n, s.status)
