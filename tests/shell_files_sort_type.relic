@@ -42,3 +42,18 @@ vfs.write(fs, "/tmp/d/zebra", "z")
 vfs.write(fs, "/tmp/d/apple", "a")
 f.state.sort = "type"
 print("noext", names())
+# The selected name stays selected in every mode
+fun pick(name)
+    wm.visible_lines(f)
+    for i in 0..len(f.state.names)
+        if f.state.names[i] == name
+            f.state.sel = i
+pick("b.txt")
+f.state.sort = "name"
+print("sel-name", names(), "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("sel-size", names(), "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("sel-type", names(), "sel", f.state.names[f.state.sel])
+wm.key(d, "ctrl+s")
+print("sel-back", names(), "sel", f.state.names[f.state.sel])

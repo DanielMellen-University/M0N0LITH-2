@@ -8,3 +8,7 @@ type-hidden Files (type, hidden): /tmp/d
 type-shown Files (type): /tmp/d
 folders ["..", "alpha", "beta", "m.md", "z.md", "a.txt", "b.txt"]
 noext ["..", "alpha", "apple", "beta", "zebra", "m.md", "z.md", "a.txt", "b.txt"]
+sel-name ["..", "a.txt", "alpha", "apple", "b.txt", "beta", "m.md", "z.md", "zebra"] sel b.txt
+sel-size ["..", "z.md", "m.md", "b.txt", "a.txt", "apple", "zebra", "alpha", "beta"] sel b.txt
+sel-type ["..", "alpha", "apple", "beta", "zebra", "m.md", "z.md", "a.txt", "b.txt"] sel b.txt
+sel-back ["..", "a.txt", "alpha", "apple", "b.txt", "beta", "m.md", "z.md", "zebra"] sel b.txt
