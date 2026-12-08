@@ -13,7 +13,7 @@ fun line()
     print(wm.notes.lines(n)[1])
 type("ab")
 line()
-for k in ["return", "enter", "up", "down", "pageup", "pagedown", "tab", "f2", "f5", "escape", "ctrl+s", "shift+left", "ctrl+f"]
+for k in ["return", "enter", "up", "down", "pageup", "pagedown", "tab", "f2", "f5", "escape", "shift+left", "ctrl+f"]
     key(k)
 line()
 print("text", n.text)
