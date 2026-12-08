@@ -9669,7 +9669,11 @@ fun _files_search_run(s)
         if query == "" or strings.contains(strings.lower(rel), query)
             append(results, rel)
     if len(results) == 0
+        # no matches: the note says so in the title, and the window stays
+        # in the folder it searched
+        let text = s.search.text
         s.search = none
+        s.note = "no matches: " + text
         return
     s.search.results = results
     s.search.editing = false
