@@ -1,5 +1,7 @@
 # Paint: a fills every cell with the current color, as one undo step.
 use ../shell/wm
+use std/vfs
+use std/strings
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let w = wm.launch(d, wm.paint_app)
 let s = w.state
@@ -32,3 +34,10 @@ print("eraser", count(0), count(1), len(s.undo), w.app.lines(s))
 let m = len(s.undo)
 w.app.on_key(s, "a")
 print("eraser again", count(0), len(s.undo) == m)
+# fill with a color, then Ctrl+S writes the filled picture
+w.app.on_key(s, "3")
+w.app.on_key(s, "a")
+w.app.on_key(s, "ctrl+s")
+let text = vfs.read(s.fs, s.path)
+let rows = strings.split(text, "\n")
+print("saved", s.status, rows[0], rows[1], len(rows))
