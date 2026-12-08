@@ -73,3 +73,13 @@ print("capital V toggles", s.wrap)
 # A new game keeps the wrap setting.
 wm.key(d, "n")
 print("n keeps wrap", s.wrap, s.state, wm.visible_lines(w)[1])
+
+# Food eaten across a wrap still grows the snake and scores.
+s.body = [[21, 5], [22, 5], [23, 5]]
+s.dir = [1, 0]
+s.food = [0, 5]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 8000)
+wm.tick(d, 8150)
+print("eat across wrap", s.score, len(s.body), s.body[len(s.body) - 1], s.state)

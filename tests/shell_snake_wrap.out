@@ -10,3 +10,4 @@ v does not start ready false true
 ready does not move true
 capital V toggles true
 n keeps wrap true ready arrows or space to start  wrap
+eat across wrap 1 4 [0, 5] playing
