@@ -153,4 +153,22 @@ for bad in [["a/b=ls"], ["e=echo \"one"], ["ll"]]
     print("bad", bad, [wm.workspace_notice()], vfs.read(wm.terminal.init().fs, "/kept"))
     run(bts, "alias")
 wipe(bdir)
+
+# An alias whose value holds spaces and `=` survives a restart.
+let edir = "ws-aliases-eq"
+wipe(edir)
+let ed = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(edir)
+wm.workspace_bind(ed)
+let ew = wm.launch(ed, wm.terminal)
+let et = ew.state
+run(et, "alias \"eq=echo a=b\"")
+wm.workspace_flush()
+let eback = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(edir)
+wm.workspace_bind(eback)
+let ebt = eback.windows[0].state
+run(ebt, "alias eq")
+run(ebt, "eq")
+wipe(edir)
 wipe(dir)
