@@ -52,3 +52,20 @@ wm.tick(d, 3089)
 print("fast at 89", s.body[len(s.body) - 1])
 wm.tick(d, 3090)
 print("fast at 90", s.body[len(s.body) - 1])
+# A speed change mid-game takes effect at the next step: the step already
+# due still happens, the next one waits the slow beat.
+wm.key(d, "2")
+s.body = [[5, 5], [6, 5], [7, 5]]
+s.dir = [1, 0]
+s.food = [20, 10]
+s.score = 0
+s.next_at = none
+wm.tick(d, 4000)
+wm.tick(d, 4100)
+wm.key(d, "1")
+wm.tick(d, 4150)
+print("due step", s.body[len(s.body) - 1])
+wm.tick(d, 4299)
+print("slow next at 4299", s.body[len(s.body) - 1])
+wm.tick(d, 4370)
+print("slow next at 4370", s.body[len(s.body) - 1])

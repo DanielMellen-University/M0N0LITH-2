@@ -12,3 +12,6 @@ normal at 150 [8, 5]
 fast 3
 fast at 89 [7, 5]
 fast at 90 [8, 5]
+due step [8, 5]
+slow next at 4299 [8, 5]
+slow next at 4370 [9, 5]
