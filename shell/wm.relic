@@ -11106,7 +11106,7 @@ fun _editor_count_words(text)
     let words = 0
     let in_word = false
     for c in text
-        if c == " " or c == "\t" or c == "\n" or c == "\r"
+        if c == " " or c == "\t" or c == "\n" or c == chr(13)
             in_word = false
         else if not in_word
             words = words + 1
