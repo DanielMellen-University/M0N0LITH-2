@@ -65,3 +65,15 @@ t.mark = none
 print("ide before", ititle())
 wm.key(d, "ctrl+shift+c")
 print("ide count", t.count_note, ititle())
+# a selection counts the whole file, and does not clear the count
+wm.restore(d, e.id)
+s.text = "one two three\nfour five"
+s.back = 0
+s.mark = none
+s.status = "open"
+keys(["ctrl+shift+c"])
+print("shown sel", s.count_note, title())
+keys(["ctrl+a"])
+print("selected", s.count_note, title())
+keys(["X"])
+print("typed over it", s.count_note, title())
