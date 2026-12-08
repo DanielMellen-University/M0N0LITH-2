@@ -11,3 +11,10 @@ after unalias field true
 after unalias no ll true
 after unalias up true
 ["/home> alias", "alias up=\"cd ..\""]
+["/home> alias \"up=echo second\""]
+["/home> alias up", "alias up=\"echo second\""]
+after redefine field true
+after redefine new true
+after redefine old gone true
+["/home> alias up", "alias up=\"echo second\""]
+["/home> up", "second"]

@@ -67,4 +67,15 @@ print("after unalias no ll", not strings.contains(aliases_field(gen(dir)), "ll=l
 print("after unalias up", strings.contains(aliases_field(gen(dir)), "up=cd"))
 let kept = restore_term(["up=cd .."])
 run(kept, "alias")
+
+# Redefining an alias persists the new value, not the old one.
+run(t, "alias \"up=echo second\"")
+run(t, "alias up")
+wm.workspace_flush()
+print("after redefine field", strings.contains(gen(dir), "S F aliases "))
+print("after redefine new", strings.contains(aliases_field(gen(dir)), "up=echo"))
+print("after redefine old gone", not strings.contains(aliases_field(gen(dir)), "up=cd"))
+let redefined = restore_term(["up=echo second"])
+run(redefined, "alias up")
+run(redefined, "up")
 wipe(dir)
