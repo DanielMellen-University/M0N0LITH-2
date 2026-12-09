@@ -1,0 +1,26 @@
+folder Files: /tmp/search ["..", "docs", "notes.md", "readme.txt", "sub"]
+typing search: deep_ ["..", "docs", "notes.md", "readme.txt", "sub"]
+edited search: dee_ ["..", "docs", "notes.md", "readme.txt", "sub"]
+cleared search: _ ["..", "docs", "notes.md", "readme.txt", "sub"]
+typed again search: txt_ ["..", "docs", "notes.md", "readme.txt", "sub"]
+txt results search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]
+case search: DEEP ["sub/deep.txt"]
+all ["docs/guide.txt", "notes.md", "readme.txt", "sub/deep.txt", "sub/other.md"]
+no matches no matches: zzz ["..", "docs", "notes.md", "readme.txt", "sub"]
+stayed /tmp/search
+deep result search: deep ["sub/deep.txt"]
+editor /tmp/search/sub/deep.txt DEEP
+prompt esc true
+after prompt esc Files: /tmp/search ["..", "docs", "notes.md", "readme.txt", "sub"]
+results again search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]
+results esc true
+after results esc Files: /tmp/search ["..", "docs", "notes.md", "readme.txt", "sub"]
+deep again search: deep ["sub/deep.txt"]
+went up Files: /tmp ["..", "search"]
+up path /tmp
+txt again search: txt ["search/docs/guide.txt", "search/readme.txt", "search/sub/deep.txt"]
+went root Files: / ["home", "tmp"]
+root path /
+hidden off search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]
+hidden on search: txt [".hidden/inner.txt", ".secret.txt", "docs/guide.txt", "readme.txt", "sub/deep.txt"]
+hidden off again search: txt ["docs/guide.txt", "readme.txt", "sub/deep.txt"]

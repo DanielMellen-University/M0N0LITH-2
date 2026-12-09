@@ -863,7 +863,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11", "f12"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, G, K, Q, S, T and W are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "f", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, F, G, K, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -1294,6 +1294,11 @@ fun _notes_save(s)
         s.saved = "saved"
 
 fun _notes_key(s, k)
+    if k == "ctrl+shift+f"
+        # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
+        # F joined _ctrl_shift_keys
+        _notes_key(s, "ctrl+f")
+        return
     if k == "ctrl+s"
         _notes_save(s)
         return
@@ -8712,6 +8717,11 @@ fun _term_search_key(s, k)
     return false
 
 fun _term_key(s, k)
+    if k == "ctrl+shift+f"
+        # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
+        # F joined _ctrl_shift_keys
+        _term_key(s, "ctrl+f")
+        return
     if "find" in s and s.find != none and _term_search_key(s, k)
         return
     if k == "ctrl+r"
@@ -8983,9 +8993,11 @@ fun _term_edit(s, k)
         s.input = _typed(s.input, k)
 
 # Files: browse the shared VFS. Click a row or use up/down/return/backspace.
-fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name", hidden: false, preview: none}
+fun _files_init() = {fs: _shell_fs, path: "/home", sel: 0, first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: ["/home"], hist_i: 0, sort: "name", hidden: false, preview: none, search: none}
 
 fun _files_has_filter(s) = "filter" in s and s.filter != none
+
+fun _files_has_search(s) = "search" in s and s.search != none
 
 # Whether dot-prefixed names are shown in this window. States built before
 # the field existed (an older workspace snapshot) count as not showing them.
@@ -9007,6 +9019,38 @@ fun _files_names(s)
     let old_path = s.path
     s.path = _existing_dir(s.fs, s.path)
     s.recovered = old_path != s.path
+    if _files_has_search(s) and s.path != s.search.base
+        # leaving the folder searched clears the search, as leaving the
+        # folder clears a filter; every folder change funnels through here
+        s.search = none
+    if _files_has_search(s) and s.search.results != none and s.path == s.search.base
+        # search results: relative paths, files only, in the order the
+        # search ran them; the selection keeps its name as usual
+        let names = []
+        let dirs = []
+        for r in s.search.results
+            append(names, r)
+            append(dirs, false)
+        s.dirs = dirs
+        s.stale = false
+        if s.names_path == s.path and s.sel < len(s.names) and s.sel >= 0
+            let selected = s.names[s.sel]
+            let found = false
+            for i in 0..len(names)
+                if names[i] == selected
+                    s.sel = i
+                    found = true
+            if not found
+                s.sel = 0
+                s.stale = true
+        else if s.names_path != "" and s.names_path != s.path
+            s.sel = 0
+        if s.recovered
+            s.sel = 0
+            s.stale = true
+        s.names = names
+        s.names_path = s.path
+        return names
     if _files_has_filter(s) and s.filter.path != s.path
         s.filter = none
     let names = []
@@ -9150,7 +9194,14 @@ fun _files_lines(s)
     else if _files_show_hidden(s)
         label = "Files (hidden): "
     let out = [_fit_path(label, s.path, cols)]
-    if "renaming" in s and s.renaming != none
+    if _files_has_search(s) and s.search.editing
+        out[0] = "search: " + s.search.text + "_"
+        out[0] = _fit_typing(out[0], cols)   # a long query keeps its end
+    else if _files_has_search(s) and s.search.results != none and s.path == s.search.base
+        out[0] = "search: " + s.search.text
+        if cols > 0
+            out[0] = _fit_typing(out[0], cols)
+    else if "renaming" in s and s.renaming != none
         let label = "rename: "
         if "kind" in s.renaming and s.renaming.kind == "goto"
             label = "go to: "
@@ -9529,6 +9580,11 @@ fun _files_rename_key(s, k)
         _files_key(s, k)
 
 fun _files_escape(s)
+    if _files_has_search(s)
+        # Esc gives up the search first, back to the folder listing
+        s.search = none
+        s.note = none
+        return true
     if "preview" in s and s.preview != none
         s.preview = none
         return true
@@ -9609,9 +9665,77 @@ fun _files_filter_key(s, k)
             else
                 s.sel = 0
 
+# Whether any part of a relative path starts with a dot, so it counts as
+# hidden the way a dot-prefixed name does in the folder listing.
+fun _files_search_hidden(rel)
+    for part in strings.split(rel, "/")
+        if strings.starts_with(part, ".")
+            return true
+    return false
+
+# The files under the search base whose relative path holds the query,
+# case-insensitive, sorted; an empty query lists them all. Reuses the
+# Terminal manifest walk, so folders are walked the same way.
+fun _files_search_run(s)
+    let query = strings.lower(s.search.text)
+    let all = []
+    if vfs.is_dir(s.fs, s.search.base)
+        _term_files_under(s, s.search.base, "", all)
+    let results = []
+    for rel in lists.sort(all)
+        if query == "" or strings.contains(strings.lower(rel), query)
+            if _files_show_hidden(s) or not _files_search_hidden(rel)
+                append(results, rel)
+    if len(results) == 0
+        # no matches: the note says so in the title, and the window stays
+        # in the folder it searched
+        let text = s.search.text
+        s.search = none
+        s.note = "no matches: " + text
+        return
+    s.search.results = results
+    s.search.editing = false
+
+# Ctrl+Shift+F searches below the folder shown: the title reads
+# "search: text_" while the query is typed, as a rename is typed.
+# Backspace, Ctrl+Backspace, Ctrl+U and Ctrl+V edit it; another key gives
+# up the search and does what it does, as for a rename.
+fun _files_search_key(s, k)
+    let r = s.search
+    if k == "return" or k == "enter"
+        _files_search_run(s)
+        return
+    if k == "backspace"
+        r.text = slice(r.text, 0, math.max(0, len(r.text) - 1))
+    else if k == "ctrl+backspace"
+        r.text = _drop_word(r.text)
+    else if k == "ctrl+u"
+        r.text = ""
+    else if k == "ctrl+v"
+        r.text = r.text + _clip_line()
+    else if k == "space"
+        r.text = r.text + " "
+    else if len(k) == 1
+        r.text = r.text + k
+    else
+        s.search = none
+        _files_key(s, k)
+
 fun _files_key(s, k)
     if "renaming" in s and s.renaming != none
         _files_rename_key(s, k)
+        return
+    if k == "ctrl+shift+f"
+        # a fresh prompt, as Ctrl+F opens a fresh filter; a preview, a
+        # Delete question or a filter gives way to it
+        if "preview" in s and s.preview != none
+            s.preview = none
+        s.confirm = none
+        s.filter = none
+        s.search = {text: "", editing: true, results: none, base: s.path}
+        return
+    if _files_has_search(s) and s.search.editing
+        _files_search_key(s, k)
         return
     if _files_has_filter(s) and s.filter.editing and not k in ["up", "down", "pageup", "pagedown", "home", "end"]
         _files_filter_key(s, k)
@@ -9642,6 +9766,9 @@ fun _files_key(s, k)
         # show the dot-prefixed names, or hide them again; the selected name
         # stays selected when it is still listed (_files_names looks it up)
         s.hidden = not _files_show_hidden(s)
+        if _files_has_search(s) and s.search.results != none
+            # results follow the setting too, so they are run again
+            _files_search_run(s)
         return
     if k == "f2"
         if len(names) > 0 and names[s.sel] != ".." and not s.stale
@@ -11166,6 +11293,11 @@ fun _editor_trim_lines(s)
 
 fun _editor_key(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
+    if k == "ctrl+shift+f"
+        # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
+        # F joined _ctrl_shift_keys
+        _editor_key(s, "ctrl+f")
+        return
     if _editor_opening(s)
         _editor_open_key(s, k)
         return
@@ -13237,7 +13369,7 @@ fun _restore_state(w)
                         aliases[slice(row, 0, at)] = slice(row, at + 1, len(row))
         return {buf: workspace.unpack_lines(f.buf, 201), input: f.input, left: int(f.left), mark: none, cwd: f.cwd, prev: "", cut: "", stack: [], aliases: aliases, fs: _shell_fs, cols: term_width, past: workspace.unpack_lines(f.past, 51), back: int(f.back), draft: f.draft, scroll: scroll, find: none, found: 0}
     if w.app == "Files"
-        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1", preview: none}
+        return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1", preview: none, search: none}
     if w.app == "Editor"
         return _restore_editor(f)
     if w.app == "IDE"

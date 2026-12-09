@@ -19,6 +19,7 @@ A long list scrolls just far enough to keep the selected row in view; the title 
 | A letter or digit | the next name that starts with it, in any case, going round to the top (never `..`) |
 | Return, Ctrl+Down | opens the selected row (Ctrl+Down as Cmd+Down in the Finder) |
 | Ctrl+F | filters names in the current folder. Type part of a name (case does not matter), use Up or Down to move through the matches, and press Return to keep the filter. Ctrl+F edits it again; Esc or changing folders clears it |
+| Ctrl+Shift+F | searches below the folder shown, in every folder under it. Type part of a name or a path (case does not matter), and press Return to list every matching file with its relative path, such as `sub/deep.txt`. Return on a result sets it as the file the next Editor opens. Esc or changing folders clears the search; with no matches the title says `no matches: text`. Hidden files follow the Ctrl+H setting |
 | Ctrl+H | shows the dot-prefixed names, or hides them again; the selected name stays selected when it is still listed |
 | Ctrl+P | shows the first ten lines of the selected text file, the title reading `Preview: name`; a folder, `..`, or a file that is not text says so in the title instead. Esc or Ctrl+P again closes it, and any other key closes it and acts as usual; the filter, sort and selection are untouched |
 | Ctrl+Return | opens the selected file in a new Editor in front, or Paint when it is a `.paint` picture; a folder or `..` stays put |
