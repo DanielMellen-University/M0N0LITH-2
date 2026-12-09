@@ -254,6 +254,7 @@ With Shift or Caps Lock a letter works as its small one (`F` is the fill tool), 
 | Input | What it does |
 |---|---|
 | Arrows or W, A, S, D | start the game and turn the snake (not straight back) |
+| 1, 2, 3 | slow, normal and fast speed (220, 150 and 90 ms a step) |
 | Space or P | pauses and goes on; also starts a game |
 | R or Return | plays again after a game ends |
 | N | a new game at any time, giving up the one going on |

@@ -12735,7 +12735,7 @@ fun _snake_read_best(fs)
     return 0
 
 fun _snake_init()
-    let s = {now: 0, seed: 1, fs: _shell_fs, best: 0}
+    let s = {now: 0, seed: 1, fs: _shell_fs, best: 0, speed: 2}
     _snake_reset(s)
     return s
 
@@ -12749,7 +12749,7 @@ fun _snake_restore(f)
         food = [int(parts[0]), int(parts[1])]
     let h = body[len(body) - 1]
     let neck = body[len(body) - 2]
-    let s = {now: 0, seed: workspace.parse_snake_seed(f.seed), fs: _shell_fs, best: 0}
+    let s = {now: 0, seed: workspace.parse_snake_seed(f.seed), fs: _shell_fs, best: 0, speed: 2}
     s.body = body
     s.dir = [h[0] - neck[0], h[1] - neck[1]]
     s.turns = []
@@ -12758,6 +12758,8 @@ fun _snake_restore(f)
     s.next_at = none
     s.food = food
     s.best = math.max(s.score, _snake_read_best(s.fs))
+    if "speed" in f
+        s.speed = int(f.speed)
     return s
 
 fun _snake_reset(s)
@@ -12795,7 +12797,15 @@ fun _snake_place_food(s)
         return
     s.food = free[_snake_rand(s, len(free))]
 
-fun _snake_interval(s) = math.max(70, 150 - 5 * s.score)
+# The step interval: slow 220 ms, normal 150 ms, fast 90 ms at first, each
+# 5 ms quicker per food eaten, down to the 70 ms floor.
+fun _snake_interval(s)
+    let base = 150
+    if s.speed == 1
+        base = 220
+    else if s.speed == 3
+        base = 90
+    return math.max(70, base - 5 * s.score)
 
 fun _snake_step(s)
     if len(s.turns) > 0
@@ -12857,6 +12867,9 @@ fun _snake_key(s, k)
                 append(s.turns, d)
         if s.state == "ready"
             s.state = "playing"
+    else if k == "1" or k == "2" or k == "3"
+        # 1 slow, 2 normal, 3 fast: in any state, and never starts the game
+        s.speed = int(k)
     else if k == "space" or k == "p"
         if s.state == "playing"
             s.state = "paused"
@@ -12873,6 +12886,10 @@ fun _snake_click(s, x, y) = none
 fun _snake_lines(s)
     let help = {ready: "arrows or space to start", playing: "space to pause", paused: "paused: space to go on", over: "game over: r to play", won: "you won! r to play again"}
     let line = help[s.state]
+    if s.speed == 1
+        line = line + "  slow"
+    else if s.speed == 3
+        line = line + "  fast"
     if "save_note" in s and s.save_note != ""
         line = s.save_note
     return ["Snake  score {s.score}  best {s.best}", line]
@@ -12898,7 +12915,7 @@ let files_app = {name: "Files", width: 260, height: 140, init: _files_init, line
 let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_wheel: _ide_wheel, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
 let paint_app = {name: "Paint", width: 256, height: 190, init: _paint_init, lines: _paint_lines, on_click: _paint_click, on_key: _paint_key, on_drag: _paint_drag, on_escape: _paint_escape, paint: _paint_paint}
-let snake = {name: "Snake", width: 210, height: 170, init: _snake_init, lines: _snake_lines, on_click: _snake_click, on_key: _snake_key, on_tick: _snake_tick, paint: _snake_paint}
+let snake = {name: "Snake", width: 250, height: 170, init: _snake_init, lines: _snake_lines, on_click: _snake_click, on_key: _snake_key, on_tick: _snake_tick, paint: _snake_paint}
 
 fun _app_by_name(name)
     if name == "Clicker"
@@ -13097,6 +13114,8 @@ fun _fields_of(w, lines)
         if s.food != none
             food = str(s.food[0]) + "," + str(s.food[1])
         if not _sf(lines, "body", workspace.pack_snake_body(s.body)) or not _sf(lines, "food", food)
+            return false
+        if s.speed != 2 and not _sf(lines, "speed", str(s.speed))
             return false
         return _sf(lines, "state", state) and _sf(lines, "seed", str(s.seed))
     return false

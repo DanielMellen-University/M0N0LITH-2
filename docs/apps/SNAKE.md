@@ -6,6 +6,7 @@ The game. Its window is 210 by 170: a score line, a help line, and a board of 24
 
 - An arrow key or W, A, S, D starts the game and turns the snake. It cannot turn straight back. Two turns pressed within one step both count, one step each, so a quick U-turn works. Capital letters (Shift or Caps Lock) work the same.
 - The snake moves one cell a step: every 150 ms at first, 5 ms quicker for each food eaten, down to 70 ms.
+- Keys 1, 2 and 3 set slow, normal and fast speed: 220 ms, 150 ms and 90 ms a step at first, each 5 ms quicker for each food eaten, down to 70 ms. The keys work in a ready, paused or playing game and never start one. The help line names the speed when it is not normal, and the setting survives a restart.
 - Eating the red food makes it one cell longer. New food goes on a free cell.
 - Running into a wall or into itself ends the game, with the snake left where it was. Filling the whole board wins.
 - Space or P pauses and goes on (either also starts a new game). R or Return starts again after a game ends, and N starts a new game at any time, giving up the one going on (its score still counts for the best if it beat it).

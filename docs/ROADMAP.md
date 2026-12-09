@@ -52,6 +52,7 @@ Closed Nov 7 2026 for the behavior the Linux GUI walkthrough demonstrated, inclu
 - [x] Terminal aliases survive a restart (Dec 8 2026, backlog item 11): aliases defined in a Terminal are still defined after a workspace restart; empty aliases write no field, and a corrupt alias line is rejected without breaking the load. Test `shell_workspace_terminal_aliases`.
 - [x] Files sort cycles name, size, type (Dec 8 2026, backlog item 12): Ctrl+S cycles name, size (largest first), type (extension, then name), and back to name, keeping the selected name. Test `shell_files_sort_type`.
 - [x] Notes save to file (Dec 8 2026, backlog item 13): Ctrl+S writes the line to `/home/notes.txt`, with a trailing newline even when the line is empty, and the heading reads `Type something (saved):` until the next edit. Test `shell_notes_save`.
+- [x] Snake speed setting (Dec 8 2026, backlog item 16): keys 1, 2 and 3 set slow, normal and fast speed, named in the help line when not normal, and the setting survives a restart. Test `shell_snake_speed`.
 - [x] Editor and IDE Save As. F12 writes the current buffer to a new VFS path, confirms an overwrite, and commits the new path with the workspace. Model tests cover the prompt, IDE module resolution, and restart.
 - [x] Terminal command selection. Shift with cursor keys selects text for the desktop clipboard or replacement.
 - [x] IDE output scrollback. Ctrl+Page Up and Ctrl+Page Down or the mouse wheel browse retained output while keeping the input prompt available. Diagnostic navigation brings the matching output row into view.

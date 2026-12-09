@@ -262,6 +262,8 @@ fun _snake_fields_ok(f)
         return false
     if state == "ready" and f.body != "3,8;4,8;5,8"
         return false
+    if "speed" in f and _parse_int(f.speed, 1, 3) == none
+        return false
     # The game is won exactly when the snake fills the board and no food is left.
     let full = len(body) == snake_w * snake_h
     if (state == "won") != full or (f.food == "-") != full
@@ -758,6 +760,8 @@ fun _field_optional(app, key)
     if app == "Files" and key == "hidden"
         return true
     if app == "Clicker" and (key == "total" or key == "peak")
+        return true
+    if app == "Snake" and key == "speed"
         return true
     return false
 

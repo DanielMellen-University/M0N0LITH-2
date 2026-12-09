@@ -1,0 +1,34 @@
+default speed 2
+ready slow arrows or space to start  slow
+ready normal arrows or space to start
+ready fast arrows or space to start  fast
+ready keys do not start ready true
+slow 1
+slow at 219 [7, 5]
+slow at 220 [8, 5]
+normal 2
+normal at 149 [7, 5]
+normal at 150 [8, 5]
+fast 3
+fast at 89 [7, 5]
+fast at 90 [8, 5]
+due step [8, 5]
+slow next at 4299 [8, 5]
+slow next at 4370 [9, 5]
+n keeps speed 3 ready arrows or space to start  fast
+flush ok true
+load ok true
+slow stored true
+restored slow 1 arrows or space to start  slow
+flush ok true
+load ok true
+fast stored true
+restored fast 3 arrows or space to start  fast
+flush ok true
+load ok true
+normal stored false
+restored normal 2 arrows or space to start
+old load ok true
+old snapshot normal 2 arrows or space to start
+bad speed notice workspace: committed image invalid; recovered g1
+bad speed recovers old 2
