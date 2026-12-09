@@ -1,0 +1,79 @@
+# Editor Ctrl+Shift+C shows the whole file's word and character count in the
+# title until the next edit or cursor move.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+e.width = 600
+fun title() = wm.visible_lines(e)[0]
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+print("key", wm.key_of_event({type: "key_down", key: "c", ctrl: true, shift: true, alt: false}))
+s.text = "one two three\nfour five"
+s.back = 0
+s.mark = none
+print("before", title())
+keys(["ctrl+shift+c"])
+print("count", s.count_note, s.status, title())
+# a narrow window keeps the count and lets the path give way
+e.width = 320
+print("narrow", title())
+e.width = 600
+print("wide again", title())
+# words are runs of non-space characters: extra spaces and blank lines add none
+s.text = "one   two\n\nthree  "
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("spaces", s.count_note, title())
+s.text = "a\tb"
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("tab", s.count_note, title())
+s.text = ""
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("empty", s.count_note, title())
+# the next edit clears the count
+s.text = "one two three"
+s.back = 0
+s.mark = none
+keys(["ctrl+shift+c"])
+print("shown", s.count_note, title())
+keys(["X"])
+print("after edit", s.count_note, title())
+# a cursor move clears it too
+s.text = "one two three"
+s.back = 0
+s.mark = none
+s.status = "open"
+keys(["ctrl+shift+c"])
+print("shown move", s.count_note, title())
+keys(["left"])
+print("after move", s.count_note, title())
+# the IDE shares the Editor key, and its title shows the count too
+let i = wm.launch(d, wm.ide)
+let t = i.state
+i.width = 600
+fun ititle() = wm.visible_lines(i)[0]
+t.text = "print 1\nprint 2"
+t.back = 0
+t.mark = none
+print("ide before", ititle())
+wm.key(d, "ctrl+shift+c")
+print("ide count", t.count_note, ititle())
+# a selection counts the whole file, and does not clear the count
+wm.restore(d, e.id)
+s.text = "one two three\nfour five"
+s.back = 0
+s.mark = none
+s.status = "open"
+keys(["ctrl+shift+c"])
+print("shown sel", s.count_note, title())
+keys(["ctrl+a"])
+print("selected", s.count_note, title())
+keys(["X"])
+print("typed over it", s.count_note, title())

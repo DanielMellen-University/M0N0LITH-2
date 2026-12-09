@@ -1,0 +1,17 @@
+key ctrl+shift+c
+before Editor [open] /home/welcome.txt  (ctrl+s save)
+count words 5, chars 23 open Editor [open] /home/welcome.txt  words 5, chars 23
+narrow Editor [open] ...txt  words 5, chars 23
+wide again Editor [open] /home/welcome.txt  words 5, chars 23
+spaces words 3, chars 18 Editor [open] /home/welcome.txt  words 3, chars 18
+tab words 2, chars 3 Editor [open] /home/welcome.txt  words 2, chars 3
+empty words 0, chars 0 Editor [open] /home/welcome.txt  words 0, chars 0
+shown words 3, chars 13 Editor [open] /home/welcome.txt  words 3, chars 13
+after edit none Editor [edited] /home/welcome.txt  (ctrl+s save)
+shown move words 3, chars 13 Editor [open] /home/welcome.txt  words 3, chars 13
+after move none Editor [open] /home/welcome.txt  (ctrl+s save)
+ide before IDE [open] /home/welcome.txt  (ctrl+s save, ctrl+r run)
+ide count words 4, chars 15 IDE [open] /home/welcome.txt  words 4, chars 15
+shown sel words 5, chars 23 Editor [open] /home/welcome.txt  words 5, chars 23
+selected words 5, chars 23 Editor [open] /home/welcome.txt  words 5, chars 23
+typed over it none Editor [edited] /home/welcome.txt  (ctrl+s save)
