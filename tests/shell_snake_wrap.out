@@ -1,0 +1,25 @@
+default wrap false
+wrap on true arrows or space to start  wrap
+wrap off false arrows or space to start
+right edge wraps [0, 5] playing
+left edge wraps [23, 5] playing
+bottom edge wraps [5, 0] playing
+top edge wraps [5, 15] playing
+wrap into body over [23, 5] 25
+v does not start ready false true
+ready does not move true
+capital V toggles true
+n keeps wrap true ready arrows or space to start  wrap
+eat across wrap 1 4 [0, 5] playing
+flush ok true
+load ok true
+wrap stored true
+restored wrap true arrows or space to start  wrap
+flush ok true
+load ok true
+wrap off stored false
+restored no wrap false arrows or space to start
+old load ok true
+old snapshot no wrap false arrows or space to start
+bad wrap notice workspace: committed image invalid; recovered g1
+bad wrap recovers old false

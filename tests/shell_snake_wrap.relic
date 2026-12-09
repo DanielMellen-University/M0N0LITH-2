@@ -1,0 +1,147 @@
+# Snake: v toggles wrap mode, where the snake reappears on the opposite
+# edge instead of dying on a wall. The help line names wrap while it is on.
+use ../shell/wm
+use std/files
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let w = wm.launch(d, wm.snake)
+let s = w.state
+print("default wrap", s.wrap)
+wm.key(d, "v")
+print("wrap on", s.wrap, wm.visible_lines(w)[1])
+wm.key(d, "v")
+print("wrap off", s.wrap, wm.visible_lines(w)[1])
+
+# Crossing each of the four edges wraps to the opposite edge.
+wm.key(d, "v")
+s.body = [[21, 5], [22, 5], [23, 5]]
+s.dir = [1, 0]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 1000)
+wm.tick(d, 1150)
+print("right edge wraps", s.body[len(s.body) - 1], s.state)
+s.body = [[2, 5], [1, 5], [0, 5]]
+s.dir = [-1, 0]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 2000)
+wm.tick(d, 2150)
+print("left edge wraps", s.body[len(s.body) - 1], s.state)
+s.body = [[5, 13], [5, 14], [5, 15]]
+s.dir = [0, 1]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 3000)
+wm.tick(d, 3150)
+print("bottom edge wraps", s.body[len(s.body) - 1], s.state)
+s.body = [[5, 2], [5, 1], [5, 0]]
+s.dir = [0, -1]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 4000)
+wm.tick(d, 4150)
+print("top edge wraps", s.body[len(s.body) - 1], s.state)
+
+# Wrapping into its own body still ends the game: the wrapped head lands
+# on a body cell that is not the tail.
+s.body = [[0, 6]]
+for x in 0..24
+    append(s.body, [x, 5])
+s.dir = [1, 0]
+s.food = [10, 10]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 5000)
+wm.tick(d, 5150)
+print("wrap into body", s.state, s.body[len(s.body) - 1], len(s.body))
+
+# v in a ready game toggles wrap without starting it, and a capital V
+# toggles the same way.
+wm.key(d, "n")
+let held = s.body[len(s.body) - 1]
+wm.key(d, "v")
+print("v does not start", s.state, s.wrap, s.body[len(s.body) - 1] == held)
+wm.tick(d, 6000)
+wm.tick(d, 7000)
+print("ready does not move", s.body[len(s.body) - 1] == held)
+wm.key(d, "V")
+print("capital V toggles", s.wrap)
+
+# A new game keeps the wrap setting.
+wm.key(d, "n")
+print("n keeps wrap", s.wrap, s.state, wm.visible_lines(w)[1])
+
+# Food eaten across a wrap still grows the snake and scores.
+s.body = [[21, 5], [22, 5], [23, 5]]
+s.dir = [1, 0]
+s.food = [0, 5]
+s.state = "playing"
+s.next_at = none
+wm.tick(d, 8000)
+wm.tick(d, 8150)
+print("eat across wrap", s.score, len(s.body), s.body[len(s.body) - 1], s.state)
+
+# Persistence: wrap survives a restart, and wrap off writes no field.
+fun gen(dir)
+    let name = strings.trim(files.read(dir + "/COMMITTED"))
+    return files.read(dir + "/" + name + ".m2ws")
+
+fun reopen(dir)
+    print("flush ok", wm.workspace_flush() == "")
+    wm.workspace_open(dir)
+    let d = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_bind(d)
+    print("load ok", wm.workspace_notice() == "")
+    return d
+
+let dir = "ws-snake-wrap"
+wm.workspace_open(dir)
+let live = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(live)
+let ls = wm.launch(live, wm.snake).state
+wm.key(live, "v")
+let back = reopen(dir)
+print("wrap stored", strings.contains(gen(dir), "S F wrap 1"))
+let rs = back.windows[0].state
+print("restored wrap", rs.wrap, wm.visible_lines(back.windows[0])[1])
+wm.key(back, "v")
+back = reopen(dir)
+print("wrap off stored", strings.contains(gen(dir), "F wrap"))
+rs = back.windows[0].state
+print("restored no wrap", rs.wrap, wm.visible_lines(back.windows[0])[1])
+files.remove_tree(dir)
+
+# Old snapshots with no wrap field open with wrap off, and a wrap value
+# other than 0 or 1 rejects the generation.
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+let dir = "ws-snake-wrap-old"
+files.make_dir(dir)
+files.write(dir + "/g1.m2ws", image("S W Snake 1 40 30 210 170 0\nS F body 3,8;4,8;5,8\nS F food 7,8\nS F state ready\nS F seed 1\n"))
+files.write(dir + "/COMMITTED", "g1\n")
+wm.workspace_open(dir)
+let old = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(old)
+print("old load ok", wm.workspace_notice() == "")
+let olds = old.windows[0].state
+print("old snapshot no wrap", olds.wrap, wm.visible_lines(old.windows[0])[1])
+files.write(dir + "/g2.m2ws", image("S W Snake 1 40 30 210 170 0\nS F body 3,8;4,8;5,8\nS F food 7,8\nS F state ready\nS F seed 1\nS F wrap 2\n"))
+files.write(dir + "/COMMITTED", "g2\n")
+wm.workspace_open(dir)
+let bad = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(bad)
+print("bad wrap notice", wm.workspace_notice())
+print("bad wrap recovers old", bad.windows[0].state.wrap)
+files.remove_tree(dir)

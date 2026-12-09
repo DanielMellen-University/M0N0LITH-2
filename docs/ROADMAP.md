@@ -54,6 +54,7 @@ Closed Nov 7 2026 for the behavior the Linux GUI walkthrough demonstrated, inclu
 - [x] Notes save to file (Dec 8 2026, backlog item 13): Ctrl+S writes the line to `/home/notes.txt`, with a trailing newline even when the line is empty, and the heading reads `Type something (saved):` until the next edit. Test `shell_notes_save`.
 - [x] Snake speed setting (Dec 8 2026, backlog item 16): keys 1, 2 and 3 set slow, normal and fast speed, named in the help line when not normal, and the setting survives a restart. Test `shell_snake_speed`.
 - [x] Editor word count (Dec 8 2026, backlog item 17): Ctrl+Shift+C shows `words N, chars M` in the title until the next edit or cursor move; it counts the whole file, not the selection. Test `shell_editor_word_count`.
+- [x] Snake wrap mode (Dec 8 2026, backlog item 18): `v` toggles wrap mode, where the snake reappears on the opposite edge instead of dying on a wall, and the mode survives a restart. Test `shell_snake_wrap`.
 - [x] Editor and IDE Save As. F12 writes the current buffer to a new VFS path, confirms an overwrite, and commits the new path with the workspace. Model tests cover the prompt, IDE module resolution, and restart.
 - [x] Terminal command selection. Shift with cursor keys selects text for the desktop clipboard or replacement.
 - [x] IDE output scrollback. Ctrl+Page Up and Ctrl+Page Down or the mouse wheel browse retained output while keeping the input prompt available. Diagnostic navigation brings the matching output row into view.
