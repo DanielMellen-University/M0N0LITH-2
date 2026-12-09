@@ -24,3 +24,22 @@ The desktop milestone covers the SDL shell, the eight apps, and their shared wor
 20. **Terminal shell variables (`set`, `unset`, `env`, `$NAME`).** Done when `set NAME=value` stores a variable, `$NAME` in later commands expands to it, `unset NAME` removes it, and `env` lists them.
 21. **IDE replay last run's input (Ctrl+Shift+R).** Done when Ctrl+Shift+R reruns the program feeding it the exact input lines the last run consumed, with no typing.
 22. **+N overflow list keyboard navigation.** Done when with the +N list open, Up/Down move a marked row and Return restores that window, and the marked row is drawn highlighted.
+
+## Uplink: rollback netcode demo
+
+Uplink is a top-down arena shooter for 2 to 4 players over the network, written in Relic. It uses peer-to-peer rollback netcode (GGPO style) over UDP with our own reliability and sequencing layer. Item 1, UDP sockets in Relic's standard library, is tracked in the Relic repo backlog. M0N0LITH-2 pins Relic as a submodule, so the pin moves to a Relic version with UDP before Uplink networking starts. Numbering below follows the plan, so item 2 is first here.
+
+2. **Design doc.** Plain-English explanation of rollback, input delay and the packet format. Done when the design doc explains one rollback in pictures or steps.
+3. **Packet format.** Header with sequence number, ack and ack bitfield. Done when encoding then decoding a packet round-trips.
+4. **Reliability and sequencing layer.** Resends unacked packets, drops duplicates, tracks order. Done when with dropped packets, all inputs still arrive, and duplicates are ignored.
+5. **Deterministic arena simulation.** Fixed tick, fixed-point positions, seeded random numbers. Done when the same inputs give identical state on every run.
+6. **Arena gameplay.** Movement, shooting, hit detection and score for 2 to 4 players. Done when players move, shoot and score hits in a local game.
+7. **State save and load.** Snapshot of the whole game state for each frame. Done when save then load restores positions, bullets and scores exactly.
+8. **Input delay.** Holds local input a few frames so remote input has time to arrive. Done when local input applies after the set delay, and the delay is adjustable.
+9. **Rollback and resimulation.** Rewinds to the frame of a late input and replays forward. Done when a late input gives the same state as if it had arrived on time.
+10. **2-player peer-to-peer session.** Two peers exchange inputs and stay in sync. Done when two processes stay in sync with simulated delay.
+11. **3 and 4 player sessions.** Mesh of peers, rollback when any peer's input is late. Done when four processes stay in sync.
+12. **Lag and packet-loss simulator.** Adds chosen delay, jitter and loss to packets. Done when demo settings show the game staying playable under lag and loss.
+13. **Desync detection.** Peers swap state checksums and report mismatches. Done when a forced mismatch is reported.
+14. **Rollback stats overlay.** Shows ping, rollback frames and input delay on screen. Done when the overlay numbers change as the simulator settings change.
+15. **Docs and demo.** README, controls, demo steps. Done when a new reader can start a 2-player game from the README.
