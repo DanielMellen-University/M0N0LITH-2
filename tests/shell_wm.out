@@ -56,7 +56,7 @@ sha256sum cut column numfmt
 sha224sum base32 unlink strings
 unexpand dos2unix unix2dos yes
 uname whoami hostname which mktemp
-truncate manifest
+truncate manifest set unset env
 echo text > file, >> adds
 "my file": quotes keep spaces
 !! last, !N, !-N back, !text, !$
