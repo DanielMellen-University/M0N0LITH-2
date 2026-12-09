@@ -58,6 +58,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Ctrl+Y | puts back what Ctrl+K or Ctrl+U last removed, at the cursor (not kept with a workspace); Ctrl+Z takes it out |
 | Ctrl+T | swaps the character before the cursor with the one at it and moves past them; at the end of the line, swaps the last two |
 | Ctrl+Shift+Q | wraps the line in quotes, or takes a matching pair off |
+| Ctrl+S | writes the line to `/home/notes.txt`, with a trailing newline even when the line is empty, and the heading reads `Type something (saved):` until the next edit; if the write fails the heading reads `Type something (save failed):` |
 | Ctrl+S | cycles the sort: by size, largest first (a folder's size is how many items it has, a file's is its characters), then by type (the extension after the last dot; names with no extension sort first, then by extension, then by name), then back to the usual order by name; the title reads `Files (size):` or `Files (type):`, keeping the selected name |
 | Ctrl+L | go to a folder: the title reads `go to: path_` with the folder shown, to edit as for F2. Return goes there (`~` is `/home`, a name without `/` is in the folder shown). Not a path that is missing (`not found: path`) or not a folder (`not a folder: name`). Esc, a click, or another key gives up, as for F2 |
 | F5 | how many items are in the folder shown, not counting `..`, in the title (`3 items`) |

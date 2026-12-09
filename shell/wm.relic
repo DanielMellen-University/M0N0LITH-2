@@ -1240,7 +1240,7 @@ fun _typed(text, k)
         return text + k
     return text
 
-fun _notes_init() = {text: "", before: none, left: 0, cut: "", overtype: false}
+fun _notes_init() = {text: "", before: none, left: 0, cut: "", overtype: false, saved: ""}
 # The cursor is s.left characters before the end of the line (0: at the end).
 # A one-line input with its cursor at `at`, cut to cols so the cursor is in
 # view: a line wider than the window scrolls, as the Editor's does.
@@ -1262,6 +1262,10 @@ fun _notes_lines(s)
     let head = "Type something:"
     if "overtype" in s and s.overtype
         head = "Type something (OVR):"
+    if "saved" in s and s.saved == "saved"
+        head = "Type something (saved):"
+    else if "saved" in s and s.saved == "failed"
+        head = "Type something (save failed):"
     return [head, line]
 fun _notes_click(s, x, y)
     return none
@@ -1272,7 +1276,28 @@ fun _drop_word(text) = slice(text, 0, _word_left(text, len(text)))
 # Delete takes the character after it; typing, Backspace, Ctrl+Backspace,
 # Ctrl+U and Ctrl+V work on the part before it. Ctrl+C, Ctrl+X and Ctrl+Z
 # take the whole line and put the cursor at the end.
+# Ctrl+S writes the line to /home/notes.txt, with a trailing newline even
+# when the line is empty, and the heading says it was saved until the next
+# edit. A failed write says so instead. The cursor and the undo step are
+# left alone.
+fun _notes_save(s)
+    let failed = false
+    try
+        vfs.write(_shell_fs, "/home/notes.txt", s.text + "\n")
+    catch err
+        failed = true
+    if not failed and _fs_commit() != ""
+        failed = true
+    if failed
+        s.saved = "failed"
+    else
+        s.saved = "saved"
+
 fun _notes_key(s, k)
+    if k == "ctrl+s"
+        _notes_save(s)
+        return
+    let old = s.text
     if k == "ctrl+v" and _clip_line() == ""
         return
     if k == "ctrl+h"
@@ -1355,6 +1380,8 @@ fun _notes_key(s, k)
             after = slice(after, 1, len(after))
         s.text = s.text + after
         s.left = len(after)
+    if s.text != old
+        s.saved = ""
 
 fun _notes_edit(s, k)
     if k == "ctrl+u" or k == "ctrl+x" or k == "ctrl+backspace" or (k == "ctrl+v" and _clip_line() != "")
@@ -13158,7 +13185,7 @@ fun _restore_state(w)
                     break
         return s
     if w.app == "Notes"
-        return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false}
+        return {text: f.text, before: none, left: int(f.left), cut: "", overtype: false, saved: ""}
     if w.app == "Clicker"
         let total = 0
         let peak = 0
