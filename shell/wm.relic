@@ -184,7 +184,7 @@ fun _existing_dir(fs, p)
     return x
 
 fun new_desktop(width, height, apps)
-    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, menu_query: "", overflow_open: false, next_id: 1, drag: none, clicks: 1, pointer: none}
+    return {width: width, height: height, apps: apps, windows: [], menu_open: false, menu_sel: 0, menu_query: "", overflow_open: false, overflow_sel: 0, next_id: 1, drag: none, clicks: 1, pointer: none}
 
 fun bar_top(d) = d.height - bar_height
 
@@ -552,11 +552,13 @@ fun _click_menu(d, x, y)
     return none
 
 # A press while the hidden-windows list is open: the window it picked (restored
-# and in front, so it gets a tab), or none.
+# and in front, so it gets a tab), or none. The click picks its own row, not
+# the marked one, and marks the row it picked.
 fun _click_overflow_list(d, x, y)
     let hidden = hidden_tabs(d)
     for i in 0..overflow_shown(d)
         if _inside(overflow_item_box(d, i), x, y)
+            d.overflow_sel = i
             restore(d, hidden[i].id)
             return "tab"
     return none
@@ -572,6 +574,8 @@ fun _click_bar(d, x, y, menu_was_open, overflow_was_open)
     let ob = overflow_box(d)
     if ob != none and _inside(ob, x, y)
         d.overflow_open = not overflow_was_open
+        if d.overflow_open
+            d.overflow_sel = 0   # the keys start from the first row each time it opens
         return "overflow"
     let t = shown_tabs(d)
     for i in 0..len(t)
@@ -748,6 +752,7 @@ fun dismiss(d)
     let was_open = d.menu_open or d.overflow_open
     d.menu_open = false
     d.overflow_open = false
+    d.overflow_sel = 0
     if was_open
         return true
     # then the window on top, if its app takes Esc (the IDE stops a waiting run)
@@ -805,6 +810,26 @@ fun _key_do(d, k)
         if d.menu_query != ""
             d.menu_query = slice(d.menu_query, 0, len(d.menu_query) - 1)
             d.menu_sel = 0
+        return
+    if d.overflow_open and (k == "up" or k == "down" or k == "return")
+        # the open +N list takes Up, Down and Return: move the marked row
+        # (round at the ends) and Return restores that window and closes the
+        # list; the window on top never sees them
+        let n = overflow_shown(d)
+        if n == 0
+            d.overflow_open = false
+            return
+        if k == "return"
+            let hidden = hidden_tabs(d)
+            if d.overflow_sel >= n
+                d.overflow_sel = n - 1   # rows went away while the list was open
+            d.overflow_open = false
+            restore(d, hidden[d.overflow_sel].id)
+            return
+        if k == "up"
+            d.overflow_sel = (d.overflow_sel + n - 1) % n
+        else
+            d.overflow_sel = (d.overflow_sel + 1) % n
         return
     if k == "ctrl+tab"
         for i in 0..len(d.windows)

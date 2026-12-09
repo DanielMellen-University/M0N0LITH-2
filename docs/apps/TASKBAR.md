@@ -18,6 +18,7 @@ When even 40 pixel buttons would run off the bar, the extra windows go behind a 
 
 - The windows that keep a button are the first ones opened. The focused window always keeps one: if it is not among them, it takes the place of the last.
 - Clicking `+N` opens a list of the other windows, stacked upward from the bar at the right edge. A new column starts to the left when the list reaches the top of the desktop. Picking a row restores that window and brings it to the front, so it gets a button.
+- With the list open, Up, Down and Return move the marked row and restore that window, going round at the ends. The marked row is drawn highlighted, and the first row is marked each time the list opens. A mouse click still picks its own row. Any other key leaves the list open and goes to the window on top, as before.
 - The list shows as many rows as fit across the desktop: 200 on 640 by 480. Windows past that have no row.
 - Any other click, or Escape, closes the list. Closing windows until they all fit removes the button and the list.
 - The button is 40 pixels wide, and wider from 1,000 windows on so its label still fits.

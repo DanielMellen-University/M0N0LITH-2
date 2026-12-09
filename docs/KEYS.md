@@ -21,6 +21,7 @@ Every key and click the desktop and its apps act on, checked against `shell/wm.r
 | Click a taskbar button | brings its window to the front, or minimizes it if it is already in front |
 | Click the +N button | opens or closes the list of windows without a taskbar button |
 | Click a row of the +N list | restores that window and brings it to the front |
+| Up, Down, Return (+N list open) | move the marked row of the +N list, going round at the ends, and restore it; the first row is marked each time it opens |
 | Ctrl+Tab | brings the lowest window that is not minimized to the front; again and again goes round them |
 | Ctrl+Shift+Tab | the other way: the window with focus goes to the bottom, so it undoes a Ctrl+Tab |
 | Ctrl+W | closes the window with focus, as its x box does |

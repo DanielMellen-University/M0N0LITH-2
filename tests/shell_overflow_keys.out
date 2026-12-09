@@ -1,0 +1,13 @@
+hidden [12, 13, 14]
+opened true 0
+down down 2
+down at end 0
+up 2
+still open true 15
+return restores 14
+after return false 14 [12, 13, 15]
+click row 13 tab 13 1
+reopened true 0
+down 1
+escape true false 0
+reopened after escape true 0
