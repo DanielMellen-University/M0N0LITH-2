@@ -750,6 +750,11 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_save_as` | Save As clears old diagnostics, relative imports follow the new path, and the prompt waits until the program stops requesting input |
 | `shell_ide_open_path` | shared path prompt and confirmation, IDE shortcuts stay modal, Esc keeps the buffer and errors, a successful open clears output and diagnostics, relative opens, refusals, and Ctrl+O while waiting for input |
 | `shell_ide_goto` | Ctrl+G in the IDE goes to that line of the program |
+
+### Uplink
+
+| Test | What it covers |
+|---|---|
 | `shell_ide_replay_syntax` | replay after a syntax-error run runs again instead of saying no previous run |
 | `shell_ide_replay_spaces` | replay feeds a consumed line with its spaces exactly |
 | `shell_ide_replay_partial` | Ctrl+Shift+R while typing does not send the half-typed line |
