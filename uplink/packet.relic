@@ -97,3 +97,13 @@ fun ack_bit(ack_bits, ack, seq)
     if int(ack_bits / place) % 2 == 1
         return ack_bits
     return ack_bits + place
+
+# A byte string as a list of byte values, for tests and debugging: printing
+# a packet directly would put raw bytes on the terminal.
+fun bytes(data)
+    if type(data) != "string"
+        fail("packet.bytes(): data must be a string, got " + type(data))
+    let out = []
+    for c in data
+        append(out, ord(c))
+    return out
