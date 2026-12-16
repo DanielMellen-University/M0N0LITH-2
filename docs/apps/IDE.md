@@ -45,6 +45,8 @@ Jumping to a diagnostic brings its row into view. A waiting program keeps its pr
 
 Ctrl+S saves the program and the run keeps waiting; the status reads `saved, waiting for input` (decided Oct 31 2026). Other keys are ignored while the run waits. Escape goes to the IDE while a run waits, and when text is selected (it drops the selection); at any other time it closes menus or quits the desktop as usual.
 
+Ctrl+Shift+R replays the last run: it runs the program again and feeds it the exact input lines that run consumed, blank lines included, with no typing. If the new run waits past those lines, typed lines join the record, so the next replay needs no typing either. Lines the new run does not reach are dropped from the record. With no previous run in this buffer, the pane says `no previous run to replay` and nothing runs.
+
 ## Limits
 
 - A run stops after 200,000 steps, and the pane shows `stopped: the program ran too long (200000 steps)`. The count starts again after each line of input, so a program can wait for input as long as it likes but cannot loop forever between inputs. `try` does not catch the stop.
