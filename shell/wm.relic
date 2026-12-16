@@ -12090,6 +12090,25 @@ fun _editor_escape(s)
     s.mark = none
     return true
 
+# Ctrl+Shift+R: run again, feeding the exact input lines the last run
+# consumed, with no typing. Lines the new run does not reach are not kept,
+# and a run that waits past them takes typed lines as usual, which join the
+# recorded ones. With no previous run there is nothing to replay, and the
+# pane says so instead of running.
+fun _ide_replay(s)
+    if not ("has_run" in s and s.has_run)
+        s.status = "no previous run to replay"
+        s.out = ["no previous run to replay"]
+        s.out_scroll = 0
+        return
+    let lines = slice(s.last_input, 0, len(s.last_input))
+    _ide_run(s)
+    for line in lines
+        if s.run == none
+            break
+        s.input = line
+        _ide_input_edit(s, "return")
+
 # Esc: stops a run that waits for input, or else drops a selection. True when
 # it did either.
 fun _ide_escape(s)
