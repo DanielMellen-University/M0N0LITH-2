@@ -1,0 +1,34 @@
+# uplink/packet: the Uplink packet format (docs/uplink/DESIGN.md).
+# One packet is an 8-byte header plus an input payload, as a byte string
+# ready for std/udp: sequence number and ack are 16-bit, the ack bitfield
+# is 32-bit, all big-endian. Bit i of the bitfield is set when the packet
+# with sequence ack - 1 - i was received.
+
+let header_size = 8
+
+# A header field: an int from 0 to hi, with the call named when it is not.
+fun _field(name, what, n, hi)
+    if type(n) != "int"
+        fail("packet." + name + "(): " + what + " must be an int, got " + type(n))
+    if n < 0 or n > hi
+        fail("packet." + name + "(): " + what + " must be from 0 to " + str(hi) + ", got " + str(n))
+
+fun _u16(n)
+    return chr(int((n - n % 256) / 256)) + chr(n % 256)
+
+fun _u32(n)
+    let b0 = int((n - n % 16777216) / 16777216)
+    let r = n % 16777216
+    let b1 = int((r - r % 65536) / 65536)
+    r = r % 65536
+    let b2 = int((r - r % 256) / 256)
+    return chr(b0) + chr(b1) + chr(b2) + chr(r % 256)
+
+# The packet bytes for one tick's input: header, then payload as given.
+fun encode(seq, ack, ack_bits, payload)
+    _field("encode", "seq", seq, 65535)
+    _field("encode", "ack", ack, 65535)
+    _field("encode", "ack_bits", ack_bits, 4294967295)
+    if type(payload) != "string"
+        fail("packet.encode(): payload must be a string, got " + type(payload))
+    return _u16(seq) + _u16(ack) + _u32(ack_bits) + payload
