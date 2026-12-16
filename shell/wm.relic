@@ -11843,6 +11843,8 @@ fun _ide_state(s)
     s.err_marks = []    # the highlighted error line, for error_boxes
     s.run = none        # a run waiting for a line of input, or none
     s.input = ""        # the line typed so far for it
+    s.last_input = []   # input lines the last run consumed, for Ctrl+Shift+R
+    s.has_run = false   # a run has started in this buffer
     s.exit_code = none
     s.elapsed_ms = none
     return s
@@ -11933,6 +11935,8 @@ fun _ide_run(s)
     s.err_col = none
     s.run = none
     s.input = ""
+    s.last_input = []
+    s.has_run = true
     s.exit_code = none
     s.elapsed_ms = none
     let t0 = _ide_ms()
