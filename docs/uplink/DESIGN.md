@@ -35,3 +35,15 @@ Every UDP datagram is one packet: an 8-byte header, then the input payload. Numb
 The ack and bitfield are how a sender learns what arrived without a reply per packet. Each packet a peer sends reports the newest 33 packets it has received from you: the ack itself, plus the 32 before it in the bitfield. The reliability layer (backlog item 4) uses that to resend inputs that never landed and to drop duplicates. Sequence numbers wrap, so comparisons use serial-number arithmetic: `packet.seq_after(a, b)` says whether `a` is the later of the two, across the wrap.
 
 A packet is small on purpose. One input per packet, sent every tick, means a lost packet is one tick of input, and the next packet's ack bitfield already tells the sender it is missing. The payload format belongs to the game (movement, shooting), not to this layer.
+
+## One rollback, step by step
+
+Two players, Ana and Bo, 60 ticks a second, input delay 2. Bo's packets take about 50 ms, so Ana usually simulates 3 ticks before Bo's input for them lands.
+
+1. Tick 100: Ana presses right. With delay 2, that input applies at tick 102, and Ana sends it now in a packet. Bo's input for tick 100 has not arrived, so Ana predicts it: Bo keeps moving left, as at tick 99. Ana simulates tick 100 with her own delayed input and the prediction, and saves the state.
+2. Ticks 101 and 102: same again. Bo is predicted moving left, states are saved, Ana's own inputs apply on schedule.
+3. Bo's packet for tick 100 arrives. It says Bo actually pressed jump at tick 100, not left. The prediction was wrong.
+4. Ana loads the saved state from the start of tick 100, puts Bo's real jump input in, and resimulates ticks 100, 101 and 102. For 101 and 102, Bo's inputs still have not arrived, so the prediction is now "keeps doing what tick 100 did": the jump carries through.
+5. The resimulated present replaces the old one. On screen, Bo jumps a fraction of a second after pressing it, and Ana's own movement never paused. If Bo's tick 101 input then arrives and matches the new prediction, nothing happens at all.
+
+That is the whole loop: predict, save, and when a late input disagrees, rewind and resimulate. Everything else in Uplink exists to feed it: packets that carry inputs and acks, a reliability layer that gets every input there eventually, a deterministic simulation that can be saved and rerun, and a delay setting that keeps corrections rare and small.
