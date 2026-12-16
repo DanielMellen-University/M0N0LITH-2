@@ -203,6 +203,7 @@ Every Editor key, plus:
 | Ctrl+Shift+Page Up, Ctrl+Shift+Page Down | jumps to the oldest or newest retained output |
 | Mouse wheel over the IDE | scrolls output three lines a notch |
 | Ctrl+R, F5, Ctrl+Return | runs the program in the buffer, saved or not. While a run waits for input, it starts the run again |
+| Ctrl+Shift+R | runs the program again, feeding it the exact input lines the last run consumed, with no typing. With no previous run, the pane says `no previous run to replay` |
 | Ctrl+E, a click on an error row or the header, or Enter on the focused error | puts the cursor on that error's line and column. The error line stays highlighted. F6 focuses the list (Up and Down move, Enter jumps). Alt+Down and Alt+Up move to the next or previous error and jump. An error in another file does not move the cursor |
 | Click `[stop]` | while a run waits for input, stops it. A click past those six characters does not |
 | Ctrl+/ | comments the line out with `# ` after its leading spaces, or takes the `#` back off; with a selection, every line it is on |
