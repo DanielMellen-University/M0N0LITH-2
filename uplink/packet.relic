@@ -32,3 +32,18 @@ fun encode(seq, ack, ack_bits, payload)
     if type(payload) != "string"
         fail("packet.encode(): payload must be a string, got " + type(payload))
     return _u16(seq) + _u16(ack) + _u32(ack_bits) + payload
+
+fun _read_u16(data, at)
+    return ord(slice(data, at, at + 1)) * 256 + ord(slice(data, at + 1, at + 2))
+
+fun _read_u32(data, at)
+    return ord(slice(data, at, at + 1)) * 16777216 + ord(slice(data, at + 1, at + 2)) * 65536 + ord(slice(data, at + 2, at + 3)) * 256 + ord(slice(data, at + 3, at + 4))
+
+# The fields of a packet: {seq, ack, ack_bits, payload}. Anything shorter
+# than a header is an error, never a half-read packet.
+fun decode(data)
+    if type(data) != "string"
+        fail("packet.decode(): data must be a string, got " + type(data))
+    if len(data) < header_size
+        fail("packet.decode(): packet is " + str(len(data)) + " bytes, shorter than the 8-byte header")
+    return {seq: _read_u16(data, 0), ack: _read_u16(data, 2), ack_bits: _read_u32(data, 4), payload: slice(data, header_size, len(data))}
