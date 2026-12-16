@@ -1,0 +1,19 @@
+# A run that errored after reading still replays its input.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun send(line)
+    for c in line
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+
+s.text = "use std/os\nlet a = os.read_line()\nprint(a)\nlet x = 1 / 0\n"
+wm.key(d, "ctrl+r")
+send("boom")
+print(s.status, s.out[0])
+wm.key(d, "ctrl+shift+r")
+print(s.status, s.out[0])
