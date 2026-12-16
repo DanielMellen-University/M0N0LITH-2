@@ -223,6 +223,7 @@ While a run waits for input:
 | Return | sends the line, and the run goes on |
 | Escape, Ctrl+C | stops the run |
 | Ctrl+S | saves the program; the run keeps waiting |
+| Ctrl+Shift+R | starts the run again, feeding it the lines already consumed; a half-typed line is not sent |
 | Other keys | ignored until the run ends |
 
 ## Paint
