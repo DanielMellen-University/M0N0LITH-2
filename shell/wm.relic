@@ -12049,6 +12049,9 @@ fun _ide_input_edit(s, k)
         let rt = s.run
         let line = s.input
         s.input = ""
+        if not "last_input" in s
+            s.last_input = []
+        append(s.last_input, line)
         rt.steps = _ide_steps
         interp.resume(rt, line)
         _ide_after(s, rt)
