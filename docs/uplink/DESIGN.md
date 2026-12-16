@@ -58,3 +58,15 @@ Rollback only works if resimulation is exact, so the arena simulation (backlog i
 - State is a plain value that can be copied each tick and restored on rollback; nothing outside it (clock, files, sockets) is read while simulating.
 
 Peers can check they agree by swapping state checksums (backlog item 13): if two peers' checksums for a tick differ, the simulation has diverged and the session says so instead of drifting silently.
+
+## Packet code
+
+`uplink/packet.relic` is the format above as code:
+
+- `packet.encode(seq, ack, ack_bits, payload)` gives the packet bytes, ready for `std/udp`.
+- `packet.decode(data)` gives `{seq, ack, ack_bits, payload}`, and fails on anything shorter than the 8-byte header.
+- `packet.seq_next(seq)`, `packet.seq_after(a, b)` and `packet.seq_before(a, b)` handle the 16-bit wrap.
+- `packet.acked(seq, ack, ack_bits)` says whether an ack and bitfield report a packet as received; `packet.ack_bit(ack_bits, ack, seq)` builds a bitfield to send.
+- `packet.bytes(data)` lists byte values for tests and debugging.
+
+Out-of-range fields fail naming the call, as `packet.encode(): seq must be from 0 to 65535, got 65536`. Tests are the `uplink_packet*` goldens.
