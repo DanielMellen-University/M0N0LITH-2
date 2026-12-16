@@ -22,7 +22,7 @@ The desktop milestone covers the SDL shell, the eight apps, and their shared wor
 18. **Snake wrap mode (`v` toggles) (done, #85).** Done when pressing `v` in Snake toggles wrap mode, where the snake reappears on the opposite edge instead of dying on a wall, and the mode survives a restart.
 19. **Files recursive search (Ctrl+Shift+F) (done, #86).** Done when Ctrl+Shift+F in Files opens a search prompt; Return lists every matching file under the current folder with its relative path, and opening a row opens that file.
 20. **Terminal shell variables (`set`, `unset`, `env`, `$NAME`) (done, #87).** Done when `set NAME=value` stores a variable, `$NAME` in later commands expands to it, `unset NAME` removes it, and `env` lists them.
-21. **IDE replay last run's input (Ctrl+Shift+R).** Done when Ctrl+Shift+R reruns the program feeding it the exact input lines the last run consumed, with no typing.
+21. **IDE replay last run's input (Ctrl+Shift+R) (done, #90).** Done when Ctrl+Shift+R reruns the program feeding it the exact input lines the last run consumed, with no typing.
 22. **+N overflow list keyboard navigation (done, #88).** Done when with the +N list open, Up/Down move a marked row and Return restores that window, and the marked row is drawn highlighted.
 
 ## Uplink: rollback netcode demo
