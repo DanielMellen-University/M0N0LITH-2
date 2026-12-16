@@ -1,0 +1,21 @@
+# Lines typed after a replay join the record for the next replay.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun send(line)
+    for c in line
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+
+s.text = "use std/os\nlet a = os.read_line()\nlet b = os.read_line()\nprint(a + \"+\" + b)\n"
+wm.key(d, "ctrl+r")
+send("one")
+wm.key(d, "ctrl+shift+r")
+send("two")
+print(s.status, s.out)
+wm.key(d, "ctrl+shift+r")
+print(s.status, s.out)
