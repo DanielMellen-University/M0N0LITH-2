@@ -47,3 +47,21 @@ fun decode(data)
     if len(data) < header_size
         fail("packet.decode(): packet is " + str(len(data)) + " bytes, shorter than the 8-byte header")
     return {seq: _read_u16(data, 0), ack: _read_u16(data, 2), ack_bits: _read_u32(data, 4), payload: slice(data, header_size, len(data))}
+
+# The next sequence number, wrapping from 65535 to 0.
+fun seq_next(seq)
+    _field("seq_next", "seq", seq, 65535)
+    return (seq + 1) % 65536
+
+# Serial-number comparison across the wrap: a is after b when going forward
+# from b reaches a in at most half the range. Equal is neither after nor
+# before, and exactly half the range apart is treated as before, the usual
+# convention when the two cannot be told apart.
+fun seq_after(a, b)
+    _field("seq_after", "a", a, 65535)
+    _field("seq_after", "b", b, 65535)
+    let diff = (a - b) % 65536
+    return diff > 0 and diff < 32768
+
+fun seq_before(a, b)
+    return seq_after(b, a)
