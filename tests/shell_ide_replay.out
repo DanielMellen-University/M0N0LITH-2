@@ -1,3 +1,3 @@
-ran ["got:hello"]
-ran ["got:hello"]
+ran ["hello", "got:hello"]
+ran ["hello", "got:hello"]
 ["hello"]
