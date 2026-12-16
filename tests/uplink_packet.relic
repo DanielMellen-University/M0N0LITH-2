@@ -1,0 +1,8 @@
+# Uplink packet: encode then decode round trips, header bytes exact.
+use ../uplink/packet
+
+let data = packet.encode(1, 2, 3, "hi")
+print(packet.bytes(data))
+let p = packet.decode(data)
+print(p.seq, p.ack, p.ack_bits, p.payload)
+print(packet.header_size, len(data))
