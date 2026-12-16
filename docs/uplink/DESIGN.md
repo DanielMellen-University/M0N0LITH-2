@@ -47,3 +47,14 @@ Two players, Ana and Bo, 60 ticks a second, input delay 2. Bo's packets take abo
 5. The resimulated present replaces the old one. On screen, Bo jumps a fraction of a second after pressing it, and Ana's own movement never paused. If Bo's tick 101 input then arrives and matches the new prediction, nothing happens at all.
 
 That is the whole loop: predict, save, and when a late input disagrees, rewind and resimulate. Everything else in Uplink exists to feed it: packets that carry inputs and acks, a reliability layer that gets every input there eventually, a deterministic simulation that can be saved and rerun, and a delay setting that keeps corrections rare and small.
+
+## What the simulation must guarantee
+
+Rollback only works if resimulation is exact, so the arena simulation (backlog items 5 and 6) keeps these rules:
+
+- Fixed tick: state advances one tick per input set, never by elapsed time.
+- Fixed-point positions and velocities: no floats in the simulation, so rounding cannot differ between machines.
+- Seeded random numbers from `std/random`: the seed is part of the saved state, so a resimulated tick draws the same numbers.
+- State is a plain value that can be copied each tick and restored on rollback; nothing outside it (clock, files, sockets) is read while simulating.
+
+Peers can check they agree by swapping state checksums (backlog item 13): if two peers' checksums for a tick differ, the simulation has diverged and the session says so instead of drifting silently.
