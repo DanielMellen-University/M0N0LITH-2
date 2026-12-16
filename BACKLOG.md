@@ -29,8 +29,8 @@ The desktop milestone covers the SDL shell, the eight apps, and their shared wor
 
 Uplink is a top-down arena shooter for 2 to 4 players over the network, written in Relic. It uses peer-to-peer rollback netcode (GGPO style) over UDP with our own reliability and sequencing layer. Item 1, UDP sockets in Relic's standard library, is tracked in the Relic repo backlog. M0N0LITH-2 pins Relic as a submodule, so the pin moves to a Relic version with UDP before Uplink networking starts. Numbering below follows the plan, so item 2 is first here.
 
-2. **Design doc.** Plain-English explanation of rollback, input delay and the packet format. Done when the design doc explains one rollback in pictures or steps.
-3. **Packet format.** Header with sequence number, ack and ack bitfield. Done when encoding then decoding a packet round-trips.
+2. **Design doc (done, #91).** Plain-English explanation of rollback, input delay and the packet format. Done when the design doc explains one rollback in pictures or steps.
+3. **Packet format (done, #91).** Header with sequence number, ack and ack bitfield. Done when encoding then decoding a packet round-trips.
 4. **Reliability and sequencing layer.** Resends unacked packets, drops duplicates, tracks order. Done when with dropped packets, all inputs still arrive, and duplicates are ignored.
 5. **Deterministic arena simulation.** Fixed tick, fixed-point positions, seeded random numbers. Done when the same inputs give identical state on every run.
 6. **Arena gameplay.** Movement, shooting, hit detection and score for 2 to 4 players. Done when players move, shoot and score hits in a local game.
