@@ -1,0 +1,10 @@
+# Uplink packet: building an ack bitfield one received packet at a time.
+use ../uplink/packet
+
+let bits = 0
+bits = packet.ack_bit(bits, 100, 99)
+bits = packet.ack_bit(bits, 100, 97)
+bits = packet.ack_bit(bits, 100, 99)
+print(bits)
+print(packet.ack_bit(bits, 100, 100), packet.ack_bit(bits, 100, 60))
+print(packet.acked(99, 100, bits), packet.acked(98, 100, bits))
