@@ -1,0 +1,10 @@
+# Uplink packet: ack plus bitfield says which of the last 33 arrived.
+use ../uplink/packet
+
+# ack 100, bits for 99 and 97 set (bit 0 and bit 2)
+print(packet.acked(100, 100, 5), packet.acked(99, 100, 5))
+print(packet.acked(98, 100, 5), packet.acked(97, 100, 5))
+print(packet.acked(68, 100, 5), packet.acked(67, 100, 4294967295))
+print(packet.acked(101, 100, 4294967295))
+# across the wrap: ack 1, bit for 0 set
+print(packet.acked(0, 1, 1), packet.acked(65535, 1, 1))
