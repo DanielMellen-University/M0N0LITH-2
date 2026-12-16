@@ -12395,6 +12395,8 @@ fun _ide_key(s, k)
         _ide_scroll(s, len(s.out))
     else if not _ide_asking(s) and k == "ctrl+shift+pagedown"
         s.out_scroll = 0
+    else if not _ide_asking(s) and k == "ctrl+shift+r"
+        _ide_replay(s)
     else if s.run != none and k == "ctrl+s"
         # saving does not stop a run that waits for input (decided Oct 31)
         _editor_key(s, k)
