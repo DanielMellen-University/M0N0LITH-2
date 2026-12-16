@@ -1,0 +1,27 @@
+# Uplink packet: bad fields and short packets name the call.
+use ../uplink/packet
+
+try
+    packet.encode(65536, 0, 0, "")
+catch err
+    print(err.message)
+try
+    packet.encode(0, -1, 0, "")
+catch err
+    print(err.message)
+try
+    packet.encode(0, 0, 4294967296, "")
+catch err
+    print(err.message)
+try
+    packet.encode(0, 0, 0, 42)
+catch err
+    print(err.message)
+try
+    packet.decode("short")
+catch err
+    print(err.message)
+try
+    packet.decode(42)
+catch err
+    print(err.message)
