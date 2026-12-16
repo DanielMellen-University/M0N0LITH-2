@@ -65,3 +65,35 @@ fun seq_after(a, b)
 
 fun seq_before(a, b)
     return seq_after(b, a)
+
+# Whether the peer's ack and bitfield say seq arrived: the ack itself, or
+# one of the 32 sequence numbers before it with its bit set.
+fun acked(seq, ack, ack_bits)
+    _field("acked", "seq", seq, 65535)
+    _field("acked", "ack", ack, 65535)
+    _field("acked", "ack_bits", ack_bits, 4294967295)
+    if seq == ack
+        return true
+    let diff = (ack - seq) % 65536
+    if diff < 1 or diff > 32
+        return false
+    let place = 1
+    for i in 0..diff - 1
+        place = place * 2
+    return int(ack_bits / place) % 2 == 1
+
+# The bitfield with seq's bit set, for building an ack to send. The ack
+# itself and anything outside the 32 before it leave the bits unchanged.
+fun ack_bit(ack_bits, ack, seq)
+    _field("ack_bit", "ack_bits", ack_bits, 4294967295)
+    _field("ack_bit", "ack", ack, 65535)
+    _field("ack_bit", "seq", seq, 65535)
+    let diff = (ack - seq) % 65536
+    if diff < 1 or diff > 32
+        return ack_bits
+    let place = 1
+    for i in 0..diff - 1
+        place = place * 2
+    if int(ack_bits / place) % 2 == 1
+        return ack_bits
+    return ack_bits + place
