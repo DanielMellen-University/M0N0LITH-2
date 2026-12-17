@@ -1,0 +1,6 @@
+packet.encode(): seq must be from 0 to 65535, got 65536
+packet.encode(): ack must be from 0 to 65535, got -1
+packet.encode(): ack_bits must be from 0 to 4294967295, got 4294967296
+packet.encode(): payload must be a string, got int
+packet.decode(): packet is 5 bytes, shorter than the 8-byte header
+packet.decode(): data must be a string, got int

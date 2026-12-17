@@ -1,0 +1,7 @@
+# Uplink packet: sequence numbers wrap at 65535, fields round trip there.
+use ../uplink/packet
+
+print(packet.seq_next(65534), packet.seq_next(65535), packet.seq_next(0))
+let p = packet.decode(packet.encode(65535, 0, 4294967295, "x"))
+print(p.seq, p.ack, p.ack_bits, p.payload)
+print(packet.seq_after(0, 65535), packet.seq_after(65535, 0))

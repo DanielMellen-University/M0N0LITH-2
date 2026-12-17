@@ -1,0 +1,7 @@
+# Uplink packet: serial-number comparison across the wrap.
+use ../uplink/packet
+
+print(packet.seq_after(101, 100), packet.seq_after(100, 101), packet.seq_after(100, 100))
+print(packet.seq_before(100, 101), packet.seq_before(101, 100))
+print(packet.seq_after(5, 65530), packet.seq_before(65530, 5))
+print(packet.seq_after(32767, 0), packet.seq_after(32768, 0))

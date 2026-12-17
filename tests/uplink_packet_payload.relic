@@ -1,0 +1,8 @@
+# Uplink packet: empty and binary payloads round trip byte for byte.
+use ../uplink/packet
+
+let empty = packet.decode(packet.encode(7, 7, 0, ""))
+print(empty.seq, len(empty.payload))
+let raw = chr(0) + chr(255) + "a" + chr(10)
+let p = packet.decode(packet.encode(8, 7, 0, raw))
+print(p.payload == raw, packet.bytes(p.payload))

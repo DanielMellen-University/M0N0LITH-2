@@ -1,0 +1,9 @@
+# Uplink packet: a long payload keeps its length and contents.
+use ../uplink/packet
+use std/strings
+
+let payload = strings.repeat("abcd", 250)
+let data = packet.encode(300, 299, 123456789, payload)
+let p = packet.decode(data)
+print(len(data), p.seq, p.ack, p.ack_bits)
+print(p.payload == payload)
