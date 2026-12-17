@@ -1,0 +1,3 @@
+ran ["hello", "got:hello"]
+ran ["hello", "got:hello"]
+["hello"]

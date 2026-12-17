@@ -42,8 +42,11 @@ Jumping to a diagnostic brings its row into view. A waiting program keeps its pr
 | Return | sends the line, and the run goes on |
 | Escape, Ctrl+C | stops the run; the pane shows `stopped` and `-- stop exit 130 …ms --` |
 | Ctrl+R, F5, Ctrl+Return | starts the run again from the top |
+| Ctrl+Shift+R | starts the run again, feeding it the lines already consumed |
 
 Ctrl+S saves the program and the run keeps waiting; the status reads `saved, waiting for input` (decided Oct 31 2026). Other keys are ignored while the run waits. Escape goes to the IDE while a run waits, and when text is selected (it drops the selection); at any other time it closes menus or quits the desktop as usual.
+
+Ctrl+Shift+R replays the last run: it runs the program again and feeds it the exact input lines that run consumed, blank lines included, with no typing. If the new run waits past those lines, typed lines join the record, so the next replay needs no typing either. Lines the new run does not reach are dropped from the record. With no previous run in this buffer, the pane says `no previous run to replay` and nothing runs.
 
 ## Limits
 

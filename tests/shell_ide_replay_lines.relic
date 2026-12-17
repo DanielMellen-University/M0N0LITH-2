@@ -1,0 +1,21 @@
+# Replay feeds every consumed line, blank ones included, in order.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun send(line)
+    for c in line
+        if c == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, c)
+    wm.key(d, "return")
+
+s.text = "use std/os\nlet a = os.read_line()\nlet b = os.read_line()\nlet c = os.read_line()\nprint([a, b, c])\n"
+wm.key(d, "ctrl+r")
+send("one")
+send("")
+send("three")
+print(s.status, s.out)
+wm.key(d, "ctrl+shift+r")
+print(s.status, s.out)

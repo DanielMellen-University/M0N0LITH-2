@@ -11843,6 +11843,8 @@ fun _ide_state(s)
     s.err_marks = []    # the highlighted error line, for error_boxes
     s.run = none        # a run waiting for a line of input, or none
     s.input = ""        # the line typed so far for it
+    s.last_input = []   # input lines the last run consumed, for Ctrl+Shift+R
+    s.has_run = false   # a run has started in this buffer
     s.exit_code = none
     s.elapsed_ms = none
     return s
@@ -11933,6 +11935,8 @@ fun _ide_run(s)
     s.err_col = none
     s.run = none
     s.input = ""
+    s.last_input = []
+    s.has_run = true
     s.exit_code = none
     s.elapsed_ms = none
     let t0 = _ide_ms()
@@ -12045,6 +12049,9 @@ fun _ide_input_edit(s, k)
         let rt = s.run
         let line = s.input
         s.input = ""
+        if not "last_input" in s
+            s.last_input = []
+        append(s.last_input, line)
         rt.steps = _ide_steps
         interp.resume(rt, line)
         _ide_after(s, rt)
@@ -12082,6 +12089,25 @@ fun _editor_escape(s)
         return false
     s.mark = none
     return true
+
+# Ctrl+Shift+R: run again, feeding the exact input lines the last run
+# consumed, with no typing. Lines the new run does not reach are not kept,
+# and a run that waits past them takes typed lines as usual, which join the
+# recorded ones. With no previous run there is nothing to replay, and the
+# pane says so instead of running.
+fun _ide_replay(s)
+    if not ("has_run" in s and s.has_run)
+        s.status = "no previous run to replay"
+        s.out = ["no previous run to replay"]
+        s.out_scroll = 0
+        return
+    let lines = slice(s.last_input, 0, len(s.last_input))
+    _ide_run(s)
+    for line in lines
+        if s.run == none
+            break
+        s.input = line
+        _ide_input_edit(s, "return")
 
 # Esc: stops a run that waits for input, or else drops a selection. True when
 # it did either.
@@ -12369,6 +12395,8 @@ fun _ide_key(s, k)
         _ide_scroll(s, len(s.out))
     else if not _ide_asking(s) and k == "ctrl+shift+pagedown"
         s.out_scroll = 0
+    else if not _ide_asking(s) and k == "ctrl+shift+r"
+        _ide_replay(s)
     else if s.run != none and k == "ctrl+s"
         # saving does not stop a run that waits for input (decided Oct 31)
         _editor_key(s, k)
