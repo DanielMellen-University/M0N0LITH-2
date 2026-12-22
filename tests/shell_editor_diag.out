@@ -1,0 +1,10 @@
+opened broken Editor [!1 2:6 unclosed '('] +1 [a.r x] ["", "1| ", "2! ", "3| ", "4> "] [{line: 2, col: 6, msg: "unclosed '('", file: ""}] checks 1 boxes 1
+same frame again Editor [!1 2:6 unclosed '('] +1 [a.r x] ["", "1| ", "2! ", "3| ", "4> "] [{line: 2, col: 6, msg: "unclosed '('", file: ""}] checks 1 boxes 1
+cursor on the error line Editor [!1 2:6 unclosed '('] +1 [a.r x] ["", "1| ", "2! ", "3| ", "4| "] [{line: 2, col: 6, msg: "unclosed '('", file: ""}] checks 1 boxes 1
+fixed by typing Editor [edited] +1 [a.relic* x] ["", "1| ", "2> ", "3| ", "4| "] [] checks 2 boxes 0
+undone, broken again Editor [!1 2:6 unclosed '('] +1 [a.r x] ["", "1| ", "2! ", "3| ", "4| "] [{line: 2, col: 6, msg: "unclosed '('", file: ""}] checks 3 boxes 1
+redone, fixed Editor [redone] +1 [a.relic* x] ["", "1| ", "2> ", "3| ", "4| "] [] checks 4 boxes 0
+typed broken, one check Editor [!1 4:6 unclosed '('] +1 [a.* x] ["", "1| ", "2| ", "3| ", "4! "] [{line: 4, col: 6, msg: "unclosed '('", file: ""}] checks 5 boxes 1
+typed fixed, one more check Editor [edited] +1 [a.relic* x] ["", "1| ", "2| ", "3| ", "4> "] [] checks 6 boxes 0
+valid code Editor [open] welcome.txt [a.relic* x] ["", "1| ", "2| ", "3| ", "4> "] [] checks 7 boxes 0
+undefined name and missing use are not live errors Editor [open] welcome.txt [a.relic* x] ["", "1| ", "2| ", "3> "] [] checks 8 boxes 0
