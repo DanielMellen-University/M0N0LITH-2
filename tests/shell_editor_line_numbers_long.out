@@ -1,0 +1,8 @@
+cursor at the end of the long line ["", "1| ", "2> ", "3| "] ["short", "fghijabcdefghijabcdefghijabcdefghij_", "last"]
+home on the long line ["", "1| ", "2> ", "3| "] ["short", "_abcdefghijabcdefghijabcdefghijabcde", "last"]
+end again ["", "1| ", "2> ", "3| "] ["short", "fghijabcdefghijabcdefghijabcdefghij_", "last"]
+marks [[2, 0, 5]] boxes [[70, 80, 40, 14]]
+before the click ["", "1| ", "2> ", "3| "] ["short", "fghijabcdefghijabcdefghijabcdefghij_", "last"]
+clicked pos 51
+after the click ["", "1| ", "2> ", "3| "] ["short", "bcdefghijabcdefghijabcdefghijabcde_f", "last"]
+a long first line, cursor below it ["", "1| ", "2> "] ["012345678901234567890123456789012345", "short_"]
