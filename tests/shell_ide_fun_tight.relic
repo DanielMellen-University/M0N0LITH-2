@@ -1,4 +1,4 @@
-# fun f()=1, with no spaces around =, still opens a block.
+# fun f()=1, with no spaces around =, is a one-line fun: no extra level.
 use ../shell/wm
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let i = wm.launch(d, wm.ide)
