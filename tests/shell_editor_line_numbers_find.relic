@@ -1,0 +1,25 @@
+# Find highlights and the selection sit over the text, right of the
+# gutter, on every line they are on. The numbers do not move for a prompt.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "cat and cat\na cat here\nno match"
+e.state.back = len(e.state.text)
+wm.visible_lines(e)
+print("gutter", wm.gutter_lines(e))
+for k in ["ctrl+f", "c", "a", "t", "return"]
+    wm.key(d, k)
+let lines = wm.visible_lines(e)
+print("title", lines[0])
+print("gutter", wm.gutter_lines(e))
+print("marks", e.state.marks)
+print("boxes", wm.mark_boxes(e))
+wm.key(d, "f3")
+wm.visible_lines(e)
+print("next marks", e.state.marks, "boxes", wm.mark_boxes(e))
+wm.key(d, "escape")
+wm.key(d, "ctrl+a")
+wm.visible_lines(e)
+print("all marks", e.state.marks)
+print("all boxes", wm.mark_boxes(e))
+print("gutter", wm.gutter_lines(e))
