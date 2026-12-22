@@ -10737,6 +10737,49 @@ fun first_lines(text, count)
     append(out, slice(text, start, _line_end(text, start)))
     return out
 
+# The recent list in place of the text: one row a document, the marked row
+# with "> " and a highlight, a long path cut at its start so the file name
+# stays in view. Only the rows that fit are built, around the marked row,
+# so the tail-keeping visible_lines never hides it. s.recent_rows names
+# the document on each row after the title, for a click; the text layout
+# fields are emptied, so no click or drag reads a text position from them.
+fun _recent_lines(s, title, cols, rows)
+    let ask = s.opening
+    let out = [title]
+    s.starts = []
+    s.shifts = []
+    s.cursor_line = -1
+    s.marks = []
+    s.recent_rows = []
+    if len(ask.items) == 0
+        let row = "  (no recent documents)"
+        if cols > 0 and len(row) > cols
+            row = slice(row, 0, cols)
+        append(out, row)
+        append(s.recent_rows, -1)
+        return out
+    let avail = rows
+    if avail <= 0
+        avail = len(ask.items)
+    let first = 0
+    if ask.sel >= avail
+        first = ask.sel - avail + 1
+    if first + avail > len(ask.items)
+        first = math.max(0, len(ask.items) - avail)
+    for i in first..math.min(len(ask.items), first + avail)
+        let marker = "  "
+        if i == ask.sel
+            marker = "> "
+        let row = marker + ask.items[i]
+        if cols > 0 and len(row) > cols
+            let room = math.max(1, cols - len(marker) - 3)
+            row = marker + "..." + slice(ask.items[i], len(ask.items[i]) - room, len(ask.items[i]))
+        if i == ask.sel
+            append(s.marks, [len(out), 0, len(row)])
+        append(out, row)
+        append(s.recent_rows, i)
+    return out
+
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
 # for the cursor. The line with the cursor is the bottom one when the text above
@@ -10781,6 +10824,9 @@ fun _editor_lines(s)
     let rows = s.rows
     if rows >= 2
         rows = rows - 1   # the title takes one
+    s.recent_rows = []
+    if _editor_opening(s) and s.opening.kind == "recent"
+        return _recent_lines(s, title, cols, rows)
     let pos = _editor_pos(s)
     let n = len(s.text)
     let line_end = _line_end(s.text, pos)

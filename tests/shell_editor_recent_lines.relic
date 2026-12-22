@@ -1,0 +1,47 @@
+# The recent list replaces the text rows: the marked row has "> " and the
+# highlight, a long path keeps its file name in view, a short window shows
+# the rows around the marked one, and an empty list says so.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+for name in ["a", "b", "c"]
+    vfs.write(s.fs, "/home/" + name + ".txt", name)
+    open("/home/" + name + ".txt")
+wm.key(d, "ctrl+shift+o")
+print(wm.visible_lines(e))
+print("marks", wm.editor.marks(s), "rows", s.recent_rows)
+wm.dismiss(d)
+# A long path is cut at the start, marker first.
+vfs.make_dir(s.fs, "/home/a/very/long/folder/path/that/goes/on")
+vfs.write(s.fs, "/home/a/very/long/folder/path/that/goes/on/document.txt", "long")
+open("/home/a/very/long/folder/path/that/goes/on/document.txt")
+open("/home/a.txt")
+wm.key(d, "ctrl+shift+o")
+print(wm.visible_lines(e))
+wm.dismiss(d)
+# A short window: the marked row stays in view at the end of the list.
+for i in 0..6
+    vfs.write(s.fs, "/home/f" + str(i) + ".txt", str(i))
+    open("/home/f" + str(i) + ".txt")
+wm.key(d, "ctrl+shift+o")
+s.opening.sel = 7
+e.height = 58
+print("short", wm.visible_lines(e), s.recent_rows, wm.editor.marks(s))
+s.opening.sel = 0
+print("short top", wm.visible_lines(e), s.recent_rows)
+wm.dismiss(d)
+# No documents at all, as after a bind to a snapshot with none. The state
+# is set directly, as other tests set a prompt's state.
+let d2 = wm.new_desktop(640, 480, wm.default_apps())
+let e2 = wm.launch(d2, wm.editor)
+e2.state.opening = {kind: "recent", text: "", at: 0, was: "open", confirm: none, items: [], sel: 0}
+e2.state.status = "recent: none"
+print("empty", wm.visible_lines(e2), e2.state.recent_rows)
