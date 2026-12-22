@@ -1182,8 +1182,9 @@ fun error_boxes(w)
 # The line-number label for each line the last visible_lines(w) gave, in the
 # same order: "" for the title, the IDE's output pane and the recent list,
 # and a label like "  1| ", "  2> " or "  3! " for a line of text. The
-# ">" is the line the cursor is on and "!" a line with a live diagnostic. desktop.relic draws the label at the left of the
-# row and the text right of it. An app with no gutter gives [].
+# ">" is the line the cursor is on and "!" a line with a live
+# diagnostic. desktop.relic draws the label at the left of the row and
+# the text right of it. An app with no gutter gives [].
 fun gutter_lines(w)
     if not "shown_lines" in w.state or not "gutter" in w.state
         return []
@@ -10199,8 +10200,8 @@ fun _editor_load(s, path, text)
 # which one is active; switching stashes the active fields into its map and
 # loads the next tab's. Each tab keeps its own buffer, path, cursor,
 # selection, undo and redo, dirty state, status, overtype, find state
-# (last text, highlights, case) and live diagnostics. The view follows the cursor, so keeping
-# the cursor keeps the scroll. The IDE has no tabs: its state never gets
+# (last text, highlights, case) and live diagnostics. The view follows
+# the cursor, so keeping the cursor keeps the scroll. The IDE has no tabs: its state never gets
 # s.tabs, and every tab key and the strip check for it first. Ctrl+W and
 # Ctrl+Tab belong to the desktop (close and cycle windows), so the tab keys
 # are Ctrl+N (new), Ctrl+Page Up and Ctrl+Page Down (previous and next,
