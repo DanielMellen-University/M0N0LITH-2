@@ -1,0 +1,38 @@
+# A paste is verbatim: its lines are not re-indented to the cursor, even
+# after a block opener, and it is one undo step.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+let e = wm.launch(d, wm.editor)
+e.state.text = "one\n  two"
+e.state.back = 0
+e.state.mark = none
+for k in ["ctrl+a", "ctrl+c"]
+    e.app.on_key(e.state, k)
+set("if x")
+i.app.on_key(t, "return")
+i.app.on_key(t, "ctrl+v")
+print("paste", [t.text], len(t.undo))
+i.app.on_key(t, "ctrl+z")
+print("undo", [t.text])
+set("if x\n    print(1)")
+t.mark = 9
+t.back = 0
+i.app.on_key(t, "ctrl+v")
+print("over selection", [t.text])
