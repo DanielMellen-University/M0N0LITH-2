@@ -1,0 +1,40 @@
+# Find and replace in the IDE while no run is waiting: the output pane,
+# its scroll, and the diagnostics are left exactly as they were, undo and
+# redo work, and the next run uses the replaced text.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+s.text = "for n in 1..12\n    print(n)\nprint(total)"
+s.back = len(s.text)
+keys(["ctrl+r"])
+print("ran", s.status, len(s.out), s.out[len(s.out) - 1], s.err_line, s.err_col)
+keys(["ctrl+pageup"])
+let scroll = s.out_scroll
+let out = s.out
+keys(["ctrl+f", "t", "o", "t", "a", "l", "return"])
+print("find", s.status, len(s.text) - s.mark, len(s.text) - s.back)
+wm.dismiss(d)
+print("pane after find", s.out == out, s.out_scroll == scroll, s.err_line)
+keys(["ctrl+h", "t", "o", "t", "a", "l", "return", "9", "9", "return"])
+print("replaced", [s.text], s.status, len(s.undo))
+print("pane after replace", s.out == out, s.out_scroll == scroll, s.err_line, s.err_col)
+keys(["ctrl+z"])
+print("undo", [s.text], s.out == out)
+keys(["ctrl+y"])
+print("redo", [s.text], s.out == out)
+keys(["ctrl+r"])
+print("rerun", s.status, s.out[len(s.out) - 1], s.err_line)
+# replace one in the IDE, seeded from a selection
+s.text = "print(1)\nprint(1)"
+s.mark = len(s.text) - 6
+s.back = len(s.text) - 7
+keys(["ctrl+h"])
+print("seed", s.status)
+keys(["return", "2", "alt+return"])
+print("one", [s.text], s.status)
+wm.dismiss(d)
+print("esc", s.status, s.out)
