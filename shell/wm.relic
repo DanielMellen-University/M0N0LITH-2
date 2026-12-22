@@ -82,6 +82,15 @@ fun _record_recent(path)
         if old != path and len(out) < workspace.max_recent
             append(out, old)
     _recent_docs = out
+
+# Files and the Terminal open a file for the next Editor or IDE window, or
+# for Paint when it is a picture. Only a document counts as recent, and
+# only while it is still there to open.
+fun _note_opened_file(path)
+    if strings.ends_with(path, ".paint")
+        return
+    if vfs.exists(_shell_fs, path) and not vfs.is_dir(_shell_fs, path)
+        _record_recent(path)
 let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
 # The desktop whose windows are stored with the vfs. Tests leave this unset,
 # so a save stays the files alone, as it did before windows were recorded.
@@ -4490,6 +4499,7 @@ fun _term_open(s, path)
         return
     let p = _term_path(s, path)
     _shell_open.path = p   # what a new Editor or Paint opens
+    _note_opened_file(p)
     s.launch = "Editor"
     if strings.ends_with(p, ".paint")
         s.launch = "Paint"
@@ -9475,6 +9485,7 @@ fun _files_open(s, name)
     else
         # the next Editor window opens this file
         _shell_open.path = full
+        _note_opened_file(full)
 
 # Line r covers y from text_top + line_height * r. Line 0 is the title.
 # A row opens on a single click. The second press of a double-click is
@@ -9996,6 +10007,7 @@ fun _files_key(s, k)
         if len(names) > 0 and names[s.sel] != ".." and not s.stale and not vfs.is_dir(s.fs, _files_full(s, names[s.sel]))
             let full = _files_full(s, names[s.sel])
             _shell_open.path = full
+            _note_opened_file(full)
             s.launch = "Editor"
             if k == "ctrl+shift+return"
                 s.launch = "IDE"

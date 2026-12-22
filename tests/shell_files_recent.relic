@@ -1,0 +1,53 @@
+# Opening a file in Files or with the Terminal's open notes it as a recent
+# document before any Editor window exists. Folders and .paint pictures do
+# not count, and neither does making a new file.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/home/docs")
+vfs.write(fs, "/home/docs/a.txt", "A")
+vfs.write(fs, "/home/b.txt", "B")
+vfs.write(fs, "/home/pic.paint", "paint 60 36")
+fun pick(path, name)
+    f.state.path = path
+    wm.visible_lines(f)
+    for i in 0..len(f.state.names)
+        if f.state.names[i] == name
+            f.state.sel = i
+    wm.restore(d, f.id)
+
+print("none yet", wm.recent_documents())
+pick("/home", "docs")
+wm.key(d, "return")
+print("folder not noted", f.state.path, wm.recent_documents())
+pick("/home/docs", "a.txt")
+wm.key(d, "return")
+print("files open noted", wm.recent_documents())
+pick("/home", "pic.paint")
+wm.key(d, "return")
+print("picture not noted", wm.recent_documents())
+pick("/home", "b.txt")
+wm.key(d, "ctrl+shift+return")
+print("ide open noted", d.windows[len(d.windows) - 1].app.name, wm.recent_documents())
+# A new file made in Files is the next Editor's file, not a recent document.
+pick("/home", "b.txt")
+wm.key(d, "ctrl+n")
+wm.handle(d, {type: "text", text: "made.txt"})
+wm.key(d, "return")
+print("made not noted", wm.recent_documents())
+# The Terminal's open notes a document, and not a picture or a missing file.
+let t = wm.launch(d, wm.terminal)
+fun command(text)
+    wm.handle(d, {type: "text", text: text})
+    wm.key(d, "return")
+command("open /home/docs/a.txt")
+print("terminal open noted", d.windows[len(d.windows) - 1].app.name, wm.recent_documents())
+wm.restore(d, t.id)
+command("open /home/pic.paint")
+print("terminal picture not noted", d.windows[len(d.windows) - 1].app.name, wm.recent_documents())
+wm.restore(d, t.id)
+command("open /home/missing.txt")
+print("terminal missing not noted", wm.recent_documents())
