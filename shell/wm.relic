@@ -11453,13 +11453,26 @@ fun _editor_find_key(s, k)
         s.find_at = 0
     else if k == "end"
         s.find_at = len(s.find)
+    else if k == "ctrl+left"
+        s.find_at = _word_left(s.find, at)
+    else if k == "ctrl+right"
+        s.find_at = _word_right(s.find, at)
     else if k == "backspace"
         if at > 0
             s.find = slice(s.find, 0, at - 1) + slice(s.find, at, len(s.find))
             s.find_at = at - 1
+    else if k == "delete"
+        if at < len(s.find)
+            s.find = slice(s.find, 0, at) + slice(s.find, at + 1, len(s.find))
     else if k == "ctrl+backspace"
-        s.find = _drop_word(s.find)
-        s.find_at = len(s.find)
+        let to = _word_left(s.find, at)
+        s.find = slice(s.find, 0, to) + slice(s.find, at, len(s.find))
+        s.find_at = to
+    else if k == "ctrl+delete"
+        let to = _word_right(s.find, at)
+        s.find = slice(s.find, 0, at) + slice(s.find, to, len(s.find))
+    else if k == "ctrl+k"
+        s.find = slice(s.find, 0, at)
     else if k == "ctrl+u"
         s.find = ""
         s.find_at = 0

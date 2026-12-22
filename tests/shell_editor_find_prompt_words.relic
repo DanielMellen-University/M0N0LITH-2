@@ -1,0 +1,42 @@
+# Word keys in the find and replace prompts work on the prompt text at
+# its cursor, as in the IDE input line. They never edit the document.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "alpha beta gamma"
+s.back = 0
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+fun typed(t)
+    for ch in t
+        if ch == " "
+            wm.key(d, "space")
+        else
+            wm.key(d, ch)
+keys(["ctrl+f"])
+typed("alpha beta gamma")
+print(s.status)
+keys(["ctrl+left"])
+print(s.status)
+keys(["ctrl+left", "ctrl+right"])
+print(s.status)
+keys(["delete"])
+print(s.status)
+keys(["ctrl+delete"])
+print(s.status)
+keys(["ctrl+backspace"])
+print(s.status)
+keys(["ctrl+k"])
+print(s.status, [s.text])
+keys(["ctrl+u"])
+print(s.status, [s.text])
+wm.dismiss(d)
+# Ctrl+K in the with prompt cuts the replacement, not the document line
+keys(["ctrl+h"])
+typed("beta")
+keys(["return"])
+typed("delta epsilon")
+keys(["ctrl+left", "ctrl+k", "return"])
+print([s.text], s.status, len(s.undo))
