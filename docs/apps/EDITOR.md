@@ -26,10 +26,10 @@ A click in the gutter selects that whole line, with its newline, as Ctrl+L and a
 |---|---|
 | Typing, Return | insert at the cursor, replacing any selection |
 | Insert | types over the character at the cursor, adding at the end of the line; the title shows `OVR`. Insert again goes back to inserting. A selection is still replaced, and Return still starts a new line |
-| Backspace | removes the selection, or the character before the cursor; in a line's leading spaces, back to the multiple of 4 before (one Tab) |
+| Backspace | removes the selection, or the character before the cursor; in a line's leading whitespace, one indent unit back (a Tab, an auto-indent, or a tab character) |
 | Delete | removes the selection, or the character after the cursor |
 | Left, Right, Up, Down | move the cursor. Up and Down keep the column, or go to the end of a shorter line. With a selection, Left and Right go to its start or end |
-| Home, End | Home goes to the first character after the line's leading spaces, and from there to the very start; End goes to the end of the line |
+| Home, End | Home goes to the first character after the line's leading whitespace, and from there to the very start; End goes to the end of the line |
 | Ctrl+Left, Ctrl+Right | the start of the word before the cursor, or the end of the word after it. Letters, digits, `_` and anything past ASCII count as word characters |
 | Ctrl+Home, Ctrl+End | the start or end of the file |
 | Page Up, Page Down | as many lines up or down as the window shows less one, so one stays in view; with Shift they select |
@@ -37,11 +37,11 @@ A click in the gutter selects that whole line, with its newline, as Ctrl+L and a
 | Shift with an arrow, Home, End, Page Up or Page Down | selects from the cursor |
 | Ctrl+Shift+Left, Ctrl+Shift+Right | selects to where Ctrl+Left or Ctrl+Right would go |
 | Ctrl+Shift+Home, Ctrl+Shift+End | selects to the start or the end of the file |
-| Return | a new line that starts with the same spaces as the one before (up to the cursor); in the IDE, 4 more after a line that opens a block (`if`, `else`, `for`, `while`, `fun` without ` = `, `try`, `catch`) |
-| Ctrl+Return | a new line under this one, with the same leading spaces, and the cursor on it, as one undo step. In the IDE, Ctrl+Return still runs the program |
-| Ctrl+Shift+Return | a new line above this one, with the same leading spaces, and the cursor on it, as one undo step |
+| Return | a new line that starts with the same whitespace as the one before (up to the cursor); in code, 4 more after a block opener or an unclosed bracket, and one level less from a blank indented line. See [Auto-indent](#auto-indent) |
+| Ctrl+Return | a new line under this one, with the auto-indent a Return at the end of the line would give, and the cursor on it, as one undo step. In the IDE, Ctrl+Return still runs the program |
+| Ctrl+Shift+Return | a new line above this one, with the same leading whitespace, and the cursor on it, as one undo step |
 | Tab | spaces to the next multiple of 4 columns (Relic's indent), in place of any selection (to indent the selected lines, Ctrl+]); never a tab character |
-| Shift+Tab, Ctrl+[ | takes the line's leading spaces back to the multiple of 4 before; the cursor stays on its character. With a selection, every line it is on, in one undo step, the lines staying selected |
+| Shift+Tab, Ctrl+[ | takes one indent unit off the line (spaces back to the multiple of 4 before, or a tab); the cursor stays on its character. With a selection, every line it is on, in one undo step, the lines staying selected |
 | Ctrl+] | puts 4 spaces at the start of the line, wherever the cursor is in it; the cursor stays on its character. With a selection, every line it is on but empty ones, in one undo step, the lines staying selected |
 | Ctrl+A | selects everything |
 | Ctrl+L | selects the cursor's line with its newline; pressed again it takes in the next line too. With a selection, it takes in every line the selection is on, whichever way it was made |
@@ -81,6 +81,18 @@ On macOS, Cmd with a letter works as Ctrl with it.
 A click on a line of text puts the cursor at the character clicked, or at the end of the line when the click is past it, and drops the selection. Pressing and dragging selects from where you pressed to the pointer; above or below the text it goes to the first or last line shown. A double-click selects the word under the pointer (word characters as for Ctrl+Left and Ctrl+Right), and a triple-click the whole line with its newline, as Ctrl+L does. A click in the line-number gutter selects the whole line the same way, and dragging from there selects whole lines. A click on the title line does nothing. In the IDE a click on the output pane does nothing, and nor does any click while a run waits for input.
 
 The selection is drawn as a light blue box behind its text.
+
+## Auto-indent
+
+Return starts the new line with the whitespace the line before starts with, up to the cursor, tabs included. That is the whole rule in a plain Editor file. In code, meaning the IDE and the Editor on a `.relic` file, there is more:
+
+- After a line that opens a block (`if`, `else`, `for`, `while`, `fun`, `try`, `catch`), the new line gets 4 more spaces, so it goes inside the block. A one-line function (`fun f() = ...`, with or without spaces around the `=`, a default or a return hint included) opens no block and gets none. An `=` or a block word in a comment or a string does not count.
+- After a line that leaves a bracket open (`(`, `[`, `{`), the new line gets 4 more. A closing bracket typed alone on its line is taken back to the line that opened it.
+- An `else` or `catch` typed at the body's level is taken back to its `if` or `try` when Space or Return follows it, so `else if` and `catch e` line up as they are typed. One already lined up, or with no match above, stays where it is, and typing a longer word (`elsewhere`) never moves.
+- Return on a blank indented line steps out one level and leaves the blank line clean, which is how a block is left. Repeated, it steps out again.
+- Splitting a line in the middle keeps its level; splitting right after a block keyword (`else` before ` if x`) adds none, since the rest of the header is not the body. Return over a selection replaces it with the new line at the selection's indent.
+
+The indent unit is 4 spaces, as Tab and Ctrl+] use. A tab already in the file is kept as one unit (Backspace and Shift+Tab take it back in one press) and no new tab is typed; Relic itself rejects tabs, so this is for other files the Editor opens. Each auto-indent or dedent is part of the key that caused it, so one Ctrl+Z takes it back. A paste is verbatim and is not re-indented, overtype typing does not dedent, and Return in a find, replace, go-to or open prompt does the prompt's work instead. The matching `if`, `try` or bracket is looked for up to 500 lines above.
 
 ## Find and replace
 
