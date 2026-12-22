@@ -648,6 +648,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_save_as` | F12, path editing and validation, existing-file confirmation, keeping the buffer, and saving to the new name |
 | `shell_editor_open_status` | Editor status on opening: open, new file, or why not |
 | `shell_editor_recent_record` | opening in the Editor and the IDE notes one shared recent list, most recent first, reopening moves a path to the front without a duplicate, and refusals and Esc note nothing |
+| `shell_editor_recent_cap` | the recent list keeps the newest eight, reopening a kept path reorders without dropping another, and a newline name or a path past 240 characters opens without being noted |
 | `shell_editor_stale` | Editor reports a file removed before opening |
 | `shell_editor_edges` | Editor empty buffers, line edges and failed saves |
 | `shell_editor_disk_changed` | Ctrl+S warns once when another app changed the file |

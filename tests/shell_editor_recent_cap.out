@@ -1,0 +1,9 @@
+eight newest ["/home/f9.txt", "/home/f8.txt", "/home/f7.txt", "/home/f6.txt", "/home/f5.txt", "/home/f4.txt", "/home/f3.txt", "/home/f2.txt"]
+reopen kept ["/home/f2.txt", "/home/f9.txt", "/home/f8.txt", "/home/f7.txt", "/home/f6.txt", "/home/f5.txt", "/home/f4.txt", "/home/f3.txt"]
+oldest falls off ["/home/new.txt", "/home/f2.txt", "/home/f9.txt", "/home/f8.txt", "/home/f7.txt", "/home/f6.txt", "/home/f5.txt", "/home/f4.txt"]
+files rows true
+found row true
+newline name opens true split open
+newline name not noted ["/home/new.txt", "/home/f2.txt", "/home/f9.txt", "/home/f8.txt", "/home/f7.txt", "/home/f6.txt", "/home/f5.txt", "/home/f4.txt"]
+long path opens long open 250
+long path not noted ["/home/new.txt", "/home/f2.txt", "/home/f9.txt", "/home/f8.txt", "/home/f7.txt", "/home/f6.txt", "/home/f5.txt", "/home/f4.txt"]

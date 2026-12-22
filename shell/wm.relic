@@ -70,13 +70,16 @@ fun recent_documents()
     return slice(_recent_docs, 0, len(_recent_docs))
 
 # Note a document as just opened: it goes first, and an older entry for the
-# same path goes away, so the list never names a file twice.
+# same path goes away, so the list never names a file twice, and the
+# oldest falls off the end past workspace.max_recent. A path the store
+# cannot hold (too long, or a control character in a name) is not noted:
+# the file still opens, it just cannot come back after a restart.
 fun _record_recent(path)
     if not workspace.path_ok(path)
         return
     let out = [path]
     for old in _recent_docs
-        if old != path
+        if old != path and len(out) < workspace.max_recent
             append(out, old)
     _recent_docs = out
 let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
