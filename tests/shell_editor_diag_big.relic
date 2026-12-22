@@ -1,0 +1,35 @@
+# The live check's size cap: a .relic file at 65,536 characters is still
+# checked, one character more is not checked at all and the title says
+# so instead of implying it is clean, and no marks or navigation come
+# from a check that did not run. A big plain text file says nothing.
+use ../shell/wm
+use std/vfs
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/big.relic", "print(1)\n")
+wm.key(d, "ctrl+o")
+wm.handle(d, {type: "text", text: "/home/big.relic"})
+wm.key(d, "return")
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, len(s.text), lines[0], wm.gutter_lines(e), s.diag_list)
+# Broken, padded with a comment to exactly the cap.
+s.text = "print(1\n#" + strings.repeat("x", 65536 - 10) + "\n"
+s.back = 0
+s.status = "edited"
+show("at the cap, broken")
+# One character more: not checked.
+s.text = s.text + "#"
+show("past the cap, broken")
+wm.key(d, "ctrl+home")
+wm.key(d, "ctrl+e")
+wm.key(d, "alt+down")
+print("navigation does nothing", len(s.text) - s.back)
+# Valid and past the cap says the same, so clean is never implied.
+s.text = "#" + strings.repeat("x", 65536) + "\n"
+show("past the cap, valid")
+# Back under the cap, valid code is clean and quiet again.
+s.text = "print(1)\n"
+show("small and valid")
