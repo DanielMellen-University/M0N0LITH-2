@@ -652,6 +652,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_recent_record` | opening in the Editor and the IDE notes one shared recent list, most recent first, reopening moves a path to the front without a duplicate, and refusals and Esc note nothing |
 | `shell_editor_recent_cap` | the recent list keeps the newest eight, reopening a kept path reorders without dropping another, and a newline name or a path past 240 characters opens without being noted |
 | `shell_editor_recent_save_as` | Save As notes the new path in the Editor and the IDE, an existing target only after confirmation, refused destinations and a same-path Ctrl+S note nothing |
+| `shell_editor_recent_open` | Ctrl+Shift+O and Cmd+Shift+O open the modal recent list in the Editor and the IDE, typing and shortcuts wait, Esc and the same key close it and restore the status, and the marked row starts past the current file |
 | `shell_editor_stale` | Editor reports a file removed before opening |
 | `shell_editor_edges` | Editor empty buffers, line edges and failed saves |
 | `shell_editor_disk_changed` | Ctrl+S warns once when another app changed the file |

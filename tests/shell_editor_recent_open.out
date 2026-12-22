@@ -1,0 +1,9 @@
+open recent: return opens recent ["/home/b.txt", "/home/a.txt", "/home/welcome.txt"] 1
+title Editor [recent: return opens] .../b.txt
+modal true recent recent: return opens
+esc restores true none edited
+reopen recent: return opens 1
+same key closes none edited
+ide list recent: return opens ["/home/welcome.txt", "/home/b.txt", "/home/a.txt"] 1
+ide esc true none
+elsewhere marks newest 0 /home/welcome.txt
