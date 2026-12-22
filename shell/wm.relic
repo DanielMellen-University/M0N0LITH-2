@@ -60,6 +60,25 @@ let text_top = 6         # and this far below the title bar
 let _shell_fs = vfs.new()
 # The file Editor opens next. Files sets it when you open a file.
 let _shell_open = {path: "/home/welcome.txt"}
+# Recently opened Editor and IDE documents, most recent first, shared by
+# both apps. The workspace snapshot keeps it over a restart.
+let _recent_docs = []
+
+# The recent documents, most recent first. A copy, so a caller cannot
+# reorder the desktop's own list.
+fun recent_documents()
+    return slice(_recent_docs, 0, len(_recent_docs))
+
+# Note a document as just opened: it goes first, and an older entry for the
+# same path goes away, so the list never names a file twice.
+fun _record_recent(path)
+    if not workspace.path_ok(path)
+        return
+    let out = [path]
+    for old in _recent_docs
+        if old != path
+            append(out, old)
+    _recent_docs = out
 let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
 # The desktop whose windows are stored with the vfs. Tests leave this unset,
 # so a save stays the files alone, as it did before windows were recorded.
@@ -10070,6 +10089,7 @@ fun _editor_load(s, path, text)
     s.hl = none
     s.last_find = ""
     s.opening = none
+    _record_recent(path)
 
 fun _editor_opening(s) = "opening" in s and s.opening != none
 
