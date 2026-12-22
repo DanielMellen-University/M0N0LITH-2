@@ -1,0 +1,57 @@
+# Live diagnostics in the IDE: the buffer is checked as it is typed,
+# before any run and whatever its name, in the title and gutter. The
+# output pane is the last run's and is left alone; a run reports the
+# same syntax list in the pane as before, and a runtime error in clean
+# syntax keeps its pane row, highlight and navigation.
+use ../shell/wm
+fun clock() = 1000
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun show(label)
+    let lines = wm.visible_lines(i)
+    print(label, lines, wm.gutter_lines(i), "boxes", len(wm.error_boxes(i)))
+s.path = "/home/welcome.txt"
+s.text = "print(1\nprint(2)\n"
+s.back = 0
+s.status = "open"
+show("broken before any run, a .txt name")
+wm.key(d, "ctrl+home")
+wm.key(d, "ctrl+e")
+print("ctrl+e to the live error", len(s.text) - s.back)
+wm.key(d, "alt+down")
+print("alt+down wraps to it", len(s.text) - s.back)
+# Fix it, then run: the pane shows the run as before.
+wm.key(d, "end")
+wm.handle(d, {type: "text", text: ")"})
+show("fixed, still no pane")
+wm.key(d, "ctrl+r")
+show("after a clean run")
+# Break it again without running: live marks return, pane is the old run.
+wm.key(d, "ctrl+home")
+wm.key(d, "end")
+wm.key(d, "backspace")
+show("broken again, pane untouched")
+# Running reports the same error in the pane.
+wm.key(d, "ctrl+r")
+show("run reports it in the pane")
+print("pane errors", s.errors)
+# A runtime error in clean syntax: no live marks, pane and jump as before.
+s.text = "print(1)\nprint(nope)\n"
+s.back = 0
+show("clean syntax, edited")
+wm.key(d, "ctrl+r")
+show("runtime error run")
+wm.key(d, "ctrl+home")
+wm.key(d, "ctrl+e")
+print("ctrl+e to the runtime error", len(s.text) - s.back)
+# While a run waits for input, typing goes to the program and the live
+# check neither runs nor takes the title.
+s.text = "use std/os\nlet line = os.read_line()\nprint(line)\n"
+s.back = 0
+wm.key(d, "ctrl+r")
+wm.handle(d, {type: "text", text: "print(1"})
+show("waiting, typed input is not checked")
+wm.key(d, "return")
+show("input sent")
