@@ -1,0 +1,3 @@
+list after restart ["IDE [recent: return opens] ....relic", "  /home/prog.relic", "> /home/welcome.txt", "  /home/a.txt"]
+editor list after restart ["Editor [recent: return opens] .../a.txt", "  /home/a.txt", "> /home/prog.relic", "  /home/welcome.txt"]
+recent documents survive a restart and open from the list

@@ -60,6 +60,46 @@ let text_top = 6         # and this far below the title bar
 let _shell_fs = vfs.new()
 # The file Editor opens next. Files sets it when you open a file.
 let _shell_open = {path: "/home/welcome.txt"}
+# Recently opened Editor and IDE documents, most recent first, shared by
+# both apps. The workspace snapshot keeps it over a restart.
+let _recent_docs = []
+
+# The recent documents, most recent first. A copy, so a caller cannot
+# reorder the desktop's own list.
+fun recent_documents()
+    return slice(_recent_docs, 0, len(_recent_docs))
+
+# Note a document as just opened: it goes first, and an older entry for the
+# same path goes away, so the list never names a file twice, and the
+# oldest falls off the end past workspace.max_recent. A path the store
+# cannot hold (too long, or a control character in a name) is not noted:
+# the file still opens, it just cannot come back after a restart.
+fun _record_recent(path)
+    if not workspace.path_ok(path)
+        return
+    let out = [path]
+    for old in _recent_docs
+        if old != path and len(out) < workspace.max_recent
+            append(out, old)
+    _recent_docs = out
+
+# Drop a path from the recent documents, when the file is gone or is a
+# folder now and the list would only offer it to fail again.
+fun _forget_recent(path)
+    let out = []
+    for old in _recent_docs
+        if old != path
+            append(out, old)
+    _recent_docs = out
+
+# Files and the Terminal open a file for the next Editor or IDE window, or
+# for Paint when it is a picture. Only a document counts as recent, and
+# only while it is still there to open.
+fun _note_opened_file(path)
+    if strings.ends_with(path, ".paint")
+        return
+    if vfs.exists(_shell_fs, path) and not vfs.is_dir(_shell_fs, path)
+        _record_recent(path)
 let _shell_term = {cwd: none}   # folder a new Terminal starts in, once, from Files Ctrl+T
 # The desktop whose windows are stored with the vfs. Tests leave this unset,
 # so a save stays the files alone, as it did before windows were recorded.
@@ -158,7 +198,21 @@ fun workspace_bind(d)
     let clip = workspace.clipboard()
     if clip != none
         _clip.text = clip
+    let recent = workspace.recent()
+    if recent != none
+        _recent_docs = slice(recent, 0, len(recent))
+    else
+        _recent_docs = []
     _apply_session(d, sess)
+    if recent == none
+        # A snapshot from before the list: the Editor and IDE windows it
+        # restores are the documents that were open, back to front, so the
+        # front window's file ends first. A buffer with no saved file yet
+        # was never opened, and a file that is gone is not offered.
+        for w in d.windows
+            if w.app.name == "Editor" or w.app.name == "IDE"
+                if w.state.disk != none and vfs.exists(_shell_fs, w.state.path) and not vfs.is_dir(_shell_fs, w.state.path)
+                    _record_recent(w.state.path)
 
 # Quit, or a test standing in for it. Writes the open windows and unsaved text.
 fun workspace_flush()
@@ -167,13 +221,26 @@ fun workspace_flush()
     return _persist_desk(_shell_desk)
 
 # A file or folder renamed or moved by Files or the Terminal takes the file the
-# next Editor opens with it, so that file is not lost to a new empty one.
+# next Editor opens with it, so that file is not lost to a new empty one. The
+# recent documents follow the same way, keeping their order: a move onto a
+# path already listed leaves one entry, and a new name the store cannot
+# hold drops its entry instead of failing the next snapshot.
 fun _follow_rename(from, to)
     let p = _shell_open.path
     if p == from
         _shell_open.path = to
     else if strings.starts_with(p, from + "/")
         _shell_open.path = to + slice(p, len(from), len(p))
+    let out = []
+    for old in _recent_docs
+        let moved = old
+        if old == from
+            moved = to
+        else if strings.starts_with(old, from + "/")
+            moved = to + slice(old, len(from), len(old))
+        if workspace.path_ok(moved) and not moved in out
+            append(out, moved)
+    _recent_docs = out
 
 # p if it is a folder, else its nearest parent that is. Used when a folder
 # an app is in gets removed or moved from another app.
@@ -888,7 +955,7 @@ fun _key_do(d, k)
 # punctuation and space come as text events, which carry shift, layout and Unicode.
 let _named_keys = ["return", "backspace", "tab", "up", "down", "left", "right", "delete", "home", "end", "pageup", "pagedown", "insert", "f2", "f3", "f5", "f6", "f11", "f12"]
 let _shift_keys = ["left", "right", "up", "down", "home", "end", "tab", "pageup", "pagedown", "f3"]   # shift+left and so on select in the Editor; shift+tab takes out an indent
-let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "f", "g", "k", "n", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+Z redoes; B, C, D, F, G, K, Q, S, T and W are Files and Editor shortcuts
+let _ctrl_shift_keys = ["left", "right", "home", "end", "pageup", "pagedown", "tab", "b", "c", "d", "f", "g", "k", "n", "o", "q", "s", "t", "w", "z"]   # Ctrl+Shift+N makes a folder in Files; Ctrl+Shift+O is recent documents; Ctrl+Shift+Z redoes; B, C, D, F, G, K, O, Q, S, T and W are Files and Editor shortcuts
 let _modifier_keys = ["left ctrl", "right ctrl", "left shift", "right shift", "left alt", "right alt", "left gui", "right gui"]
 
 # The app key for a key_down event, or none when it needs no key. With ctrl held
@@ -4468,6 +4535,7 @@ fun _term_open(s, path)
         return
     let p = _term_path(s, path)
     _shell_open.path = p   # what a new Editor or Paint opens
+    _note_opened_file(p)
     s.launch = "Editor"
     if strings.ends_with(p, ".paint")
         s.launch = "Paint"
@@ -9453,6 +9521,7 @@ fun _files_open(s, name)
     else
         # the next Editor window opens this file
         _shell_open.path = full
+        _note_opened_file(full)
 
 # Line r covers y from text_top + line_height * r. Line 0 is the title.
 # A row opens on a single click. The second press of a double-click is
@@ -9974,6 +10043,7 @@ fun _files_key(s, k)
         if len(names) > 0 and names[s.sel] != ".." and not s.stale and not vfs.is_dir(s.fs, _files_full(s, names[s.sel]))
             let full = _files_full(s, names[s.sel])
             _shell_open.path = full
+            _note_opened_file(full)
             s.launch = "Editor"
             if k == "ctrl+shift+return"
                 s.launch = "IDE"
@@ -10070,8 +10140,27 @@ fun _editor_load(s, path, text)
     s.hl = none
     s.last_find = ""
     s.opening = none
+    _record_recent(path)
 
 fun _editor_opening(s) = "opening" in s and s.opening != none
+
+# Ctrl+Shift+O: the recent documents, as a modal list in this window, the
+# way Ctrl+O is a modal prompt. The list is the one shared by the Editor
+# and the IDE, most recent first, taken as it stands when the list opens.
+# The marked row starts on the newest document that is not already in this
+# window, so Return goes back to the file before this one.
+fun _recent_status(ask)
+    if len(ask.items) == 0
+        return "recent: none"
+    return "recent: return opens"
+
+fun _editor_recent_open(s)
+    let items = recent_documents()
+    let sel = 0
+    if len(items) > 1 and items[0] == s.path
+        sel = 1
+    s.opening = {kind: "recent", text: "", at: 0, was: s.status, confirm: none, items: items, sel: sel}
+    s.status = _recent_status(s.opening)
 
 fun _editor_path_label(ask) = ask.kind + ": "
 
@@ -10131,11 +10220,97 @@ fun _editor_save_as(s, path)
     if _editor_save(s, path)
         s.opening = none
 
+# Open path in this window, the one way every open goes: a typed Ctrl+O
+# path and a recent document alike. The target is checked before unsaved
+# text is asked about, and checked again on the confirming Return, so a
+# file that went away discards nothing. Gives "opened", "confirm" when
+# unsaved text needs a second Return on the same path, or "refused" when
+# the target cannot be read; a refusal and a confirmation change only the
+# status and the confirmation, never the buffer.
+fun _editor_open_path(s, path, slash)
+    let ask = s.opening
+    if not vfs.exists(s.fs, path)
+        ask.confirm = none
+        s.status = "no such file: " + path
+        return "refused"
+    if vfs.is_dir(s.fs, path)
+        ask.confirm = none
+        s.status = path + " is a folder"
+        return "refused"
+    if slash
+        ask.confirm = none
+        s.status = "not a folder: " + path
+        return "refused"
+    let dirty = s.text != s.disk
+    if s.disk == none
+        dirty = s.text != ""
+    if dirty and ask.confirm != path
+        ask.confirm = path
+        s.status = "unsaved: return again"
+        return "confirm"
+    # Read before changing any buffer field, including undo and the name.
+    let text = ""
+    try
+        text = vfs.read(s.fs, path)
+    catch err
+        ask.confirm = none
+        s.status = err.message
+        return "refused"
+    _editor_load(s, path, text)
+    if "run" in s
+        _ide_state(s)   # output and errors belonged to the previous file
+    return "opened"
+
+# Open the marked recent document, by Return or by a click on its row.
+# The same open a typed path goes through, confirmation and all. A
+# confirmation keeps the list. A target that is gone, or is a folder now,
+# is dropped from the list and the refusal stays in the title; the buffer,
+# unsaved or not, is untouched, as the target is checked first.
+fun _recent_choose(s)
+    let ask = s.opening
+    let path = ask.items[ask.sel]
+    if _editor_open_path(s, path, false) == "refused"
+        if not vfs.exists(s.fs, path) or vfs.is_dir(s.fs, path)
+            _forget_recent(path)
+            remove(ask.items, ask.sel)
+            if ask.sel >= len(ask.items) and ask.sel > 0
+                ask.sel = ask.sel - 1
+
 # Ctrl+O is modal: only the path is edited until Return or Esc. A failed
 # read changes only the status. Unsaved means different from the last read
 # or save, even after undo or in a new file (where empty text is clean).
 fun _editor_open_key(s, k)
     let ask = s.opening
+    if ask.kind == "recent"
+        if k == "ctrl+shift+o"
+            s.status = ask.was
+            s.opening = none
+            return
+        # Up and Down move the marked row, going round at the ends, as the
+        # Start menu and the +N list do. Home and End go to its ends, and
+        # Page Up and Page Down move a window of rows at a time.
+        let n = len(ask.items)
+        if n > 0 and k in ["up", "down", "home", "end", "pageup", "pagedown"]
+            let page = math.max(1, s.rows - 1)
+            if k == "up"
+                ask.sel = (ask.sel + n - 1) % n
+            else if k == "down"
+                ask.sel = (ask.sel + 1) % n
+            else if k == "home"
+                ask.sel = 0
+            else if k == "end"
+                ask.sel = n - 1
+            else if k == "pageup"
+                ask.sel = math.max(0, ask.sel - page)
+            else
+                ask.sel = math.min(n - 1, ask.sel + page)
+        if k == "return" or k == "enter"
+            if n > 0
+                _recent_choose(s)
+            return
+        ask.confirm = none   # moving, like any other key, disarms the second Return
+        s.status = _recent_status(ask)
+        return
     if k == "return" or k == "enter"
         if ask.text == ""
             return
@@ -10146,36 +10321,8 @@ fun _editor_open_key(s, k)
         if ask.kind == "save as"
             _editor_save_as(s, path)
             return
-        if not vfs.exists(s.fs, path)
-            ask.confirm = none
-            s.status = "no such file: " + path
-            return
-        if vfs.is_dir(s.fs, path)
-            ask.confirm = none
-            s.status = path + " is a folder"
-            return
-        if strings.ends_with(ask.text, "/") or strings.ends_with(ask.text, "\\")
-            ask.confirm = none
-            s.status = "not a folder: " + path
-            return
-        let dirty = s.text != s.disk
-        if s.disk == none
-            dirty = s.text != ""
-        if dirty and ask.confirm != path
-            ask.confirm = path
-            s.status = "unsaved: return again"
-            return
-        # Read before changing any buffer field, including undo and the name.
-        let text = ""
-        try
-            text = vfs.read(s.fs, path)
-        catch err
-            ask.confirm = none
-            s.status = err.message
-            return
-        _editor_load(s, path, text)
-        if "run" in s
-            _ide_state(s)   # output and errors belonged to the previous file
+        let slash = strings.ends_with(ask.text, "/") or strings.ends_with(ask.text, "\\")
+        _editor_open_path(s, path, slash)
         return
     ask.confirm = none   # any intervening key disarms the second Return
     if ask.kind == "save as"
@@ -10569,6 +10716,11 @@ fun _editor_save(s, path)
     let from = s.path
     s.path = path
     s.disk = s.text
+    if from != path
+        # Save As makes this the document in the window. Note it before the
+        # commit, so the snapshot that records the new path records it too.
+        # Saving the same path again notes nothing new.
+        _record_recent(path)
     if from != path and "run" in s
         _ide_state(s)   # the previous run used a different file path
     try
@@ -10631,6 +10783,49 @@ fun first_lines(text, count)
     append(out, slice(text, start, _line_end(text, start)))
     return out
 
+# The recent list in place of the text: one row a document, the marked row
+# with "> " and a highlight, a long path cut at its start so the file name
+# stays in view. Only the rows that fit are built, around the marked row,
+# so the tail-keeping visible_lines never hides it. s.recent_rows names
+# the document on each row after the title, for a click; the text layout
+# fields are emptied, so no click or drag reads a text position from them.
+fun _recent_lines(s, title, cols, rows)
+    let ask = s.opening
+    let out = [title]
+    s.starts = []
+    s.shifts = []
+    s.cursor_line = -1
+    s.marks = []
+    s.recent_rows = []
+    if len(ask.items) == 0
+        let row = "  (no recent documents)"
+        if cols > 0 and len(row) > cols
+            row = slice(row, 0, cols)
+        append(out, row)
+        append(s.recent_rows, -1)
+        return out
+    let avail = rows
+    if avail <= 0
+        avail = len(ask.items)
+    let first = 0
+    if ask.sel >= avail
+        first = ask.sel - avail + 1
+    if first + avail > len(ask.items)
+        first = math.max(0, len(ask.items) - avail)
+    for i in first..math.min(len(ask.items), first + avail)
+        let marker = "  "
+        if i == ask.sel
+            marker = "> "
+        let row = marker + ask.items[i]
+        if cols > 0 and len(row) > cols
+            let room = math.max(1, cols - len(marker) - 3)
+            row = marker + "..." + slice(ask.items[i], len(ask.items[i]) - room, len(ask.items[i]))
+        if i == ask.sel
+            append(s.marks, [len(out), 0, len(row)])
+        append(out, row)
+        append(s.recent_rows, i)
+    return out
+
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
 # for the cursor. The line with the cursor is the bottom one when the text above
@@ -10675,6 +10870,9 @@ fun _editor_lines(s)
     let rows = s.rows
     if rows >= 2
         rows = rows - 1   # the title takes one
+    s.recent_rows = []
+    if _editor_opening(s) and s.opening.kind == "recent"
+        return _recent_lines(s, title, cols, rows)
     let pos = _editor_pos(s)
     let n = len(s.text)
     let line_end = _line_end(s.text, pos)
@@ -10806,6 +11004,30 @@ fun _ide_hit(s, x, y)
 fun _editor_click(s, x, y)
     s.press = none
     s.overwrite = false   # a click is not the second Ctrl+S, so the warning stands
+    if _editor_opening(s) and s.opening.kind == "recent"
+        # A click on a row marks it and opens it, as a Files row opens on
+        # one click. Unsaved text asks first, and a second click on the
+        # same row confirms, as a second Return does. The second press of
+        # a double-click is not that confirmation. A click anywhere else
+        # disarms it and keeps the list.
+        if "clicks" in s and s.clicks >= 2
+            return none
+        _editor_relayout(s)
+        let row = -1
+        if y >= text_top
+            row = int((y - text_top) / line_height)
+        let at = -1
+        if row >= 0 and "shown_lines" in s and row < len(s.shown_lines)
+            at = s.shown_lines[row] - 1
+        else if row > 0
+            at = row - 1
+        if at >= 0 and "recent_rows" in s and at < len(s.recent_rows) and s.recent_rows[at] >= 0
+            s.opening.sel = s.recent_rows[at]
+            _recent_choose(s)
+        else
+            s.opening.confirm = none
+            s.status = _recent_status(s.opening)
+        return none
     if _editor_opening(s)
         s.opening.confirm = none
         s.status = _editor_path_prompt(s.opening)
@@ -11408,6 +11630,15 @@ fun _editor_key(s, k)
         if "goto" in s and s.goto != none
             s.goto = none
         _editor_find_word(s)
+        return
+    if k == "ctrl+shift+o"
+        s.overwrite = false
+        if "find" in s and s.find != none
+            _editor_find_end(s)
+        if "goto" in s and s.goto != none
+            s.goto = none
+            s.status = s.find_was
+        _editor_recent_open(s)
         return
     if k == "ctrl+o" or k == "f12"
         s.overwrite = false
@@ -12301,26 +12532,47 @@ fun _ide_scroll(s, delta)
     let limit = math.max(0, len(s.out) - _ide_output_rows(s))
     s.out_scroll = math.max(0, math.min(limit, s.out_scroll + delta))
 
+# The wheel over the recent list moves the marked row a row a notch, up
+# for a wheel up, stopping at the ends as a scroll does. It disarms a
+# confirmation, as moving with the keys does.
+fun _recent_wheel(s, dy)
+    if not _editor_opening(s) or s.opening.kind != "recent"
+        return false
+    let ask = s.opening
+    if len(ask.items) > 0
+        ask.sel = math.max(0, math.min(len(ask.items) - 1, ask.sel - dy))
+    ask.confirm = none
+    s.status = _recent_status(ask)
+    return true
+
+fun _editor_wheel(s, dy)
+    _recent_wheel(s, dy)
+
 fun _ide_wheel(s, dy)
+    if _recent_wheel(s, dy)
+        return
     if not _ide_asking(s)
         _ide_scroll(s, dy * 3)
 
 # The Editor's lines over the rows left above the pane, then the pane.
+# The recent list takes the whole window: no output pane under it, so its
+# rows are the ones a click reads and the list has the room.
 fun _ide_lines(s)
     let pane = []
     let pane_err = []
-    if len(s.out) > 0
+    let recent = _editor_opening(s) and s.opening.kind == "recent"
+    if len(s.out) > 0 and not recent
         append(pane, "-- output --")
         append(pane_err, -1)
         if s.err_line != none
             pane[0] = "-- output (ctrl+e: line {s.err_line} col {s.err_col}) --"
-    if s.run != none
+    if s.run != none and not recent
         pane = ["[stop] return: send, esc: stop"]
         pane_err = [-1]
     # The run line sits under the header. The input line, when there is one,
     # stays last, which is where a waiting run is typed.
     let banner = _ide_banner(s)
-    if banner != none
+    if banner != none and not recent
         if s.out_scroll > 0
             banner = "{s.out_scroll} below | " + banner
         append(pane, banner)
@@ -13225,7 +13477,7 @@ let clicker = {name: "Clicker", width: 180, height: 60, init: _clicker_init, lin
 let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _notes_lines, on_click: _notes_click, on_key: _notes_key, tail: true, pinned: 1}
 let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, marks: _term_marks, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
-let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
+let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_wheel: _editor_wheel, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_wheel: _ide_wheel, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
 let paint_app = {name: "Paint", width: 256, height: 190, init: _paint_init, lines: _paint_lines, on_click: _paint_click, on_key: _paint_key, on_drag: _paint_drag, on_escape: _paint_escape, paint: _paint_paint}
 let snake = {name: "Snake", width: 250, height: 170, init: _snake_init, lines: _snake_lines, on_click: _snake_click, on_key: _snake_key, on_tick: _snake_tick, paint: _snake_paint}
@@ -13440,6 +13692,13 @@ fun _session_lines(d)
     # The clipboard goes first. Text too long to keep is left out, not the snapshot.
     if _clip.text != "" and len(_clip.text) <= workspace.max_clipboard
         append(lines, "C " + workspace.escape(_clip.text))
+    # The recent documents go next, before the windows, as the clipboard
+    # does. An empty list writes no line, as a snapshot from before the
+    # list already means.
+    if len(_recent_docs) > 0
+        let packed = workspace.pack_lines(_recent_docs)
+        if packed != none
+            append(lines, "R " + workspace.escape(packed))
     for w in d.windows
         append(lines, _window_header(w))
         if not _fields_of(w, lines)

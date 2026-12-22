@@ -1,0 +1,45 @@
+# Opening a document in the Editor or the IDE notes it in one shared list,
+# most recent first. Opening it again moves it to the front, never twice.
+# A file that cannot be read is not noted.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let fs = e.state.fs
+vfs.write(fs, "/home/a.txt", "A")
+vfs.write(fs, "/home/b.txt", "B")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+
+print("welcome first", wm.recent_documents())
+open("/home/a.txt")
+open("/home/b.txt")
+print("newest first", wm.recent_documents())
+open("/home/a.txt")
+print("again moves to front", wm.recent_documents())
+# The IDE shares the list. A new IDE window opens the next file, which
+# Ctrl+O never changed, so welcome comes back to the front.
+let i = wm.launch(d, wm.ide)
+print("ide opens next file", i.state.path, wm.recent_documents())
+open("/home/b.txt")
+print("ide open noted", wm.recent_documents())
+# Refusals note nothing: a missing file, a folder, and Esc on a good path.
+open("/home/missing.txt")
+print("missing refused", i.state.status, wm.recent_documents())
+wm.key(d, "ctrl+u")
+typed("/home")
+wm.key(d, "return")
+print("folder refused", i.state.status, wm.recent_documents())
+wm.dismiss(d)
+wm.key(d, "ctrl+o")
+typed("/home/a.txt")
+wm.dismiss(d)
+print("esc notes nothing", i.state.path, wm.recent_documents())
+# The copy a caller gets is its own.
+let copy = wm.recent_documents()
+copy[0] = "/home/changed.txt"
+print("copy is a copy", wm.recent_documents())

@@ -19,6 +19,7 @@ let paint_cells = 2160
 let max_paint_steps = 20
 let max_paint_history = 32768
 let max_clipboard = 65536
+let max_recent = 8      # recently opened Editor and IDE documents kept
 let snake_w = 24
 let snake_h = 16
 let snake_seed_max = 2147483646
@@ -35,6 +36,7 @@ let _opt_out = false    # explicit session-only (empty path). Not a failed open.
 let _requested = false  # a store was asked for. Unset means the old one-run vfs.
 let _session = none     # none: installed generation has no window snapshot. A list: those windows.
 let _clipboard = none   # the desktop clipboard saved with that snapshot, or none
+let _recent = none      # recent document paths saved with that snapshot, or none
 
 fun enabled() = _dir != none
 
@@ -66,6 +68,16 @@ fun session()
 # The clipboard text saved with that snapshot, or none when it has none.
 fun clipboard()
     return _clipboard
+
+# The recent document paths saved with that snapshot, most recent first, or
+# none when it has none. A snapshot from before the list existed has none.
+fun recent()
+    return _recent
+
+# True when a vfs path can be stored in a generation, as a recent document
+# must be. The Editor can open paths this rejects; they are not recorded.
+fun path_ok(p)
+    return _valid_path(p)
 
 fun escape(s)
     if type(s) != "string"
@@ -312,6 +324,7 @@ fun open(path)
     _damaged_generations = {}
     _session = none
     _clipboard = none
+    _recent = none
     _hold = ""
     _opt_out = false
     _requested = false
@@ -351,6 +364,7 @@ fun open_default()
         _damaged_generations = {}
         _session = none
         _clipboard = none
+        _recent = none
         _hold = ""
         _opt_out = false
         _requested = true
@@ -888,6 +902,7 @@ fun _parse(text)
             return _bad("invalid")
     let session = none
     let clip = none
+    let recent = none
     if len(raw_session) > 0
         if z_text == none
             return _bad("invalid")
@@ -901,6 +916,26 @@ fun _parse(text)
             if clip == none or clip == "" or len(clip) > max_clipboard
                 return _bad("invalid")
             remove(raw_session, 0)
+        # Then an optional "S R <packed paths>": the recent documents, most
+        # recent first. It may be the only S line, or follow the clipboard,
+        # and it comes before any window. Each path is one the store can
+        # hold, none repeats, and there are at most max_recent of them.
+        if len(raw_session) > 0 and strings.starts_with(raw_session[0], "R ")
+            let raw = slice(raw_session[0], 2, len(raw_session[0]))
+            if strings.contains(raw, " ")
+                return _bad("invalid")
+            let packed = _unesc(raw)
+            if packed == none
+                return _bad("invalid")
+            recent = unpack_lines(packed, max_recent)
+            if recent == none or len(recent) == 0
+                return _bad("invalid")
+            let seen_recent = {}
+            for path in recent
+                if not _valid_path(path) or path in seen_recent
+                    return _bad("invalid")
+                seen_recent[path] = true
+            remove(raw_session, 0)
         if len(raw_session) == 0
             session = []
         else
@@ -909,7 +944,7 @@ fun _parse(text)
             return _bad("invalid")
     else if z_text != none
         return _bad("invalid")
-    return {ok: true, dirs: dirs, files: files, session: session, clipboard: clip}
+    return {ok: true, dirs: dirs, files: files, session: session, clipboard: clip, recent: recent}
 
 # Position-weighted code points, reduced modulo a prime below _parse_int's cap.
 # The running sum makes each character's weight its distance from the end.
@@ -992,12 +1027,14 @@ fun _reset_default(fs)
     vfs.write(fs, "/home/welcome.txt", "Welcome to Relic.\n")
     _session = none
     _clipboard = none
+    _recent = none
 
 fun _use(fs, parsed, n)
     _install(fs, parsed)
     _committed = n
     _session = parsed.session
     _clipboard = parsed.clipboard
+    _recent = parsed.recent
 
 fun _install(fs, parsed)
     _clear(fs)
@@ -1079,6 +1116,7 @@ fun load(fs)
     _damaged_generations = {}
     _session = none
     _clipboard = none
+    _recent = none
     _hold = ""
     if _dir == none
         return

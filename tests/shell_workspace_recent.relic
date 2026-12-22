@@ -1,0 +1,63 @@
+# The recent documents are written with the window snapshot and come back
+# when a desktop binds to that workspace again, with the Editor windows and
+# with none. This is the restart the list has to survive.
+use ../shell/wm
+use std/files
+use std/strings
+use std/vfs
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun desktop() = wm.new_desktop(640, 480, wm.default_apps())
+
+fun reopen(dir)
+    wm.workspace_open(dir)
+    let d = desktop()
+    wm.workspace_bind(d)
+    check("load", wm.workspace_notice(), "")
+    return d
+
+let dir = "ws-recent"
+wm.workspace_open(dir)
+let live = desktop()
+wm.workspace_bind(live)
+let e = wm.launch(live, wm.editor)
+vfs.write(e.state.fs, "/home/a.txt", "A")
+vfs.write(e.state.fs, "/home/my notes.txt", "N")
+fun open(d, path)
+    wm.key(d, "ctrl+o")
+    wm.handle(d, {type: "text", text: path})
+    wm.key(d, "return")
+open(live, "/home/a.txt")
+open(live, "/home/my notes.txt")
+check("noted", wm.recent_documents(), ["/home/my notes.txt", "/home/a.txt", "/home/welcome.txt"])
+check("flush", wm.workspace_flush(), "")
+let gen = ""
+for name in files.list(dir)
+    if strings.ends_with(name, ".m2ws")
+        gen = files.read(dir + "/" + name)
+check("recent line", strings.contains(gen, "\nS R "), true)
+
+# Another desktop in this process notes other files, as a new process
+# starts with its own list. Binding the workspace replaces it.
+let other = desktop()
+let oe = wm.launch(other, wm.editor)
+open(other, "/home/a.txt")
+check("other list", wm.recent_documents()[0], "/home/a.txt")
+let back = reopen(dir)
+check("windows", [len(back.windows), back.windows[0].app.name, back.windows[0].state.path], [1, "Editor", "/home/my notes.txt"])
+check("restored", wm.recent_documents(), ["/home/my notes.txt", "/home/a.txt", "/home/welcome.txt"])
+print("recent documents come back with the windows")
+
+# Close the Editor and quit: the list is still in the snapshot, and a new
+# Editor after the restart can offer it.
+wm.key(back, "ctrl+w")
+check("no windows", len(back.windows), 0)
+check("flush empty", wm.workspace_flush(), "")
+back = reopen(dir)
+check("still no windows", len(back.windows), 0)
+check("restored without windows", wm.recent_documents(), ["/home/my notes.txt", "/home/a.txt", "/home/welcome.txt"])
+print("a desktop with no windows keeps its recent documents too")
+files.remove_tree(dir)

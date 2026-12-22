@@ -1,0 +1,10 @@
+ran with error ["/home/b.relic:1:6 unclosed '('"] 1
+list no pane ["IDE [recent: return opens] ....relic", "  /home/b.relic", "> /home/a.relic", "  /home/welcome.txt"]
+run keys modal true recent
+esc keeps run true ["/home/b.relic:1:6 unclosed '('"] 1
+opened clears /home/a.relic print(42) [] [] [] none none
+runs opened ["42"] 0
+ide asks unsaved: return again /home/a.relic print(42)!
+ide confirmed /home/b.relic print(1 open
+waiting keeps keys true none [""]
+stopped can list recent recent: return opens

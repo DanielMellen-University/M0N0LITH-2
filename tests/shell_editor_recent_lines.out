@@ -1,0 +1,6 @@
+["Editor [recent: return opens] .../c.txt", "  /home/c.txt", "> /home/b.txt", "  /home/a.txt", "  /home/welcome.txt"]
+marks [[2, 0, 13]] rows [0, 1, 2, 3]
+["Editor [recent: return opens] .../a.txt", "  /home/a.txt", "> ...der/path/that/goes/on/document.txt", "  /home/c.txt", "  /home/b.txt"]
+short ["Editor [recent: return opens] ...f5.txt", "  /home/a.txt", "> ...der/path/that/goes/on/document.txt"] [6, 7] [[2, 0, 39]]
+short top ["Editor [recent: return opens] ...f5.txt", "> /home/f5.txt", "  /home/f4.txt"] [0, 1]
+empty ["Editor [recent: none] /home/welcome.txt", "  (no recent documents)"] [-1]

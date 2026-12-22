@@ -1,0 +1,9 @@
+list ["Editor [recent: return opens] .../b.txt", "  /home/b.txt", "> /home/a.txt", "  /home/welcome.txt"]
+click opens /home/a.txt A open none ["/home/a.txt", "/home/b.txt", "/home/welcome.txt"]
+click asks unsaved: return again /home/a.txt A! 1
+title click disarms recent: return opens /home/a.txt A! recent
+asks again unsaved: return again /home/a.txt
+double-click press does not confirm unsaved: return again /home/a.txt A!
+second click confirms /home/b.txt B open none
+below list recent true recent: return opens /home/b.txt
+esc true none

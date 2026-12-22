@@ -1,0 +1,53 @@
+# Renaming or moving a file or its folder in Files or the Terminal takes
+# its recent entry with it, in place. Moving onto a listed path leaves one
+# entry. A name the store cannot hold drops the entry.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let f = wm.launch(d, wm.files_app)
+let fs = f.state.fs
+vfs.make_dir(fs, "/home/docs")
+vfs.write(fs, "/home/docs/a.txt", "A")
+vfs.write(fs, "/home/b.txt", "B")
+vfs.write(fs, "/home/c.txt", "C")
+fun pick(path, name)
+    f.state.path = path
+    wm.visible_lines(f)
+    for i in 0..len(f.state.names)
+        if f.state.names[i] == name
+            f.state.sel = i
+    wm.restore(d, f.id)
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+
+pick("/home", "b.txt")
+wm.key(d, "return")
+pick("/home/docs", "a.txt")
+wm.key(d, "return")
+pick("/home", "c.txt")
+wm.key(d, "return")
+print("noted", wm.recent_documents())
+# Files F2 rename keeps the entry where it was in the order.
+pick("/home/docs", "a.txt")
+wm.key(d, "f2")
+wm.key(d, "ctrl+u")
+typed("renamed.txt")
+wm.key(d, "return")
+print("files rename", wm.recent_documents())
+# The Terminal moves the folder, and the entry inside follows.
+let t = wm.launch(d, wm.terminal)
+fun command(text)
+    wm.restore(d, t.id)
+    typed(text)
+    wm.key(d, "return")
+command("mv /home/docs /home/papers")
+print("folder move", wm.recent_documents())
+# Moving b.txt onto c.txt is refused, and the list is unchanged.
+command("mv /home/b.txt /home/c.txt")
+print("move onto listed refused", wm.recent_documents(), vfs.read(fs, "/home/c.txt"))
+# A rename past the store's path limit drops the entry; the file moves.
+let long_name = ""
+for i in 0..240
+    long_name = long_name + "x"
+command("mv /home/c.txt /home/" + long_name + ".txt")
+print("unrecordable name", wm.recent_documents(), vfs.exists(fs, "/home/" + long_name + ".txt"))

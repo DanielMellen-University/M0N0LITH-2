@@ -1,0 +1,57 @@
+# Opening from the recent list uses the unsaved-change confirmation: the
+# first Return asks, a second Return on the same row discards and opens.
+# Esc keeps the edits, a held Return cannot confirm, and moving or any
+# other key disarms the confirmation.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "A")
+vfs.write(s.fs, "/home/b.txt", "B")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.txt")
+open("/home/b.txt")
+wm.key(d, "!")
+wm.key(d, "shift+left")
+let before = [s.text, s.path, s.back, s.mark, len(s.undo)]
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("asks first", wm.visible_lines(e)[0], s.opening.kind)
+print("kept while asking", [s.text, s.path, s.back, s.mark, len(s.undo)] == before)
+wm.handle(d, {type: "key_down", key: "return", ctrl: false, repeat: true})
+print("held return", s.status, s.path)
+print("esc keeps edits", wm.dismiss(d), [s.text, s.path, s.back, s.mark, len(s.undo)] == before, s.status)
+# Moving to another row disarms: Return there asks again for that row.
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+wm.key(d, "down")
+print("move disarms", s.status, s.opening.sel)
+wm.key(d, "return")
+print("asks for new row", s.status, s.path, s.opening.items[s.opening.sel])
+wm.key(d, "x")
+print("other key disarms", s.status, s.path)
+wm.key(d, "return")
+print("asks again", s.status, s.path)
+wm.key(d, "return")
+print("confirmed opens", s.path, s.text, s.status, s.opening, wm.recent_documents())
+# A new buffer with no saved file: nonempty text asks too.
+s.path = ""
+s.disk = none
+s.text = "draft"
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("new buffer asks", s.status, s.text)
+wm.key(d, "return")
+print("new buffer confirmed", s.path, s.text, s.status)
+# Undo back to the saved text is clean, so Return opens at once.
+wm.key(d, "!")
+wm.key(d, "ctrl+z")
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("undo to clean opens", s.path, s.text, s.status, s.opening)

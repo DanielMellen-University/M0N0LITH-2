@@ -1,0 +1,68 @@
+# A snapshot from before the recent list seeds it from the Editor and IDE
+# windows it restores. A buffer with no saved file and a file that is gone
+# are not offered, and an old snapshot with no such window clears the list
+# this process happened to hold.
+use ../shell/wm
+use ../shell/workspace
+use std/files
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+fun editor_window(id, path, text, disk_set, disk)
+    let body = "S W Editor " + str(id) + " 40 30 320 80 0\n"
+    for row in [["path", path], ["text", text], ["back", "0"], ["mark", "-"], ["disk_set", disk_set], ["disk", disk], ["undo", ""], ["redo", ""]]
+        body = body + "S F " + row[0] + " " + workspace.escape(row[1]) + "\n"
+    return body
+
+fun ide_window(id, path, text)
+    let body = "S W IDE " + str(id) + " 60 40 320 200 0\n"
+    for row in [["path", path], ["text", text], ["back", "0"], ["mark", "-"], ["disk_set", "1"], ["disk", text], ["undo", ""], ["redo", ""], ["out", ""], ["err", "-"]]
+        body = body + "S F " + row[0] + " " + workspace.escape(row[1]) + "\n"
+    return body
+
+let dir = "ws-recent-old"
+files.make_dir(dir)
+files.write(dir + "/COMMITTED", "g1\n")
+fun bind(body)
+    files.write(dir + "/g1.m2ws", image(body))
+    files.write(dir + "/COMMITTED", "g1\n")
+    wm.workspace_open(dir)
+    let d = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_bind(d)
+    check("load", wm.workspace_notice(), "")
+    return d
+
+let body = "D /home\nF /home/a.txt A\nF /home/b.relic B\n"
+body = body + editor_window(1, "/home/a.txt", "A", "1", "A")
+body = body + ide_window(2, "/home/b.relic", "B")
+body = body + editor_window(3, "/home/draft.txt", "draft", "0", "")
+body = body + editor_window(4, "/home/gone.txt", "gone", "1", "gone")
+let d = bind(body)
+check("windows", len(d.windows), 4)
+check("seeded front first", wm.recent_documents(), ["/home/b.relic", "/home/a.txt"])
+print("old snapshot seeds the list from its Editor and IDE windows")
+
+# The seeded list is written from then on, so the next restart reads it
+# back as a list of its own.
+check("flush", wm.workspace_flush(), "")
+wm.workspace_open(dir)
+d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_bind(d)
+check("seeded written back", wm.recent_documents(), ["/home/b.relic", "/home/a.txt"])
+files.remove_tree(dir)
+files.make_dir(dir)
+d = bind("D /home\nF /home/a.txt A\nS -\n")
+check("old empty clears", wm.recent_documents(), [])
+print("an old snapshot with no Editor or IDE window leaves an empty list")
+files.remove_tree(dir)

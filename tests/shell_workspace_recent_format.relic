@@ -1,0 +1,86 @@
+# The S R line: recent document paths, most recent first, packed like the
+# other length-prefixed lines. It may stand alone, follow the clipboard, or
+# come before the windows. A malformed one rejects the whole generation.
+use ../shell/workspace
+use std/files
+use std/vfs
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+fun recent_line(paths)
+    return "S R " + workspace.escape(workspace.pack_lines(paths)) + "\n"
+
+let dir = "ws-recent-format"
+files.make_dir(dir)
+files.write(dir + "/g1.m2ws", image("F /kept old\nS W Notes 1 20 30 220 60 0\nS F text older\nS F left 5\n"))
+files.write(dir + "/COMMITTED", "g2\n")
+let fs = vfs.new()
+
+fun load(body)
+    files.write(dir + "/g2.m2ws", image(body))
+    workspace.open(dir)
+    workspace.load(fs)
+    return workspace.notice()
+
+# Alone: no windows, and the paths come back in order, spaces and all.
+check("alone", load("D /home\nF /home/a.txt A\n" + recent_line(["/home/my notes.txt", "/home/a.txt"])), "")
+check("alone session", workspace.session(), [])
+check("alone recent", workspace.recent(), ["/home/my notes.txt", "/home/a.txt"])
+check("alone clipboard", workspace.clipboard(), none)
+
+# After the clipboard and before a window.
+let body = "S C copied\n" + recent_line(["/home/a.txt"])
+body = body + "S W Clicker 1 40 30 180 60 0\nS F count 7\n"
+check("with clip and window", load(body), "")
+check("clip", workspace.clipboard(), "copied")
+check("recent", workspace.recent(), ["/home/a.txt"])
+check("window", workspace.session()[0].app, "Clicker")
+
+# Eight paths fit; the cap is the writer's too.
+let eight = []
+for i in 0..8
+    append(eight, "/home/f" + str(i) + ".txt")
+check("eight", load(recent_line(eight)), "")
+check("eight back", workspace.recent(), eight)
+check("cap", workspace.max_recent, 8)
+
+# A snapshot from before the list has none, and path_ok names storable paths.
+check("old", load("S -\n"), "")
+check("old recent", workspace.recent(), none)
+check("path ok", [workspace.path_ok("/home/a.txt"), workspace.path_ok("/"), workspace.path_ok("a.txt"), workspace.path_ok("/home/"), workspace.path_ok("/home/../a.txt")], [true, false, false, false, false])
+
+# Each malformed R line rejects g2 and recovers g1, files and session alike.
+let nine = eight + ["/home/f8.txt"]
+let bad = [
+    recent_line(nine),
+    recent_line(["/home/a.txt", "/home/a.txt"]),
+    recent_line(["relative.txt"]),
+    recent_line(["/home/"]),
+    recent_line(["/home/../a.txt"]),
+    "S R " + workspace.escape("") + "\n",
+    "S R not\\qescaped\n",
+    "S R raw space\n",
+    recent_line(["/home/a.txt"]) + recent_line(["/home/b.txt"]),
+    "S W Clicker 1 40 30 180 60 0\nS F count 7\n" + recent_line(["/home/a.txt"]),
+    recent_line(["/home/a.txt"]) + "S C copied\n"
+]
+let n = 0
+for body in bad
+    check("bad " + str(n), load("F /new changed\n" + body), "workspace: committed image invalid; recovered g1")
+    check("old file " + str(n), vfs.read(fs, "/kept"), "old")
+    check("no partial " + str(n), vfs.exists(fs, "/new"), false)
+    check("old recent " + str(n), workspace.recent(), none)
+    n = n + 1
+print("recent line alone, with clipboard and windows, at the cap, and", n, "malformed forms rejected")
+files.remove_tree(dir)

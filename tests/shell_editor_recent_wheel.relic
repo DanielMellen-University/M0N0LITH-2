@@ -1,0 +1,49 @@
+# The mouse wheel over the recent list moves the marked row, in the Editor
+# and the IDE, stopping at the ends. Outside the list the Editor wheel
+# does nothing and the IDE wheel still scrolls its output.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+for i in 0..4
+    vfs.write(s.fs, "/home/f" + str(i) + ".txt", str(i))
+    open("/home/f" + str(i) + ".txt")
+print("editor wheel outside list", wm.wheel(d, -1), s.path, s.status)
+wm.key(d, "ctrl+shift+o")
+print("marked", s.opening.sel)
+wm.wheel(d, -1)
+print("wheel down", s.opening.sel, s.opening.items[s.opening.sel])
+wm.wheel(d, -3)
+print("wheel down stops", s.opening.sel)
+wm.wheel(d, 2)
+print("wheel up", s.opening.sel)
+wm.wheel(d, 9)
+print("wheel up stops", s.opening.sel, s.status)
+# Moving by wheel disarms an unsaved confirmation.
+wm.dismiss(d)
+wm.key(d, "!")
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("asks", s.status, s.opening.sel)
+wm.wheel(d, -1)
+print("wheel disarms", s.status, s.opening.sel, s.text)
+wm.key(d, "return")
+print("asks for new row", s.status, s.path)
+wm.dismiss(d)
+# The IDE wheel moves the list too, and scrolls output again after Esc.
+let i = wm.launch(d, wm.ide)
+i.state.out = ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+wm.key(d, "ctrl+shift+o")
+let sel = i.state.opening.sel
+wm.wheel(d, -1)
+print("ide wheel list", sel, i.state.opening.sel, i.state.out_scroll)
+wm.dismiss(d)
+wm.wheel(d, 1)
+print("ide wheel output", i.state.out_scroll)

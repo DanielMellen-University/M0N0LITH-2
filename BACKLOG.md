@@ -6,7 +6,7 @@ The desktop milestone covers the SDL shell, the eight apps, and their shared wor
 2. **IDE output scrollback (done, #70).** Done when a user can browse the retained output with the keyboard and mouse and still reach diagnostics and the active input prompt.
 3. **Filter names in Files (done, #69).** Done when typing a substring narrows the current folder's rows, visible files can still be opened, and clearing the filter brings back the folder listing.
 4. **Select text in the Terminal prompt (done, #71).** Done when Shift with cursor keys selects command text, copy and cut work with the desktop clipboard, and typing or pasting replaces the selection.
-5. **Open recent documents.** Done when the Editor and IDE offer a short list of recently opened VFS files that survives a restart and uses the unsaved-change confirmation.
+5. **Open recent documents (done, #92).** Done when the Editor and IDE offer a short list of recently opened VFS files that survives a restart and uses the unsaved-change confirmation.
 6. **Show hidden entries on demand in Files (done, #72).** Done when a shortcut toggles dot-prefixed names, keeps the selected row when possible, and restores the preference for the window.
 7. **Export a VFS file list from Terminal (done, #73).** Done when one command writes a sorted, relative file manifest for a chosen folder and reports when it cannot write the destination.
 8. **Crop a Paint picture (done, #74).** Done when a rectangular selection can be cropped into the upper left of the canvas and the original picture can be brought back with one Undo.

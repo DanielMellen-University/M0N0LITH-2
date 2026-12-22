@@ -1,0 +1,5 @@
+noted ["/home/c.txt", "/home/docs/a.txt", "/home/b.txt"]
+files rename ["/home/c.txt", "/home/docs/renamed.txt", "/home/b.txt"]
+folder move ["/home/c.txt", "/home/papers/renamed.txt", "/home/b.txt"]
+move onto listed refused ["/home/c.txt", "/home/papers/renamed.txt", "/home/b.txt"] C
+unrecordable name ["/home/papers/renamed.txt", "/home/b.txt"] true

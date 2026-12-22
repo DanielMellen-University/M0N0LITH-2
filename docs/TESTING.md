@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 898 tests in all, and CI runs them on Linux and Windows. The 39 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 916 tests in all, and CI runs them on Linux and Windows. The 44 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -548,6 +548,8 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 |---|---|
 | `shell_files_filter` | Matching, opening, query editing, navigation, counts, folder changes, and an empty filtered root |
 | `shell_files_search_recursive` | Files Ctrl+Shift+F searches below the folder shown: Return lists every matching file with its relative path, opening one sets it as the file the next Editor opens, no matches shows a note and stays in the folder, Esc or changing folders clears the search, and hidden files follow Ctrl+H |
+| `shell_files_recent` | opening a file in Files, opening one in a new IDE, and the Terminal `open` note recent documents; folders, `.paint` pictures, a file made in Files and a missing file do not |
+| `shell_recent_rename` | a Files rename and a Terminal folder move take recent entries with them in place, a refused move changes nothing, and a rename past the store path limit drops the entry |
 | `shell_files_click` | clicking rows in Files |
 | `shell_files_back` | Backspace and ".." select the folder you came from |
 | `shell_files_double_click` | the second click of a double-click is ignored |
@@ -647,6 +649,17 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_open_unsaved` | warning before discarding unsaved text, Esc keeps edits, Return again opens; held Return cannot confirm, keys, clicks, path changes and missing targets disarm; same-path reload, undo back to clean and unnamed drafts |
 | `shell_editor_save_as` | F12, path editing and validation, existing-file confirmation, keeping the buffer, and saving to the new name |
 | `shell_editor_open_status` | Editor status on opening: open, new file, or why not |
+| `shell_editor_recent_record` | opening in the Editor and the IDE notes one shared recent list, most recent first, reopening moves a path to the front without a duplicate, and refusals and Esc note nothing |
+| `shell_editor_recent_cap` | the recent list keeps the newest eight, reopening a kept path reorders without dropping another, and a newline name or a path past 240 characters opens without being noted |
+| `shell_editor_recent_save_as` | Save As notes the new path in the Editor and the IDE, an existing target only after confirmation, refused destinations and a same-path Ctrl+S note nothing |
+| `shell_editor_recent_open` | Ctrl+Shift+O and Cmd+Shift+O open the modal recent list in the Editor and the IDE, typing and shortcuts wait, Esc and the same key close it and restore the status, and the marked row starts past the current file |
+| `shell_editor_recent_lines` | the recent list replaces the text rows, the marked row has `> ` and the highlight, a long path keeps its file name, a short window shows the rows around the marked one, and an empty list says so |
+| `shell_editor_recent_keys` | Up and Down move the marked recent row and wrap, Home, End, Page Up and Page Down move further, and an empty list takes the keys |
+| `shell_editor_recent_return` | Return opens the marked recent document with the typed-path load, moves it to the front, goes back and forth, reloads the current file, and does nothing on an empty list |
+| `shell_editor_recent_unsaved` | opening from the recent list asks before discarding unsaved text, Esc and a held Return keep it, moving or another key disarms, and a new buffer and undo-to-clean follow the typed-path rule |
+| `shell_editor_recent_missing` | a deleted recent document or one replaced by a folder is refused and dropped from the list, unsaved text is kept, and dropping the last row leaves an empty list |
+| `shell_editor_recent_click` | a click on a recent row opens it, unsaved text asks and a second click on the same row confirms, a double-click press and a title or below-list click do not |
+| `shell_editor_recent_wheel` | the wheel moves the marked recent row in the Editor and the IDE, stops at the ends, disarms a confirmation, and scrolls IDE output again outside the list |
 | `shell_editor_stale` | Editor reports a file removed before opening |
 | `shell_editor_edges` | Editor empty buffers, line edges and failed saves |
 | `shell_editor_disk_changed` | Ctrl+S warns once when another app changed the file |
@@ -749,6 +762,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_scrollback` | Output paging, wheel routing, active input, resize, diagnostics, and the 200-line retention limit |
 | `shell_ide_save_as` | Save As clears old diagnostics, relative imports follow the new path, and the prompt waits until the program stops requesting input |
 | `shell_ide_open_path` | shared path prompt and confirmation, IDE shortcuts stay modal, Esc keeps the buffer and errors, a successful open clears output and diagnostics, relative opens, refusals, and Ctrl+O while waiting for input |
+| `shell_ide_recent` | the IDE recent list takes the whole window with no output pane, run keys wait while it is open, opening clears output and diagnostics, unsaved text asks, and a waiting run keeps Ctrl+Shift+O |
 | `shell_ide_goto` | Ctrl+G in the IDE goes to that line of the program |
 
 ### Uplink
@@ -848,6 +862,10 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_idle_failures` | a fault or held store fails once with its notice and waits for new input; releasing a hold does not retry by itself; failed Ctrl+S does not trigger an idle retry; reopening keeps the previous unsaved buffer and original vfs file |
 | `shell_workspace_damaged` | truncated, invalid and checksum failures and newer uncommitted files are renamed with exact bytes; notices append and clear; old valid generations and partials are removed; the four highest damaged ids survive; damaged names never install or hold a store or count toward the name cap, but reserve ids; held stores keep every byte |
 | `shell_workspace_clipboard` | the clipboard comes back after a restart with its windows and with none, special characters kept; 65,536 characters kept and longer text left out while the snapshot is still written; old snapshots leave the clipboard alone |
+| `shell_workspace_recent_format` | the `S R` recent-documents line alone, after the clipboard and before windows, eight paths at the cap, old snapshots with none, and malformed forms (too many, duplicates, bad paths, empty, bad escapes, out of order) rejecting the generation |
+| `shell_workspace_recent` | recent documents are written with the snapshot and come back on bind, with the Editor windows and with none |
+| `shell_workspace_recent_old` | a snapshot from before the list seeds it from restored Editor and IDE windows, front first, skipping unsaved and missing files, and the seeded list is written from then on |
+| `shell_workspace_recent_restart` | end to end: Ctrl+Shift+O after a restart offers the documents opened before it, a restored unsaved buffer still asks, and both the IDE and the Editor open from the list |
 | `shell_workspace_paint_undo` | Paint undo and redo canvases match a window that never restarted; the 20 step cap, the 32,768 character budget dropping oldest undo then oldest redo, and old snapshots starting empty |
 | `shell_workspace_files_filter` | Restoring the selected match to the full directory listing |
 | `shell_workspace_files_hidden` | a Files window showing hidden names keeps that preference after a restart, and a filtered selection is saved in the listing as shown |

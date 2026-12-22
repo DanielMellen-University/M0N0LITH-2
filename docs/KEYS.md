@@ -183,6 +183,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+Z | undoes the last edit (a cut or a paste is one), up to 500 |
 | Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, newest first; a new edit ends it |
 | Ctrl+O | open by path in this window: absolute, or relative to the edited file's folder (`/home` with no filename). Backspace edits, Ctrl+Backspace a word, Ctrl+U clears, Ctrl+V pastes the first line, Return opens, Esc cancels. Unsaved text requires Return again on the unchanged path; any intervening key or click disarms it. Missing files and folders keep the buffer. Other app shortcuts and text clicks wait while the prompt is open |
+| Ctrl+Shift+O | recent documents, most recent first, shared by the Editor and the IDE and kept over a restart. Up, Down, Home, End, Page Up and Page Down move the marked row (Up and Down go round), the wheel moves it a row a notch, Return or a click opens it, and Esc or Ctrl+Shift+O again closes the list. Unsaved text requires Return again, or a second click on the same row; moving, another key or a click elsewhere disarms it. A document that is gone is refused and dropped from the list |
 | Ctrl+S | saves. If another app changed the file since it was opened or saved, the first Ctrl+S warns and writes nothing, and a second one right after overwrites. Any other key, or a click or a drag, cancels that |
 | Ctrl+F | find: type the text, Return selects the next match after the cursor (going round to the start); every match on screen is highlighted. Esc, another key or a click stops. With a selection on one line it starts with that, and typing replaces it |
 | Ctrl+I | toggles case for find and replace (`case: any` or `case: exact`; during the prompt the title says `(any)`) |
@@ -201,7 +202,7 @@ Every Editor key, plus:
 |---|---|
 | Ctrl+Page Up, Ctrl+Page Down | pages through the retained IDE output, including while a program waits for input |
 | Ctrl+Shift+Page Up, Ctrl+Shift+Page Down | jumps to the oldest or newest retained output |
-| Mouse wheel over the IDE | scrolls output three lines a notch |
+| Mouse wheel over the IDE | scrolls output three lines a notch; over the recent documents list it moves the marked row a row a notch |
 | Ctrl+R, F5, Ctrl+Return | runs the program in the buffer, saved or not. While a run waits for input, it starts the run again |
 | Ctrl+Shift+R | runs the program again, feeding it the exact input lines the last run consumed, with no typing. With no previous run, the pane says `no previous run to replay` |
 | Ctrl+E, a click on an error row or the header, or Enter on the focused error | puts the cursor on that error's line and column. The error line stays highlighted. F6 focuses the list (Up and Down move, Enter jumps). Alt+Down and Alt+Up move to the next or previous error and jump. An error in another file does not move the cursor |

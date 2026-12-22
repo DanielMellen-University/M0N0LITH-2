@@ -1,0 +1,61 @@
+# End to end over a restart: documents opened in the Editor and the IDE
+# are offered by Ctrl+Shift+O in a new desktop bound to the same workspace,
+# opening from the list works there, and a restored unsaved buffer still
+# asks before the list discards it.
+use ../shell/wm
+use std/files
+use std/vfs
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun desktop() = wm.new_desktop(640, 480, wm.default_apps())
+fun typed(d, t) = wm.handle(d, {type: "text", text: t})
+fun open(d, path)
+    wm.key(d, "ctrl+o")
+    typed(d, path)
+    wm.key(d, "return")
+
+let dir = "ws-recent-restart"
+wm.workspace_open(dir)
+let live = desktop()
+wm.workspace_bind(live)
+let e = wm.launch(live, wm.editor)
+vfs.write(e.state.fs, "/home/a.txt", "A")
+vfs.write(e.state.fs, "/home/prog.relic", "print(7)")
+open(live, "/home/a.txt")
+let i = wm.launch(live, wm.ide)
+open(live, "/home/prog.relic")
+wm.key(live, "!")
+check("flush", wm.workspace_flush(), "")
+check("noted", wm.recent_documents(), ["/home/prog.relic", "/home/welcome.txt", "/home/a.txt"])
+
+# A new desktop on the same workspace, as a new process binds it. The IDE
+# window comes back with its unsaved edit, in front.
+wm.workspace_open(dir)
+let back = desktop()
+wm.workspace_bind(back)
+check("load", wm.workspace_notice(), "")
+check("windows", [len(back.windows), back.windows[1].app.name, back.windows[1].state.path, back.windows[1].state.text], [2, "IDE", "/home/prog.relic", "print(7)!"])
+wm.key(back, "ctrl+shift+o")
+let s = back.windows[1].state
+print("list after restart", wm.visible_lines(back.windows[1]))
+wm.key(back, "down")
+wm.key(back, "return")
+check("asks over restored edit", s.status, "unsaved: return again")
+check("edit kept", s.text, "print(7)!")
+wm.key(back, "return")
+check("opened after restart", [s.path, s.text, s.status], ["/home/a.txt", "A", "open"])
+check("front after restart open", wm.recent_documents(), ["/home/a.txt", "/home/prog.relic", "/home/welcome.txt"])
+# And the Editor window behind offers the same list.
+let editor_id = back.windows[0].id
+wm.restore(back, editor_id)
+let editor_win = back.windows[len(back.windows) - 1]
+check("editor in front", [editor_win.id, editor_win.app.name], [editor_id, "Editor"])
+wm.key(back, "ctrl+shift+o")
+print("editor list after restart", wm.visible_lines(editor_win))
+wm.key(back, "return")
+check("editor opened prog", editor_win.state.path, "/home/prog.relic")
+print("recent documents survive a restart and open from the list")
+files.remove_tree(dir)

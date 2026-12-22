@@ -1,0 +1,10 @@
+opened ["/home/a.txt", "/home/welcome.txt"]
+save as noted /home/b.txt saved ["/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+confirm first file exists: return again ["/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+confirmed noted /home/c.txt ["/home/c.txt", "/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+folder refused /home is a folder ["/home/c.txt", "/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+missing folder refused no folder: /home/missing ["/home/c.txt", "/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+same path save saved ["/home/c.txt", "/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+new buffer /home/welcome.txt new file
+new file saved not noted saved ["/home/c.txt", "/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+ide save as noted /home/prog.relic ["/home/prog.relic", "/home/welcome.txt", "/home/c.txt", "/home/b.txt", "/home/a.txt"]

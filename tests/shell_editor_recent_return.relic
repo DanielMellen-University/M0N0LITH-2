@@ -1,0 +1,50 @@
+# Return opens the marked recent document in the same window, with the
+# same load as a typed path: cursor at the end, no old undo, selection or
+# search, and the document moves to the front of the list.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "alpha")
+vfs.write(s.fs, "/home/b.txt", "beta")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.txt")
+open("/home/b.txt")
+# Give the buffer a selection, undo steps and a find to leave behind. The
+# edit is undone, so the buffer is clean and Return opens at once.
+wm.key(d, "!")
+wm.key(d, "ctrl+z")
+wm.key(d, "ctrl+a")
+wm.key(d, "ctrl+f")
+typed("beta")
+wm.key(d, "return")
+wm.key(d, "ctrl+shift+o")
+print("list", wm.visible_lines(e))
+wm.key(d, "return")
+print("opened previous", s.path, s.text, s.status, s.back, s.mark, len(s.undo), len(s.redo), s.opening)
+print("front now", wm.recent_documents())
+wm.key(d, "ctrl+z")
+print("no old undo", s.text, s.status)
+# Return again on the list goes back to the other document.
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "enter")
+print("back again", s.path, s.text, wm.recent_documents())
+# Opening the current file from the list reloads it from the vfs.
+vfs.write(s.fs, s.path, "changed elsewhere")
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "home")
+wm.key(d, "return")
+print("reload current", s.path, s.text, s.status)
+# An empty list: Return does nothing and the list stays.
+wm.key(d, "ctrl+shift+o")
+s.opening.items = []
+s.status = "recent: none"
+wm.key(d, "return")
+print("empty return", s.path, s.text, s.opening.kind, s.status)
+print("esc", wm.dismiss(d), s.opening)

@@ -1,0 +1,54 @@
+# The recent list keeps the newest eight. A path the workspace store cannot
+# hold still opens; it is just not noted, so a snapshot never fails on it.
+use ../shell/wm
+use std/strings
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let fs = e.state.fs
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+
+for i in 0..10
+    vfs.write(fs, "/home/f" + str(i) + ".txt", str(i))
+    open("/home/f" + str(i) + ".txt")
+print("eight newest", wm.recent_documents())
+# Reopening the oldest kept one keeps the same eight, reordered.
+open("/home/f2.txt")
+print("reopen kept", wm.recent_documents())
+# One more new file pushes f3 off the end.
+vfs.write(fs, "/home/new.txt", "new")
+open("/home/new.txt")
+print("oldest falls off", wm.recent_documents())
+
+# A name with a newline opens through Files, and is not noted.
+vfs.write(fs, "/home/two\nlines.txt", "split")
+let f = wm.launch(d, wm.files_app)
+f.state.path = "/home"
+wm.visible_lines(f)
+let names = []
+for line in wm.visible_lines(f)
+    append(names, line)
+print("files rows", len(names) > 1)
+# Pick it the way Files does: find its row, then Return.
+let found = false
+for i in 0..len(f.state.names)
+    if f.state.names[i] == "two\nlines.txt"
+        f.state.sel = i
+        found = true
+print("found row", found)
+wm.key(d, "return")
+let other = wm.launch(d, wm.editor)
+print("newline name opens", other.state.path == "/home/two\nlines.txt", other.state.text, other.state.status)
+print("newline name not noted", wm.recent_documents())
+
+# A path past the store's 240 characters opens by Ctrl+O, and is not noted.
+let long_name = strings.repeat("x", 240) + ".txt"
+vfs.write(fs, "/home/" + long_name, "long")
+open("/home/" + long_name)
+print("long path opens", other.state.text, other.state.status, len(other.state.path))
+print("long path not noted", wm.recent_documents())

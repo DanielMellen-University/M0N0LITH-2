@@ -1,0 +1,51 @@
+# Save As notes the new path as a recent document, in the Editor and the
+# IDE. A refused destination notes nothing, and Ctrl+S on the same path
+# does not add a file that was never opened.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "A")
+vfs.write(s.fs, "/home/c.txt", "C")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun save_as(path)
+    wm.key(d, "f12")
+    typed(path)
+    wm.key(d, "return")
+
+wm.key(d, "ctrl+o")
+typed("/home/a.txt")
+wm.key(d, "return")
+print("opened", wm.recent_documents())
+save_as("b.txt")
+print("save as noted", s.path, s.status, wm.recent_documents())
+# An existing target notes nothing until the confirming Return.
+save_as("/home/c.txt")
+print("confirm first", s.status, wm.recent_documents())
+wm.key(d, "return")
+print("confirmed noted", s.path, wm.recent_documents())
+# Refused destinations note nothing.
+save_as("/home")
+print("folder refused", s.status, wm.recent_documents())
+wm.key(d, "ctrl+u")
+typed("missing/d.txt")
+wm.key(d, "return")
+print("missing folder refused", s.status, wm.recent_documents())
+wm.dismiss(d)
+# Ctrl+S on the same path keeps the order as it is.
+wm.key(d, "!")
+wm.key(d, "ctrl+s")
+print("same path save", s.status, wm.recent_documents())
+# A new file saved with Ctrl+S was never opened, so it is not noted.
+vfs.remove(s.fs, "/home/welcome.txt")
+let fresh = wm.launch(d, wm.editor)
+print("new buffer", fresh.state.path, fresh.state.status)
+wm.key(d, "x")
+wm.key(d, "ctrl+s")
+print("new file saved not noted", fresh.state.status, wm.recent_documents())
+# The IDE shares Save As and the list.
+let i = wm.launch(d, wm.ide)
+save_as("/home/prog.relic")
+print("ide save as noted", i.state.path, wm.recent_documents())
