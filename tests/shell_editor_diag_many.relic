@@ -1,0 +1,51 @@
+# Several live errors at once: every error line is marked, the title
+# counts them and reads the one on the cursor's line, Alt+Down and
+# Alt+Up step through them going round, and Ctrl+E goes to the first.
+# The list stops at 8, as an IDE run's does.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/many.relic", "print(1))\nprint(2)\nlet x = \"open\nlet y =\n")
+wm.key(d, "ctrl+o")
+wm.handle(d, {type: "text", text: "/home/many.relic"})
+wm.key(d, "return")
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, lines[0], wm.gutter_lines(e), "boxes", len(wm.error_boxes(e)), "pos", len(s.text) - s.back)
+show("three broken lines")
+wm.key(d, "ctrl+home")
+show("cursor at the top")
+wm.key(d, "alt+down")
+show("alt+down to the first")
+wm.key(d, "alt+down")
+show("alt+down to the next")
+wm.key(d, "alt+down")
+show("alt+down to the last")
+wm.key(d, "alt+down")
+show("alt+down goes round")
+wm.key(d, "alt+up")
+show("alt+up goes round back")
+wm.key(d, "ctrl+e")
+show("ctrl+e to the first")
+# The title reads the error on the cursor's line.
+wm.key(d, "down")
+wm.key(d, "down")
+show("cursor on line 3")
+# More broken lines than the list holds.
+let text = ""
+for i in 1..12
+    text = text + "let v{i} =\n"
+s.text = text
+s.back = 0
+s.status = "edited"
+let lines = wm.visible_lines(e)
+print("capped", lines[0], len(s.diag_list), s.diag_list[len(s.diag_list) - 1])
+# Clean again: the navigation keys do nothing.
+s.text = "print(1)\n"
+s.back = 3
+wm.visible_lines(e)
+wm.key(d, "alt+down")
+wm.key(d, "ctrl+e")
+print("clean, keys do nothing", len(s.text) - s.back, wm.visible_lines(e)[0])
