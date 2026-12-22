@@ -1,0 +1,47 @@
+# An untitled tab has no path: Ctrl+S asks where to save it, as F12
+# does, a relative open starts at /home, and Save As onto a file another
+# tab holds is refused, so one file never has two buffers. A pristine
+# untitled tab is reused by an open instead of left behind.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "A")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.txt")
+wm.key(d, "ctrl+n")
+typed("draft")
+wm.key(d, "ctrl+s")
+print("ctrl+s asks", s.status, s.opening.kind)
+typed("draft.txt")
+wm.key(d, "return")
+print("saved as", s.path, s.status, vfs.read(s.fs, "/home/draft.txt"), wm.visible_lines(e)[0])
+wm.key(d, "ctrl+s")
+print("ctrl+s saves now", s.status)
+# Save As onto the other tab's file is refused and the prompt stays.
+wm.key(d, "f12")
+typed("/home/a.txt")
+wm.key(d, "return")
+print("already open refused", s.status, s.path, s.opening.kind)
+wm.dismiss(d)
+print("esc keeps the tab", s.path, s.status, len(s.tabs))
+# A pristine untitled tab is reused by an open.
+vfs.write(s.fs, "/home/c.txt", "C")
+vfs.write(s.fs, "/home/d.txt", "D")
+wm.key(d, "ctrl+n")
+print("pristine", [s.path], len(s.tabs), s.tab_at)
+open("c.txt")
+print("reused for c", s.path, s.text, len(s.tabs), s.tab_at)
+# Relative open from an untitled tab with text starts at /home and
+# keeps the draft in its own tab.
+wm.key(d, "ctrl+n")
+typed("notes")
+open("d.txt")
+print("relative from untitled", s.path, s.text, len(s.tabs))
+wm.key(d, "ctrl+pageup")
+print("draft kept", [s.path], [s.text])

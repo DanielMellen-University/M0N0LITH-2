@@ -1,0 +1,9 @@
+ctrl+s asks save as: _ save as
+saved as /home/draft.txt saved draft Editor [saved] +1 a.txt [draft.txt x]
+ctrl+s saves now saved
+already open refused already open: /home/a.txt /home/draft.txt save as
+esc keeps the tab /home/draft.txt saved 3
+pristine [""] 4 3
+reused for c /home/c.txt C 4 3
+relative from untitled /home/d.txt D 6
+draft kept [""] ["notes"]
