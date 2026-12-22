@@ -1,0 +1,41 @@
+# Selection and replace: a one-line selection seeds the search and
+# Alt+Return replaces that selected match first. Replace all is always
+# the whole document, never just the selection. A selection across lines
+# does not seed the prompt.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+s.text = "cat and cat and cat"
+# select the second cat, at 8..11
+s.mark = len(s.text) - 8
+s.back = len(s.text) - 11
+keys(["ctrl+h"])
+print(s.status)
+keys(["return", "d", "o", "g", "alt+return"])
+print("selected first", [s.text], s.status, s.mark)
+wm.dismiss(d)
+# replace all from a seeded selection still does every match
+s.text = "cat and cat"
+s.mark = len(s.text)
+s.back = len(s.text) - 3
+keys(["ctrl+h", "return", "d", "o", "g", "return"])
+print("all whole", [s.text], s.status)
+# across lines: no seed, and typing a search replaces the whole document
+s.text = "cat\ncat"
+keys(["ctrl+a", "ctrl+h"])
+print("multiline seed", s.status)
+keys(["c", "a", "t", "return", "d", "o", "g", "return"])
+print("multiline all", [s.text], s.status)
+# find from a selection goes to the next match, not the selected one
+s.text = "cat and cat"
+s.mark = len(s.text)
+s.back = len(s.text) - 3
+keys(["ctrl+f", "return"])
+print("find next", s.status, len(s.text) - s.mark, len(s.text) - s.back)
+wm.dismiss(d)
+keys(["x"])
+print("typing over match", [s.text], s.status)

@@ -1,0 +1,7 @@
+replace: cat_
+selected first ["cat and dog and cat"] replaced 1, 2 left none
+all whole ["dog and dog"] replaced 2
+multiline seed replace: _
+multiline all ["dog\ndog"] replaced 2
+find next find: cat (2/2) 8 11
+typing over match ["cat and x"] edited
