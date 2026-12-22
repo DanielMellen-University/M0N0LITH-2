@@ -45,3 +45,25 @@ go("cat", "dog", "return")
 print("any case", [s.text], s.status, len(s.undo))
 keys(["ctrl+z"])
 print("undo any", [s.text], len(s.undo))
+# Alt+Return from past the last match wraps, says so, and Esc keeps the
+# result. F3 then finds what is left, because replace sets the last find.
+keys(["ctrl+i"])
+s.text = "cat and cat"
+s.back = 0
+s.mark = none
+s.undo = []
+go("cat", "dog", "alt+return")
+print("wrapped one", [s.text], s.status)
+wm.dismiss(d)
+print("esc keeps", s.status)
+keys(["f3"])
+print("f3 left", s.status, len(s.text) - s.mark)
+# no match: the prompt stays, Esc keeps not found, nothing is an undo step
+s.text = "zzz"
+s.back = 0
+s.mark = none
+s.undo = []
+go("cat", "dog", "alt+return")
+print("none", [s.text], s.status, len(s.undo))
+wm.dismiss(d)
+print("esc none", s.status)

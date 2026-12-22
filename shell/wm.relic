@@ -11394,21 +11394,27 @@ fun _editor_replace_all(s, what, with)
     return n
 
 # The next match, or the one already selected, replaced by `with`. One undo.
+# Gives [wrapped, matches left], or none when there is no match. Matches
+# left counts the new text, so a replacement holding the search text
+# counts those too.
 fun _editor_replace_one(s, what, with)
     if what == ""
-        return false
+        return none
     let sel = _editor_selection(s)
     let at = -1
+    let wrapped = false
     if sel != none and sel[1] - sel[0] == len(what) and _editor_same(s, slice(s.text, sel[0], sel[1]), what)
         at = sel[0]
     else
-        if not _editor_find_next(s, what)
-            return false
-        sel = _editor_selection(s)
-        at = sel[0]
+        let info = _editor_find_next_info(s, what)
+        if info == none
+            return none
+        at = info[0]
+        wrapped = info[1]
     _editor_change(s, at, len(what), with)
     s.hl = what
-    return true
+    s.last_find = what
+    return [wrapped, _editor_match_place(s, what, len(s.text))[1]]
 
 fun _editor_find_key(s, k)
     let fresh = "find_new" in s and s.find_new
@@ -11416,10 +11422,18 @@ fun _editor_find_key(s, k)
     if k == "alt+return" and "replacing" in s and s.replacing != none and s.replacing != ""
         let what = s.replacing
         let with = s.find
-        if _editor_replace_one(s, what, with)
-            s.status = "replaced 1"
+        let done = _editor_replace_one(s, what, with)
+        if done != none
+            s.status = "replaced 1, {done[1]} left"
+            if done[1] == 0
+                s.status = "replaced 1, none left"
+            if done[0]
+                s.status = s.status + " (wrapped)"
         else
             s.status = "not found: " + what
+            s.last_find = what
+            s.hl = what
+        s.find_was = s.status   # Esc or a click keeps the result, not the old title
         return true
     if (k == "return" or k == "enter") and "replacing" in s and s.replacing != none
         if s.replacing == ""
