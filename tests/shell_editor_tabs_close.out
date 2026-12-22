@@ -1,0 +1,12 @@
+clean closes, previous shows /home/a.txt 2 1
+unsaved asks unsaved: close again /home/b.txt B! 3
+other key disarms edited /home/b.txt 3
+asks again unsaved: close again
+esc disarms true edited /home/b.txt 3
+click disarms edited /home/b.txt 3
+second close discards /home/a.txt 2 1
+middle /home/a.txt 1 3
+after shows /home/b.txt 1 2
+one left /home/welcome.txt 1
+last leaves untitled [""] [""] untitled 1 Editor [untitled] [untitled x]
+window still edits still here Editor [edited] [untitled* x]

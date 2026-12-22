@@ -1,0 +1,49 @@
+# Closing a tab: a clean tab closes at once, an unsaved one asks first
+# and a second Ctrl+F4 discards it. Any other key, a click, or Esc gives
+# up the question. The tab after the closed one shows, or the one
+# before it at the end, and closing the last tab leaves a fresh
+# untitled one in the same window.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "A")
+vfs.write(s.fs, "/home/b.txt", "B")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.txt")
+open("/home/b.txt")
+wm.key(d, "ctrl+f4")
+print("clean closes, previous shows", s.path, len(s.tabs), s.tab_at)
+open("/home/b.txt")
+wm.key(d, "!")
+wm.key(d, "ctrl+f4")
+print("unsaved asks", s.status, s.path, s.text, len(s.tabs))
+wm.key(d, "left")
+print("other key disarms", s.status, s.path, len(s.tabs))
+wm.key(d, "ctrl+f4")
+print("asks again", s.status)
+print("esc disarms", wm.dismiss(d), s.status, s.path, len(s.tabs))
+wm.key(d, "ctrl+f4")
+wm.editor.on_click(s, wm.text_left + 1, wm.text_top + 3 * wm.line_height)
+print("click disarms", s.status, s.path, len(s.tabs))
+wm.key(d, "ctrl+f4")
+wm.key(d, "ctrl+f4")
+print("second close discards", s.path, len(s.tabs), s.tab_at)
+# Close the middle tab: the one after it shows.
+open("/home/b.txt")
+wm.key(d, "ctrl+pageup")
+print("middle", s.path, s.tab_at, len(s.tabs))
+wm.key(d, "ctrl+f4")
+print("after shows", s.path, s.tab_at, len(s.tabs))
+# Close down to one, then the last: a fresh untitled tab remains.
+wm.key(d, "ctrl+f4")
+print("one left", s.path, len(s.tabs))
+wm.key(d, "ctrl+f4")
+print("last leaves untitled", [s.path], [s.text], s.status, len(s.tabs), wm.visible_lines(e)[0])
+typed("still here")
+print("window still edits", s.text, wm.visible_lines(e)[0])
