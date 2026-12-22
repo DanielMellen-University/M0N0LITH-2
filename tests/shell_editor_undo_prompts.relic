@@ -1,0 +1,80 @@
+# Prompt text is not document text: editing a find, replace, go-to,
+# open or Save As prompt, or moving in the recent list, adds no undo
+# step and clears no redo. Ctrl+Z and Ctrl+Y in the modal open, Save
+# As and recent prompts do nothing to the document. In a find or
+# go-to prompt they end the prompt first, then undo or redo the last
+# document edit, as any other key ends those prompts and then acts.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    print(label, [s.text], len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset()
+    s.text = "cat and cat"
+    s.disk = s.text
+    s.path = "/home/undo-prompt.txt"
+    s.back = 0
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.find = none
+    s.replacing = none
+    s.goto = none
+    s.opening = none
+    s.status = "open"
+    keys(["X", "ctrl+z"])
+reset()
+keys(["ctrl+f", "c", "a", "t", "backspace", "ctrl+u", "d", "o", "g"])
+show("find prompt edits keep redo")
+wm.dismiss(d)
+keys(["ctrl+y"])
+show("redo after the find prompt")
+reset()
+keys(["ctrl+h", "c", "a", "t", "return", "d", "o", "g", "ctrl+backspace"])
+show("replace prompt edits keep redo")
+wm.dismiss(d)
+keys(["ctrl+y"])
+show("redo after the replace prompt")
+reset()
+keys(["ctrl+g", "1", "2", "backspace", "ctrl+u", "1"])
+show("go-to prompt edits keep redo")
+wm.dismiss(d)
+keys(["ctrl+y"])
+show("redo after the go-to prompt")
+reset()
+keys(["ctrl+y", "ctrl+g", "1", "ctrl+z"])
+show("ctrl+z in go-to undoes the document")
+keys(["ctrl+y"])
+show("redo")
+reset()
+keys(["ctrl+o", "x", "y", "backspace", "ctrl+z", "ctrl+y"])
+show("open prompt is modal")
+wm.dismiss(d)
+keys(["ctrl+y"])
+show("redo after the open prompt")
+reset()
+keys(["f12", "x", "y", "ctrl+backspace", "ctrl+z", "ctrl+y"])
+show("save as prompt is modal")
+wm.dismiss(d)
+keys(["ctrl+y"])
+show("redo after the save as prompt")
+vfs.write(s.fs, "/home/undo-prompt.txt", "cat and cat")
+vfs.write(s.fs, "/home/undo-other.txt", "other")
+reset()
+keys(["ctrl+o"])
+for ch in "/home/undo-other.txt"
+    wm.key(d, ch)
+keys(["return", "X", "ctrl+z", "ctrl+shift+o", "down", "ctrl+z", "ctrl+y"])
+show("recent list is modal")
+wm.dismiss(d)
+keys(["ctrl+y"])
+show("redo after the recent list")
+keys(["ctrl+s", "ctrl+shift+o", "return"])
+show("recent opens and clears history")
+keys(["ctrl+z", "ctrl+y"])
+show("nothing to undo or redo in the opened file")
