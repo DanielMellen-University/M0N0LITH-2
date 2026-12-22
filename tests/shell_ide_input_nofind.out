@@ -1,1 +1,10 @@
-waiting for input false [""]
+ctrl+f waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+ctrl+h waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+f3 waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+shift+f3 waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+ctrl+f3 waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+alt+return waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+ctrl+i waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+ctrl+g waiting for input false [""] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+sent ran ["hi", "hi"]
+find after find: line (1/3)
