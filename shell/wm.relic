@@ -11140,10 +11140,28 @@ fun _editor_ask_kind(s)
         return "replace"
     return "find"
 
+# The prompt has its own cursor, as the open and Save As prompts do: the
+# "_" sits where typing goes, not always at the end.
+fun _editor_find_at(s)
+    if not "find" in s or s.find == none
+        return 0
+    if not "find_at" in s
+        return len(s.find)
+    return math.max(0, math.min(s.find_at, len(s.find)))
+
+fun _editor_prompt_status(s)
+    let at = _editor_find_at(s)
+    return _editor_ask(s, _editor_ask_kind(s)) + slice(s.find, 0, at) + "_" + slice(s.find, at, len(s.find))
+
+fun _editor_prompt_insert(s, text)
+    let at = _editor_find_at(s)
+    s.find = slice(s.find, 0, at) + text + slice(s.find, at, len(s.find))
+    s.find_at = at + len(text)
+
 fun _editor_toggle_case(s)
     s.find_case = not _editor_case(s)
     if "find" in s and s.find != none
-        s.status = _editor_ask(s, _editor_ask_kind(s)) + s.find + "_"
+        s.status = _editor_prompt_status(s)
         return
     if "goto" in s and s.goto != none
         return
@@ -11400,7 +11418,8 @@ fun _editor_find_key(s, k)
                 return true
             s.replacing = s.find
             s.find = ""
-            s.status = _editor_ask(s, "with") + "_"
+            s.find_at = 0
+            s.status = _editor_prompt_status(s)
             return true
         let what = s.replacing
         let with = s.find
@@ -11424,22 +11443,36 @@ fun _editor_find_key(s, k)
         return true
     if fresh and (k == "space" or k == "ctrl+v" or len(k) == 1)
         s.find = ""
-    if k == "backspace"
-        s.find = slice(s.find, 0, math.max(0, len(s.find) - 1))
+        s.find_at = 0
+    let at = _editor_find_at(s)
+    if k == "left"
+        s.find_at = math.max(0, at - 1)
+    else if k == "right"
+        s.find_at = math.min(len(s.find), at + 1)
+    else if k == "home"
+        s.find_at = 0
+    else if k == "end"
+        s.find_at = len(s.find)
+    else if k == "backspace"
+        if at > 0
+            s.find = slice(s.find, 0, at - 1) + slice(s.find, at, len(s.find))
+            s.find_at = at - 1
     else if k == "ctrl+backspace"
         s.find = _drop_word(s.find)
+        s.find_at = len(s.find)
     else if k == "ctrl+u"
         s.find = ""
+        s.find_at = 0
     else if k == "ctrl+v"
-        s.find = s.find + _clip_line()
+        _editor_prompt_insert(s, _clip_line())
     else if k == "space"
-        s.find = s.find + " "
+        _editor_prompt_insert(s, " ")
     else if len(k) == 1
-        s.find = s.find + k
+        _editor_prompt_insert(s, k)
     else
         _editor_find_end(s)
         return false
-    s.status = _editor_ask(s, _editor_ask_kind(s)) + s.find + "_"
+    s.status = _editor_prompt_status(s)
     return true
 
 fun _editor_find_end(s)
@@ -11728,7 +11761,8 @@ fun _editor_key(s, k)
         if sel != none and not strings.contains(slice(s.text, sel[0], sel[1]), "\n")
             s.find = slice(s.text, sel[0], sel[1])
         s.find_new = s.find != ""
-        s.status = _editor_ask(s, "replace") + s.find + "_"
+        s.find_at = len(s.find)
+        s.status = _editor_prompt_status(s)
         return
     if k == "ctrl+f"
         s.overwrite = false
@@ -11740,7 +11774,8 @@ fun _editor_key(s, k)
         if sel != none and not strings.contains(slice(s.text, sel[0], sel[1]), "\n")
             s.find = slice(s.text, sel[0], sel[1])
         s.find_new = s.find != ""   # typing replaces it, as a selected find box would
-        s.status = _editor_ask(s, "find") + s.find + "_"
+        s.find_at = len(s.find)
+        s.status = _editor_prompt_status(s)
         return
     if k == "ctrl+s"
         # the same reasons the Terminal gives, shorter than "cannot write" and the whole path

@@ -1,0 +1,42 @@
+# The find and replace prompts have a cursor, as the open prompt does:
+# Left, Right, Home and End move it, typing and Backspace work there, and
+# the document cursor and text do not move while the prompt is open.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "hello world"
+s.back = 0
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+keys(["ctrl+f", "h", "l", "l", "o"])
+print(s.status)
+keys(["left", "left"])
+print(s.status)
+keys(["e"])
+print(s.status)
+keys(["home"])
+print(s.status)
+keys(["X"])
+print(s.status)
+keys(["backspace"])
+print(s.status)
+keys(["end", "space", "w"])
+print(s.status, [s.text], len(s.text) - s.back)
+keys(["return"])
+print(s.status)
+wm.dismiss(d)
+# the with prompt edits the same way
+keys(["ctrl+h", "w", "o", "r", "l", "d", "return", "t", "h", "e", "r", "e", "left", "left", "backspace"])
+print(s.status)
+keys(["return"])
+print([s.text], s.status)
+# a seeded selection: Left first keeps it and edits it, typing does not
+# replace the whole seed any more
+s.text = "red green red"
+s.back = len(s.text)
+s.mark = len(s.text)
+keys(["shift+right", "shift+right", "shift+right", "ctrl+f", "left", "X"])
+print(s.status)
+wm.dismiss(d)

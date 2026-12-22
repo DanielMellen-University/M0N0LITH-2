@@ -7,6 +7,7 @@ round to the first [0, 3]
 case counts [12, 15]
 not found [12, 15] Editor [find: nope (not found)] ....txt
 esc Editor [open] /home/welcome.txt [12, 15]
+right in prompt Editor [find: three_] /home/welcome.txt [20, 25]
 right after Editor [open] /home/welcome.txt [25]
 one two one
 Two one
