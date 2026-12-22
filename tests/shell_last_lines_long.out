@@ -1,5 +1,5 @@
 same as a full split: true 132
 [""] [""] ["", ""] [""] ["ü"]
-Editor [open] /home/welcome.txt
+Editor [open] [welcome.txt* x]
 tuvwxyz0123456789abcdefghijklmnopqr_
 fast: true

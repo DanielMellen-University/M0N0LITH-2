@@ -4,8 +4,8 @@ wheel down 2 /home/f1.txt
 wheel down stops 4
 wheel up 2
 wheel up stops 0 recent: return opens
-asks unsaved: return again 1
-wheel disarms recent: return opens 2 3!
-asks for new row unsaved: return again /home/f3.txt
+wheel moves recent: return opens 2 3!
+opens anyway open /home/f1.txt 1 5
+dirty tab kept /home/f3.txt 3! edited
 ide wheel list 1 2 0
 ide wheel output 2

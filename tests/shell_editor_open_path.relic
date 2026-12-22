@@ -1,4 +1,5 @@
-# Ctrl+O uses the same successful load as a new window opened from Files.
+# Ctrl+O opens the file in a new tab with the same load as a new window
+# opened from Files; a file already in a tab goes to that tab instead.
 use ../shell/wm
 use std/vfs
 let d = wm.new_desktop(640, 480, wm.default_apps())
@@ -47,12 +48,12 @@ wm.key(d, "ctrl+z")
 wm.key(d, "ctrl+o")
 typed("../a.txt")
 wm.key(d, "return")
-print("undo made it dirty", s.status)
-wm.key(d, "enter")
-show("confirmed")
+show("already a tab, switched not reloaded")
 wm.key(d, "ctrl+z")
 wm.key(d, "ctrl+y")
-show("no old undo or redo")
+show("its own undo, nothing to undo")
+wm.key(d, "ctrl+pagedown")
+show("the dirty notes tab as left")
 # No filename: a relative path starts at /home. Backslashes follow std/paths.
 let blank = wm.launch(d, wm.editor)
 print("next still Files", blank.state.path)

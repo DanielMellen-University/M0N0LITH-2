@@ -6,9 +6,9 @@ third [16, 19]
 round to the first [0, 3]
 case counts [12, 15]
 not found [12, 15] Editor [find: nope (not found)] ....txt
-esc Editor [open] /home/welcome.txt [12, 15]
+esc Editor [open] [welcome.txt* x] [12, 15]
 right in prompt Editor [find: three_] /home/welcome.txt [20, 25]
-right after Editor [open] /home/welcome.txt [25]
+right after Editor [open] [welcome.txt* x] [25]
 one two one
 Two one
 threeX
@@ -35,15 +35,15 @@ dog sat on the dog mat | replaced 2
 undone cat sat on the cat mat
 cat sat on the cat mat | not found: zebra
 ct st on the ct mt | replaced 4
-ct st on the ct mt | Editor [replaced 4] /home/welcome.txt
+ct st on the ct mt | Editor [replaced 4] [welcome.txt* x]
 Editor [replace: _] /home/welcome.txt
 Editor [replace: dog_] ...e/welcome.txt
 cat and cat | replaced 2
 Editor [replace: _] /home/welcome.txt
 Editor [find: _] /home/welcome.txt
-Editor [open] /home/welcome.txt
+Editor [open] [welcome.txt x]
 Editor [find: ...rstuvwxyz0123456789_] 
 Editor [find: h_] /home/welcome.txt
-Editor [edited] /home/welcome.txt hzello
+Editor [edited] [welcome.txt* x] hzello
 
-Editor [edited] /home/welcome.txt
+Editor [edited] [welcome.txt* x]

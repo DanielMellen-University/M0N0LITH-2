@@ -1,6 +1,7 @@
 # The mouse wheel over the recent list moves the marked row, in the Editor
 # and the IDE, stopping at the ends. Outside the list the Editor wheel
-# does nothing and the IDE wheel still scrolls its output.
+# does nothing (it does not switch tabs) and the IDE wheel still scrolls
+# its output.
 use ../shell/wm
 use std/vfs
 
@@ -26,17 +27,18 @@ wm.wheel(d, 2)
 print("wheel up", s.opening.sel)
 wm.wheel(d, 9)
 print("wheel up stops", s.opening.sel, s.status)
-# Moving by wheel disarms an unsaved confirmation.
+# With unsaved text, the wheel still moves the row and Return goes to
+# that tab; the unsaved text stays in its own.
 wm.dismiss(d)
 wm.key(d, "!")
 wm.key(d, "ctrl+shift+o")
-wm.key(d, "return")
-print("asks", s.status, s.opening.sel)
 wm.wheel(d, -1)
-print("wheel disarms", s.status, s.opening.sel, s.text)
+print("wheel moves", s.status, s.opening.sel, s.text)
 wm.key(d, "return")
-print("asks for new row", s.status, s.path)
-wm.dismiss(d)
+print("opens anyway", s.status, s.path, s.text, len(s.tabs))
+wm.key(d, "ctrl+pagedown")
+wm.key(d, "ctrl+pagedown")
+print("dirty tab kept", s.path, s.text, s.status)
 # The IDE wheel moves the list too, and scrolls output again after Esc.
 let i = wm.launch(d, wm.ide)
 i.state.out = ["one", "two", "three", "four", "five", "six", "seven", "eight"]

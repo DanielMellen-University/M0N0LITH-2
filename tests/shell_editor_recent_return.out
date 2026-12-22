@@ -1,8 +1,8 @@
 list ["Editor [recent: return opens] .../b.txt", "  /home/b.txt", "> /home/a.txt", "  /home/welcome.txt"]
-opened previous /home/a.txt alpha open 0 none 0 0 none
+went to the a tab /home/a.txt alpha open 0 none 0 0 none
 front now ["/home/a.txt", "/home/b.txt", "/home/welcome.txt"]
-no old undo alpha nothing to undo
-back again /home/b.txt beta ["/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
-reload current /home/b.txt changed elsewhere open
-empty return /home/b.txt changed elsewhere recent recent: none
+a has no undo of its own alpha nothing to undo
+back again /home/b.txt beta beta ["/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+current, not reloaded /home/b.txt beta undone
+empty return /home/b.txt beta recent recent: none
 esc true none

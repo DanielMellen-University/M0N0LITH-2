@@ -1,20 +1,10 @@
-Editor [unsaved: return again] ...e.txt
-warn kept true
-esc keeps true true edited
-held return unsaved: return again /home/welcome.txt
-other key disarmed unsaved: return again /home/welcome.txt
-retyped same path unsaved: return again /home/welcome.txt
-confirmed /home/a.txt ["A"] open 0 none 0 0
-undo ["A"] nothing to undo
-reload warns unsaved: return again ["A!"]
-changed path unsaved: return again /home/a.txt
-click disarmed unsaved: return again /home/a.txt
-gone no such file: /home/b.txt ["A!"]
-back warns unsaved: return again /home/a.txt
-became folder /home/b.txt is a folder ["A!"]
-file again warns unsaved: return again /home/a.txt
-opens latest /home/b.txt ["B now"]
-undo to clean /home/a.txt ["A"] open 0 0
-new warns unsaved: return again ["draft"]
-new kept true ["draft"]
-new confirmed /home/b.txt ["B now"]
+opens in a tab /home/a.txt ["A"] open 2 1 Editor [open] welcome.txt* [a.txt x]
+unsaved kept true edited
+same tab, not reloaded /home/a.txt ["A!"] edited 2
+other tab as it stands /home/welcome.txt edited 2 0
+dirty tab kept /home/a.txt ["A!"] edited
+missing refused no such file: /home/missing.txt /home/a.txt ["A!"] 2
+corrected opens /home/b.txt ["B"] 3 2
+folder refused /home is a folder /home/b.txt 3
+draft kept, a shown /home/a.txt ["A!"] 4
+draft tab [""] ["draft"] edited

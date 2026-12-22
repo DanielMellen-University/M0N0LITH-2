@@ -4,9 +4,9 @@ same as Files true true true true
 relative with spaces /home/docs/sub/my notes.txt ["notes"] open 0 none 0 0
 changed on disk: ctrl+s again another app
 saved notes! alpha
-undo made it dirty unsaved: return again
-confirmed /home/docs/a.txt ["alpha"] open 0 none 0 0
-no old undo or redo /home/docs/a.txt ["alpha"] nothing to redo 0 none 0 0
+already a tab, switched not reloaded /home/docs/a.txt ["alpha"] open 0 none 0 0
+its own undo, nothing to undo /home/docs/a.txt ["alpha"] nothing to redo 0 none 0 0
+the dirty notes tab as left /home/docs/sub/my notes.txt ["notes"] undone 0 none 0 1
 next still Files /home/docs/a.txt
 unnamed /home/docs/a.txt ["alpha"] open
 drop word ["wrong "]

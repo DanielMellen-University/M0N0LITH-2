@@ -1,14 +1,15 @@
-undone to the saved text ["aaa"] /home/undo-a.txt 0 1 undone
-opening asks nothing when clean ["bbb"] /home/undo-b.txt 0 0 open
-saved, then undone away from it ["bbb"] /home/undo-b.txt 0 1 undone
-opening asks when unsaved ["bbb"] /home/undo-b.txt 0 1 unsaved: return again
-redone to the saved text ["bbbX"] /home/undo-b.txt 1 0 redone
-opening asks nothing again ["aaa"] /home/undo-a.txt 0 0 open
-a new file undone to empty opens clean ["aaa"] /home/undo-a.txt 0 0 open
-redone in a new file asks ["X"] /home/undo-new.txt 1 0 unsaved: return again
-save as keeps undo ["X"] /home/undo-c.txt 1 0 saved
-undo after save as [""] /home/undo-c.txt 0 1 undone
-redo after save as ["X"] /home/undo-c.txt 1 0 redone
-changed on disk warns, redo kept [""] /home/undo-c.txt 0 1 changed on disk: ctrl+s again
-second save overwrites [""] /home/undo-c.txt 0 1 saved
-redo after the overwrite ["X"] /home/undo-c.txt 1 0 redone
+undone to the saved text ["aaa"] /home/undo-a.txt 0 1 undone Editor [undone] +1 [undo-a.txt x]
+opening asks nothing when clean ["bbb"] /home/undo-b.txt 0 0 open Editor [open] +2 [undo-b.txt x]
+saved, then undone away from it ["bbb"] /home/undo-b.txt 0 1 undone Editor [undone] +2 [undo-b.txt* x]
+opening asks nothing when unsaved either ["aaa"] /home/undo-a.txt 0 1 undone Editor [undone] +1 [undo-a.txt x] +1
+the unsaved tab as it was left ["bbb"] /home/undo-b.txt 0 1 undone Editor [undone] +2 [undo-b.txt* x]
+redone to the saved text ["bbbX"] /home/undo-b.txt 1 0 redone Editor [redone] +2 [undo-b.txt x]
+untitled with text ["X"]  1 0 edited Editor [edited] +3 [untitled* x]
+untitled undone to empty [""]  0 1 undone Editor [undone] +3 [untitled x]
+untitled redone ["X"]  1 0 redone Editor [redone] +3 [untitled* x]
+save as keeps undo ["X"] /home/undo-c.txt 1 0 saved Editor [saved] +3 [undo-c.txt x]
+undo after save as [""] /home/undo-c.txt 0 1 undone Editor [undone] +3 [undo-c.txt* x]
+redo after save as ["X"] /home/undo-c.txt 1 0 redone Editor [redone] +3 [undo-c.txt x]
+changed on disk warns, redo kept [""] /home/undo-c.txt 0 1 changed on disk: ctrl+s again Editor [changed on disk: ctrl+s again]
+second save overwrites [""] /home/undo-c.txt 0 1 saved Editor [saved] +3 [undo-c.txt x]
+redo after the overwrite ["X"] /home/undo-c.txt 1 0 redone Editor [redone] +3 [undo-c.txt* x]

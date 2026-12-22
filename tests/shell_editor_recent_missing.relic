@@ -1,6 +1,7 @@
 # A recent document that was deleted, or replaced by a folder, is refused
-# and dropped from the list. Unsaved text is kept, because the target is
-# checked before the confirmation, as with a typed path.
+# and dropped from the list. Every tab is kept, unsaved text included,
+# because the target is checked before anything opens, as with a typed
+# path. A tab holding the missing file stays; only the list drops it.
 use ../shell/wm
 use std/vfs
 
@@ -18,31 +19,35 @@ fun open(path)
 open("/home/a.txt")
 open("/home/b.txt")
 open("/home/c.txt")
-print("noted", wm.recent_documents())
+print("noted", wm.recent_documents(), len(s.tabs))
 vfs.remove(s.fs, "/home/b.txt")
 wm.key(d, "!")
 wm.key(d, "ctrl+shift+o")
 wm.key(d, "return")
-print("missing refused", s.status, s.text, s.path)
+print("missing refused", s.status, s.text, s.path, len(s.tabs))
 print("dropped", s.opening.items, s.opening.sel, wm.recent_documents())
 print("list stays", wm.visible_lines(e))
-# The marked row is a.txt now; Return asks about the unsaved text.
+# The marked row is a.txt now; Return goes to its tab, dirty c kept.
 wm.key(d, "return")
-print("then asks", s.status, s.text)
-wm.dismiss(d)
-# A file replaced by a folder is dropped the same way, clean or not.
+print("then opens", s.path, s.text, s.status)
+wm.key(d, "ctrl+pagedown")
+wm.key(d, "ctrl+pagedown")
+print("dirty c kept", s.path, s.text, s.status)
+wm.key(d, "ctrl+pageup")
+wm.key(d, "ctrl+pageup")
+# A file replaced by a folder is dropped the same way.
 vfs.remove(s.fs, "/home/a.txt")
 vfs.make_dir(s.fs, "/home/a.txt")
-wm.key(d, "ctrl+s")
 wm.key(d, "ctrl+shift+o")
+wm.key(d, "home")
 wm.key(d, "return")
 print("folder refused", s.status, s.text, s.path)
 print("dropped too", s.opening.items, s.opening.sel, wm.recent_documents())
-# Dropping the last row leaves an empty list that still closes with Esc.
+# Dropping the last rows leaves an empty list that still closes with Esc.
 vfs.remove(s.fs, "/home/c.txt")
 vfs.remove(s.fs, "/home/welcome.txt")
 wm.key(d, "home")
 wm.key(d, "return")
 wm.key(d, "return")
 print("all gone", s.status, s.opening.items, wm.recent_documents(), wm.visible_lines(e))
-print("esc", wm.dismiss(d), s.opening, s.path, s.text)
+print("esc", wm.dismiss(d), s.opening, s.path, s.text, len(s.tabs))

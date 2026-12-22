@@ -1,4 +1,4 @@
-end 105 ["Editor [edited] /home/long.txt", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx End!_"]
+end 105 ["Editor [edited] [long.txt* x]", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx End!_"]
 movement ignored 105 edited
 saved saved 104 true
-saved view ["Editor [saved] /home/long.txt", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx End_"]
+saved view ["Editor [saved] [long.txt x]", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx End_"]

@@ -1,6 +1,7 @@
-# Return opens the marked recent document in the same window, with the
-# same load as a typed path: cursor at the end, no old undo, selection or
-# search, and the document moves to the front of the list.
+# Return opens the marked recent document: in the Editor it goes to that
+# document's tab as it stands, with its own cursor, selection, undo and
+# find, and the document moves to the front of the list. A document not
+# in a tab opens in a new one with the same load as a typed path.
 use ../shell/wm
 use std/vfs
 
@@ -16,8 +17,8 @@ fun open(path)
     wm.key(d, "return")
 open("/home/a.txt")
 open("/home/b.txt")
-# Give the buffer a selection, undo steps and a find to leave behind. The
-# edit is undone, so the buffer is clean and Return opens at once.
+# Give the b tab a selection, undo steps and a find to come back to. The
+# edit is undone, so the buffer is clean.
 wm.key(d, "!")
 wm.key(d, "ctrl+z")
 wm.key(d, "ctrl+a")
@@ -27,20 +28,20 @@ wm.key(d, "return")
 wm.key(d, "ctrl+shift+o")
 print("list", wm.visible_lines(e))
 wm.key(d, "return")
-print("opened previous", s.path, s.text, s.status, s.back, s.mark, len(s.undo), len(s.redo), s.opening)
+print("went to the a tab", s.path, s.text, s.status, s.back, s.mark, len(s.undo), len(s.redo), s.opening)
 print("front now", wm.recent_documents())
 wm.key(d, "ctrl+z")
-print("no old undo", s.text, s.status)
-# Return again on the list goes back to the other document.
+print("a has no undo of its own", s.text, s.status)
+# Return again on the list goes back to the b tab, find and all.
 wm.key(d, "ctrl+shift+o")
 wm.key(d, "enter")
-print("back again", s.path, s.text, wm.recent_documents())
-# Opening the current file from the list reloads it from the vfs.
+print("back again", s.path, s.text, s.last_find, wm.recent_documents())
+# Opening the current file from the list does not reload it.
 vfs.write(s.fs, s.path, "changed elsewhere")
 wm.key(d, "ctrl+shift+o")
 wm.key(d, "home")
 wm.key(d, "return")
-print("reload current", s.path, s.text, s.status)
+print("current, not reloaded", s.path, s.text, s.status)
 # An empty list: Return does nothing and the list stays.
 wm.key(d, "ctrl+shift+o")
 s.opening.items = []

@@ -35,8 +35,8 @@ Files: /
 Files: /home
 launch
 Editor
-Editor [open] /home/welcome.txt  (ctrl+s save)
-Editor [saved] /home/welcome.txt  (ctrl+s save)
+Editor [open] [welcome.txt x]  (ctrl+s save)
+Editor [saved] [welcome.txt x]  (ctrl+s save)
 Welcome to Relic.
 !_
 launch
@@ -123,7 +123,7 @@ launch
 ["Files: /home", "> ..", "  notes/", "  welcome.txt"]
 ["Files: /home/notes", "> ..", "  plan.txt", "  todo.txt"]
 launch
-["Editor [open] /home/notes/todo.txt  (ctrl+s save)", "buy milk", "call home", "_"]
+["Editor [open] [todo.txt x]  (ctrl+s save)", "buy milk", "call home", "_"]
 Files /home/notes
 tab Terminal
 /home> rm notes/todo.txt

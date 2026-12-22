@@ -1,11 +1,11 @@
 Editor [line: _] /home/welcome.txt
 Editor [line: 3_] /home/welcome.txt
-line 3 8 Editor [line 3] /home/welcome.txt
-past the end 14 Editor [line 4 (last line)] ...come.txt
-line 0 is the first 0 Editor [line 1 (first line)] ...ome.txt
+line 3 8 Editor [line 3] [welcome.txt* x]
+past the end 14 Editor [line 4 (last line)] [welcom* x]
+line 0 is the first 0 Editor [line 1 (first line)] [welco* x]
 letters are not taken Editor [line: 4_] /home/welcome.txt
 14
-esc 14 Editor [line 4] /home/welcome.txt
-another key gives up and moves 8 Editor [line 4] /home/welcome.txt
+esc 14 Editor [line 4] [welcome.txt* x]
+another key gives up and moves 8 Editor [line 4] [welcome.txt* x]
 empty waits 8 Editor [line: _] /home/welcome.txt
 selection none 4
