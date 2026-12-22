@@ -1,0 +1,4 @@
+waiting waiting for input none
+typed waiting for input none ["2:3"] ["use std/os\nlet line = os.read_line()\nprint(line)"] 0
+sent ran ["2:3", "2:3"]
+after 11 line 2
