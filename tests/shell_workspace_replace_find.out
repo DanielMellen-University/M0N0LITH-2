@@ -1,0 +1,4 @@
+one ["dog and cat and cat"] replaced 1, 2 left cat
+back ["dog and cat and cat"] cat false
+f3 find: cat (1/2)
+prompt not stored cat false

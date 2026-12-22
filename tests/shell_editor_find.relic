@@ -45,12 +45,15 @@ print("not found", sel(), title())
 # Esc ends finding and keeps the selection; the title is as before
 wm.dismiss(d)
 print("esc", title(), sel())
-# another key ends it and does what it does
+# Right edits the prompt now; Esc ends it, then Right and typing are the
+# document's again. Another key still ends it and does what it does.
 keys(["ctrl+f"])
 typed("three")
 keys(["return", "right"])
+print("right in prompt", title(), sel())
+wm.dismiss(d)
+keys(["right"])
 print("right after", title(), sel())
-# typing after finding is plain typing again
 keys(["X"])
 print(e.state.text)
 # the IDE finds too

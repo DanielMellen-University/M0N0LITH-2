@@ -1,0 +1,16 @@
+# A find text too long for the title keeps its end while typing there,
+# and follows the prompt cursor when it moves back into the text.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+wm.key(d, "ctrl+f")
+for ch in "abcdefghijklmnopqrstuvwxyz0123456789"
+    wm.key(d, ch)
+print(wm.visible_lines(e)[0])
+wm.key(d, "home")
+print(wm.visible_lines(e)[0])
+for k in ["right", "right", "right"]
+    wm.key(d, k)
+print(wm.visible_lines(e)[0])
+wm.key(d, "end")
+print(wm.visible_lines(e)[0])

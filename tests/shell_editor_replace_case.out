@@ -1,0 +1,7 @@
+exact ["Cat dog CAT"] replaced 1
+toggled in replace replace (any): cat_
+with any with (any): _
+any ["dog dog dog"] replaced 3
+case: exact
+any find find (any): two (1/2)
+exact find find: two (1/1)

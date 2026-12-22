@@ -1,0 +1,24 @@
+# The wheel scrolls IDE output during a find or replace prompt and the
+# prompt stays open with its text. An open prompt keeps the wheel.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+s.text = "for n in 1..20\n    print(n)"
+s.back = 0
+wm.key(d, "ctrl+r")
+for k in ["ctrl+f", "p", "r"]
+    wm.key(d, k)
+wm.wheel(d, 1)
+print(s.status, s.out_scroll, len(s.out))
+wm.wheel(d, -1)
+print(s.status, s.out_scroll)
+wm.dismiss(d)
+for k in ["ctrl+h", "p", "return", "q"]
+    wm.key(d, k)
+wm.wheel(d, 2)
+print(s.status, s.out_scroll, s.replacing)
+wm.dismiss(d)
+wm.key(d, "ctrl+o")
+wm.wheel(d, 1)
+print(s.status, s.out_scroll)

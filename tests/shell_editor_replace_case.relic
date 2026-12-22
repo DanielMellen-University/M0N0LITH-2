@@ -1,0 +1,44 @@
+# Case in find and replace: exact by default, Ctrl+I makes it any case
+# before or during either prompt, and the replacement is used exactly as
+# typed. The case of a match is never carried into the replacement.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+fun typed(t)
+    for ch in t
+        wm.key(d, ch)
+s.text = "Cat cat CAT"
+s.back = len(s.text)
+keys(["ctrl+h"])
+typed("cat")
+keys(["return"])
+typed("dog")
+keys(["return"])
+print("exact", [s.text], s.status)
+s.text = "Cat cat CAT"
+s.back = len(s.text)
+keys(["ctrl+h"])
+typed("cat")
+keys(["ctrl+i"])
+print("toggled in replace", s.status)
+keys(["return"])
+print("with any", s.status)
+typed("dog")
+keys(["return"])
+print("any", [s.text], s.status)
+keys(["ctrl+i"])
+print(s.status)
+# toggling back during find narrows the next Return
+s.text = "Two two"
+s.back = len(s.text)
+keys(["ctrl+i", "ctrl+f"])
+typed("two")
+keys(["return"])
+print("any find", s.status)
+keys(["ctrl+i", "return"])
+print("exact find", s.status)
+wm.dismiss(d)

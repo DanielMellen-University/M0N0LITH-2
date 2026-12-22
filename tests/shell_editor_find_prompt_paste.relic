@@ -1,0 +1,37 @@
+# Ctrl+V in a find or replace prompt pastes the clipboard's first line at
+# the prompt cursor. With a fresh seeded selection it replaces the seed,
+# as typing does; Space does the same.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one two\nthree four"
+s.back = 0
+s.mark = none
+for k in ["ctrl+a", "ctrl+c"]
+    wm.key(d, k)
+s.back = 0
+s.mark = none
+for k in ["ctrl+f", "x", "left", "ctrl+v"]
+    wm.key(d, k)
+print(s.status)
+wm.dismiss(d)
+# seeded from a selection, paste replaces the seed
+s.text = "red green red"
+s.back = len(s.text)
+s.mark = len(s.text)
+for k in ["shift+right", "shift+right", "shift+right", "ctrl+f", "ctrl+v"]
+    wm.key(d, k)
+print(s.status)
+wm.dismiss(d)
+for k in ["ctrl+h", "space"]
+    wm.key(d, k)
+print(s.status)
+wm.dismiss(d)
+# in the with prompt, paste goes at the cursor too
+s.text = "cat cat"
+s.back = 0
+s.mark = none
+for k in ["ctrl+h", "c", "a", "t", "return", "d", "g", "left", "ctrl+v", "return"]
+    wm.key(d, k)
+print([s.text], s.status)

@@ -1,0 +1,7 @@
+case: any
+find find (any): _
+replace replace (any): _
+with with (any): _
+exact find find: _
+ide replace replace (any): _
+ide find find (any): _

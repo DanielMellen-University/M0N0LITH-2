@@ -1,0 +1,41 @@
+# Replace sets the last find, so it comes back after a restart and F3
+# finds what is left. A replace prompt still open is not stored.
+use ../shell/wm
+use ../shell/workspace
+use std/files
+
+fun wipe(path)
+    try
+        files.remove_tree(path)
+    catch e
+        none
+
+let dir = "ws-replace-find"
+wipe(dir)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(d)
+let w = wm.launch(d, wm.editor)
+w.state.text = "cat and cat and cat"
+w.state.disk = w.state.text
+w.state.back = len(w.state.text)
+for k in ["ctrl+h", "c", "a", "t", "return", "d", "o", "g", "alt+return"]
+    wm.key(d, k)
+print("one", [w.state.text], w.state.status, w.state.last_find)
+wm.workspace_flush()
+let again = wm.new_desktop(640, 480, wm.default_apps())
+wm.workspace_open(dir)
+wm.workspace_bind(again)
+let e = again.windows[0]
+print("back", [e.state.text], e.state.last_find, "find" in e.state and e.state.find != none)
+wm.key(again, "f3")
+print("f3", e.state.status)
+# a half-typed replace does not replace the stored query
+for k in ["ctrl+h", "d", "o"]
+    wm.key(again, k)
+wm.workspace_flush()
+wm.workspace_open(dir)
+wm.workspace_bind(again)
+e = again.windows[0]
+print("prompt not stored", e.state.last_find, "find" in e.state and e.state.find != none)
+wipe(dir)

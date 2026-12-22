@@ -1,0 +1,11 @@
+find: hllo_
+find: hl_lo
+find: hle_lo
+find: _hlelo
+find: X_hlelo
+find: _hlelo
+find: hlelo w_ ["hello world"] 11
+find: hlelo w (not found)
+with: th_re
+["hello thre"] replaced 1
+find: reX_d

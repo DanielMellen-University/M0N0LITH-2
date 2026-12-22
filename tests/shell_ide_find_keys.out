@@ -1,0 +1,7 @@
+comment ["print(1)\n# print(2)"] edited none ["1", "2"]
+run ran none none ["1", "2"] ["print(1)\nprint(2)"]
+error ["/home/welcome.txt:1:7 'x' is not defined"] 1
+ctrl+e error none 6
+alt+down error none none 6
+scroll ran none 5 19
+f6 no errors ran none false

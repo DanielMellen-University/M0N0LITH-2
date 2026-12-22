@@ -1,0 +1,30 @@
+# Ctrl+G during find or replace ends that prompt first, so Return after
+# the line number does not fall back into the old prompt. Ctrl+F and
+# Ctrl+H during go-to end it the same way. The IDE shares this.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "ab\ncd\nab"
+s.back = len(s.text)
+for k in ["ctrl+f", "a", "b", "ctrl+g", "3", "return"]
+    wm.key(d, k)
+print(s.status, s.find, len(s.text) - s.back)
+wm.key(d, "return")
+print([s.text], s.status)
+for k in ["ctrl+h", "a", "b", "return", "x", "ctrl+g", "1", "return"]
+    wm.key(d, k)
+print(s.status, s.find, s.replacing, [s.text])
+for k in ["ctrl+g", "2", "ctrl+f", "c", "d", "return"]
+    wm.key(d, k)
+print(s.status, s.goto)
+wm.dismiss(d)
+for k in ["ctrl+g", "2", "ctrl+h", "c", "d", "return", "x", "return"]
+    wm.key(d, k)
+print([s.text], s.status, s.goto)
+let i = wm.launch(d, wm.ide)
+i.state.text = "print(1)\nprint(2)"
+i.state.back = len(i.state.text)
+for k in ["ctrl+f", "p", "ctrl+g", "2", "return", "return"]
+    wm.key(d, k)
+print("ide", i.state.status, i.state.find, [i.state.text])

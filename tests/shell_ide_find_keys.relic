@@ -1,0 +1,34 @@
+# IDE keys during a find or replace prompt end the prompt first, then act:
+# Ctrl+/ comments, Ctrl+R runs, Ctrl+E and Alt+Down jump to an error, and
+# Ctrl+Page Up scrolls the output. None acts with the prompt still open.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+s.text = "print(1)\nprint(2)"
+s.back = 0
+keys(["ctrl+r", "ctrl+f", "p", "ctrl+/"])
+print("comment", [s.text], s.status, s.find, s.out)
+keys(["ctrl+z"])
+keys(["ctrl+h", "p", "return", "q", "ctrl+r"])
+print("run", s.status, s.find, s.replacing, s.out, [s.text])
+# an error to jump to
+s.text = "print(x)\nprint(y)"
+s.back = 0
+keys(["ctrl+r"])
+print("error", s.out, s.err_line)
+keys(["ctrl+f", "p", "ctrl+e"])
+print("ctrl+e", s.status, s.find, len(s.text) - s.back)
+s.back = 0
+keys(["ctrl+h", "p", "alt+down"])
+print("alt+down", s.status, s.find, s.replacing, len(s.text) - s.back)
+# output to scroll
+s.text = "for n in 1..20\n    print(n)"
+s.back = 0
+keys(["ctrl+r", "ctrl+f", "p", "ctrl+pageup"])
+print("scroll", s.status, s.find, s.out_scroll, len(s.out))
+keys(["ctrl+h", "p", "f6"])
+print("f6 no errors", s.status, s.find, s.err_focus)

@@ -1,8 +1,8 @@
-word find: one one one 13 16
+word find: one (1/2) one one 13 16
 marks true
-two find: two two
-selection find: two two
-before space find: one one
+two find: two (1/1) two
+selection find: two (wrapped 1/1) two
+before space find: one (2/2) one
 leading space find: nothing
-any find: one false one
-ide find: print print
+any find (any): one (1/2) false one
+ide find: print (1/2) print

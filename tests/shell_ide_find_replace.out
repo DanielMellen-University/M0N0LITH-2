@@ -1,0 +1,11 @@
+ran error 12 /home/welcome.txt:3:7 'total' is not defined 3 7
+find find: total (1/1) 34 39
+pane after find true true 3
+replaced ["for n in 1..12\n    print(n)\nprint(99)"] replaced 1 1
+pane after replace true true 3 7
+undo ["for n in 1..12\n    print(n)\nprint(total)"] true
+redo ["for n in 1..12\n    print(n)\nprint(99)"] true
+rerun ran 99 none
+seed replace: 1_
+one ["print(2)\nprint(1)"] replaced 1, 1 left
+esc replaced 1, 1 left ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "99"]

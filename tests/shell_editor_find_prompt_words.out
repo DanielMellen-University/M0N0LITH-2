@@ -1,0 +1,9 @@
+find: alpha beta gamma_
+find: alpha beta _gamma
+find: alpha beta_ gamma
+find: alpha beta_gamma
+find: alpha beta_
+find: alpha _
+find: alpha _ ["alpha beta gamma"]
+find: _ ["alpha beta gamma"]
+["alpha delta  gamma"] replaced 1 1

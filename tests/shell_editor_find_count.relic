@@ -1,0 +1,58 @@
+# Find says which match it selected, how many there are, and when the
+# search went round to the start. One match and no match say so too.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "ab ab ab"
+s.back = len(s.text)
+for k in ["ctrl+f", "a", "b", "return"]
+    wm.key(d, k)
+print(s.status)
+wm.key(d, "return")
+print(s.status)
+wm.key(d, "return")
+print(s.status)
+wm.key(d, "return")
+print(s.status)
+wm.dismiss(d)
+s.text = "only ab here"
+s.back = len(s.text)
+s.mark = none
+for k in ["ctrl+f", "a", "b", "return"]
+    wm.key(d, k)
+print(s.status)
+wm.key(d, "return")
+print(s.status)
+wm.dismiss(d)
+for k in ["ctrl+f", "z", "z", "return"]
+    wm.key(d, k)
+print(s.status, s.mark)
+wm.dismiss(d)
+# case off counts both cases
+s.text = "Two two TWO"
+s.back = len(s.text)
+wm.key(d, "ctrl+i")
+for k in ["ctrl+f", "t", "w", "o", "return"]
+    wm.key(d, k)
+print(s.status)
+wm.dismiss(d)
+# F3 and Shift+F3 say the same, both ways round
+s.text = "ab ab ab"
+s.back = len(s.text)
+s.mark = none
+wm.key(d, "ctrl+i")
+for k in ["ctrl+f", "a", "b", "return"]
+    wm.key(d, k)
+wm.dismiss(d)
+print("esc keeps", s.status)
+wm.key(d, "f3")
+print(s.status)
+wm.key(d, "f3")
+print(s.status)
+wm.key(d, "f3")
+print(s.status)
+wm.key(d, "shift+f3")
+print(s.status)
+wm.key(d, "shift+f3")
+print(s.status)

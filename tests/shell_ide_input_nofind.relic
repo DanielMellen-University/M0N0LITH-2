@@ -1,11 +1,21 @@
-# Ctrl+F while a run waits does not open a find.
+# While a run waits for input, find and replace keys do not open a prompt
+# and do not touch the text or the input line: Ctrl+F, Ctrl+H, F3,
+# Shift+F3, Ctrl+F3, Alt+Return, Ctrl+I and Ctrl+G are all ignored.
+# Typing still goes to the program, and after it ends find works again.
 use ../shell/wm
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let i = wm.launch(d, wm.ide)
 let s = i.state
-fun pos() = len(s.text) - s.back
-
-s.text = "use std/os\nlet line = os.read_line()\n"
+s.text = "use std/os\nlet line = os.read_line()\nprint(line)"
+s.back = len(s.text)
+s.last_find = "line"
 wm.key(d, "ctrl+r")
-wm.key(d, "ctrl+f")
-print(s.status, "find" in s and s.find != none, [s.input])
+for k in ["ctrl+f", "ctrl+h", "f3", "shift+f3", "ctrl+f3", "alt+return", "ctrl+i", "ctrl+g"]
+    wm.key(d, k)
+    print(k, s.status, "find" in s and s.find != none, [s.input], [s.text])
+for k in ["h", "i", "return"]
+    wm.key(d, k)
+print("sent", s.status, s.out)
+for k in ["ctrl+f", "l", "i", "n", "e", "return"]
+    wm.key(d, k)
+print("find after", s.status)
