@@ -11371,9 +11371,11 @@ fun _editor_highlight(s, out, starts, shift, cursor_line, cols, pos)
 # says how many. Alt+Return replaces only the next place, also one undo
 # step, and stays there so the next Alt+Return does the one after.
 # Esc or another key gives up.
+# Gives [matches, changed]. Replacing a text with itself is not an edit:
+# no undo step, and the caller says unchanged instead of replaced.
 fun _editor_replace_all(s, what, with)
     if what == ""
-        return 0
+        return [0, false]
     s.last_find = what
     s.hl = what
     # Build only the span from the first match to the last, so the undo
@@ -11396,11 +11398,16 @@ fun _editor_replace_all(s, what, with)
         last_end = from
         n = n + 1
     if n == 0
-        return 0
+        return [0, false]
+    if out == slice(s.text, first, last_end)
+        _editor_set_pos(s, first + len(with))
+        s.mark = none
+        s.hl = what
+        return [n, false]
     _editor_change(s, first, last_end - first, out)
     _editor_set_pos(s, first + len(with))   # just past the first replacement
     s.hl = what
-    return n
+    return [n, true]
 
 # The next match, or the one already selected, replaced by `with`. One undo.
 # Gives [wrapped, matches left], or none when there is no match. Matches
@@ -11420,10 +11427,15 @@ fun _editor_replace_one(s, what, with)
             return none
         at = info[0]
         wrapped = info[1]
-    _editor_change(s, at, len(what), with)
+    let changed = slice(s.text, at, at + len(what)) != with
+    if changed
+        _editor_change(s, at, len(what), with)
+    else
+        _editor_set_pos(s, at + len(with))
+        s.mark = none
     s.hl = what
     s.last_find = what
-    return [wrapped, _editor_match_place(s, what, len(s.text))[1]]
+    return [wrapped, _editor_match_place(s, what, len(s.text))[1], changed]
 
 fun _editor_find_key(s, k)
     let fresh = "find_new" in s and s.find_new
@@ -11432,7 +11444,9 @@ fun _editor_find_key(s, k)
         let what = s.replacing
         let with = s.find
         let done = _editor_replace_one(s, what, with)
-        if done != none
+        if done != none and not done[2]
+            s.status = "unchanged: " + what
+        else if done != none
             s.status = "replaced 1, {done[1]} left"
             if done[1] == 0
                 s.status = "replaced 1, none left"
@@ -11458,10 +11472,12 @@ fun _editor_find_key(s, k)
         let with = s.find
         s.find = none
         s.replacing = none
-        let n = _editor_replace_all(s, what, with)
-        s.status = "replaced {n}"
-        if n == 0
+        let done = _editor_replace_all(s, what, with)
+        s.status = "replaced {done[0]}"
+        if done[0] == 0
             s.status = "not found: " + what
+        else if not done[1]
+            s.status = "unchanged: " + what
         return true
     if (k == "return" or k == "enter") and s.find == ""
         return true   # nothing to find yet: it waits for the text, as Ctrl+H does

@@ -1,0 +1,5 @@
+all same ["cat and cat"] unchanged: cat 0 3
+one same ["cat and cat"] unchanged: cat 0 3
+next same unchanged: cat 11
+esc unchanged: cat
+any case changes Cat ["cat and cat"] replaced 2 1
