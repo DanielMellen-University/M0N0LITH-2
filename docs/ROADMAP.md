@@ -62,6 +62,7 @@ Closed Nov 7 2026 for the behavior the Linux GUI walkthrough demonstrated, inclu
 - [x] Terminal command selection. Shift with cursor keys selects text for the desktop clipboard or replacement.
 - [x] IDE output scrollback. Ctrl+Page Up and Ctrl+Page Down or the mouse wheel browse retained output while keeping the input prompt available. Diagnostic navigation brings the matching output row into view.
 - [x] Open recent documents (Dec 22 2026, backlog item 5): Ctrl+Shift+O in the Editor and the IDE lists the eight most recently opened VFS files, shared by both apps, most recent first, kept in the workspace snapshot over a restart with or without a window open. Return or a click opens one through the same unsaved-change confirmation as Ctrl+O; a document that is gone is refused and dropped. Tests `shell_editor_recent_*`, `shell_ide_recent`, `shell_files_recent`, `shell_recent_rename` and `shell_workspace_recent*`. The GUI was not walked through.
+- [x] Line numbers in the Editor and IDE (Dec 22 2026): a gutter numbers every logical line, always on with no toggle, as wide as the last line's number, the cursor's line marked `>`. The text is cut to the columns left of it, a long line scrolls there, and the selection, find highlights and the IDE error line stay over the text. A gutter click selects the line and dragging from it selects whole lines; the IDE output pane and the recent list have no numbers. Tests `shell_editor_line_numbers*`, `shell_ide_line_numbers*` and `shell_workspace_line_numbers`. The GUI was not walked through.
 
 ## Accepted (Nov 7 2026)
 
