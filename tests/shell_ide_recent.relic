@@ -1,0 +1,51 @@
+# The IDE offers the same recent list, taking the whole window with no
+# output pane under it. Run keys wait while it is open, opening a document
+# clears the old run, and a run waiting for input keeps Ctrl+Shift+O.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun clock() = 0
+wm.ide_clock(clock)
+vfs.write(s.fs, "/home/a.relic", "print(42)")
+vfs.write(s.fs, "/home/b.relic", "print(1")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.relic")
+open("/home/b.relic")
+wm.key(d, "ctrl+r")
+print("ran with error", s.out, len(s.errors))
+wm.key(d, "ctrl+shift+o")
+print("list no pane", wm.visible_lines(i))
+let before = [s.text, s.path, s.out, len(s.errors)]
+for k in ["ctrl+r", "f5", "ctrl+return", "ctrl+e", "ctrl+/", "f6", "alt+down", "ctrl+shift+r"]
+    wm.key(d, k)
+print("run keys modal", [s.text, s.path, s.out, len(s.errors)] == before, s.opening.kind)
+print("esc keeps run", wm.dismiss(d), s.out, len(s.errors))
+# Opening from the list clears output and diagnostics, then runs the file.
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("opened clears", s.path, s.text, s.out, s.errors, s.diags, s.err_line, s.exit_code)
+wm.key(d, "ctrl+r")
+print("runs opened", s.out, s.exit_code)
+# Unsaved text in the IDE asks the same way.
+wm.key(d, "!")
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("ide asks", s.status, s.path, s.text)
+wm.key(d, "return")
+print("ide confirmed", s.path, s.text, s.status)
+# While a run waits for input, Ctrl+Shift+O is an input key and ignored.
+s.text = "use std/os\nprint(os.read_line())\n"
+wm.key(d, "ctrl+r")
+wm.key(d, "ctrl+shift+o")
+print("waiting keeps keys", s.run != none, s.opening, s.input)
+wm.dismiss(d)
+wm.key(d, "ctrl+shift+o")
+print("stopped can list", s.opening.kind, s.status)
+wm.dismiss(d)

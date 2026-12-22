@@ -12537,21 +12537,24 @@ fun _ide_wheel(s, dy)
         _ide_scroll(s, dy * 3)
 
 # The Editor's lines over the rows left above the pane, then the pane.
+# The recent list takes the whole window: no output pane under it, so its
+# rows are the ones a click reads and the list has the room.
 fun _ide_lines(s)
     let pane = []
     let pane_err = []
-    if len(s.out) > 0
+    let recent = _editor_opening(s) and s.opening.kind == "recent"
+    if len(s.out) > 0 and not recent
         append(pane, "-- output --")
         append(pane_err, -1)
         if s.err_line != none
             pane[0] = "-- output (ctrl+e: line {s.err_line} col {s.err_col}) --"
-    if s.run != none
+    if s.run != none and not recent
         pane = ["[stop] return: send, esc: stop"]
         pane_err = [-1]
     # The run line sits under the header. The input line, when there is one,
     # stays last, which is where a waiting run is typed.
     let banner = _ide_banner(s)
-    if banner != none
+    if banner != none and not recent
         if s.out_scroll > 0
             banner = "{s.out_scroll} below | " + banner
         append(pane, banner)
