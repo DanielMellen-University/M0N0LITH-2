@@ -10604,6 +10604,11 @@ fun _editor_save(s, path)
     let from = s.path
     s.path = path
     s.disk = s.text
+    if from != path
+        # Save As makes this the document in the window. Note it before the
+        # commit, so the snapshot that records the new path records it too.
+        # Saving the same path again notes nothing new.
+        _record_recent(path)
     if from != path and "run" in s
         _ide_state(s)   # the previous run used a different file path
     try
