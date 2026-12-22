@@ -7,5 +7,5 @@ letters are not taken Editor [line: 4_] /home/welcome.txt
 14
 esc 14 Editor [line 4] /home/welcome.txt
 another key gives up and moves 8 Editor [line 4] /home/welcome.txt
-empty 8 Editor [line 4] /home/welcome.txt
+empty waits 8 Editor [line: _] /home/welcome.txt
 selection none 4

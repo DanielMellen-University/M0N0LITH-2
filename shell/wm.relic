@@ -11587,10 +11587,11 @@ fun _goto_status(s)
 fun _editor_goto_key(s, k)
     if k == "return" or k == "enter"
         let want = s.goto
-        s.goto = none
-        if want == ""
-            s.status = s.find_was
+        if want == "" or strings.starts_with(want, ":")
+            # nothing to go to yet: it waits, as Ctrl+F does with no text
+            s.status = _goto_status(s)
             return true
+        s.goto = none
         let cut = strings.find(want, ":")
         let line_s = want
         let asked_col = 1
@@ -11674,6 +11675,8 @@ fun _editor_goto_key(s, k)
         for ch in _clip_line()
             if ch == ":" or (ch >= "0" and ch <= "9")
                 _goto_insert(s, ch)
+    else if k == "space"
+        s.goto_at = at   # not part of a line number, and not typed into the text
     else if k == ":" or (len(k) == 1 and k >= "0" and k <= "9")
         _goto_insert(s, k)
     else if len(k) != 1
