@@ -1,0 +1,66 @@
+# Every delete is one undo step: Backspace and Delete on a character, a
+# selection, an indent and a newline, the word deletes, and the line
+# deletes. Undo restores the cursor and selection from before it, redo
+# the place it left. Deleting nothing keeps redo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+fun round(label, ks)
+    keys(ks)
+    show(label)
+    keys(["ctrl+z"])
+    show("undo " + label)
+    keys(["ctrl+y"])
+    show("redo " + label)
+
+reset("abc", 2)
+round("backspace", ["backspace"])
+reset("abc", 1)
+round("delete", ["delete"])
+reset("        x", 8)
+round("backspace takes an indent", ["backspace"])
+reset("one\ntwo", 4)
+round("backspace joins lines", ["backspace"])
+reset("hello world", 5)
+round("backspace a selection", ["shift+right", "shift+right", "backspace"])
+reset("hello world", 5)
+round("delete a selection", ["shift+right", "shift+right", "delete"])
+reset("hello world", 11)
+round("ctrl+backspace a word", ["ctrl+backspace"])
+reset("hello world", 0)
+round("ctrl+delete a word", ["ctrl+delete"])
+reset("hello world\nnext", 5)
+round("ctrl+shift+k to end of line", ["ctrl+shift+k"])
+reset("one\ntwo\nthree", 5)
+round("ctrl+k a line", ["ctrl+k"])
+reset("one\ntwo\nthree", 1)
+round("ctrl+k selected lines", ["shift+down", "ctrl+k"])
+reset("one\ntwo", 7)
+round("ctrl+k the last line", ["ctrl+k"])
+reset("abc", 0)
+keys(["X", "ctrl+z", "backspace", "ctrl+backspace"])
+show("deleting nothing at the start keeps redo")
+keys(["ctrl+y"])
+show("redo")
+reset("abc", 3)
+keys(["delete", "ctrl+delete", "ctrl+shift+k"])
+show("deleting nothing at the end is not an edit")
