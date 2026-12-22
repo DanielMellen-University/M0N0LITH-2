@@ -1170,8 +1170,10 @@ fun mark_boxes(w)
         return []
     return _mark_boxes(w, w.app.marks(w.state))
 
-# The IDE's error line, in its own color. Filled by _ide_lines as
-# [line, from, to] in the same coordinates as mark_boxes.
+# The error lines, in their own color: every line a live diagnostic sits
+# on in the Editor and the IDE, plus the IDE run's error line. Filled by
+# _editor_lines and _ide_lines as [line, from, to] in the same
+# coordinates as mark_boxes.
 fun error_boxes(w)
     if not "err_marks" in w.state
         return []
@@ -1179,8 +1181,8 @@ fun error_boxes(w)
 
 # The line-number label for each line the last visible_lines(w) gave, in the
 # same order: "" for the title, the IDE's output pane and the recent list,
-# and a label like "  1| " or "  2> " for a line of text. The ">" is the
-# line the cursor is on. desktop.relic draws the label at the left of the
+# and a label like "  1| ", "  2> " or "  3! " for a line of text. The
+# ">" is the line the cursor is on and "!" a line with a live diagnostic. desktop.relic draws the label at the left of the
 # row and the text right of it. An app with no gutter gives [].
 fun gutter_lines(w)
     if not "shown_lines" in w.state or not "gutter" in w.state
@@ -11438,11 +11440,17 @@ fun _gutter_width(total, cols)
     return width
 
 # One gutter label: the number right-aligned to the last line's width, then
-# "|" or, on the cursor's line, ">", then a space when there is room.
-fun _gutter_label(number, total, width, current)
+# "|" or, on the cursor's line, ">", or "!" on a line a live diagnostic
+# sits on, then a space when there is room. "!" wins over ">" when the
+# cursor is on the error line: the "_" in the text still shows the cursor,
+# and the gutter keeps one separator column, so the text never shifts
+# sideways as an error comes and goes.
+fun _gutter_label(number, total, width, current, error)
     let sep = "|"
     if current
         sep = ">"
+    if error
+        sep = "!"
     let digits = len(str(total))
     let num = str(number)
     if width >= digits + 2
@@ -11718,6 +11726,7 @@ fun _editor_lines(s)
         rows = rows - 1   # the title takes one
     s.recent_rows = []
     if _editor_opening(s) and s.opening.kind == "recent"
+        s.err_marks = []   # the list has no text rows to mark
         return _recent_lines(s, title, cols, rows)
     let line_starts = _editor_line_starts(s)
     let total = len(line_starts)
@@ -11771,7 +11780,7 @@ fun _editor_lines(s)
     s.gutter = [""]
     let first_number = _editor_line_number(line_starts, starts[0])
     for i in 0..len(starts)
-        append(s.gutter, _gutter_label(first_number + i, total, gutter_width, i == cursor_line))
+        append(s.gutter, _gutter_label(first_number + i, total, gutter_width, i == cursor_line, ide_diag.has_line(diags, first_number + i)))
     # for a click: where each line starts in the text, how far it is cut on
     # the left, and which one has the cursor
     s.starts = starts
@@ -11797,6 +11806,17 @@ fun _editor_lines(s)
             if b > a
                 append(s.marks, [i + 1, a, b])
     _editor_highlight(s, out, starts, shift, cursor_line, text_cols, pos)
+    # Every shown line a live diagnostic sits on is highlighted, in the
+    # color the IDE's run error already used, over the text right of the
+    # gutter. Two errors on one line mark it once.
+    s.err_marks = []
+    if diags != none
+        for i in 0..len(starts)
+            if ide_diag.has_line(diags, first_number + i)
+                let n = len(out[i + 1])
+                if n < 1
+                    n = 1
+                append(s.err_marks, [i + 1, 0, n])
     return out
 
 fun _editor_marks(s)
@@ -13656,12 +13676,18 @@ fun _ide_to_error(s)
 # The error's line, as a mark over the characters on screen. The cursor's line
 # already carries the "_" the editor draws, so the mark covers that too.
 fun _ide_mark_error(s, out)
-    s.err_marks = []
+    # The live marks are already in s.err_marks from _editor_lines; the
+    # run's error line joins them when it is not one of them, so a runtime
+    # error in clean syntax still highlights, and editing after a run
+    # shows the live lines beside the run's until the next run.
     if s.err_line == none or not ("starts" in s)
         return
     let start = ide_diag.line_bounds(s.text, s.err_line)[0]
     for i in 0..len(s.starts)
         if s.starts[i] == start
+            for m in s.err_marks
+                if m[0] == i + 1
+                    return
             let n = len(out[i + 1])
             if n < 1
                 n = 1
