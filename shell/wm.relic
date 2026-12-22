@@ -10144,6 +10144,7 @@ fun _editor_load(s, path, text)
     s.hl = none
     s.last_find = ""
     s.opening = none
+    s.pending_step = none
     _record_recent(path)
 
 fun _editor_opening(s) = "opening" in s and s.opening != none
@@ -10393,23 +10394,63 @@ fun _line_end(text, i)
     return n
 
 # Ctrl+Z steps back one edit (a typed character, a Backspace, a Delete, a new
-# line, or a selection typed over or removed), up to the last _undo_steps edits. Saving does not clear it. An edit is kept as
-# {at, removed, added}, not a copy of the text, so a big file stays cheap.
+# line, or a selection typed over or removed), up to the last _undo_steps
+# edits. Saving does not clear it. Every document edit in the Editor and
+# the IDE goes through _editor_change, so every one is undoable and
+# redoable the same way; a paste, a cut, a word delete, a multi-line
+# indent, comment, case, duplicate, move, sort, trim, join or replace is
+# one step, as one key press made it. Typing is one step a character, and
+# Backspace and Delete one a press. An edit is kept as {at, removed,
+# added, was, was_mark, now, now_mark}, not a copy of the text, so a big
+# file stays cheap. was and was_mark are the cursor and the selection's
+# other end before the edit (a mark of -1: no selection), now and
+# now_mark the same after it, so Ctrl+Z and Ctrl+Y put the cursor and
+# selection back where they were, whichever way round the selection ran.
+# A step restored from an older snapshot has -1 for all four and falls
+# back to the end of the text it put back, with no selection.
 let _undo_steps = 500
 
-# Replace `count` characters at `at` with `added`, and remember how to go back.
+fun _editor_mark_pos(s)
+    if s.mark == none
+        return -1
+    return math.max(0, len(s.text) - s.mark)
+
+# Some edits settle the cursor or selection after _editor_change returns
+# (the lines stay selected, the cursor goes with a moved line). The key
+# handler seals the step when the key is done, so now and now_mark are
+# where the edit left them, not where a later cursor move went.
+fun _editor_seal(s)
+    if "pending_step" in s and s.pending_step != none
+        s.pending_step.now = _editor_pos(s)
+        s.pending_step.now_mark = _editor_mark_pos(s)
+        s.pending_step = none
+
+# Replace `count` characters at `at` with `added`, and remember how to go
+# back. True when the text changed. Replacing text with itself is not an
+# edit: no step, redo kept, and the title is left alone, though the cursor
+# still lands past it as typing leaves it. That covers typing or pasting
+# over a selection with the same text, overtyping a character with itself,
+# swapping two equal characters and moving a line past an equal one; the
+# line operations that can change nothing already return before here.
 fun _editor_change(s, at, count, added)
     let removed = slice(s.text, at, at + count)
+    if removed == added
+        _editor_set_pos(s, at + len(added))
+        s.mark = none
+        return false
+    let step = {at: at, removed: removed, added: added, was: _editor_pos(s), was_mark: _editor_mark_pos(s), now: at + len(added), now_mark: -1}
     s.text = slice(s.text, 0, at) + added + slice(s.text, at + count, len(s.text))
-    append(s.undo, {at: at, removed: removed, added: added})
+    append(s.undo, step)
     if len(s.undo) > _undo_steps
         remove(s.undo, 0)
     s.redo = []   # a new edit ends what Ctrl+Y could bring back
+    s.pending_step = step
     _editor_set_pos(s, at + len(added))
     s.mark = none
     s.hl = none   # a find's highlights belonged to the text before this edit
     s.count_note = none
     s.status = "edited"
+    return true
 
 # Typing replaces the selection, if there is one; else it goes in at the cursor.
 fun _editor_type(s, added)
@@ -10668,6 +10709,31 @@ fun _editor_select(s, k)
         s.mark = s.back
     _editor_set_pos(s, _editor_moved(s, k))
 
+# The cursor and selection a step recorded, clamped to the text as it now
+# stands. A step with none recorded (an older snapshot) lands past the
+# text the step put back, with no selection, as it always did.
+fun _editor_restore_cursor(s, u, undoing)
+    let cursor = -1
+    let mark = -1
+    if undoing and "was" in u
+        cursor = u.was
+        mark = u.was_mark
+    if not undoing and "now" in u
+        cursor = u.now
+        mark = u.now_mark
+    if cursor < 0
+        if undoing
+            _editor_set_pos(s, u.at + len(u.removed))
+        else
+            _editor_set_pos(s, u.at + len(u.added))
+        s.mark = none
+        return
+    _editor_set_pos(s, math.min(cursor, len(s.text)))
+    if mark < 0
+        s.mark = none
+    else
+        s.mark = len(s.text) - math.min(mark, len(s.text))
+
 fun _editor_undo(s)
     if len(s.undo) == 0
         s.status = "nothing to undo"
@@ -10681,8 +10747,9 @@ fun _editor_undo(s)
         return
     remove(s.undo, len(s.undo) - 1)
     s.text = slice(s.text, 0, u.at) + u.removed + slice(s.text, u.at + len(u.added), len(s.text))
-    _editor_set_pos(s, u.at + len(u.removed))
-    s.mark = none
+    _editor_restore_cursor(s, u, true)
+    s.hl = none   # highlights and a word count belonged to the text before
+    s.count_note = none
     s.status = "undone"
     append(s.redo, u)
 
@@ -10700,8 +10767,9 @@ fun _editor_redo(s)
     remove(s.redo, len(s.redo) - 1)
     s.text = slice(s.text, 0, u.at) + u.added + slice(s.text, u.at + len(u.removed), len(s.text))
     append(s.undo, u)
-    _editor_set_pos(s, u.at + len(u.added))
-    s.mark = none
+    _editor_restore_cursor(s, u, false)
+    s.hl = none
+    s.count_note = none
     s.status = "redone"
 
 # Ctrl+S on a file another app changed since the Editor opened or saved it warns
@@ -11845,7 +11913,13 @@ fun _editor_trim_lines(s)
     s.mark = len(s.text) - r[0]
     _editor_set_pos(s, r[0] + len(joined))
 
+# One key in the Editor: the edit it made, if any, is sealed with the
+# cursor and selection it left, for Ctrl+Y to restore.
 fun _editor_key(s, k)
+    _editor_key_inner(s, k)
+    _editor_seal(s)
+
+fun _editor_key_inner(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
     if k == "ctrl+shift+f"
         # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
@@ -12931,6 +13005,7 @@ fun _ide_key(s, k)
         if "err_focus" in s and s.err_focus and k != "up" and k != "down"
             s.err_focus = false
         _editor_key(s, k)
+    _editor_seal(s)   # Ctrl+/ edits outside _editor_key; seal its step too
 
 # ---- Paint ----
 # A picture of _paint_w by _paint_h cells, each _paint_cell pixels, with a row

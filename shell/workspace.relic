@@ -124,11 +124,32 @@ fun unpack_lines(value, limit)
         i = j + got.n
     return rows
 
-# Each step is three length-prefixed strings inside one packed record.
+# Each step is length-prefixed strings inside one packed record: where
+# the edit was, the text it removed and added, and the cursor and the
+# selection's other end before and after it (-1: no selection, or, for a
+# cursor, none recorded). A record from before the cursor was kept has
+# only the first three and unpacks with -1 for the rest. A mark without
+# its cursor is not a step either way round.
+fun _step_place(step, name)
+    if not name in step
+        return -1
+    let n = step[name]
+    if type(n) != "int" or n < -1 or n > max_file
+        return none
+    return n
+
 fun pack_steps(steps)
     let rows = []
     for step in steps
-        let row = pack_lines([str(step.at), step.removed, step.added])
+        let places = []
+        for name in ["was", "was_mark", "now", "now_mark"]
+            let n = _step_place(step, name)
+            if n == none
+                return none
+            append(places, str(n))
+        if (places[0] == "-1" and places[1] != "-1") or (places[2] == "-1" and places[3] != "-1")
+            return none
+        let row = pack_lines([str(step.at), step.removed, step.added] + places)
         if row == none
             return none
         append(rows, row)
@@ -140,13 +161,24 @@ fun unpack_steps(value)
         return none
     let steps = []
     for row in rows
-        let parts = unpack_lines(row, 3)
-        if parts == none or len(parts) != 3
+        let parts = unpack_lines(row, 7)
+        if parts == none or not (len(parts) in [3, 7])
             return none
         let at = _parse_int(parts[0], 0, max_file)
         if at == none or str(at) != parts[0]
             return none
-        append(steps, {at: at, removed: parts[1], added: parts[2]})
+        let places = [-1, -1, -1, -1]
+        if len(parts) == 7
+            for i in 0..4
+                let n = -1
+                if parts[3 + i] != "-1"
+                    n = _parse_int(parts[3 + i], 0, max_file)
+                    if n == none or str(n) != parts[3 + i]
+                        return none
+                places[i] = n
+            if (places[0] == -1 and places[1] != -1) or (places[2] == -1 and places[3] != -1)
+                return none
+        append(steps, {at: at, removed: parts[1], added: parts[2], was: places[0], was_mark: places[1], now: places[2], now_mark: places[3]})
     return steps
 
 # A Paint canvas as runs of one color: "0x2100,1x60". Neighbouring runs have

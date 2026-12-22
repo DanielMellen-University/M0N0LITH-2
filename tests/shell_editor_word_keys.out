@@ -3,7 +3,7 @@
 ctrl+home ctrl+end
 ["let total = a + ", 16] ["let ", 4] [" ", 0] ["", 0]
 ["", 0] ["", 0] 6
-[" ", 1]
+[" ", 0]
 ["abf", 2] ["f", 0]
 ["fun f()\n        body\nx", 16] ["fun f()\n        body\nx", 8] ["fun f()\n        body\nx", 16] ["fun f()\n        body\nx", 16]
 ["fun f()\n        body\nx", 21] ["fun f()\n        body\nx", 21] 1
