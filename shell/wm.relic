@@ -192,7 +192,18 @@ fun workspace_bind(d)
     let recent = workspace.recent()
     if recent != none
         _recent_docs = slice(recent, 0, len(recent))
+    else
+        _recent_docs = []
     _apply_session(d, sess)
+    if recent == none
+        # A snapshot from before the list: the Editor and IDE windows it
+        # restores are the documents that were open, back to front, so the
+        # front window's file ends first. A buffer with no saved file yet
+        # was never opened, and a file that is gone is not offered.
+        for w in d.windows
+            if w.app.name == "Editor" or w.app.name == "IDE"
+                if w.state.disk != none and vfs.exists(_shell_fs, w.state.path) and not vfs.is_dir(_shell_fs, w.state.path)
+                    _record_recent(w.state.path)
 
 # Quit, or a test standing in for it. Writes the open windows and unsaved text.
 fun workspace_flush()
