@@ -1170,8 +1170,10 @@ fun mark_boxes(w)
         return []
     return _mark_boxes(w, w.app.marks(w.state))
 
-# The IDE's error line, in its own color. Filled by _ide_lines as
-# [line, from, to] in the same coordinates as mark_boxes.
+# The error lines, in their own color: every line a live diagnostic sits
+# on in the Editor and the IDE, plus the IDE run's error line. Filled by
+# _editor_lines and _ide_lines as [line, from, to] in the same
+# coordinates as mark_boxes.
 fun error_boxes(w)
     if not "err_marks" in w.state
         return []
@@ -1179,9 +1181,10 @@ fun error_boxes(w)
 
 # The line-number label for each line the last visible_lines(w) gave, in the
 # same order: "" for the title, the IDE's output pane and the recent list,
-# and a label like "  1| " or "  2> " for a line of text. The ">" is the
-# line the cursor is on. desktop.relic draws the label at the left of the
-# row and the text right of it. An app with no gutter gives [].
+# and a label like "  1| ", "  2> " or "  3! " for a line of text. The
+# ">" is the line the cursor is on and "!" a line with a live
+# diagnostic. desktop.relic draws the label at the left of the row and
+# the text right of it. An app with no gutter gives [].
 fun gutter_lines(w)
     if not "shown_lines" in w.state or not "gutter" in w.state
         return []
@@ -10152,7 +10155,7 @@ fun _editor_init()
     let disk = none
     if status == "open"
         disk = text
-    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none, gutter: [], gutter_width: 0, press_line: none}
+    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none, gutter: [], gutter_width: 0, press_line: none, diag_text: none, diag_path: none, diag_list: [], diag_checks: 0}
     if status == "open"
         _editor_load(s, path, text)
     return s
@@ -10184,6 +10187,10 @@ fun _editor_load(s, path, text)
     s.press_line = none
     s.line_starts = none
     s.line_text = none
+    s.diag_text = none   # the live check runs again for the new buffer
+    s.diag_path = none
+    s.diag_list = []
+    s.diag_checks = 0
     _record_recent(path)
 
 # Editor tabs: one Editor window keeps several files open, a tab each. The
@@ -10192,9 +10199,9 @@ fun _editor_load(s, path, text)
 # other tabs are maps with those same fields in s.tabs, and s.tab_at says
 # which one is active; switching stashes the active fields into its map and
 # loads the next tab's. Each tab keeps its own buffer, path, cursor,
-# selection, undo and redo, dirty state, status, overtype and find state
-# (last text, highlights, case). The view follows the cursor, so keeping
-# the cursor keeps the scroll. The IDE has no tabs: its state never gets
+# selection, undo and redo, dirty state, status, overtype, find state
+# (last text, highlights, case) and live diagnostics. The view follows
+# the cursor, so keeping the cursor keeps the scroll. The IDE has no tabs: its state never gets
 # s.tabs, and every tab key and the strip check for it first. Ctrl+W and
 # Ctrl+Tab belong to the desktop (close and cycle windows), so the tab keys
 # are Ctrl+N (new), Ctrl+Page Up and Ctrl+Page Down (previous and next,
@@ -10222,7 +10229,20 @@ fun _tab_stash(s)
         status = s.opening.was
     else if (("find" in s and s.find != none) or ("goto" in s and s.goto != none)) and "find_was" in s
         status = s.find_was
-    return {path: s.path, text: s.text, disk: s.disk, status: status, back: s.back, mark: s.mark, undo: s.undo, redo: s.redo, overtype: "overtype" in s and s.overtype, count_note: count_note, last_find: last_find, hl: hl, find_case: _editor_case(s)}
+    # The live check's cache is the tab's own, so switching back to a tab
+    # shows its diagnostics without checking again, and no tab ever shows
+    # another tab's errors. It is not in the snapshot: a restored tab
+    # checks its text on its first frame.
+    let diag_text = none
+    let diag_path = none
+    let diag_list = []
+    let diag_checks = 0
+    if "diag_text" in s
+        diag_text = s.diag_text
+        diag_path = s.diag_path
+        diag_list = s.diag_list
+        diag_checks = s.diag_checks
+    return {path: s.path, text: s.text, disk: s.disk, status: status, back: s.back, mark: s.mark, undo: s.undo, redo: s.redo, overtype: "overtype" in s and s.overtype, count_note: count_note, last_find: last_find, hl: hl, find_case: _editor_case(s), diag_text: diag_text, diag_path: diag_path, diag_list: diag_list, diag_checks: diag_checks}
 
 # The tabs as they stand, the active one read from the state: its map in
 # s.tabs is only as fresh as the last switch, so anything that reads every
@@ -10250,6 +10270,15 @@ fun _tab_load(s, tab)
     s.last_find = tab.last_find
     s.hl = tab.hl
     s.find_case = tab.find_case
+    s.diag_text = none
+    s.diag_path = none
+    s.diag_list = []
+    s.diag_checks = 0
+    if "diag_text" in tab
+        s.diag_text = tab.diag_text
+        s.diag_path = tab.diag_path
+        s.diag_list = tab.diag_list
+        s.diag_checks = tab.diag_checks
     # Prompts and confirms belong to the tab they were asked in, and a switch
     # is a key or a click, so it cancels them as any other key or click does.
     s.overwrite = false
@@ -10273,7 +10302,7 @@ fun _tab_load(s, tab)
     s.line_text = none
 
 fun _tab_untitled(case)
-    return {path: "", text: "", disk: none, status: "untitled", back: 0, mark: none, undo: [], redo: [], overtype: false, count_note: none, last_find: "", hl: none, find_case: case}
+    return {path: "", text: "", disk: none, status: "untitled", back: 0, mark: none, undo: [], redo: [], overtype: false, count_note: none, last_find: "", hl: none, find_case: case, diag_text: none, diag_path: none, diag_list: [], diag_checks: 0}
 
 # Go to tab `at`. False when it is the tab already showing, or not a tab.
 fun _tab_switch(s, at)
@@ -11434,11 +11463,17 @@ fun _gutter_width(total, cols)
     return width
 
 # One gutter label: the number right-aligned to the last line's width, then
-# "|" or, on the cursor's line, ">", then a space when there is room.
-fun _gutter_label(number, total, width, current)
+# "|" or, on the cursor's line, ">", or "!" on a line a live diagnostic
+# sits on, then a space when there is room. "!" wins over ">" when the
+# cursor is on the error line: the "_" in the text still shows the cursor,
+# and the gutter keeps one separator column, so the text never shifts
+# sideways as an error comes and goes.
+fun _gutter_label(number, total, width, current, error)
     let sep = "|"
     if current
         sep = ">"
+    if error
+        sep = "!"
     let digits = len(str(total))
     let num = str(number)
     if width >= digits + 2
@@ -11575,6 +11610,85 @@ fun _tab_strip(s, room)
         text = slice(text, 0, room)
     return [text, spans]
 
+# Inline Relic diagnostics: a .relic buffer in the Editor, and the IDE's
+# buffer whatever its name, is syntax-checked as it is typed, with the
+# same list an IDE run reports (ide_diag.syntax_list). The check is lazy
+# and cached on the text and path it ran for: it runs on the first frame
+# after an edit, once for that text however many keys or frames follow,
+# so a burst of typing between frames coalesces into one check of the
+# text as it stands, and moving the cursor, finding or saving never
+# rechecks. Undo, redo, a tab switch and an open all land here the same
+# way, through the text or path changing. s.diag_checks counts the checks
+# run, so a test can see the coalescing. The list is [] for clean or
+# non-code text and none past ide_diag.max_live_chars.
+fun _live_diags(s)
+    if "diag_text" in s and s.diag_text == s.text and "diag_path" in s and s.diag_path == s.path
+        return s.diag_list
+    let diags = ide_diag.live(s.text, s.path, "run" in s)
+    s.diag_text = s.text
+    s.diag_path = s.path
+    s.diag_list = diags
+    if not "diag_checks" in s
+        s.diag_checks = 0
+    s.diag_checks = s.diag_checks + 1
+    return diags
+
+# The status the title shows. A live error takes the bracket from a
+# routine status (open, edited, saved and the like), because the bracket
+# is first in the title and stays in view in a narrow window, and the
+# message is then readable without running anything. A status that says
+# something of its own (a prompt, a find result, the changed-on-disk
+# warning, a run waiting, ran or error) keeps the bracket; the gutter
+# mark and the line highlight still show the error then. The status
+# itself is never rewritten, so prompts restore it as before.
+let _routine_status = ["open", "edited", "saved", "undone", "redone", "untitled", "new file"]
+
+fun _diag_status(s, diags)
+    if not (s.status in _routine_status)
+        return s.status
+    if diags == none
+        return "too large to check"
+    if len(diags) == 0
+        return s.status
+    let starts = _editor_line_starts(s)
+    let line = _editor_line_number(starts, _line_start(s.text, _editor_pos(s)))
+    return ide_diag.summary(diags, line)
+
+# Alt+Down and Alt+Up step through the live diagnostics, going round at
+# the ends, and Ctrl+E goes to the first, as they do for a run's errors in
+# the IDE. The cursor lands on the error's column and any selection is
+# dropped. With no live error (clean, not code, or too large to check)
+# they do nothing, as Ctrl+E always did in the Editor. True when the
+# cursor moved to a diagnostic.
+fun _diag_jump(s, d)
+    s.mark = none
+    _editor_set_pos(s, ide_diag.cursor_at(s.text, d.line, d.col))
+    return true
+
+fun _diag_first(s)
+    let diags = _live_diags(s)
+    if diags == none or len(diags) == 0
+        return false
+    return _diag_jump(s, diags[0])
+
+fun _diag_step(s, step)
+    let diags = _live_diags(s)
+    if diags == none or len(diags) == 0
+        return false
+    let pos = _editor_pos(s)
+    let pick = none
+    for d in diags
+        let at = ide_diag.cursor_at(s.text, d.line, d.col)
+        if step > 0 and at > pos and pick == none
+            pick = d
+        if step < 0 and at < pos
+            pick = d   # the last one above the cursor
+    if pick == none
+        pick = diags[0]
+        if step < 0
+            pick = diags[len(diags) - 1]
+    return _diag_jump(s, pick)
+
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
 # for the cursor. The line with the cursor is the bottom one when the text above
@@ -11589,9 +11703,11 @@ fun _editor_lines(s)
     let cols = 0
     if "cols" in s and s.cols > 0
         cols = s.cols
-    let head = "Editor [" + s.status + "] "
+    let diags = _live_diags(s)
+    let shown = _diag_status(s, diags)
+    let head = "Editor [" + shown + "] "
     if "overtype" in s and s.overtype
-        head = "Editor [" + s.status + "] OVR "
+        head = "Editor [" + shown + "] OVR "
     let asking = _editor_opening(s) or ("find" in s and s.find != none) or ("goto" in s and s.goto != none)
     if asking and cols > 0 and len(head) > cols
         # A long destination follows its cursor, even in the middle of the path.
@@ -11668,6 +11784,7 @@ fun _editor_lines(s)
         rows = rows - 1   # the title takes one
     s.recent_rows = []
     if _editor_opening(s) and s.opening.kind == "recent"
+        s.err_marks = []   # the list has no text rows to mark
         return _recent_lines(s, title, cols, rows)
     let line_starts = _editor_line_starts(s)
     let total = len(line_starts)
@@ -11721,7 +11838,7 @@ fun _editor_lines(s)
     s.gutter = [""]
     let first_number = _editor_line_number(line_starts, starts[0])
     for i in 0..len(starts)
-        append(s.gutter, _gutter_label(first_number + i, total, gutter_width, i == cursor_line))
+        append(s.gutter, _gutter_label(first_number + i, total, gutter_width, i == cursor_line, ide_diag.has_line(diags, first_number + i)))
     # for a click: where each line starts in the text, how far it is cut on
     # the left, and which one has the cursor
     s.starts = starts
@@ -11747,6 +11864,17 @@ fun _editor_lines(s)
             if b > a
                 append(s.marks, [i + 1, a, b])
     _editor_highlight(s, out, starts, shift, cursor_line, text_cols, pos)
+    # Every shown line a live diagnostic sits on is highlighted, in the
+    # color the IDE's run error already used, over the text right of the
+    # gutter. Two errors on one line mark it once.
+    s.err_marks = []
+    if diags != none
+        for i in 0..len(starts)
+            if ide_diag.has_line(diags, first_number + i)
+                let n = len(out[i + 1])
+                if n < 1
+                    n = 1
+                append(s.err_marks, [i + 1, 0, n])
     return out
 
 fun _editor_marks(s)
@@ -12736,6 +12864,25 @@ fun _editor_key_inner(s, k)
     if _editor_opening(s)
         _editor_open_key(s, k)
         return
+    if k in ["alt+up", "alt+down", "ctrl+e"]
+        # To a live diagnostic, as in the IDE. A find or go-to prompt ends
+        # first, as another key ends it; the modal open and recent prompts
+        # above keep the keys, as they keep every shortcut. In the IDE a
+        # run's errors take these keys first (see _ide_key); this is the
+        # live list when there are none.
+        s.overwrite = false
+        if "find" in s and s.find != none
+            _editor_find_end(s)
+        if "goto" in s and s.goto != none
+            s.goto = none
+            s.status = s.find_was
+        if k == "ctrl+e"
+            _diag_first(s)
+        else if k == "alt+down"
+            _diag_step(s, 1)
+        else
+            _diag_step(s, -1)
+        return
     if _tabs(s) and k in ["ctrl+n", "ctrl+f4", "ctrl+pageup", "ctrl+pagedown", "ctrl+shift+pageup", "ctrl+shift+pagedown"]
         # The Editor's tab keys. The IDE has no tabs: Ctrl+Page Up and
         # Ctrl+Page Down browse its output there, and the rest do nothing,
@@ -13251,56 +13398,6 @@ fun _ide_mark_time(s, t0)
         ms = 0
     s.elapsed_ms = ms
 
-# The first syntax error, then the file after that line, so a later broken
-# line is listed too. An indent error in a cut-off tail is the cut, not a
-# second error, and is left out.
-fun _ide_syntax_one(text)
-    let lexed = lexer.lex(text)
-    if lexed.err != none
-        return lexed.err
-    return parser.parse(lexed.tokens).err
-
-fun _ide_syntax_list(text)
-    let out = []
-    let rest = text
-    let base = 1
-    while len(out) < 8 and rest != ""
-        let err = _ide_syntax_one(rest)
-        if err == none
-            break
-        let line = err.line
-        if line < 1
-            line = 1
-        line = line + base - 1
-        let col = 1
-        if "col" in err and err.col > 1
-            col = err.col
-        let msg = err.msg
-        if len(out) > 0 and (strings.contains(msg, "indent") or strings.contains(msg, "dedent"))
-            break
-        append(out, {line: line, col: col, msg: msg, file: ""})
-        let skip = err.line
-        if skip < 1
-            skip = 1
-        let at = 0
-        let i = 0
-        let n = len(rest)
-        while i < skip and at < n
-            let e = _line_end(rest, at)
-            if e >= n
-                at = n
-                break
-            at = e + 1
-            i = i + 1
-        if at <= 0 or at >= n
-            break
-        let tail = slice(rest, at, n)
-        if tail == rest
-            break
-        rest = tail
-        base = line + 1
-    return out
-
 fun _ide_remember(s, err)
     let d = ide_diag.from_err(err, s.path)
     if d == none
@@ -13329,7 +13426,7 @@ fun _ide_run(s)
     s.elapsed_ms = none
     let t0 = _ide_ms()
     s.run_t0 = t0
-    let errs = _ide_syntax_list(s.text)
+    let errs = ide_diag.syntax_list(s.text)
     if len(errs) > 0
         s.status = "error"
         s.exit_code = 1
@@ -13639,6 +13736,7 @@ fun _ide_to_error(s)
         _editor_set_pos(s, ide_diag.cursor_at(s.text, e.line, e.col))
         return
     if s.err_line == none
+        _diag_first(s)   # no run error: the first live diagnostic, if any
         return
     # A workspace keeps the output rows and jump target. Look up the
     # diagnostic row when there is no live run's error list.
@@ -13656,12 +13754,18 @@ fun _ide_to_error(s)
 # The error's line, as a mark over the characters on screen. The cursor's line
 # already carries the "_" the editor draws, so the mark covers that too.
 fun _ide_mark_error(s, out)
-    s.err_marks = []
+    # The live marks are already in s.err_marks from _editor_lines; the
+    # run's error line joins them when it is not one of them, so a runtime
+    # error in clean syntax still highlights, and editing after a run
+    # shows the live lines beside the run's until the next run.
     if s.err_line == none or not ("starts" in s)
         return
     let start = ide_diag.line_bounds(s.text, s.err_line)[0]
     for i in 0..len(s.starts)
         if s.starts[i] == start
+            for m in s.err_marks
+                if m[0] == i + 1
+                    return
             let n = len(out[i + 1])
             if n < 1
                 n = 1
@@ -14962,7 +15066,7 @@ fun _restore_editor(f)
         undo = workspace.unpack_steps(f.undo)
     if "redo" in f
         redo = workspace.unpack_steps(f.redo)
-    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark, count_note: none, gutter: [], gutter_width: 0, press_line: none}
+    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark, count_note: none, gutter: [], gutter_width: 0, press_line: none, diag_text: none, diag_path: none, diag_list: [], diag_checks: 0}
     if "query" in f
         restored.last_find = f.query
         if "hl" in f

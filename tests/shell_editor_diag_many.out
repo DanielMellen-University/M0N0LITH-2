@@ -1,0 +1,11 @@
+three broken lines Editor [!3 1:9 unmatched ')'] +1 [ma x] ["", "2| ", "3! ", "4! ", "5> "] boxes 2 pos 41
+cursor at the top Editor [!3 1:9 unmatched ')'] +1 [ma x] ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 0
+alt+down to the first Editor [!3 1:9 unmatched ')'] +1 [ma x] ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 8
+alt+down to the next Editor [!3 3:9 unterminated string] +1  ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 27
+alt+down to the last Editor [!3 4:8 expected an expression,  ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 40
+alt+down goes round Editor [!3 1:9 unmatched ')'] +1 [ma x] ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 8
+alt+up goes round back Editor [!3 4:8 expected an expression,  ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 40
+ctrl+e to the first Editor [!3 1:9 unmatched ')'] +1 [ma x] ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 8
+cursor on line 3 Editor [!3 3:9 unterminated string] +1  ["", "1! ", "2| ", "3! ", "4! "] boxes 3 pos 27
+capped Editor [!8 1:9 expected an expression,  8 {line: 8, col: 9, msg: "expected an expression, got end of line", file: ""}
+clean, keys do nothing 6 Editor [edited] +1 [many.relic* x]

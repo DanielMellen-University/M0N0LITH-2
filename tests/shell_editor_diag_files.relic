@@ -1,0 +1,38 @@
+# Which buffers the live check covers: a .relic file in the Editor. A
+# plain text file and an untitled tab are not checked, however broken
+# they would be as code, and Save As to a .relic name turns the check on
+# while Save As to a plain name turns it off again.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, lines[0], wm.gutter_lines(e), s.diag_list)
+# The welcome text file, filled with broken code: no marks.
+s.text = "print(1\n"
+s.back = 0
+show("text file")
+# An untitled tab with the same text: no marks either.
+wm.key(d, "ctrl+n")
+wm.handle(d, {type: "text", text: "print(1"})
+show("untitled tab")
+# Saving it as .relic turns the check on.
+wm.key(d, "ctrl+s")
+wm.handle(d, {type: "text", text: "/home/draft.relic"})
+wm.key(d, "return")
+show("saved as .relic")
+print("on disk", [vfs.read(s.fs, "/home/draft.relic")])
+# Saving that as .txt turns it off; the text is unchanged.
+wm.key(d, "f12")
+wm.handle(d, {type: "text", text: "/home/draft.txt"})
+wm.key(d, "return")
+show("saved as .txt")
+# A .relic file opened from disk is checked from the first frame, and a
+# name that only ends near .relic is not.
+vfs.write(s.fs, "/home/notes.relic.txt", "print(1\n")
+wm.key(d, "ctrl+o")
+wm.handle(d, {type: "text", text: "/home/notes.relic.txt"})
+wm.key(d, "return")
+show("relic.txt is plain text")

@@ -1,0 +1,44 @@
+# Inline diagnostics in the Editor: a .relic file is syntax-checked as it
+# is typed, with no run. The title bracket carries "!N line:col message",
+# the gutter marks the error line "!" and the line is highlighted. The
+# check runs once for a text: frames and cursor moves do not recheck, and
+# a burst of edits before a frame is one check of the text as it stands.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.relic", "print(1)\nprint(2\nprint(3)\n")
+wm.key(d, "ctrl+o")
+wm.handle(d, {type: "text", text: "/home/a.relic"})
+wm.key(d, "return")
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, lines[0], wm.gutter_lines(e), s.diag_list, "checks", s.diag_checks, "boxes", len(wm.error_boxes(e)))
+show("opened broken")
+show("same frame again")
+wm.key(d, "up")
+wm.key(d, "up")
+show("cursor on the error line")
+# Fix it by typing the closing bracket at the end of line 2.
+wm.key(d, "end")
+wm.handle(d, {type: "text", text: ")"})
+show("fixed by typing")
+wm.key(d, "ctrl+z")
+show("undone, broken again")
+wm.key(d, "ctrl+y")
+show("redone, fixed")
+# A burst of edits with no frame between them is one check.
+wm.key(d, "ctrl+end")
+wm.handle(d, {type: "text", text: "print(4"})
+show("typed broken, one check")
+wm.handle(d, {type: "text", text: ")"})
+wm.handle(d, {type: "text", text: "\n"})
+show("typed fixed, one more check")
+# Clean code, and code whose errors are run-time only, gain no marks.
+s.text = "fun f(x)\n    return x + 1\nprint(f(2))\n"
+s.back = 0
+s.status = "open"
+show("valid code")
+s.text = "print(nope)\nuse missing_mod\n"
+show("undefined name and missing use are not live errors")

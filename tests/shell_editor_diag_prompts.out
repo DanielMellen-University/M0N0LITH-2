@@ -1,0 +1,9 @@
+broken Editor [!1 1:6 unclosed '('] +1 [p.r x] ["", "1! ", "2| ", "3> "] status ["open"]
+find prompt keeps the title Editor [find: print_] /home/p.relic ["", "1! ", "2| ", "3> "] status ["find: print_"]
+find result keeps the title Editor [find: print (wrapped 1/2)] ...c ["", "1! ", "2| ", "3| "] status ["find: print (wrapped 1/2)"]
+prompt closed, diagnostic back Editor [!1 1:6 unclosed '('] +1 [p.r x] ["", "1! ", "2| ", "3| "] status ["open"]
+go-to landing keeps the title Editor [line 2] welcome.txt [p.relic x] ["", "1! ", "2> ", "3| "] status ["line 2"]
+word count beside the diagnostic Editor [words 2, chars 17] +1 [p.rel x] ["", "1! ", "2> ", "3| "] status ["line 2"]
+next edit, diagnostic back Editor [!1 1:6 unclosed '('] +1 [p.* x] ["", "1! ", "2| ", "3> "] status ["edited"]
+alt+down ends the prompt and jumps Editor [!1 1:6 unclosed '('] +1 [p.* x] ["", "1! ", "2| ", "3| "] status ["edited"]
+pos 5

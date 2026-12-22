@@ -1,0 +1,6 @@
+text file Editor [open] [welcome.txt* x] ["", "1| ", "2> "] []
+untitled tab Editor [edited] +1 [untitled* x] ["", "1> "] []
+saved as .relic Editor [!1 1:6 unclosed '('] +1 [dra x] ["", "1! "] [{line: 1, col: 6, msg: "unclosed '('", file: ""}]
+on disk ["print(1"]
+saved as .txt Editor [saved] +1 [draft.txt x] ["", "1> "] []
+relic.txt is plain text Editor [open] +2 [notes.relic.txt x] ["", "1| ", "2> "] []

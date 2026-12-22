@@ -1,0 +1,7 @@
+broken tab /home/broken.relic Editor [!1 1:6 unclosed '('] +1 [bro x] ["", "1! ", "2> "] checks 1
+clean tab /home/clean.relic Editor [open] +2 [clean.relic x] ["", "1| ", "2> "] checks 1
+back to broken, no recheck /home/broken.relic Editor [!1 1:6 unclosed '('] +1 [ x] +1 ["", "1! ", "2> "] checks 1
+back to clean, no recheck /home/clean.relic Editor [open] +2 [clean.relic x] ["", "1| ", "2> "] checks 1
+clean tab broken by editing /home/clean.relic Editor [!1 1:6 unclosed '('] +2 [cl* x] ["", "1! "] checks 2
+broken tab unchanged /home/broken.relic Editor [!1 1:6 unclosed '('] +1 [ x] +1 ["", "1! ", "2> "] checks 1
+clean tab undone clean /home/clean.relic Editor [undone] +2 [clean.relic x] ["", "1| ", "2> "] checks 3

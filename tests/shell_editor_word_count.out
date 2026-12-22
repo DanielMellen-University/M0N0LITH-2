@@ -10,8 +10,8 @@ shown words 3, chars 13 Editor [open] [welcome.txt* x]  words 3, chars 13
 after edit none Editor [edited] [welcome.txt* x]  (ctrl+s save)
 shown move words 3, chars 13 Editor [open] [welcome.txt* x]  words 3, chars 13
 after move none Editor [open] [welcome.txt* x]  (ctrl+s save)
-ide before IDE [open] /home/welcome.txt  (ctrl+s save, ctrl+r run)
-ide count words 4, chars 15 IDE [open] /home/welcome.txt  words 4, chars 15
+ide before IDE [!2 2:7 expected end of line, got number 2] /home/welcome.txt
+ide count words 4, chars 15 IDE [!2 2:7 expected end of line, got number 2] ...t  words 4, chars 15
 shown sel words 5, chars 23 Editor [open] [welcome.txt* x]  words 5, chars 23
 selected words 5, chars 23 Editor [open] [welcome.txt* x]  words 5, chars 23
 typed over it none Editor [edited] [welcome.txt* x]  (ctrl+s save)

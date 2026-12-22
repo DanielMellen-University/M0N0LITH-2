@@ -143,7 +143,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Click a line of text | puts the cursor there (at the line's end past it) and drops the selection. Characters count from right of the line-number gutter |
 | Press and drag over text | selects from the press to the pointer |
 | Double-click, triple-click | selects the word, or the line with its newline |
-| Click the line-number gutter | selects that whole line with its newline, at any click count. The numbers are always on, the cursor's line marked `>`; there is no toggle |
+| Click the line-number gutter | selects that whole line with its newline, at any click count. The numbers are always on, the cursor's line marked `>` and a live syntax error line marked `!`; there is no toggle |
 | Press in the gutter and drag | selects whole lines, down or up |
 | Click the margin left of the gutter | puts the cursor at the start of the line |
 | Typing, Return | insert at the cursor, replacing any selection |
@@ -200,6 +200,8 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+Shift+G | the cursor's line and column in the title (`line 3, column 1`), counting from 1 |
 | Ctrl+Shift+C | the whole file's word and character count in the title (`words 3, chars 13`), until the next edit or cursor move |
 | Ctrl+H | replace: the text, Return, what goes in its place, with the same prompt cursor as Ctrl+F. Return replaces every match in the whole document, Alt+Return the selected or next one and says how many are left; each is one undo step, and replacing the text with itself is not an edit. Starts with a selection on one line, as Ctrl+F does |
+| Alt+Down, Alt+Up | in a `.relic` file, the next or previous live syntax error, going round at the ends, cursor on its column; the title reads `!N line:column message` and the error lines are marked `!` in the gutter as you type, with no run. With no live error they do nothing |
+| Ctrl+E | in a `.relic` file, the first live syntax error. With none it does nothing |
 
 ## IDE
 
@@ -212,12 +214,12 @@ Every Editor key, plus:
 | Mouse wheel over the IDE | scrolls output three lines a notch; over the recent documents list it moves the marked row a row a notch |
 | Ctrl+R, F5, Ctrl+Return | runs the program in the buffer, saved or not. While a run waits for input, it starts the run again |
 | Ctrl+Shift+R | runs the program again, feeding it the exact input lines the last run consumed, with no typing. With no previous run, the pane says `no previous run to replay` |
-| Ctrl+E, a click on an error row or the header, or Enter on the focused error | puts the cursor on that error's line and column. The error line stays highlighted. F6 focuses the list (Up and Down move, Enter jumps). Alt+Down and Alt+Up move to the next or previous error and jump. An error in another file does not move the cursor |
+| Ctrl+E, a click on an error row or the header, or Enter on the focused error | puts the cursor on that error's line and column. The error line stays highlighted. F6 focuses the list (Up and Down move, Enter jumps). Alt+Down and Alt+Up move to the next or previous error and jump. An error in another file does not move the cursor. With no run error, Ctrl+E and Alt+Down and Alt+Up go to the live syntax errors instead, which are marked as you type before any run |
 | Click `[stop]` | while a run waits for input, stops it. A click past those six characters does not |
 | Ctrl+/ | comments the line out with `# ` after its leading spaces, or takes the `#` back off; with a selection, every line it is on; one undo step |
 | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | undo and redo as in the Editor, comment included; running and jumping to an error keep redo, and while a run waits for input they do nothing to the document |
-| Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return | find and replace in the program text, as in the Editor; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. Ctrl+R, F5, Ctrl+Return, Ctrl+Shift+R, Ctrl+Page Up, Ctrl+Page Down, F6, Alt+Up, Alt+Down, Ctrl+E and Ctrl+/ end the prompt first, then act |
-| Ctrl+G | go to a line or `line:column` in the program text, as in the Editor, Shift+Return extending the selection; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. The same IDE keys as for find end the prompt first, then act |
+| Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return | find and replace in the program text, as in the Editor; the output pane, its scroll and the run's diagnostics are left alone (the live marks follow the text), and the wheel browses output while the prompt is open. Ctrl+R, F5, Ctrl+Return, Ctrl+Shift+R, Ctrl+Page Up, Ctrl+Page Down, F6, Alt+Up, Alt+Down, Ctrl+E and Ctrl+/ end the prompt first, then act |
+| Ctrl+G | go to a line or `line:column` in the program text, as in the Editor, Shift+Return extending the selection; the output pane, its scroll and the run's diagnostics are left alone, and the wheel browses output while the prompt is open. The same IDE keys as for find end the prompt first, then act |
 | Click the line-number gutter | selects that program line, as in the Editor; the output pane has no numbers, and while a run waits for input a gutter click does nothing |
 
 While a run waits for input:

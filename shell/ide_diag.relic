@@ -2,8 +2,12 @@
 # and jump from. Relic's own tools print "path:line:col: error: message"
 # (selfhost/errfmt). The pane shows "path:line:col message". Parsing that text
 # is how a click finds the line and column; the same functions turn a lexer,
-# parser or interpreter error into one list entry.
+# parser or interpreter error into one list entry. The syntax list at the
+# end is the live check the Editor and the IDE run as text is typed, and
+# the same list an IDE run reports before it starts, so the two agree.
 use std/strings
+use ../relic/selfhost/lexer
+use ../relic/selfhost/parser
 
 # The part of a diagnostic line after the column, or none when it is not one.
 # " error:" and " warning:" are the words the toolchain prints. A warning keeps
@@ -139,3 +143,115 @@ fun cursor_at(text, line, col)
         at = at + 1
         c = c + 1
     return at
+
+# The first syntax error in text, or none. The lexer runs first, so a bad
+# character is reported where it is, not as a parser error after it.
+fun syntax_one(text)
+    let lexed = lexer.lex(text)
+    if lexed.err != none
+        return lexed.err
+    return parser.parse(lexed.tokens).err
+
+# Where the line starting at `at` ends: its newline, or the end of the text.
+fun _line_end(text, at)
+    let n = len(text)
+    while at < n and text[at] != "\n"
+        at = at + 1
+    return at
+
+# Every syntax error in text, up to 8: the first, then the file after that
+# line, so a later broken line is listed too. An indent error in a cut-off
+# tail is the cut, not a second error, and is left out. Entries are
+# {line, col, msg, file} with file "" (the buffer being edited), the shape
+# from_err and format take. This is a syntax check only: a name that is not
+# defined, a wrong type and the like are run-time errors, as they are in an
+# IDE run, so valid code never gains a mark here and a `use` of a module
+# that is not saved yet is not an error while typing.
+fun syntax_list(text)
+    let out = []
+    let rest = text
+    let base = 1
+    while len(out) < 8 and rest != ""
+        let err = syntax_one(rest)
+        if err == none
+            break
+        let line = err.line
+        if line < 1
+            line = 1
+        line = line + base - 1
+        let col = 1
+        if "col" in err and err.col > 1
+            col = err.col
+        let msg = err.msg
+        if len(out) > 0 and (strings.contains(msg, "indent") or strings.contains(msg, "dedent"))
+            break
+        append(out, {line: line, col: col, msg: msg, file: ""})
+        let skip = err.line
+        if skip < 1
+            skip = 1
+        let at = 0
+        let i = 0
+        let n = len(rest)
+        while i < skip and at < n
+            let e = _line_end(rest, at)
+            if e >= n
+                at = n
+                break
+            at = e + 1
+            i = i + 1
+        if at <= 0 or at >= n
+            break
+        let tail = slice(rest, at, n)
+        if tail == rest
+            break
+        rest = tail
+        base = line + 1
+    return out
+
+# Live diagnostics as text is typed. A buffer is checked when it is code:
+# the IDE always (its buffer is a program whatever its name, as auto-indent
+# has it), the Editor only on a .relic file. An untitled Editor tab is not
+# checked, for the same reason it does not auto-indent as code: it may be
+# notes, and it gains the check when Save As gives it a .relic name. A
+# plain text file is never checked, so prose gains no marks.
+let max_live_chars = 65536   # past this, no live check: typing stays quick
+
+fun checkable(path, ide)
+    if ide
+        return true
+    return path != none and strings.ends_with(path, ".relic")
+
+# The live list for a buffer: [] when it is not code or its syntax is
+# clean, the syntax list when it is not, and none when the text is past
+# the size cap, so the title can say it was not checked rather than
+# imply it is clean. Checking a cut-off head of a big file would report
+# the cut as an unclosed block, so a big file is not checked at all.
+fun live(text, path, ide)
+    if not checkable(path, ide)
+        return []
+    if len(text) > max_live_chars
+        return none
+    return syntax_list(text)
+
+# True when a diagnostic sits on line (1-based).
+fun has_line(diags, line)
+    if diags == none
+        return false
+    for d in diags
+        if d.line == line
+            return true
+    return false
+
+# The title's one line for a live list: "!N line:col message", N being how
+# many there are. The message is the first error on the cursor's line when
+# there is one, so fixing the line being typed reads its own error, else
+# the first error in the file. "" when there are none.
+fun summary(diags, cursor_line)
+    if diags == none or len(diags) == 0
+        return ""
+    let pick = diags[0]
+    for d in diags
+        if d.line == cursor_line
+            pick = d
+            break
+    return "!{len(diags)} {pick.line}:{pick.col} {pick.msg}"

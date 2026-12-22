@@ -1,0 +1,5 @@
+at the cap, broken 65536 Editor [!1 1:6 unclosed '('] +1 [bi* x] ["", "1! ", "2| ", "3> "] [{line: 1, col: 6, msg: "unclosed '('", file: ""}]
+past the cap, broken 65537 Editor [too large to check] +1 [big* x] ["", "1| ", "2| ", "3> "] none
+navigation does nothing 0
+past the cap, valid 65538 Editor [too large to check] +1 [big* x] ["", "1> ", "2| "] none
+small and valid 9 Editor [edited] +1 [big.relic x] ["", "1> ", "2| "] []

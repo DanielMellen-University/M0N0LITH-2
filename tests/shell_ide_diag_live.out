@@ -1,0 +1,13 @@
+broken before any run, a .txt name ["IDE [!1 1:6 unclosed '('] ...ome.txt", "print(1", "print(2)", "_"] ["", "1! ", "2| ", "3> "] boxes 1
+ctrl+e to the live error 5
+alt+down wraps to it 5
+fixed, still no pane ["IDE [edited] /home/welcome.txt", "print(1)_", "print(2)", ""] ["", "1> ", "2| ", "3| "] boxes 0
+after a clean run ["IDE [ran] /home/welcome.txt", "print(1)_", "print(2)", "", "-- output --", "-- run exit 0 0ms --", "1", "2"] ["", "1> ", "2| ", "3| ", "", "", "", ""] boxes 0
+broken again, pane untouched ["IDE [!1 1:6 unclosed '('] ...ome.txt", "print(1_", "print(2)", "", "-- output --", "-- run exit 0 0ms --", "1", "2"] ["", "1! ", "2| ", "3| ", "", "", "", ""] boxes 1
+run reports it in the pane ["IDE [error] /home/welcome.txt", "print(1_", "print(2)", "", "-- output (ctrl+e: line 1 col 6) --", "-- stop exit 1 0ms --", "/home/welcome.txt:1:6 unclosed '('"] ["", "1! ", "2| ", "3| ", "", "", ""] boxes 1
+pane errors [{line: 1, col: 6, msg: "unclosed '('", file: "/home/welcome.txt", at: 0}]
+clean syntax, edited ["IDE [error] /home/welcome.txt", "print(1)", "print(nope)", "_", "-- output (ctrl+e: line 1 col 6) --", "-- stop exit 1 0ms --", "/home/welcome.txt:1:6 unclosed '('"] ["", "1| ", "2| ", "3> ", "", "", ""] boxes 1
+runtime error run ["IDE [error] /home/welcome.txt", "print(1)", "print(nope)", "_", "-- output (ctrl+e: line 2 col 7) --", "-- stop exit 1 0ms --", "1", "/home/welcome.txt:2:7 'nope' is not def"] ["", "1| ", "2| ", "3> ", "", "", "", ""] boxes 1
+ctrl+e to the runtime error 15
+waiting, typed input is not checked ["IDE [waiting for input] ...lcome.txt", "use std/os", "let line = os.read_line()", "print(line)", "_", "[stop] return: send, esc: stop", "-- run 0ms --", "print(1_"] ["", "1| ", "2| ", "3| ", "4> ", "", "", ""] boxes 0
+input sent ["IDE [ran] /home/welcome.txt", "use std/os", "let line = os.read_line()", "print(line)", "_", "-- output --", "-- run exit 0 0ms --", "print(1", "print(1"] ["", "1| ", "2| ", "3| ", "4> ", "", "", "", ""] boxes 0
