@@ -1,0 +1,11 @@
+ide title IDE [open] /home/a.relic false
+ctrl+n does nothing /home/a.relic print(1) open
+ctrl+f4 does nothing /home/a.relic open 2
+ctrl+pageup scrolls output 2 /home/a.relic
+ctrl+pagedown back 0
+ctrl+shift+pageup to oldest 2
+ctrl+shift+pagedown to newest 0
+asks first unsaved: return again /home/a.relic print(1)!
+confirmed /home/b.relic print(2) open []
+recent asks too unsaved: return again /home/b.relic print(2)!
+recent confirmed /home/a.relic print(1) open
