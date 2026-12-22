@@ -1,0 +1,27 @@
+# Esc gives up a go-to and puts the title back, with the cursor and any
+# selection exactly as they were when Ctrl+G opened the prompt. A second
+# Esc then drops the selection, as it always does. The IDE shares this.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo\nthree\nfour"
+s.back = len(s.text) - 5
+s.mark = len(s.text) - 9
+s.status = "edited"
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+keys(["ctrl+g", "3", ":", "2"])
+print("asking", s.status, len(s.text) - s.back, s.mark)
+print("esc taken", wm.dismiss(d), s.status, s.goto, len(s.text) - s.back, s.mark)
+print("esc again", wm.dismiss(d), s.mark, len(s.text) - s.back)
+let i = wm.launch(d, wm.ide)
+i.state.text = "a\nb\nc"
+i.state.back = 1
+i.state.mark = 3
+i.state.status = "ran"
+for k in ["ctrl+g", "1"]
+    wm.key(d, k)
+print("ide asking", i.state.status, len(i.state.text) - i.state.back, i.state.mark)
+print("ide esc", wm.dismiss(d), i.state.status, i.state.goto, len(i.state.text) - i.state.back, i.state.mark)
