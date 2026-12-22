@@ -1,0 +1,63 @@
+# Case, quotes, sorting lines and trimming trailing spaces are one undo
+# step each, and the selection they leave is what redo restores. With no
+# selection, or nothing to change, they are not edits and keep redo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+fun round(label, ks)
+    keys(ks)
+    show(label)
+    keys(["ctrl+z"])
+    show("undo " + label)
+    keys(["ctrl+y"])
+    show("redo " + label)
+
+reset("hello world", 11)
+round("ctrl+u capitals", ["shift+left", "shift+left", "shift+left", "shift+left", "shift+left", "ctrl+u"])
+keys(["ctrl+u"])
+show("ctrl+u again small letters")
+keys(["ctrl+z"])
+show("undo small letters")
+keys(["ctrl+y"])
+show("redo small letters")
+reset("hello", 5)
+round("ctrl+shift+q quotes", ["ctrl+a", "ctrl+shift+q"])
+keys(["ctrl+shift+q"])
+show("ctrl+shift+q takes them off")
+keys(["ctrl+z"])
+show("undo unquote")
+keys(["ctrl+y"])
+show("redo unquote")
+reset("pear\napple\nfig", 2)
+round("ctrl+shift+s sort selected lines", ["shift+down", "shift+down", "shift+right", "ctrl+shift+s"])
+reset("pear\napple", 0)
+round("ctrl+shift+s sort whole file", ["ctrl+shift+s"])
+reset("one   \ntwo \nthree", 1)
+round("ctrl+shift+t trim selected lines", ["shift+down", "shift+right", "ctrl+shift+t"])
+reset("abc 123", 3)
+keys(["X", "ctrl+z", "ctrl+u", "ctrl+shift+q"])
+show("case and quotes with no selection keep redo")
+keys(["shift+end", "ctrl+u"])
+show("case with no letters is not an edit")
+reset("apple\npear", 0)
+keys(["ctrl+shift+s", "ctrl+shift+t"])
+show("already sorted and clean is not an edit")

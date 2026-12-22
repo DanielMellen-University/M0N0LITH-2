@@ -1,0 +1,70 @@
+# Duplicate, move, join, transpose and insert-line are one undo step
+# each. Moving a line past an equal line, or swapping equal characters,
+# changes nothing: no step, and redo is kept. At the file's edges the
+# move and transpose keys do nothing.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+fun round(label, ks)
+    keys(ks)
+    show(label)
+    keys(["ctrl+z"])
+    show("undo " + label)
+    keys(["ctrl+y"])
+    show("redo " + label)
+
+reset("one\ntwo", 5)
+round("ctrl+d duplicate a line", ["ctrl+d"])
+reset("one\ntwo\nthree", 1)
+round("ctrl+d duplicate selected lines", ["shift+down", "shift+right", "ctrl+d"])
+reset("hello", 5)
+round("ctrl+shift+d duplicate a selection", ["shift+left", "shift+left", "ctrl+shift+d"])
+reset("one\ntwo\nthree", 5)
+round("ctrl+up move a line", ["ctrl+up"])
+reset("one\ntwo\nthree", 5)
+round("ctrl+down move a line", ["ctrl+down"])
+reset("one\ntwo\nthree\nfour", 1)
+round("ctrl+down move selected lines", ["shift+down", "shift+right", "ctrl+down"])
+reset("one\n  two\nthree", 1)
+round("ctrl+j join lines", ["ctrl+j"])
+reset("one\n  two\n  three", 1)
+round("ctrl+j join selected lines", ["shift+down", "shift+down", "shift+right", "ctrl+j"])
+reset("teh", 2)
+round("ctrl+t transpose", ["ctrl+t"])
+reset("    hello\nworld", 6)
+round("ctrl+return insert a line below", ["ctrl+return"])
+reset("    hello\nworld", 6)
+round("ctrl+shift+return insert a line above", ["ctrl+shift+return"])
+reset("same\nsame", 6)
+keys(["X", "ctrl+z", "ctrl+up"])
+show("moving past an equal line keeps redo")
+keys(["ctrl+y"])
+show("redo")
+reset("aa", 1)
+keys(["ctrl+t"])
+show("swapping equal characters is not an edit")
+reset("one\ntwo", 1)
+keys(["ctrl+up"])
+show("ctrl+up on the first line does nothing")
+reset("one\ntwo", 5)
+keys(["ctrl+down"])
+show("ctrl+down on the last line does nothing")

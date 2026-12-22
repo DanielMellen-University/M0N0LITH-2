@@ -1,0 +1,55 @@
+# Paste and cut are one undo step each, however much text they move.
+# Copying is not an edit. Pasting the selection's own text over it, or
+# pasting an empty clipboard, is not an edit either and keeps redo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+
+reset("abc", 1)
+keys(["X", "ctrl+z", "ctrl+v"])
+show("empty paste keeps redo")
+keys(["ctrl+y"])
+show("redo after empty paste")
+reset("one\ntwo", 0)
+keys(["ctrl+a", "ctrl+c"])
+reset("hello world", 6)
+keys(["shift+right", "shift+right", "shift+right", "shift+right", "shift+right", "ctrl+v"])
+show("multi-line paste over a selection")
+keys(["ctrl+z"])
+show("undo paste reselects")
+keys(["ctrl+y"])
+show("redo paste")
+keys(["ctrl+a", "ctrl+x"])
+show("cut everything")
+keys(["ctrl+z"])
+show("undo cut reselects everything")
+keys(["ctrl+y"])
+show("redo cut")
+reset("abc", 0)
+keys(["ctrl+a", "ctrl+c", "X", "ctrl+z"])
+show("undone, redo waiting")
+keys(["ctrl+a", "ctrl+c"])
+show("copy keeps redo")
+keys(["ctrl+v"])
+show("paste over itself keeps redo")
+keys(["ctrl+y"])
+show("redo still works")

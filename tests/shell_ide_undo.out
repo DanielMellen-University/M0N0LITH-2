@@ -1,0 +1,13 @@
+run keeps redo ["print(1)\nprint(2)"] 8 -1 0 1 ran
+redo after a run ["print(1)X\nprint(2)"] 9 -1 1 0 redone
+error run and jumps keep redo ["print(1 +)\n"] 9 -1 0 1 error
+redo after the error ["Xprint(1 +)\n"] 1 -1 1 0 redone
+waiting for input ["use std/os\nprint(os.read_line())\n"] 0 -1 0 1 waiting for input
+input line ["ause std/os"]
+input keys leave the document alone ["use std/os\nprint(os.read_line())\n"] 0 -1 0 1 waiting for input
+save while waiting keeps redo ["use std/os\nprint(os.read_line())\n"] 0 -1 0 1 saved, waiting for input
+esc stops the run ["use std/os\nprint(os.read_line())\n"] 0 -1 0 1 stopped
+redo after the stop ["Xuse std/os\nprint(os.read_line())\n"] 1 -1 1 0 redone
+undo after the stop ["use std/os\nprint(os.read_line())\n"] 0 -1 0 1 undone
+comment undone ["return 1"] 8 -1 0 1 undone
+comment redone ["# return 1"] 10 -1 1 0 redone

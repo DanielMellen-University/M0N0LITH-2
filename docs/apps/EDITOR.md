@@ -54,8 +54,8 @@ The status is one of:
 | Esc | drops the selection; with none, Esc quits the desktop as usual |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (nothing without a selection) |
 | Ctrl+V | pastes the clipboard at the cursor, over any selection; a cut and a paste are one undo step each |
-| Ctrl+Z | undoes the last edit |
-| Ctrl+Y, Ctrl+Shift+Z | does again what Ctrl+Z undid, until the next edit (Cmd+Shift+Z on macOS). In Notes and the Clicker, which have no redo, Ctrl+Shift+Z is Ctrl+Z |
+| Ctrl+Z | undoes the last edit, restoring the cursor and selection from before it. See [Undo and redo](#undo-and-redo) |
+| Ctrl+Y, Ctrl+Shift+Z | does again what Ctrl+Z undid, newest first, restoring the cursor and selection the edit left, until the next edit (Cmd+Shift+Z on macOS). In Notes and the Clicker, which have no redo, Ctrl+Shift+Z is Ctrl+Z |
 | Ctrl+S | saves |
 | Ctrl+O | opens a path prompt: type a VFS path, Backspace edits, Return opens, Esc cancels. Unsaved text needs Return again on the same path |
 | Ctrl+Shift+O | opens the recent documents list: Up, Down, Home, End, Page Up and Page Down move the marked row, Return or a click opens it, Esc or Ctrl+Shift+O again closes the list. Unsaved text needs Return again, or a second click on the same row |
@@ -92,11 +92,19 @@ Return puts the cursor at the start of the line, or on the column after a colon,
 
 Plain Return drops any selection. Shift+Return extends it instead, as Shift with a movement key does: from the cursor when there is no selection, and from the far end when there is one. Esc gives up and restores the title from before the prompt, with the cursor and selection exactly as they were; a second Esc then drops the selection as usual. A click or any other key gives up too, and that key or click then does what it always does; Ctrl+F, Ctrl+H, Ctrl+O, F12 and Ctrl+Shift+O end the prompt first and open their own. In the IDE the output pane, its scroll and its diagnostics are left alone, the wheel browses output while the prompt is open, and the run, error and comment keys end it first (see [the IDE](IDE.md)). While an IDE run waits for input, Ctrl+G is ignored and typing goes to the program.
 
-## Undo
+## Undo and redo
 
-Each typed character, Backspace, Delete, new line, or replaced or removed selection is one step. The last 500 steps are kept, and saving does not clear them. A step stores only the part that changed, not a copy of the file, so undo stays cheap on a big file.
+Every edit to the document is undoable and redoable, in the Editor and, through the shared code, in the IDE: typing (a bracket included; no closing pair is added), Return, Tab, overtype, paste, cut, Backspace and Delete on a character, a selection, an indent or a newline, the word deletes, indent and dedent, the IDE comment toggle, case, quotes, duplicate line or selection, move line or lines, join lines, transpose, insert line above or below, kill line and kill to end of line, sort lines, trim trailing spaces, and replace one and replace all. Each is one step, however much text it moved, except typing and Backspace and Delete, which are one step a press. The last 500 steps are kept; past that the oldest is dropped. A step stores only the part that changed, not a copy of the file, so undo stays cheap on a big file.
 
-A workspace snapshot keeps the newest 100 undo steps and 100 redo steps per window, with at most 65,536 characters of removed plus added text across both. Older undo steps go first when the text cap is exceeded, then older redo steps. Ctrl+Z and Ctrl+Y work after a restart with their usual cursor placement and selection clearing. Older snapshots without history start with empty stacks. A restored step that does not match the buffer clears both stacks, keeps the text, and says `nothing to undo` or `nothing to redo`.
+Ctrl+Z restores the text and the cursor and selection exactly as they were before the edit, whichever way round the selection ran, so undoing typing or a paste over a selection reselects what it replaced. Ctrl+Y and Ctrl+Shift+Z redo newest first and restore the cursor and selection the edit left, even if the cursor moved, a find or go-to landed elsewhere, or the file was saved in between. A new edit clears redo. Moving, selecting (a drag selects only; it never moves text), finding, going to a line, copying, counting words and saving do not. Undo and redo clear find highlights and a word count, as an edit does, and past the ends they say `nothing to undo` or `nothing to redo` and leave the cursor alone.
+
+Changing nothing is not an edit and keeps redo: typing or pasting a selection's own text over it, overtyping a character with itself, swapping equal characters, moving a line past an equal one, replacing a text with itself, sorting lines already in order, trimming lines already clean, commenting blank lines alone, and deleting where there is nothing to delete. The cursor still lands where the key would have left it.
+
+Saving and Save As keep both stacks, as does the changed-on-disk warning and the save that overwrites it. Unsaved follows the text: undoing back to the saved text is clean, so opening another file asks nothing, and redoing away from it asks again. A new file undone to empty is clean the same way. Opening a file, by path or from the recent list, clears both stacks; undo cannot reach the previous file. A failed open keeps them. Each window has its own stacks, even on the same file.
+
+Prompt text is not document text. Editing a find, replace, go-to, open or Save As prompt, or moving in the recent list, adds no step and clears no redo. Ctrl+Z and Ctrl+Y in the modal open, Save As and recent prompts do nothing to the document. In a find or go-to prompt they end the prompt first and then undo or redo the last document edit, as any other key ends those prompts and then does what it always does.
+
+A workspace snapshot keeps the newest 100 undo steps and 100 redo steps per window, with at most 65,536 characters of removed plus added text across both, and each step's cursor and selection. Older undo steps go first when the text cap is exceeded, then older redo steps. Older snapshots without history start with empty stacks, and a step from before the cursor was kept undoes to the end of the text it puts back, with no selection. A restored step that does not match the buffer clears both stacks, keeps the text, and says `nothing to undo` or `nothing to redo`.
 
 Added Nov 20 2026. The model tests pass; the GUI was not walked through.
 
@@ -140,6 +148,6 @@ Only the lines that fit the window are built each frame, so a file of thousands 
 
 ## In the code
 
-`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+Shift+K, Ctrl+Return, Ctrl+Shift+Return, Ctrl+J, Ctrl+Shift+S, Ctrl+Shift+T, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, including the `shell_editor_recent_*` ones, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
+`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. Every document edit goes through `_editor_change`, the line keys and the IDE comment toggle included, so each is one undo step with the cursor and selection before and after it; `_editor_key` seals the step with where the key left them. Tests: the `shell_editor_*` goldens, including the `shell_editor_recent_*` ones, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
 
 The clipboard is the desktop's own, one for all its windows, not the system's: what the Editor or the IDE copies, Notes, the Terminal and an IDE run waiting for input can paste (its first line). With a workspace open it is saved with the window snapshot and comes back after a restart, up to 65,536 characters (see [Workspace recovery](../workspace-recovery.md)).

@@ -1,0 +1,12 @@
+empty paste keeps redo ["abc"] 1 -1 0 1 undone
+redo after empty paste ["aXbc"] 2 -1 1 0 redone
+multi-line paste over a selection ["hello one\ntwo"] 13 -1 1 0 edited
+undo paste reselects ["hello world"] 11 6 0 1 undone
+redo paste ["hello one\ntwo"] 13 -1 1 0 redone
+cut everything [""] 0 -1 2 0 edited
+undo cut reselects everything ["hello one\ntwo"] 13 0 1 1 undone
+redo cut [""] 0 -1 2 0 redone
+undone, redo waiting ["abc"] 3 0 0 1 undone
+copy keeps redo ["abc"] 3 0 0 1 undone
+paste over itself keeps redo ["abc"] 3 -1 0 1 undone
+redo still works ["X"] 1 -1 1 0 redone

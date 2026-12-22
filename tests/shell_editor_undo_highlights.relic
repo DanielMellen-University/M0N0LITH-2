@@ -1,0 +1,30 @@
+# Undo and redo clear find highlights and a word count, as an edit
+# does: both belonged to the text before, and the restored text may
+# not hold the matches or the count that was shown.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    print(label, [s.text], s.hl, s.count_note, s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+s.text = "cat and cat"
+s.disk = s.text
+s.back = 0
+s.mark = none
+s.undo = []
+s.redo = []
+keys(["ctrl+h", "c", "a", "t", "return", "d", "o", "g", "return"])
+show("replace all highlights the search text")
+keys(["ctrl+z"])
+show("undo clears the highlights")
+keys(["ctrl+y"])
+show("redo clears them too")
+keys(["ctrl+shift+c"])
+show("word count shown")
+keys(["ctrl+z"])
+show("undo clears the count")
+keys(["ctrl+shift+c", "ctrl+y"])
+show("redo clears the count")

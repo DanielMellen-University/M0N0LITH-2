@@ -1,0 +1,63 @@
+# Indent, dedent and the IDE comment toggle are one undo step each, on
+# one line or on every selected line. Undo restores the selection as it
+# was made, redo the whole lines the edit left selected. The Editor has
+# no comment toggle: Ctrl+/ there is not an edit. Dedenting a line with
+# no indent, or commenting blank lines alone, is not an edit either.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+fun round(label, ks)
+    keys(ks)
+    show(label)
+    keys(["ctrl+z"])
+    show("undo " + label)
+    keys(["ctrl+y"])
+    show("redo " + label)
+
+reset("one\ntwo", 5)
+round("ctrl+] one line", ["ctrl+]"])
+reset("one\n\ntwo", 1)
+round("ctrl+] selected lines", ["shift+down", "shift+down", "shift+right", "ctrl+]"])
+reset("    one\n    two", 9)
+round("shift+tab one line", ["shift+tab"])
+reset("    one\n  two", 5)
+round("ctrl+[ selected lines", ["shift+down", "ctrl+["])
+reset("one", 1)
+keys(["X", "ctrl+z", "shift+tab", "ctrl+/"])
+show("no indent to take and no Editor comment keep redo")
+keys(["ctrl+y"])
+show("redo")
+let i = wm.launch(d, wm.ide)
+s = i.state
+reset("    return 1", 6)
+round("ide ctrl+/ one line", ["ctrl+/"])
+keys(["ctrl+/"])
+show("ide ctrl+/ again takes it off")
+keys(["ctrl+z"])
+show("undo uncomment")
+keys(["ctrl+y"])
+show("redo uncomment")
+reset("one\n\n# two", 1)
+round("ide ctrl+/ selected lines", ["shift+down", "shift+down", "shift+right", "ctrl+/"])
+reset("\n\n", 1)
+keys(["ctrl+a", "ctrl+/"])
+show("commenting blank lines is not an edit")

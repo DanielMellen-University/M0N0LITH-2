@@ -1,0 +1,50 @@
+# Grouping and depth: typing and Backspace are one step a press, a
+# paste is one step however long it is, and the last 500 steps are
+# kept. Undoing all 500 makes 500 redo steps; the oldest edit past
+# the cap is gone for good. Undo and redo past the ends say so and
+# leave the cursor and selection alone.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun show(label)
+    print(label, len(s.text), len(s.text) - s.back, len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+s.text = ""
+s.back = 0
+s.mark = none
+s.undo = []
+s.redo = []
+keys(["h", "e", "l", "l", "o"])
+show("five typed characters")
+keys(["backspace", "backspace"])
+show("two backspaces")
+keys(["ctrl+z", "ctrl+z", "ctrl+z"])
+show("undo three presses")
+keys(["ctrl+y", "ctrl+y", "ctrl+y"])
+show("redo three presses")
+s.text = ""
+s.back = 0
+s.undo = []
+s.redo = []
+for i in 0..501
+    wm.key(d, "x")
+show("501 typed characters, capped")
+for i in 0..500
+    wm.key(d, "ctrl+z")
+show("undo all kept steps")
+keys(["ctrl+z"])
+show("undo past the cap")
+for i in 0..500
+    wm.key(d, "ctrl+y")
+show("redo all kept steps")
+keys(["ctrl+y"])
+show("redo past the end")
+keys(["ctrl+a", "ctrl+c", "ctrl+end", "ctrl+v"])
+show("a long paste is one step")
+keys(["ctrl+z"])
+show("undo the paste")
+keys(["ctrl+y"])
+show("redo the paste")

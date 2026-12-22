@@ -1,0 +1,38 @@
+ctrl+d duplicate a line ["one\ntwo\ntwo"] 9 -1 1 0 edited
+undo ctrl+d duplicate a line ["one\ntwo"] 5 -1 0 1 undone
+redo ctrl+d duplicate a line ["one\ntwo\ntwo"] 9 -1 1 0 redone
+ctrl+d duplicate selected lines ["one\ntwo\none\ntwo\nthree"] 14 9 1 0 edited
+undo ctrl+d duplicate selected lines ["one\ntwo\nthree"] 6 1 0 1 undone
+redo ctrl+d duplicate selected lines ["one\ntwo\none\ntwo\nthree"] 14 9 1 0 redone
+ctrl+shift+d duplicate a selection ["hellolo"] 7 5 1 0 edited
+undo ctrl+shift+d duplicate a selection ["hello"] 3 5 0 1 undone
+redo ctrl+shift+d duplicate a selection ["hellolo"] 7 5 1 0 redone
+ctrl+up move a line ["two\none\nthree"] 1 -1 1 0 edited
+undo ctrl+up move a line ["one\ntwo\nthree"] 5 -1 0 1 undone
+redo ctrl+up move a line ["two\none\nthree"] 1 -1 1 0 redone
+ctrl+down move a line ["one\nthree\ntwo"] 11 -1 1 0 edited
+undo ctrl+down move a line ["one\ntwo\nthree"] 5 -1 0 1 undone
+redo ctrl+down move a line ["one\nthree\ntwo"] 11 -1 1 0 redone
+ctrl+down move selected lines ["three\none\ntwo\nfour"] 12 7 1 0 edited
+undo ctrl+down move selected lines ["one\ntwo\nthree\nfour"] 6 1 0 1 undone
+redo ctrl+down move selected lines ["three\none\ntwo\nfour"] 12 7 1 0 redone
+ctrl+j join lines ["one two\nthree"] 3 -1 1 0 edited
+undo ctrl+j join lines ["one\n  two\nthree"] 1 -1 0 1 undone
+redo ctrl+j join lines ["one two\nthree"] 3 -1 1 0 redone
+ctrl+j join selected lines ["one two three"] 13 0 1 0 edited
+undo ctrl+j join selected lines ["one\n  two\n  three"] 12 1 0 1 undone
+redo ctrl+j join selected lines ["one two three"] 13 0 1 0 redone
+ctrl+t transpose ["the"] 3 -1 1 0 edited
+undo ctrl+t transpose ["teh"] 2 -1 0 1 undone
+redo ctrl+t transpose ["the"] 3 -1 1 0 redone
+ctrl+return insert a line below ["    hello\n    \nworld"] 14 -1 1 0 edited
+undo ctrl+return insert a line below ["    hello\nworld"] 6 -1 0 1 undone
+redo ctrl+return insert a line below ["    hello\n    \nworld"] 14 -1 1 0 redone
+ctrl+shift+return insert a line above ["    \n    hello\nworld"] 4 -1 1 0 edited
+undo ctrl+shift+return insert a line above ["    hello\nworld"] 6 -1 0 1 undone
+redo ctrl+shift+return insert a line above ["    \n    hello\nworld"] 4 -1 1 0 redone
+moving past an equal line keeps redo ["same\nsame"] 1 -1 0 1 undone
+redo ["same\nsXame"] 7 -1 1 0 redone
+swapping equal characters is not an edit ["aa"] 2 -1 0 0 open
+ctrl+up on the first line does nothing ["one\ntwo"] 1 -1 0 0 open
+ctrl+down on the last line does nothing ["one\ntwo"] 5 -1 0 0 open

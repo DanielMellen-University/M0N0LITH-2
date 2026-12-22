@@ -180,8 +180,8 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+Up, Ctrl+Down | moves the line, or the selected lines, above the one before or below the one after |
 | Ctrl+C, Ctrl+X | copies, or cuts, the selection to the desktop's clipboard (shared by all windows, not the system's) |
 | Ctrl+V | pastes it, over any selection |
-| Ctrl+Z | undoes the last edit (a cut or a paste is one), up to 500 |
-| Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, newest first; a new edit ends it |
+| Ctrl+Z | undoes the last edit, up to 500, restoring the cursor and selection from before it. Every edit is one step (a paste, cut, word delete, multi-line indent, comment, duplicate, move, sort, trim, join, case, quotes or replace included), except typing and Backspace and Delete, one a press. Changing nothing is not an edit. In a find or go-to prompt it ends the prompt first, then undoes; in the open, Save As and recent prompts it does nothing |
+| Ctrl+Y, Ctrl+Shift+Z | redoes what Ctrl+Z undid, newest first, restoring the cursor and selection the edit left; a new edit ends it, and moving, finding, going to a line, copying and saving do not |
 | Ctrl+O | open by path in this window: absolute, or relative to the edited file's folder (`/home` with no filename). Backspace edits, Ctrl+Backspace a word, Ctrl+U clears, Ctrl+V pastes the first line, Return opens, Esc cancels. Unsaved text requires Return again on the unchanged path; any intervening key or click disarms it. Missing files and folders keep the buffer. Other app shortcuts and text clicks wait while the prompt is open |
 | Ctrl+Shift+O | recent documents, most recent first, shared by the Editor and the IDE and kept over a restart. Up, Down, Home, End, Page Up and Page Down move the marked row (Up and Down go round), the wheel moves it a row a notch, Return or a click opens it, and Esc or Ctrl+Shift+O again closes the list. Unsaved text requires Return again, or a second click on the same row; moving, another key or a click elsewhere disarms it. A document that is gone is refused and dropped from the list |
 | Ctrl+S | saves. If another app changed the file since it was opened or saved, the first Ctrl+S warns and writes nothing, and a second one right after overwrites. Any other key, or a click or a drag, cancels that |
@@ -207,7 +207,8 @@ Every Editor key, plus:
 | Ctrl+Shift+R | runs the program again, feeding it the exact input lines the last run consumed, with no typing. With no previous run, the pane says `no previous run to replay` |
 | Ctrl+E, a click on an error row or the header, or Enter on the focused error | puts the cursor on that error's line and column. The error line stays highlighted. F6 focuses the list (Up and Down move, Enter jumps). Alt+Down and Alt+Up move to the next or previous error and jump. An error in another file does not move the cursor |
 | Click `[stop]` | while a run waits for input, stops it. A click past those six characters does not |
-| Ctrl+/ | comments the line out with `# ` after its leading spaces, or takes the `#` back off; with a selection, every line it is on |
+| Ctrl+/ | comments the line out with `# ` after its leading spaces, or takes the `#` back off; with a selection, every line it is on; one undo step |
+| Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | undo and redo as in the Editor, comment included; running and jumping to an error keep redo, and while a run waits for input they do nothing to the document |
 | Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return | find and replace in the program text, as in the Editor; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. Ctrl+R, F5, Ctrl+Return, Ctrl+Shift+R, Ctrl+Page Up, Ctrl+Page Down, F6, Alt+Up, Alt+Down, Ctrl+E and Ctrl+/ end the prompt first, then act |
 | Ctrl+G | go to a line or `line:column` in the program text, as in the Editor, Shift+Return extending the selection; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. The same IDE keys as for find end the prompt first, then act |
 

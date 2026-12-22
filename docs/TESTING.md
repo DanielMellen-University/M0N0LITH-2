@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 947 tests in all, and CI runs them on Linux and Windows. The 45 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 962 tests in all, and CI runs them on Linux and Windows. The 46 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -685,6 +685,19 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_disk_warn_keys` | Ctrl+S warns again when a cursor move or selection key comes between the warning and the next save |
 | `shell_editor_disk_click` | a click or a drag between the warning and the next Ctrl+S makes that save warn again, and a second Ctrl+S with nothing in between still overwrites |
 | `shell_editor_undo` | Ctrl+Z undoes edits one step at a time, up to 500, and Ctrl+Y redoes them until the next edit |
+| `shell_editor_undo_typing` | typing, Return, Tab, a bracket and overtype undo and redo with the selection they replaced, whichever way round it ran; overtyping a character with itself is not an edit |
+| `shell_editor_undo_paste_cut` | multi-line paste and cut are one step each and undo reselects; copy, pasting a selection over itself and an empty paste are not edits and keep redo |
+| `shell_editor_undo_delete` | Backspace, Delete, word deletes and line deletes undo and redo with cursor and selection restored; deleting nothing keeps redo |
+| `shell_editor_undo_indent` | indent, dedent and the IDE comment toggle, one line or selected lines, undo and redo with the selection restored; no Editor comment toggle, and dedenting nothing or commenting blank lines keeps redo |
+| `shell_editor_undo_case` | case, quotes, sort and trim undo and redo with the selection they leave; no selection or nothing to change is not an edit |
+| `shell_editor_undo_lines` | duplicate, move, join, transpose and insert line undo and redo; moving past an equal line and swapping equal characters are not edits |
+| `shell_editor_undo_replace` | replace one and replace all are one step each in the Editor and the IDE; Ctrl+Z in the prompt ends it and undoes, and replacing with itself or finding nothing keeps redo |
+| `shell_editor_undo_redo_rules` | a new edit clears redo; moving, selecting, find, go-to, word count, case toggle, bracket jump, copy, save and a drag selection keep it, and redo restores the edit's cursor |
+| `shell_editor_undo_dirty` | undoing to the saved text is clean and redoing away is unsaved, for a saved file and a new one; Save, Save As and the changed-on-disk overwrite keep both stacks |
+| `shell_editor_undo_prompts` | find, replace, go-to, open and Save As prompt edits and the recent list add no step and keep redo; Ctrl+Z in a find or go-to prompt ends it and undoes, in the modal prompts it does nothing, and opening clears history |
+| `shell_editor_undo_depth` | typing and Backspace are one step a press, a long paste is one step, the last 500 steps are kept, and undo and redo past the ends say so |
+| `shell_editor_undo_highlights` | undo and redo clear find highlights and a word count |
+| `shell_editor_undo_windows` | each Editor and IDE window has its own stacks, even on the same file |
 | `shell_editor_save_status` | Editor status through save, undo and redo: saved again with nothing new, undone, redone, and nothing to undo or redo past the end |
 | `shell_editor_escape` | Esc drops a selection in the Editor and the IDE and is taken, with none it is not; the IDE stops a waiting run first |
 | `shell_editor_select` | Shift+arrows and Ctrl+A select; typing and Backspace replace the selection |
@@ -784,6 +797,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_eprint` | print and eprint both show, in the order they ran |
 | `shell_ide_div_zero` | dividing by zero is an error and names its line |
 | `shell_ide_comment_undo` | commenting a line is one undo step |
+| `shell_ide_undo` | the IDE shares undo and redo, comment included; running and error jumps keep redo, and while a run waits for input Ctrl+Z and Ctrl+Y never touch the document |
 | `shell_ide_unsaved` | Ctrl+R runs the buffer, not the older text saved in the file |
 | `shell_ide_scrollback` | Output paging, wheel routing, active input, resize, diagnostics, and the 200-line retention limit |
 | `shell_ide_save_as` | Save As clears old diagnostics, relative imports follow the new path, and the prompt waits until the program stops requesting input |
@@ -904,6 +918,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_terminal_aliases` | Terminal aliases come back after a restart, listed and run; unalias and redefinition persist; empty aliases write no field; a snapshot from before the feature loads with none; a corrupt alias line rejects the generation and the older one loads; a value with spaces and `=` survives |
 | `shell_workspace_snake` | Snake's board after restart: ready stays ready, a game in play comes back paused with the same body, food, score and seed and then plays step for step like the window that never stopped; over and won boards come back as they were; old snapshots open a new game |
 | `shell_workspace_undo` | Editor and IDE undo and redo match uninterrupted edits and cursor/selection placement after restart; newest-step and shared text caps, old snapshots, and mismatched steps that clear history without changing text |
+| `shell_workspace_undo_cursor` | each step's cursor and selection survive a restart in the Editor and the IDE; a step packed by an older build unpacks and undoes with no selection, and malformed cursor fields are rejected |
 | `shell_workspace_byte_limit` | a Unicode image below the character caps but above the byte cap fails before writing; pointer, META and the recoverable files stay unchanged |
 | `shell_workspace_session_order` | file records after a session are rejected even with a valid checksum; files and windows recover together; unsorted file records before the session remain legal |
 | `shell_workspace_escapes` | all control escapes, spaces, backslashes and Unicode roundtrip; raw controls, raw directory spaces and noncanonical escapes reject the whole image; an unstorable vfs name cannot replace the commit |

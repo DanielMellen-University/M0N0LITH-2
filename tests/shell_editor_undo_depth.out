@@ -1,0 +1,12 @@
+five typed characters 5 5 5 0 edited
+two backspaces 3 3 7 0 edited
+undo three presses 4 4 4 3 undone
+redo three presses 3 3 7 0 redone
+501 typed characters, capped 501 501 500 0 edited
+undo all kept steps 1 1 0 500 undone
+undo past the cap 1 1 0 500 nothing to undo
+redo all kept steps 501 501 500 0 redone
+redo past the end 501 501 500 0 nothing to redo
+a long paste is one step 1002 1002 500 0 edited
+undo the paste 501 501 499 1 undone
+redo the paste 1002 1002 500 0 redone

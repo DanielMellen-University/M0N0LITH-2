@@ -1,0 +1,6 @@
+typed in the IDE ["base"] 0 0 ["baseI"] 1 0
+typed in the Editor ["baseE"] 1 0 ["baseI"] 1 0
+undo in the Editor ["base"] 0 1 ["baseI"] 1 0
+undo in the IDE ["base"] 0 1 ["base"] 0 1
+a new IDE edit keeps the Editor redo ["base"] 0 1 ["baseY"] 1 0
+Editor redo still works ["baseE"] 1 0 ["baseY"] 1 0

@@ -1,0 +1,39 @@
+backspace ["ac"] 1 -1 1 0 edited
+undo backspace ["abc"] 2 -1 0 1 undone
+redo backspace ["ac"] 1 -1 1 0 redone
+delete ["ac"] 1 -1 1 0 edited
+undo delete ["abc"] 1 -1 0 1 undone
+redo delete ["ac"] 1 -1 1 0 redone
+backspace takes an indent ["    x"] 4 -1 1 0 edited
+undo backspace takes an indent ["        x"] 8 -1 0 1 undone
+redo backspace takes an indent ["    x"] 4 -1 1 0 redone
+backspace joins lines ["onetwo"] 3 -1 1 0 edited
+undo backspace joins lines ["one\ntwo"] 4 -1 0 1 undone
+redo backspace joins lines ["onetwo"] 3 -1 1 0 redone
+backspace a selection ["helloorld"] 5 -1 1 0 edited
+undo backspace a selection ["hello world"] 7 5 0 1 undone
+redo backspace a selection ["helloorld"] 5 -1 1 0 redone
+delete a selection ["helloorld"] 5 -1 1 0 edited
+undo delete a selection ["hello world"] 7 5 0 1 undone
+redo delete a selection ["helloorld"] 5 -1 1 0 redone
+ctrl+backspace a word ["hello "] 6 -1 1 0 edited
+undo ctrl+backspace a word ["hello world"] 11 -1 0 1 undone
+redo ctrl+backspace a word ["hello "] 6 -1 1 0 redone
+ctrl+delete a word [" world"] 0 -1 1 0 edited
+undo ctrl+delete a word ["hello world"] 0 -1 0 1 undone
+redo ctrl+delete a word [" world"] 0 -1 1 0 redone
+ctrl+shift+k to end of line ["hello\nnext"] 5 -1 1 0 edited
+undo ctrl+shift+k to end of line ["hello world\nnext"] 5 -1 0 1 undone
+redo ctrl+shift+k to end of line ["hello\nnext"] 5 -1 1 0 redone
+ctrl+k a line ["one\nthree"] 4 -1 1 0 edited
+undo ctrl+k a line ["one\ntwo\nthree"] 5 -1 0 1 undone
+redo ctrl+k a line ["one\nthree"] 4 -1 1 0 redone
+ctrl+k selected lines ["three"] 0 -1 1 0 edited
+undo ctrl+k selected lines ["one\ntwo\nthree"] 5 1 0 1 undone
+redo ctrl+k selected lines ["three"] 0 -1 1 0 redone
+ctrl+k the last line ["one"] 3 -1 1 0 edited
+undo ctrl+k the last line ["one\ntwo"] 7 -1 0 1 undone
+redo ctrl+k the last line ["one"] 3 -1 1 0 redone
+deleting nothing at the start keeps redo ["abc"] 0 -1 0 1 undone
+redo ["Xabc"] 1 -1 1 0 redone
+deleting nothing at the end is not an edit ["abc"] 3 -1 0 0 open

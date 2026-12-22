@@ -1,0 +1,12 @@
+undone ["(cat) and cat"] 5 -1 0 1 undone
+move, select, count, case and bracket keep redo ["(cat) and cat"] 0 -1 0 1 case: exact
+find keeps redo ["(cat) and cat"] 4 1 0 1 case: exact
+go to line keeps redo ["(cat) and cat"] 0 -1 0 1 line 1
+copy and save keep redo ["(cat) and cat"] 13 0 0 1 saved
+redo restores the edit's cursor ["(cat)X and cat"] 6 -1 1 0 redone
+a new edit clears redo ["(cat)Y and cat"] 6 -1 1 0 nothing to redo
+dragging a selection keeps redo ["hello world"] 4 0 0 1 undone
+redo after a drag ["hello worldX"] 12 -1 1 0 redone
+typing over the dragged selection ["Zo world"] 1 -1 1 0 edited
+undo reselects the dragged text ["hello world"] 4 0 0 1 undone
+redo ["Zo world"] 1 -1 1 0 redone

@@ -1,0 +1,23 @@
+Editor before restart ["hello world", 10, 5, 0, 1, "undone"]
+Editor after restart ["hello world", 10, 5, 0, 1, "open"]
+Editor redo after restart ["helloXd", 6, -1, 1, 0, "redone"]
+Editor undo reselects after restart ["hello world", 10, 5, 0, 1, "undone"]
+IDE before restart ["hello world", 10, 5, 0, 1, "undone"]
+IDE after restart ["hello world", 10, 5, 0, 1, "open"]
+IDE redo after restart ["helloXd", 6, -1, 1, 0, "redone"]
+IDE undo reselects after restart ["hello world", 10, 5, 0, 1, "undone"]
+old step unpacks [{at: 5, removed: "world", added: "X", was: -1, was_mark: -1, now: -1, now_mark: -1}]
+new step round trips [{at: 5, removed: "world", added: "X", was: 10, was_mark: 5, now: 6, now_mark: -1}]
+malformed 10 4 none
+malformed 10 5 none
+malformed 10 6 none
+malformed -1 7 none
+malformed 10 7 none
+malformed 01 7 none
+malformed -2 7 none
+malformed 262145 7 none
+malformed junk 7 none
+pack a mark without a cursor none
+pack a cursor past the cap none
+old step undoes ["helloworld", 10, -1, 0, 1, "undone"]
+old step redoes ["helloX", 6, -1, 1, 0, "redone"]

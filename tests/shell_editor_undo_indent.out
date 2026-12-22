@@ -1,0 +1,24 @@
+ctrl+] one line ["one\n    two"] 9 -1 1 0 edited
+undo ctrl+] one line ["one\ntwo"] 5 -1 0 1 undone
+redo ctrl+] one line ["one\n    two"] 9 -1 1 0 redone
+ctrl+] selected lines ["    one\n\n    two"] 16 0 1 0 edited
+undo ctrl+] selected lines ["one\n\ntwo"] 6 1 0 1 undone
+redo ctrl+] selected lines ["    one\n\n    two"] 16 0 1 0 redone
+shift+tab one line ["    one\ntwo"] 8 -1 1 0 edited
+undo shift+tab one line ["    one\n    two"] 9 -1 0 1 undone
+redo shift+tab one line ["    one\ntwo"] 8 -1 1 0 redone
+ctrl+[ selected lines ["one\ntwo"] 7 0 1 0 edited
+undo ctrl+[ selected lines ["    one\n  two"] 13 5 0 1 undone
+redo ctrl+[ selected lines ["one\ntwo"] 7 0 1 0 redone
+no indent to take and no Editor comment keep redo ["one"] 1 -1 0 1 undone
+redo ["oXne"] 2 -1 1 0 redone
+ide ctrl+/ one line ["    # return 1"] 8 -1 1 0 edited
+undo ide ctrl+/ one line ["    return 1"] 6 -1 0 1 undone
+redo ide ctrl+/ one line ["    # return 1"] 8 -1 1 0 redone
+ide ctrl+/ again takes it off ["    return 1"] 6 -1 2 0 edited
+undo uncomment ["    # return 1"] 8 -1 1 1 undone
+redo uncomment ["    return 1"] 6 -1 2 0 redone
+ide ctrl+/ selected lines ["# one\n\n# # two"] 14 0 1 0 edited
+undo ide ctrl+/ selected lines ["one\n\n# two"] 6 1 0 1 undone
+redo ide ctrl+/ selected lines ["# one\n\n# # two"] 14 0 1 0 redone
+commenting blank lines is not an edit ["\n\n"] 2 0 0 0 open

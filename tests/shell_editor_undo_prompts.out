@@ -1,0 +1,16 @@
+find prompt edits keep redo ["cat and cat"] 0 1 find: dog_
+redo after the find prompt ["cat and catX"] 1 0 redone
+replace prompt edits keep redo ["cat and cat"] 0 1 with: _
+redo after the replace prompt ["cat and catX"] 1 0 redone
+go-to prompt edits keep redo ["cat and cat"] 0 1 line: 1_
+redo after the go-to prompt ["cat and catX"] 1 0 redone
+ctrl+z in go-to undoes the document ["cat and cat"] 0 1 undone
+redo ["cat and catX"] 1 0 redone
+open prompt is modal ["cat and cat"] 0 1 open: x_
+redo after the open prompt ["cat and catX"] 1 0 redone
+save as prompt is modal ["cat and cat"] 0 1 save as: _
+redo after the save as prompt ["cat and catX"] 1 0 redone
+recent list is modal ["other"] 0 1 recent: return opens
+redo after the recent list ["otherX"] 1 0 redone
+recent opens and clears history ["Welcome to Relic.\n"] 0 0 open
+nothing to undo or redo in the opened file ["Welcome to Relic.\n"] 0 0 nothing to redo

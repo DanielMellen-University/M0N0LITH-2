@@ -1,0 +1,12 @@
+replace all ["dog and dog and dog"] 3 -1 1 0 replaced 3
+undo replace all in one step ["cat and cat and cat"] 0 -1 0 1 undone
+redo replace all ["dog and dog and dog"] 3 -1 1 0 redone
+replace one, prompt stays ["dog and cat"] 3 -1 1 0 replaced 1, 1 left
+ctrl+z ends the prompt and undoes ["cat and cat"] 3 0 0 1 undone
+redo replace one ["dog and cat"] 3 -1 1 0 redone
+replace with itself keeps redo ["cat"] 3 -1 0 1 unchanged: cat
+redo ["Xcat"] 1 -1 1 0 redone
+replace nothing found is not an edit ["cat"] 0 -1 0 0 not found: dog
+ide replace all ["dog dog"] 3 -1 1 0 replaced 2
+ide undo ["cat cat"] 0 -1 0 1 undone
+ide redo with ctrl+shift+z ["dog dog"] 3 -1 1 0 redone

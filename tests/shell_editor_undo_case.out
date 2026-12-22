@@ -1,0 +1,24 @@
+ctrl+u capitals ["hello WORLD"] 6 11 1 0 edited
+undo ctrl+u capitals ["hello world"] 6 11 0 1 undone
+redo ctrl+u capitals ["hello WORLD"] 6 11 1 0 redone
+ctrl+u again small letters ["hello world"] 6 11 2 0 edited
+undo small letters ["hello WORLD"] 6 11 1 1 undone
+redo small letters ["hello world"] 6 11 2 0 redone
+ctrl+shift+q quotes ["\"hello\""] 7 0 1 0 edited
+undo ctrl+shift+q quotes ["hello"] 5 0 0 1 undone
+redo ctrl+shift+q quotes ["\"hello\""] 7 0 1 0 redone
+ctrl+shift+q takes them off ["hello"] 5 0 2 0 edited
+undo unquote ["\"hello\""] 7 0 1 1 undone
+redo unquote ["hello"] 5 0 2 0 redone
+ctrl+shift+s sort selected lines ["apple\nfig\npear"] 14 0 1 0 edited
+undo ctrl+shift+s sort selected lines ["pear\napple\nfig"] 14 2 0 1 undone
+redo ctrl+shift+s sort selected lines ["apple\nfig\npear"] 14 0 1 0 redone
+ctrl+shift+s sort whole file ["apple\npear"] 10 0 1 0 edited
+undo ctrl+shift+s sort whole file ["pear\napple"] 0 -1 0 1 undone
+redo ctrl+shift+s sort whole file ["apple\npear"] 10 0 1 0 redone
+ctrl+shift+t trim selected lines ["one\ntwo\nthree"] 7 0 1 0 edited
+undo ctrl+shift+t trim selected lines ["one   \ntwo \nthree"] 9 1 0 1 undone
+redo ctrl+shift+t trim selected lines ["one\ntwo\nthree"] 7 0 1 0 redone
+case and quotes with no selection keep redo ["abc 123"] 3 -1 0 1 undone
+case with no letters is not an edit ["abc 123"] 7 3 0 1 undone
+already sorted and clean is not an edit ["apple\npear"] 0 -1 0 0 open

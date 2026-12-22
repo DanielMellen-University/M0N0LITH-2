@@ -1,0 +1,70 @@
+# A new edit clears redo. Moving, selecting, finding, going to a line,
+# counting words, toggling find case, jumping to a bracket, copying,
+# saving and clicking or dragging a selection do not: redo still puts
+# the edit back, with the cursor and selection the edit left, wherever
+# the cursor went in between. Dragging selects only; it never moves
+# text, so there is no drag edit to undo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.path = "/home/undo-redo.txt"
+    s.status = "open"
+    s.find = none
+    s.replacing = none
+    s.goto = none
+
+reset("(cat) and cat", 5)
+keys(["X", "ctrl+z"])
+show("undone")
+keys(["left", "shift+right", "ctrl+shift+c", "ctrl+i", "ctrl+i", "ctrl+b"])
+show("move, select, count, case and bracket keep redo")
+keys(["ctrl+f", "c", "a", "t", "return"])
+wm.dismiss(d)
+show("find keeps redo")
+keys(["ctrl+g", "1", "return"])
+show("go to line keeps redo")
+keys(["ctrl+a", "ctrl+c", "ctrl+s"])
+show("copy and save keep redo")
+keys(["ctrl+y"])
+show("redo restores the edit's cursor")
+keys(["ctrl+z", "Y", "ctrl+y"])
+show("a new edit clears redo")
+reset("hello world", 11)
+keys(["X", "ctrl+z"])
+wm.visible_lines(e)
+let p = [e.x + wm.text_left + 3, e.y + wm.title_height + wm.text_top + wm.line_height + 5]
+wm.click(d, p[0], p[1])
+wm.motion(d, p[0] + 5 * wm.char_width, p[1])
+wm.release(d)
+show("dragging a selection keeps redo")
+keys(["ctrl+y"])
+show("redo after a drag")
+keys(["ctrl+z"])
+wm.visible_lines(e)
+wm.click(d, p[0], p[1])
+wm.motion(d, p[0] + 5 * wm.char_width, p[1])
+wm.release(d)
+keys(["Z"])
+show("typing over the dragged selection")
+keys(["ctrl+z"])
+show("undo reselects the dragged text")
+keys(["ctrl+y"])
+show("redo")
