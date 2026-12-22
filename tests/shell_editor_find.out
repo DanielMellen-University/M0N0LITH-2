@@ -1,6 +1,6 @@
 Editor [find: _] /home/welcome.txt
 Editor [find: one_] /home/welcome.txt
-first [0, 3] Editor [find: one] /home/welcome.txt
+first [0, 3] Editor [find: one (1/3)] ...welcome.txt
 second [8, 11]
 third [16, 19]
 round to the first [0, 3]

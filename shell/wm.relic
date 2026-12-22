@@ -11225,17 +11225,49 @@ fun _editor_find_word(s)
     else
         s.status = "find: " + word
 
-fun _editor_find_next(s, what)
+# Non-overlapping matches of `what`, as replace counts them: how many there
+# are, and which one sits at `at` (1-based). A match found from inside
+# another counts as the one it overlaps, so the number stays in range.
+fun _editor_match_place(s, what, at)
+    let total = 0
+    let place = 1
+    let from = 0
+    while from <= len(s.text)
+        let hit = _editor_at(s, s.text, what, from)
+        if hit < 0
+            break
+        total = total + 1
+        if hit < at
+            place = total + 1
+        from = hit + len(what)
+    if place > total
+        place = total
+    return [place, total]
+
+# "find: text (2/5)", with "wrapped" when the search went round an end.
+fun _editor_found_status(s, what, at, wrapped)
+    let place = _editor_match_place(s, what, at)
+    let note = "{place[0]}/{place[1]}"
+    if wrapped
+        note = "wrapped " + note
+    return _editor_ask(s, "find") + what + " (" + note + ")"
+
+# The next match as [at, wrapped], or none. Selects it, as find does.
+fun _editor_find_next_info(s, what)
     if what == ""
-        return false
+        return none
     let from = _editor_pos(s)
     let at = _editor_at(s, s.text, what, from)
+    let wrapped = false
     if at < 0
         at = _editor_at(s, s.text, what, 0)
+        wrapped = at >= 0 and from > 0
     if at < 0
-        return false
+        return none
     _editor_select_match(s, at, len(what))
-    return true
+    return [at, wrapped]
+
+fun _editor_find_next(s, what) = _editor_find_next_info(s, what) != none
 
 # The place before the cursor's selection (or the cursor) where it is last,
 # going round to the end; for Shift+F3.
@@ -11377,13 +11409,11 @@ fun _editor_find_key(s, k)
     if (k == "return" or k == "enter") and s.find == ""
         return true   # nothing to find yet: it waits for the text, as Ctrl+H does
     if k == "return" or k == "enter"
-        let prefix = "find: "
-        if not _editor_case(s)
-            prefix = "find (any): "
-        if _editor_find_next(s, s.find)
-            s.status = prefix + s.find
+        let info = _editor_find_next_info(s, s.find)
+        if info != none
+            s.status = _editor_found_status(s, s.find, info[0], info[1])
         else
-            s.status = prefix + s.find + " (not found)"
+            s.status = _editor_ask(s, "find") + s.find + " (not found)"
         s.last_find = s.find
         s.hl = s.find
         return true
