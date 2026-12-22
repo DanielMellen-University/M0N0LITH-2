@@ -10225,6 +10225,14 @@ fun _editor_save_as(s, path)
     if _editor_save(s, path)
         s.opening = none
 
+# Unsaved means different from the last read or save, so undoing back to
+# that text is clean again and redoing away from it is not, whatever the
+# title last said. A buffer with no file yet is clean only when empty.
+fun _editor_dirty(s)
+    if s.disk == none
+        return s.text != ""
+    return s.text != s.disk
+
 # Open path in this window, the one way every open goes: a typed Ctrl+O
 # path and a recent document alike. The target is checked before unsaved
 # text is asked about, and checked again on the confirming Return, so a
@@ -10246,9 +10254,7 @@ fun _editor_open_path(s, path, slash)
         ask.confirm = none
         s.status = "not a folder: " + path
         return "refused"
-    let dirty = s.text != s.disk
-    if s.disk == none
-        dirty = s.text != ""
+    let dirty = _editor_dirty(s)
     if dirty and ask.confirm != path
         ask.confirm = path
         s.status = "unsaved: return again"
