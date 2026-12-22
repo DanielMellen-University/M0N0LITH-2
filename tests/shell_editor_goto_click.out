@@ -1,0 +1,3 @@
+editor none edited 5
+ide asking line: 1_ ["IDE [line: 1_] /home/welcome.txt", "print(1)", "print(2)_", "-- output --", "-- run exit 0 0ms --", "1", "2"]
+ide pane click none ran 17 ["1", "2"]
