@@ -11753,6 +11753,8 @@ fun _editor_key(s, k)
             return
     if k == "ctrl+g"
         s.overwrite = false
+        if "find" in s and s.find != none
+            _editor_find_end(s)   # one prompt at a time, as Ctrl+O does
         s.find_was = s.status
         s.goto = ""
         s.status = "line: _"

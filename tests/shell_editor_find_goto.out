@@ -1,0 +1,6 @@
+line 3 none 6
+["ab\ncd\n\nab"] edited
+line 1 none none ["ab\ncd\n\nab"]
+find: cd (1/1) none
+["ab\nx\n\nab"] replaced 1 none
+ide edited none ["print(1)\n\nprint(2)"]
