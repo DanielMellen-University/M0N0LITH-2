@@ -1,0 +1,13 @@
+starts past current 1 /home/f4.txt
+down 2 /home/f3.txt
+up to current 0 /home/f5.txt
+up wraps to oldest 6 /home/welcome.txt
+down wraps to newest 0 /home/f5.txt
+end 6 /home/welcome.txt
+home 0 /home/f5.txt
+page down 4 /home/f1.txt
+page down stops at end 6 /home/welcome.txt
+page up 2 /home/f3.txt
+buffer untouched /home/f5.txt 5 recent: return opens
+empty keys 0 recent: none ["Editor [recent: none] /home/f5.txt", "  (no recent documents)"]
+esc true none

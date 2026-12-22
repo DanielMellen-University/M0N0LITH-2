@@ -10262,7 +10262,25 @@ fun _editor_open_key(s, k)
             s.status = ask.was
             s.opening = none
             return
-        ask.confirm = none   # any other key disarms the second Return
+        # Up and Down move the marked row, going round at the ends, as the
+        # Start menu and the +N list do. Home and End go to its ends, and
+        # Page Up and Page Down move a window of rows at a time.
+        let n = len(ask.items)
+        if n > 0 and k in ["up", "down", "home", "end", "pageup", "pagedown"]
+            let page = math.max(1, s.rows - 1)
+            if k == "up"
+                ask.sel = (ask.sel + n - 1) % n
+            else if k == "down"
+                ask.sel = (ask.sel + 1) % n
+            else if k == "home"
+                ask.sel = 0
+            else if k == "end"
+                ask.sel = n - 1
+            else if k == "pageup"
+                ask.sel = math.max(0, ask.sel - page)
+            else
+                ask.sel = math.min(n - 1, ask.sel + page)
+        ask.confirm = none   # moving, like any other key, disarms the second Return
         s.status = _recent_status(ask)
         return
     if k == "return" or k == "enter"

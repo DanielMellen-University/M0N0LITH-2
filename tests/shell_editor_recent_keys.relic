@@ -1,0 +1,49 @@
+# Up and Down move the marked recent row and go round at the ends. Home,
+# End, Page Up and Page Down move further. The buffer is untouched.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+for i in 0..6
+    vfs.write(s.fs, "/home/f" + str(i) + ".txt", str(i))
+    open("/home/f" + str(i) + ".txt")
+wm.key(d, "ctrl+shift+o")
+wm.visible_lines(e)   # the frame sets the rows Page Up and Down move by
+fun marked(label)
+    print(label, s.opening.sel, s.opening.items[s.opening.sel])
+marked("starts past current")
+wm.key(d, "down")
+marked("down")
+wm.key(d, "up")
+wm.key(d, "up")
+marked("up to current")
+wm.key(d, "up")
+marked("up wraps to oldest")
+wm.key(d, "down")
+marked("down wraps to newest")
+wm.key(d, "end")
+marked("end")
+wm.key(d, "home")
+marked("home")
+wm.key(d, "pagedown")
+marked("page down")
+wm.key(d, "pagedown")
+marked("page down stops at end")
+wm.key(d, "pageup")
+marked("page up")
+print("buffer untouched", s.path, s.text, s.status)
+# An empty list takes the keys and stays empty.
+s.opening.items = []
+s.opening.sel = 0
+s.status = "recent: none"
+for k in ["up", "down", "home", "end", "pageup", "pagedown"]
+    wm.key(d, k)
+print("empty keys", s.opening.sel, s.status, wm.visible_lines(e))
+print("esc", wm.dismiss(d), s.opening)
