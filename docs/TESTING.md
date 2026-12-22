@@ -865,6 +865,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_recent_format` | the `S R` recent-documents line alone, after the clipboard and before windows, eight paths at the cap, old snapshots with none, and malformed forms (too many, duplicates, bad paths, empty, bad escapes, out of order) rejecting the generation |
 | `shell_workspace_recent` | recent documents are written with the snapshot and come back on bind, with the Editor windows and with none |
 | `shell_workspace_recent_old` | a snapshot from before the list seeds it from restored Editor and IDE windows, front first, skipping unsaved and missing files, and the seeded list is written from then on |
+| `shell_workspace_recent_restart` | end to end: Ctrl+Shift+O after a restart offers the documents opened before it, a restored unsaved buffer still asks, and both the IDE and the Editor open from the list |
 | `shell_workspace_paint_undo` | Paint undo and redo canvases match a window that never restarted; the 20 step cap, the 32,768 character budget dropping oldest undo then oldest redo, and old snapshots starting empty |
 | `shell_workspace_files_filter` | Restoring the selected match to the full directory listing |
 | `shell_workspace_files_hidden` | a Files window showing hidden names keeps that preference after a restart, and a filtered selection is saved in the listing as shown |
