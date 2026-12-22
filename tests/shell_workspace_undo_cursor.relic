@@ -1,0 +1,69 @@
+# A restart keeps each step's cursor and selection, in the Editor and
+# the IDE, so undo after a restart reselects what the edit replaced
+# and redo restores where the edit left the cursor. A step packed by
+# an older build, with no cursor kept, still unpacks and undoes to
+# the end of the text it puts back. Malformed cursor fields are not
+# a step at all.
+use ../shell/wm
+use ../shell/workspace
+use std/files
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+fun desktop() = wm.new_desktop(640, 480, wm.default_apps())
+fun reload(dir)
+    check("snapshot", wm.workspace_flush(), "")
+    wm.workspace_open(dir)
+    let d = desktop()
+    wm.workspace_bind(d)
+    check("load", wm.workspace_notice(), "")
+    return d
+fun state(s)
+    let mark = -1
+    if s.mark != none
+        mark = len(s.text) - s.mark
+    return [s.text, len(s.text) - s.back, mark, len(s.undo), len(s.redo), s.status]
+
+for app in [wm.editor, wm.ide]
+    let dir = "ws-undo-cursor-" + app.name
+    wm.workspace_open(dir)
+    let live = desktop()
+    wm.workspace_bind(live)
+    let w = wm.launch(live, app)
+    let s = w.state
+    s.text = "hello world"
+    s.disk = s.text
+    s.back = 6
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    for k in ["shift+right", "shift+right", "shift+right", "shift+right", "shift+right", "X", "ctrl+z"]
+        wm.key(live, k)
+    print(app.name, "before restart", state(s))
+    let restored = reload(dir)
+    let r = restored.windows[0].state
+    print(app.name, "after restart", state(r))
+    wm.key(restored, "ctrl+y")
+    print(app.name, "redo after restart", state(r))
+    wm.key(restored, "ctrl+z")
+    print(app.name, "undo reselects after restart", state(r))
+    files.remove_tree(dir)
+
+let old = workspace.pack_lines([workspace.pack_lines(["5", "world", "X"])])
+print("old step unpacks", workspace.unpack_steps(old))
+print("new step round trips", workspace.unpack_steps(workspace.pack_steps([{at: 5, removed: "world", added: "X", was: 10, was_mark: 5, now: 6, now_mark: -1}])))
+for parts in [["5", "world", "X", "10"], ["5", "world", "X", "10", "5"], ["5", "world", "X", "10", "5", "6"], ["5", "world", "X", "-1", "5", "6", "-1"], ["5", "world", "X", "10", "5", "-1", "6"], ["5", "world", "X", "01", "5", "6", "-1"], ["5", "world", "X", "-2", "5", "6", "-1"], ["5", "world", "X", "262145", "5", "6", "-1"], ["5", "world", "X", "junk", "5", "6", "-1"]]
+    print("malformed", parts[3], len(parts), workspace.unpack_steps(workspace.pack_lines([workspace.pack_lines(parts)])))
+print("pack a mark without a cursor", workspace.pack_steps([{at: 0, removed: "a", added: "b", was: -1, was_mark: 0, now: 1, now_mark: -1}]))
+print("pack a cursor past the cap", workspace.pack_steps([{at: 0, removed: "a", added: "b", was: 262145, was_mark: -1, now: 1, now_mark: -1}]))
+let d2 = desktop()
+let e2 = wm.launch(d2, wm.editor)
+e2.state.text = "helloX"
+e2.state.back = 0
+e2.state.mark = none
+e2.state.undo = [{at: 5, removed: "world", added: "X"}]
+e2.state.redo = []
+wm.key(d2, "ctrl+z")
+print("old step undoes", state(e2.state))
+wm.key(d2, "ctrl+y")
+print("old step redoes", state(e2.state))
