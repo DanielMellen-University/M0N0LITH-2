@@ -11593,17 +11593,19 @@ fun _editor_goto_key(s, k)
             return true
         let cut = strings.find(want, ":")
         let line_s = want
-        let col = 1
+        let asked_col = 1
         let named = false
         if cut >= 0
             line_s = slice(want, 0, cut)
             let col_s = slice(want, cut + 1, len(want))
             named = true
             if col_s != ""
-                col = math.max(1, int(col_s))
+                asked_col = int(col_s)
         if line_s == ""
             line_s = "1"
-        let line = math.max(1, int(line_s))
+        let asked_line = int(line_s)
+        let line = math.max(1, asked_line)
+        let col = math.max(1, asked_col)
         let pos = 0
         let at = 1
         while at < line
@@ -11613,14 +11615,26 @@ fun _editor_goto_key(s, k)
             pos = e + 1
             at = at + 1
         let end = _line_end(s.text, pos)
-        let c = col - 1
-        if pos + c > end
-            c = end - pos
+        let landed_col = math.min(col, end - pos + 1)
         s.mark = none
-        _editor_set_pos(s, pos + c)
+        _editor_set_pos(s, pos + landed_col - 1)
+        # The title says where the cursor landed, and when that is not
+        # what was typed, why: 0 is the first line or column, a line past
+        # the end is the last, a column past it is the end of the line.
         s.status = "line {at}"
         if named
-            s.status = "line {at}:{col}"
+            s.status = "line {at}:{landed_col}"
+        let notes = []
+        if asked_line == 0
+            append(notes, "first line")
+        else if at < line
+            append(notes, "last line")
+        if named and asked_col == 0
+            append(notes, "first column")
+        else if named and landed_col < col
+            append(notes, "end of line")
+        if len(notes) > 0
+            s.status = s.status + " (" + strings.join(notes, ", ") + ")"
         return true
     let at = _goto_at(s)
     if k == "left"

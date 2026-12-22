@@ -1,7 +1,10 @@
 line 2 col 3 [6, "o"] line 2:3
-past the line [7, "\n"] line 2:99
+past the line [7, "\n"] line 2:4 (end of line)
 no column [0, "o"] line 1
 zeros [9, "h"] line 3:2
 colon alone [4, "t"] line 2:1
 colon first is not taken Editor [line: 2_] /home/welcome.txt
 esc line 2:1
+column 0 [4, "t"] line 2:1 (first column)
+both past 13 line 3:6 (last line, end of line)
+both zero [0, "o"] line 1:1 (first line, first column)
