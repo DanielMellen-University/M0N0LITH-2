@@ -1,0 +1,83 @@
+# The tabs field: the active tab's place, then a packed record an
+# inactive tab. A malformed one rejects the whole generation, as a
+# malformed recent list does, and the previous generation is recovered.
+use ../shell/workspace
+use std/files
+use std/vfs
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+fun field(key, value)
+    return "S F " + key + " " + workspace.escape(value) + "\n"
+
+fun tab(path, text, back, mark, disk_set, disk)
+    return workspace.pack_lines([path, text, back, mark, disk_set, disk, "", "", "", "", ""])
+
+fun editor(tabs)
+    let body = "S W Editor 1 40 30 320 80 0\n"
+    body = body + field("path", "/home/a.txt") + field("text", "A") + field("back", "0")
+    body = body + field("mark", "-") + field("disk_set", "1") + field("disk", "A")
+    body = body + field("undo", "") + field("redo", "")
+    if tabs != none
+        body = body + field("tabs", tabs)
+    return body
+
+let dir = "ws-tabs-format"
+files.make_dir(dir)
+files.write(dir + "/g1.m2ws", image("F /kept old\nS W Notes 1 20 30 220 60 0\nS F text older\nS F left 5\n"))
+files.write(dir + "/COMMITTED", "g2\n")
+let fs = vfs.new()
+fun load(body)
+    files.write(dir + "/g2.m2ws", image(body))
+    workspace.open(dir)
+    workspace.load(fs)
+    return workspace.notice()
+
+let good = workspace.pack_lines(["0", tab("/home/b.txt", "B", "0", "-", "1", "B")])
+check("good", load(editor(good)), "")
+check("good session", workspace.session()[0].fields.tabs, good)
+let untitled = workspace.pack_lines(["1", tab("", "draft", "0", "-", "0", "")])
+check("untitled inactive", load(editor(untitled)), "")
+check("cap", workspace.max_tabs, 32)
+
+let many = ["0"]
+for i in 0..32
+    append(many, tab("/home/f" + str(i) + ".txt", "x", "0", "-", "1", "x"))
+let bad = [
+    workspace.pack_lines(["1"]),
+    workspace.pack_lines(["x", tab("/home/b.txt", "B", "0", "-", "1", "B")]),
+    workspace.pack_lines(["01", tab("/home/b.txt", "B", "0", "-", "1", "B")]),
+    workspace.pack_lines(["0", tab("/home/a.txt", "A", "0", "-", "1", "A")]),
+    workspace.pack_lines(["0", tab("/home/b.txt", "B", "0", "-", "1", "B"), tab("/home/b.txt", "B", "0", "-", "1", "B")]),
+    workspace.pack_lines(["0", tab("relative.txt", "B", "0", "-", "1", "B")]),
+    workspace.pack_lines(["0", tab("/home/b.txt", "B", "2", "-", "1", "B")]),
+    workspace.pack_lines(["0", tab("/home/b.txt", "B", "0", "2", "1", "B")]),
+    workspace.pack_lines(["0", tab("/home/b.txt", "B", "0", "-", "0", "B")]),
+    workspace.pack_lines(["0", workspace.pack_lines(["/home/b.txt", "B"])]),
+    workspace.pack_lines(many),
+    ""
+]
+let n = 0
+for tabs in bad
+    check("bad " + str(n), load(editor(tabs)), "workspace: committed image invalid; recovered g1")
+    check("bad session " + str(n), workspace.session()[0].app, "Notes")
+    n = n + 1
+# A tabs field on the IDE is not a shape this desktop writes.
+let ide = "S W IDE 1 40 30 320 200 0\n"
+ide = ide + field("path", "/home/a.txt") + field("text", "A") + field("back", "0")
+ide = ide + field("mark", "-") + field("disk_set", "1") + field("disk", "A")
+ide = ide + field("undo", "") + field("redo", "") + field("out", "") + field("err", "-")
+ide = ide + field("tabs", good)
+check("ide tabs refused", load(ide), "workspace: committed image invalid; recovered g1")
+print("a malformed tabs field rejects the generation")
