@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 916 tests in all, and CI runs them on Linux and Windows. The 44 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 931 tests in all, and CI runs them on Linux and Windows. The 45 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -637,7 +637,14 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_save_newfile_warn` | A new file saved once is then guarded like any other file against changes by another app |
 | `shell_editor_find` | Ctrl+F and Return select the next match after the cursor and go round, case counts, not found, Esc and other keys stop finding, in the IDE too; F3 and Shift+F3 again, both ways round; a selection on one line as the text to find, replaced by typing; Ctrl+H replacing every match in one undo step, with nothing, not found, Esc halfway, and starting with a selection; Return with no text waits; a long text showing its end; a click giving up a find or a line number |
 | `shell_editor_find_marks` | every match is highlighted; Ctrl+I toggles case so `two` finds `Two`, and an edit clears the highlights |
-| `shell_editor_find_word` | Ctrl+F3 finds the word at the cursor or a one-line selection, highlights matches, uses the word before a space, and does nothing on a leading space; the IDE uses it |
+| `shell_editor_find_word` | Ctrl+F3 finds the word at the cursor or a one-line selection, highlights matches, uses the word before a space, and does nothing on a leading space, with the match count and wrap in the title; the IDE uses it |
+| `shell_editor_find_count` | find, F3 and Shift+F3 say which match, how many, and `wrapped` when the search went round, for one match, no match, and case off |
+| `shell_editor_find_case_label` | with case off, find, replace and with prompts say `(any)` when they open, in the Editor and the IDE |
+| `shell_editor_find_prompt_cursor` | the find and replace prompts have a cursor: Left, Right, Home and End move it, typing and Backspace work there, the document does not move, and Left first edits a seeded selection |
+| `shell_editor_find_prompt_words` | Ctrl+Left, Ctrl+Right, Delete, Ctrl+Backspace, Ctrl+Delete, Ctrl+K and Ctrl+U work on the prompt text at its cursor, never on the document |
+| `shell_editor_find_prompt_long` | a long find text keeps its end in the title while typing there and follows the prompt cursor back into the text |
+| `shell_editor_find_prompt_paste` | Ctrl+V pastes the clipboard's first line at the prompt cursor, replaces a fresh seeded selection as typing and Space do, and pastes in the with prompt |
+| `shell_editor_find_goto` | Ctrl+G ends find or replace first, and Ctrl+F and Ctrl+H end go-to, so no prompt is left open under another; the IDE shares this |
 | `shell_editor_goto` | Ctrl+G and a number go to the start of that line, the last past the end, 0 as 1; digits only, Esc and other keys give up, a selection goes |
 | `shell_editor_goto_col` | Ctrl+G with `line:column` lands on that character, clamps a column past the end, and a bare line number stays on column 1 |
 | `shell_editor_indent` | Return keeps leading spaces up to the cursor, the IDE adds a level after a block line but not after `fun f() = ...`, undo |
@@ -697,7 +704,11 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_indent_empty` | Ctrl+] on an empty line inserts four spaces |
 | `shell_editor_indent_blanks` | Ctrl+] with a selection skips empty lines and indents the others in one undo step |
 | `shell_editor_replace_empty` | replacing with nothing removes every match, in one undo step |
-| `shell_editor_replace_one` | Alt+Return replaces the next match, one undo step each, and Return still replaces every match in one step; with case off both kinds of case are replaced, and a replacement that contains the text is not replaced again |
+| `shell_editor_replace_one` | Alt+Return replaces the next match, says how many are left and when it wrapped, one undo step each, Esc keeps the result, and Return still replaces every match in one step; with case off both kinds of case are replaced, and a replacement that contains the text is not replaced again |
+| `shell_editor_replace_all_cursor` | replace all lands past the first replacement, clears the selection, undoes and redoes as one step, sets the last find, and no match leaves text, cursor, selection and undo alone |
+| `shell_editor_replace_same` | replacing a text with itself is not an edit and says unchanged, Alt+Return still moves on, and Cat to cat with case off is a change |
+| `shell_editor_replace_selection` | a one-line selection seeds replace and Alt+Return replaces it first, replace all is the whole document, a multiline selection does not seed, and find from a selection goes to the next match |
+| `shell_editor_replace_case` | case is exact by default, Ctrl+I toggles it before or during either prompt, and the replacement is used exactly as typed with no case carried over |
 | `shell_editor_f3_none` | F3 and Shift+F3 with no text found yet change nothing |
 | `shell_editor_escape_sel` | Escape drops a selection and is taken, and with no selection it is not taken |
 | `shell_editor_paste_all` | pasting in the Editor keeps every line of the clipboard |
@@ -742,7 +753,10 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_stop_c` | Ctrl+C stops a run that is waiting for input |
 | `shell_ide_restart_wait` | Ctrl+R while waiting starts again and does not send the line being typed |
 | `shell_ide_input_blank` | Return with nothing typed sends an empty line, the pane keeps it, and the program sees length 0 |
-| `shell_ide_input_nofind` | Ctrl+F while a run waits does not open a find |
+| `shell_ide_input_nofind` | while a run waits, Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return, Ctrl+I and Ctrl+G open no prompt and touch neither text nor input; find works again after |
+| `shell_ide_find_replace` | IDE find and replace while not running leave output, scroll and diagnostics alone, undo and redo, the next run uses the new text, and a selection seeds replace one |
+| `shell_ide_find_keys` | IDE run, error, comment, scroll and focus keys end a find or replace prompt first, then act, never under the open prompt |
+| `shell_ide_find_wheel` | the wheel scrolls IDE output during find or replace and the prompt stays; an open prompt keeps the wheel |
 | `shell_ide_syntax_stop` | a syntax error is reported and the following line does not run |
 | `shell_ide_runtime_keep` | lines printed before a runtime error stay in the pane |
 | `shell_ide_hash_text` | a # inside a string is not a comment, and Ctrl+/ comments that whole line |
@@ -892,6 +906,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_roundtrip` | Terminal create, append and remove, a quoted name, Files rename, Editor save, IDE run, then a reopen; Notes and Clicker do not come back |
 | `shell_workspace_files_paste` | Files' Ctrl+V and Ctrl+D sent as Ctrl and Cmd key events each commit, and a reopen of the store reads the pasted file and the duplicated folders back |
 | `shell_workspace_find` | the Editor and IDE last find, its highlights and a case-insensitive search come back; a find still being typed does not; a query over 4,096 characters is left out; a bad find field rejects the generation |
+| `shell_workspace_replace_find` | replace sets the last find, it comes back after a restart and F3 finds what is left; a replace prompt still open is not stored |
 | `shell_workspace_faults` | each fault stage keeps the previous generation and says so; the Editor does not say `saved` |
 | `shell_workspace_missing` | a readable pointer whose generation file is absent says missing and recovers the newest older image; a newer file or a partial is named and not installed; with nothing older, defaults; META is not rewritten and does not choose |
 | `shell_workspace_meta` | a readable pointer ignores a garbage, CR, directory, or disagreeing META and does not rewrite it; the next save writes a fresh META, replacing an empty directory left in its place |
