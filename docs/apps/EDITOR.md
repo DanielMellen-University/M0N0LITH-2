@@ -58,6 +58,7 @@ The status is one of:
 | Ctrl+Y, Ctrl+Shift+Z | does again what Ctrl+Z undid, until the next edit (Cmd+Shift+Z on macOS). In Notes and the Clicker, which have no redo, Ctrl+Shift+Z is Ctrl+Z |
 | Ctrl+S | saves |
 | Ctrl+O | opens a path prompt: type a VFS path, Backspace edits, Return opens, Esc cancels. Unsaved text needs Return again on the same path |
+| Ctrl+Shift+O | opens the recent documents list: Up, Down, Home, End, Page Up and Page Down move the marked row, Return or a click opens it, Esc or Ctrl+Shift+O again closes the list. Unsaved text needs Return again, or a second click on the same row |
 | Ctrl+F | finds: type the text (the title shows `find: text_`), and Return selects the next place it is after the cursor, going round to the start; `(not found)` when it is nowhere. With no text yet, Return waits for some. A text too long for the title shows its end, `find: ...end_`. Every match on screen is highlighted. Case counts until Ctrl+I, which toggles it; the title then says `find (any):` and `Two` matches `two`. Ctrl+I again makes case count. With a selection on one line, Ctrl+F starts with it as the text, and typing replaces it (Backspace edits it). Backspace, Ctrl+Backspace, Ctrl+U and Ctrl+V edit the text; Esc, or any other key, stops finding, and that key then does what it always does; so does a click. Highlights stay until the next edit |
 | Ctrl+H | replaces: type the text (`replace: text_`), Return, then what goes in its place (`with: text_`). Return replaces every place it is, in one undo step; the title says `replaced N`, or `not found: text`, and the cursor goes to the start. Alt+Return replaces only the next place, also one undo step, and another Alt+Return does the one after (`replaced 1`). A replacement that contains the text is not replaced again. Ctrl+I toggles case for the search, as in Ctrl+F. As with Ctrl+F, a selection on one line is the text to start with, and typing replaces it. Esc, another key or a click gives up |
 | Ctrl+G | goes to a line: type its number (`line: N_`, digits only, at most 7), and Return puts the cursor at its start, or on the last line when the number is past the end; the title then says `line N`. A colon and a column (`line: N:C_`) land on that character, or at the end of the line when the column is past it; the title then says `line N:C`. Esc, another key or a click gives up |
@@ -95,6 +96,16 @@ A successful open uses the same buffer load as a new Editor opened from Files: t
 
 Added Nov 11 2026. The model tests cover this behavior; the GUI was not walked through.
 
+## Recent documents
+
+Ctrl+Shift+O (Cmd+Shift+O on macOS) replaces the text with a short list of recently opened files, most recent first, at most eight. The Editor and the IDE share the one list. A document is noted when it is opened in the Editor or the IDE, opened in Files or with the Terminal's `open`, or saved under a new name with F12. Opening it again moves it to the front; it is never listed twice. A folder, a `.paint` picture opened for Paint, a file made in Files, and a file saved with Ctrl+S that was never opened are not noted. Renaming or moving a file, or its folder, in Files or the Terminal takes its entry with it.
+
+The marked row starts on the newest document that is not already in this window, so Return goes back to the file before this one. Up and Down move it and go round at the ends; Home, End, Page Up and Page Down move further, and the wheel moves it a row a notch. Return, or a click on a row, opens that document in this window with the same load as a typed path. The list is modal, as the Ctrl+O prompt is: typing and other shortcuts wait, Esc or Ctrl+Shift+O again closes it and restores the status, and the buffer, cursor and selection are untouched while it is open. With no documents yet, the list says `(no recent documents)` and Return does nothing.
+
+Unsaved text uses the same confirmation as Ctrl+O: the first Return or click says `unsaved: return again`, and a second Return, or a second click on the same row, discards the edits and opens. A held Return and the second press of a double-click do not confirm. Moving the marked row, any other key, or a click elsewhere disarms the confirmation, and Esc keeps the edits. A document that was deleted, or replaced by a folder, is refused with the same status a typed path gives and dropped from the list; unsaved text is kept, because the target is checked before the confirmation.
+
+The list is kept in the workspace snapshot, so it survives a restart, with or without an Editor window open. It is written when the snapshot is: on quit, after a pause in input, and with the other snapshot events. A snapshot from before the list seeds it from the Editor and IDE windows it restores. A path the store cannot hold, such as one past 240 characters or with a newline in a name, still opens; it is just not noted. See [Workspace recovery](../workspace-recovery.md).
+
 ## Saving and other apps
 
 Ctrl+S writes the whole buffer to the file. If the save fails, the status says why and the buffer stays as it was, so you can try again.
@@ -111,6 +122,6 @@ Only the lines that fit the window are built each frame, so a file of thousands 
 
 ## In the code
 
-`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+Shift+K, Ctrl+Return, Ctrl+Shift+Return, Ctrl+J, Ctrl+Shift+S, Ctrl+Shift+T, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
+`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. The line keys (Ctrl+L, Ctrl+D, Ctrl+K, Ctrl+Shift+K, Ctrl+Return, Ctrl+Shift+Return, Ctrl+J, Ctrl+Shift+S, Ctrl+Shift+T, Ctrl+Up and Ctrl+Down) go through `_editor_change` like typing, so each is one undo step. Tests: the `shell_editor_*` goldens, including the `shell_editor_recent_*` ones, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
 
 The clipboard is the desktop's own, one for all its windows, not the system's: what the Editor or the IDE copies, Notes, the Terminal and an IDE run waiting for input can paste (its first line). With a workspace open it is saved with the window snapshot and comes back after a restart, up to 65,536 characters (see [Workspace recovery](../workspace-recovery.md)).
