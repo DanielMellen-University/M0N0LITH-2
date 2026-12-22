@@ -1,0 +1,32 @@
+# The find, go-to and open prompts live in the title, which has no
+# number; the text under them keeps its numbers. A gutter click gives a
+# prompt up and selects the line, as a text click gives it up and lands.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "alpha\nbeta\ngamma"
+e.state.back = 0
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, lines[0], wm.gutter_lines(e))
+show("plain")
+for k in ["ctrl+f", "b"]
+    wm.key(d, k)
+show("finding")
+wm.dismiss(d)
+for k in ["ctrl+g", "2"]
+    wm.key(d, k)
+show("going to a line")
+let y = e.y + wm.title_height + wm.text_top + 2 * wm.line_height + 5
+wm.click(d, e.x + wm.text_left + 3, y)
+wm.release(d)
+show("gutter click during go-to")
+print("selection", [slice(e.state.text, len(e.state.text) - e.state.mark, len(e.state.text) - e.state.back)])
+wm.key(d, "ctrl+o")
+show("opening by path")
+wm.click(d, e.x + wm.text_left + 3, y)
+wm.release(d)
+show("gutter click during open")
+print("selection kept", [slice(e.state.text, len(e.state.text) - e.state.mark, len(e.state.text) - e.state.back)])
+wm.dismiss(d)
+show("prompt closed")
