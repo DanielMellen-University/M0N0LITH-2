@@ -1,0 +1,25 @@
+# Go-to in the IDE moves only the program cursor: the output pane, its
+# scroll, the diagnostics and the error highlight are left exactly as
+# they were, while typing the number and after landing.
+use ../shell/wm
+fun clock() = 0
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+s.text = "for n in 1..12\n    print(n)\nprint(total)"
+s.back = len(s.text)
+keys(["ctrl+r", "ctrl+pageup"])
+let scroll = s.out_scroll
+let out = s.out
+print("ran", s.status, len(out), scroll, s.err_line, s.err_col)
+keys(["ctrl+g", "2"])
+print("asking", s.status, s.out == out, s.out_scroll == scroll, s.err_line)
+keys([":", "5", "return"])
+print("went", len(s.text) - s.back, s.status, s.out == out, s.out_scroll == scroll, s.err_line, s.err_col, len(s.diags))
+keys(["ctrl+g", "9", "9", "return"])
+print("clamped", len(s.text) - s.back, s.status, s.out == out, s.out_scroll == scroll)
+print(wm.visible_lines(i))
