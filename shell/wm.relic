@@ -12648,7 +12648,9 @@ fun _editor_wheel(s, dy)
 fun _ide_wheel(s, dy)
     if _recent_wheel(s, dy)
         return
-    if not _ide_asking(s)
+    # Browsing the output does not disturb a find, replace or go-to prompt
+    # in the title. An open or Save As prompt is modal and keeps the wheel.
+    if not _editor_opening(s)
         _ide_scroll(s, dy * 3)
 
 # The Editor's lines over the rows left above the pane, then the pane.
