@@ -10280,6 +10280,12 @@ fun _editor_open_key(s, k)
                 ask.sel = math.max(0, ask.sel - page)
             else
                 ask.sel = math.min(n - 1, ask.sel + page)
+        if k == "return" or k == "enter"
+            if n > 0
+                # The same open a typed path goes through, confirmation
+                # and all. A refusal or a confirmation keeps the list.
+                _editor_open_path(s, ask.items[ask.sel], false)
+            return
         ask.confirm = none   # moving, like any other key, disarms the second Return
         s.status = _recent_status(ask)
         return
