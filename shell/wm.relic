@@ -11615,10 +11615,29 @@ fun _editor_goto_key(s, k)
         s.goto_at = 0
     else if k == "end"
         s.goto_at = len(s.goto)
+    else if k == "ctrl+left"
+        s.goto_at = _word_left(s.goto, at)
+    else if k == "ctrl+right"
+        s.goto_at = _word_right(s.goto, at)
     else if k == "backspace"
         if at > 0
             s.goto = slice(s.goto, 0, at - 1) + slice(s.goto, at, len(s.goto))
             s.goto_at = at - 1
+    else if k == "delete"
+        if at < len(s.goto)
+            s.goto = slice(s.goto, 0, at) + slice(s.goto, at + 1, len(s.goto))
+    else if k == "ctrl+backspace"
+        let to = _word_left(s.goto, at)
+        s.goto = slice(s.goto, 0, to) + slice(s.goto, at, len(s.goto))
+        s.goto_at = to
+    else if k == "ctrl+delete"
+        let to = _word_right(s.goto, at)
+        s.goto = slice(s.goto, 0, at) + slice(s.goto, to, len(s.goto))
+    else if k == "ctrl+k"
+        s.goto = slice(s.goto, 0, at)
+    else if k == "ctrl+u"
+        s.goto = ""
+        s.goto_at = 0
     else if k == ":" and at > 0 and strings.find(s.goto, ":") < 0
         s.goto = slice(s.goto, 0, at) + ":" + slice(s.goto, at, len(s.goto))
         s.goto_at = at + 1
