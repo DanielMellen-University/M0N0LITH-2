@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 931 tests in all, and CI runs them on Linux and Windows. The 45 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 947 tests in all, and CI runs them on Linux and Windows. The 45 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -645,8 +645,20 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_find_prompt_long` | a long find text keeps its end in the title while typing there and follows the prompt cursor back into the text |
 | `shell_editor_find_prompt_paste` | Ctrl+V pastes the clipboard's first line at the prompt cursor, replaces a fresh seeded selection as typing and Space do, and pastes in the with prompt |
 | `shell_editor_find_goto` | Ctrl+G ends find or replace first, and Ctrl+F and Ctrl+H end go-to, so no prompt is left open under another; the IDE shares this |
-| `shell_editor_goto` | Ctrl+G and a number go to the start of that line, the last past the end, 0 as 1; digits only, Esc and other keys give up, a selection goes |
-| `shell_editor_goto_col` | Ctrl+G with `line:column` lands on that character, clamps a column past the end, and a bare line number stays on column 1 |
+| `shell_editor_goto` | Ctrl+G and a number go to the start of that line, the last past the end, 0 as 1, and the title says when it clamped; digits only, Esc and other keys give up, empty Return waits, a selection goes |
+| `shell_editor_goto_prompt_cursor` | the go-to prompt has a cursor: Left, Right, Home and End move it, typing and Backspace work there, a colon typed in the middle splits line from column, and the document does not move; the IDE shares it |
+| `shell_editor_goto_prompt_words` | Ctrl+Left, Ctrl+Right, Delete, Ctrl+Backspace, Ctrl+Delete, Ctrl+K and Ctrl+U work on the go-to prompt at its cursor, never on the document; the IDE shares it |
+| `shell_editor_goto_paste` | Ctrl+V pastes the clipboard's first line into go-to at the prompt cursor, keeping only digits and one colon that make a valid line:column within the 7-digit caps, never into the document; the IDE shares it |
+| `shell_editor_goto_invalid` | letters, Space, a second colon and a colon first are not taken in go-to, Return with nothing or only a column waits, and fixing it then goes there; the IDE shares it |
+| `shell_editor_goto_escape` | Esc gives up go-to and restores the title, cursor and selection exactly, a second Esc drops the selection; the IDE shares it |
+| `shell_editor_goto_select` | Shift+Return in go-to extends the selection to the line, from the cursor or the far end, plain Return drops it, a Shift+Return event reaches the prompt and is a plain Return elsewhere; the IDE shares it |
+| `shell_editor_goto_big` | go-to a line near the end of 5,000 lines stays quick, a huge number lands on the last line, and a column far along a long line lands right; the IDE shares the scan |
+| `shell_editor_goto_edges` | go-to in an empty file, a trailing newline's empty last line, blank lines, and a column counting characters past ASCII; the IDE shares it |
+| `shell_editor_goto_click` | a click gives up go-to and puts the cursor where it clicked; a click on the IDE output pane gives it up and moves nothing there |
+| `shell_editor_goto_prompts` | Ctrl+O, F12, Ctrl+Shift+O, Ctrl+F and Ctrl+H end go-to first and open their own prompt, and F3 and Ctrl+F3 find with the go-to gone |
+| `shell_editor_goto_undo` | go-to is not an edit: no undo step, redo kept, Ctrl+Z after it undoes the last real edit; the IDE shares it |
+| `shell_editor_goto_title` | the go-to prompt and its clamp note in a narrow title, prompt first, then the file name |
+| `shell_editor_goto_col` | Ctrl+G with `line:column` lands on that character, a column past the end clamps and the title says the actual column and why, column 0 is the first, both clamping together, and a bare line number stays on column 1 |
 | `shell_editor_indent` | Return keeps leading spaces up to the cursor, the IDE adds a level after a block line but not after `fun f() = ...`, undo |
 | `shell_editor_word_keys` | Ctrl+Home and Ctrl+End go to the start and end of the file and drop the selection; Ctrl+Backspace and Ctrl+Delete remove a word, the selection, or nothing at the ends; Home stops after the leading spaces, then goes to the very start; Page Up and Page Down by the shown lines less one, Shift selecting; Ctrl+L selecting lines, from a selection made upwards too; Ctrl+D copying a line or the selected lines, and Ctrl+K removing them, each one undo, and only the selected line after Ctrl+L, the copy staying selected; Ctrl+J joining lines, or all the selected ones; Ctrl+] and Ctrl+[ indenting and taking it off, on the selected lines too; Ctrl+Up and Ctrl+Down moving a line or the selected lines |
 | `shell_editor_tab` | Tab types spaces to the next multiple of 4, over a selection, one undo step, in the IDE too; Shift+Tab takes an indent off and keeps the cursor on its character; Backspace in leading spaces goes back one indent, elsewhere one character |
@@ -778,6 +790,10 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_open_path` | shared path prompt and confirmation, IDE shortcuts stay modal, Esc keeps the buffer and errors, a successful open clears output and diagnostics, relative opens, refusals, and Ctrl+O while waiting for input |
 | `shell_ide_recent` | the IDE recent list takes the whole window with no output pane, run keys wait while it is open, opening clears output and diagnostics, unsaved text asks, and a waiting run keeps Ctrl+Shift+O |
 | `shell_ide_goto` | Ctrl+G in the IDE goes to that line of the program |
+| `shell_ide_goto_output` | IDE go-to moves only the program cursor: output, scroll, diagnostics and the error highlight stay as they were, while typing and after landing, clamped or not |
+| `shell_ide_goto_keys` | IDE run, error, comment, scroll and focus keys end a go-to prompt first, then act, never under the open prompt |
+| `shell_ide_goto_wheel` | the wheel scrolls IDE output during go-to and the prompt stays with its number and cursor, so Return still goes there |
+| `shell_ide_goto_waiting` | while a run waits, Ctrl+G opens no prompt and digits and a colon go to the program; go-to works again after the run ends |
 
 ### Uplink
 
