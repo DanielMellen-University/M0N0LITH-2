@@ -1,0 +1,39 @@
+# Ctrl+V in the go-to prompt pastes the clipboard's first line at the
+# prompt cursor, keeping only digits and one colon that make a valid
+# line:column. It never pastes into the document. The IDE shares this.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "line 2:3 and more\ntwo\nthree"
+s.back = len(s.text)
+s.mark = none
+for k in ["ctrl+a", "ctrl+c"]
+    wm.key(d, k)
+s.text = "one\ntwo\nthree\nfour"
+s.back = 0
+s.mark = none
+for k in ["ctrl+g", "ctrl+v"]
+    wm.key(d, k)
+print(s.status, [s.text], len(s.text) - s.back)
+wm.key(d, "return")
+print("went", len(s.text) - s.back, s.status)
+# pasting in the middle, and a paste that would break the caps
+s.text = "12345678:12345678"
+s.back = len(s.text)
+s.mark = none
+for k in ["ctrl+a", "ctrl+c"]
+    wm.key(d, k)
+s.text = "one\ntwo\nthree"
+s.back = 0
+s.mark = none
+for k in ["ctrl+g", "ctrl+v"]
+    wm.key(d, k)
+print("capped", s.status)
+wm.dismiss(d)
+let i = wm.launch(d, wm.ide)
+i.state.text = "a\nb\nc"
+i.state.back = 0
+for k in ["ctrl+g", "ctrl+v", "ctrl+u", "2", "return"]
+    wm.key(d, k)
+print("ide", len(i.state.text) - i.state.back, i.state.status, [i.state.text])

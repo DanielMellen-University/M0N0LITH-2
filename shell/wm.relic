@@ -11550,12 +11550,28 @@ fun _editor_find_end(s)
 # a column). Return puts the cursor there (the last line when past the end,
 # the end of the line when the column is past it) and says which. Esc or
 # another key gives up. At most 7 digits in the line and 7 in the column.
-fun _goto_room(typed)
+# A typed go-to is digits, or digits, a colon and digits, at most 7 in
+# each part. The colon may be last (column 1) but never first.
+fun _goto_valid(typed)
     let cut = strings.find(typed, ":")
-    let part = typed
-    if cut >= 0
-        part = slice(typed, cut + 1, len(typed))
-    return len(part) < 7
+    if cut == 0
+        return false
+    if cut < 0
+        return len(typed) <= 7
+    if strings.find(slice(typed, cut + 1, len(typed)), ":") >= 0
+        return false
+    return cut <= 7 and len(typed) - cut - 1 <= 7
+
+# One character at the prompt cursor, when the result stays a valid
+# go-to. True when it went in.
+fun _goto_insert(s, ch)
+    let at = _goto_at(s)
+    let joined = slice(s.goto, 0, at) + ch + slice(s.goto, at, len(s.goto))
+    if not _goto_valid(joined)
+        return false
+    s.goto = joined
+    s.goto_at = at + 1
+    return true
 
 # The prompt has its own cursor, as the find prompt does: the "_" sits
 # where typing goes, not always at the end.
@@ -11638,12 +11654,14 @@ fun _editor_goto_key(s, k)
     else if k == "ctrl+u"
         s.goto = ""
         s.goto_at = 0
-    else if k == ":" and at > 0 and strings.find(s.goto, ":") < 0
-        s.goto = slice(s.goto, 0, at) + ":" + slice(s.goto, at, len(s.goto))
-        s.goto_at = at + 1
-    else if len(k) == 1 and k >= "0" and k <= "9" and _goto_room(s.goto)
-        s.goto = slice(s.goto, 0, at) + k + slice(s.goto, at, len(s.goto))
-        s.goto_at = at + 1
+    else if k == "ctrl+v"
+        # paste the clipboard's first line, keeping only what can be part
+        # of a line:column, at the prompt cursor
+        for ch in _clip_line()
+            if ch == ":" or (ch >= "0" and ch <= "9")
+                _goto_insert(s, ch)
+    else if k == ":" or (len(k) == 1 and k >= "0" and k <= "9")
+        _goto_insert(s, k)
     else if len(k) != 1
         s.goto = none
         s.status = s.find_was

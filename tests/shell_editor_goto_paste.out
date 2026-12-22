@@ -1,0 +1,4 @@
+line: 2:3_ ["one\ntwo\nthree\nfour"] 18
+went 6 line 2:3
+capped line: 1234567:1234567_
+ide 2 line 2 ["a\nb\nc"]
