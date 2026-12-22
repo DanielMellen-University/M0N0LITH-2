@@ -1,0 +1,30 @@
+# Other Editor prompts end a go-to first, so none is left open under
+# another: Ctrl+O, F12, Ctrl+Shift+O, Ctrl+F and Ctrl+H open their own,
+# and F3 and Ctrl+F3 find with the go-to gone.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "ab\ncd\nab"
+s.back = len(s.text)
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+keys(["ctrl+g", "2", "ctrl+o"])
+print("open", s.goto, s.status)
+wm.dismiss(d)
+keys(["ctrl+g", "2", "f12"])
+print("save as", s.goto, s.status)
+wm.dismiss(d)
+keys(["ctrl+g", "2", "ctrl+shift+o"])
+print("recent", s.goto, s.status)
+wm.dismiss(d)
+keys(["ctrl+g", "2", "ctrl+f", "a", "b", "return"])
+print("find", s.goto, s.status)
+wm.dismiss(d)
+keys(["ctrl+g", "2", "f3"])
+print("f3", s.goto, s.status)
+keys(["ctrl+g", "2", "ctrl+f3"])
+print("ctrl+f3", s.goto, s.status)
+keys(["ctrl+g", "2", "ctrl+h", "a", "b", "return", "x", "return"])
+print("replace", s.goto, [s.text], s.status)

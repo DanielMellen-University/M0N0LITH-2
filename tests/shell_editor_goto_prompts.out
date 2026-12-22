@@ -1,0 +1,7 @@
+open none open: _
+save as none save as: _
+recent none recent: return opens
+find none find: ab (1/2)
+f3 none find: ab (2/2)
+ctrl+f3 none find: ab (wrapped 1/2)
+replace none ["x\ncd\nx"] replaced 2
