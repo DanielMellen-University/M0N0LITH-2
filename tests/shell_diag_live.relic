@@ -1,0 +1,28 @@
+# The live check in ide_diag itself: which buffers are checked, the size
+# cap, the syntax list it shares with an IDE run, and the title summary
+# picking the cursor line's error.
+use ../shell/ide_diag
+use std/strings
+print("checkable")
+print(ide_diag.checkable("/home/a.relic", false))
+print(ide_diag.checkable("/home/a.txt", false))
+print(ide_diag.checkable("", false))
+print(ide_diag.checkable("/home/a.txt", true))
+print(ide_diag.checkable("", true))
+print("live")
+print(ide_diag.live("print(1)\n", "/home/a.relic", false))
+print(ide_diag.live("print(1\n", "/home/a.relic", false))
+print(ide_diag.live("print(1\n", "/home/a.txt", false))
+print(ide_diag.live("print(1\n", "", false))
+print(ide_diag.live("print(1\n", "/home/a.txt", true))
+print(ide_diag.live("#" + strings.repeat("x", ide_diag.max_live_chars), "/home/a.relic", false))
+print("syntax list")
+print(ide_diag.syntax_list("let a =\nlet b =\n"))
+print(ide_diag.syntax_list("print(1)\n"))
+print("summary")
+let diags = ide_diag.syntax_list("print(1))\nlet x =\n")
+print(ide_diag.summary(diags, 1))
+print(ide_diag.summary(diags, 2))
+print(ide_diag.summary(diags, 9))
+print([ide_diag.summary([], 1)], [ide_diag.summary(none, 1)])
+print("has line", ide_diag.has_line(diags, 1), ide_diag.has_line(diags, 3), ide_diag.has_line(none, 1))

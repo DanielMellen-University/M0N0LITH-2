@@ -1,0 +1,22 @@
+checkable
+true
+false
+false
+true
+true
+live
+[]
+[{line: 1, col: 6, msg: "unclosed '('", file: ""}]
+[]
+[]
+[{line: 1, col: 6, msg: "unclosed '('", file: ""}]
+none
+syntax list
+[{line: 1, col: 8, msg: "expected an expression, got end of line", file: ""}, {line: 2, col: 8, msg: "expected an expression, got end of line", file: ""}]
+[]
+summary
+!2 1:9 unmatched ')'
+!2 2:8 expected an expression, got end of line
+!2 1:9 unmatched ')'
+[""] [""]
+has line true false false
