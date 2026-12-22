@@ -1,0 +1,6 @@
+replace all highlights the search text ["dog and dog"] cat none replaced 2
+undo clears the highlights ["cat and cat"] none none undone
+redo clears them too ["dog and dog"] none none redone
+word count shown ["dog and dog"] none words 3, chars 11 redone
+undo clears the count ["cat and cat"] none none undone
+redo clears the count ["dog and dog"] none none redone
