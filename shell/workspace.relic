@@ -20,6 +20,8 @@ let max_paint_steps = 20
 let max_paint_history = 32768
 let max_clipboard = 65536
 let max_recent = 8      # recently opened Editor and IDE documents kept
+let max_tabs = 32       # tabs one Editor window keeps open
+let max_tab_history_text = 196608   # undo and redo text kept for the inactive tabs together
 let snake_w = 24
 let snake_h = 16
 let snake_seed_max = 2147483646
@@ -180,6 +182,67 @@ fun unpack_steps(value)
                 return none
         append(steps, {at: at, removed: parts[1], added: parts[2], was: places[0], was_mark: places[1], now: places[2], now_mark: places[3]})
     return steps
+
+# An Editor window's inactive tabs, packed as length-prefixed records
+# after the active tab's place: [place, tab, tab, ...], each tab a record
+# of [path, text, back, mark, disk_set, disk, undo, redo, query, hl,
+# case] as the window's own fields spell them, undo and redo packed steps.
+# The active tab is the window's fields themselves, so a one-tab Editor
+# writes no tabs field and its snapshot is the one from before tabs, and a
+# snapshot from before tabs reads back as one tab. An untitled tab has an
+# empty path; no two tabs hold the same file. The inactive tabs' undo and
+# redo text together is capped at max_tab_history_text, as the active
+# tab's is capped at max_history_text. none when it is not that shape.
+fun unpack_tabs(value)
+    if type(value) != "string"
+        fail("workspace.unpack_tabs(): text must be a string, got " + type(value))
+    let rows = unpack_lines(value, max_tabs)
+    if rows == none or len(rows) == 0
+        return none
+    let at = _parse_int(rows[0], 0, max_tabs - 1)
+    if at == none or str(at) != rows[0] or at > len(rows) - 1
+        return none
+    let tabs = []
+    let seen = {}
+    let history = 0
+    for row in slice(rows, 1, len(rows))
+        let parts = unpack_lines(row, 11)
+        if parts == none or len(parts) != 11
+            return none
+        let path = parts[0]
+        if path != "" and not _valid_path(path)
+            return none
+        if path != "" and path in seen
+            return none
+        if path != ""
+            seen[path] = true
+        if len(parts[1]) > max_file or len(parts[5]) > max_file
+            return none
+        let back = _parse_int(parts[2], 0, max_file)
+        if back == none or str(back) != parts[2] or back > len(parts[1])
+            return none
+        if not _mark_ok(parts[1], parts[3])
+            return none
+        if parts[4] != "0" and parts[4] != "1"
+            return none
+        if parts[4] == "0" and parts[5] != ""
+            return none
+        for key in [6, 7]
+            let steps = unpack_steps(parts[key])
+            if steps == none
+                return none
+            for step in steps
+                history = history + len(step.removed) + len(step.added)
+        if history > max_tab_history_text
+            return none
+        if len(parts[8]) > 4096
+            return none
+        if parts[9] != "" and (parts[9] != "1" or parts[8] == "")
+            return none
+        if parts[10] != "" and parts[10] != "any"
+            return none
+        append(tabs, {path: path, text: parts[1], back: back, mark: parts[3], disk_set: parts[4], disk: parts[5], undo: parts[6], redo: parts[7], query: parts[8], hl: parts[9], case: parts[10]})
+    return {at: at, tabs: tabs}
 
 # A Paint canvas as runs of one color: "0x2100,1x60". Neighbouring runs have
 # different colors, so each canvas has exactly one spelling.
@@ -636,8 +699,12 @@ fun _disk_ok(f)
         return false
     return true
 
-fun _editor_fields_ok(f)
-    if not _valid_path(f.path) or not _disk_ok(f) or not _mark_ok(f.text, f.mark)
+fun _editor_fields_ok(f, app)
+    # An untitled active tab has no path, and only an Editor with a tabs
+    # field may say so; every other buffer names its file.
+    if not (_valid_path(f.path) or (app == "Editor" and f.path == "" and "tabs" in f))
+        return false
+    if not _disk_ok(f) or not _mark_ok(f.text, f.mark)
         return false
     let back = _parse_int(f.back, 0, max_file)
     if back == none or back > len(f.text)
@@ -656,7 +723,21 @@ fun _editor_fields_ok(f)
                 return false
             for step in steps
                 size = size + len(step.removed) + len(step.added)
-    return size <= max_history_text
+    if size > max_history_text
+        return false
+    if "tabs" in f
+        if app != "Editor"
+            return false
+        let got = unpack_tabs(f.tabs)
+        if got == none
+            return false
+        # The field is written only for several tabs, or one untitled tab.
+        if len(got.tabs) == 0 and f.path != ""
+            return false
+        for tab in got.tabs
+            if tab.path != "" and tab.path == f.path
+                return false
+    return true
 
 # An alias name, as _term_alias enforces it: non-empty, no `/` or space,
 # no leading `-`.
@@ -713,9 +794,9 @@ fun _session_values(win)
             return false
         return true
     if win.app == "Editor"
-        return _editor_fields_ok(f)
+        return _editor_fields_ok(f, "Editor")
     if win.app == "IDE"
-        if not _editor_fields_ok(f)
+        if not _editor_fields_ok(f, "IDE")
             return false
         let out = unpack_lines(f.out, 201)
         if out == none or len(out) > 200
@@ -804,6 +885,8 @@ fun _field_optional(app, key)
     if app == "Terminal" and key == "aliases"
         return true
     if (app == "Editor" or app == "IDE") and (key == "query" or key == "case" or key == "hl")
+        return true
+    if app == "Editor" and key == "tabs"
         return true
     if app == "Files" and key == "hidden"
         return true
