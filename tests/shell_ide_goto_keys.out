@@ -1,0 +1,6 @@
+ran error 3 7
+error jump none 34 error
+scroll none 5 error
+focus none true
+comment none ["for n in 1..12\n    print(n)\n# print(total)"] edited
+run none ran 11
