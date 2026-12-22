@@ -54,7 +54,9 @@ keys(["ctrl+shift+c"])
 print("shown move", s.count_note, title())
 keys(["left"])
 print("after move", s.count_note, title())
-# the IDE shares the Editor key, and its title shows the count too
+# the IDE shares the Editor key, and its title shows the count too; its
+# buffer is prose here, so the live diagnostic holds the bracket and the
+# count still shows after the path
 let i = wm.launch(d, wm.ide)
 let t = i.state
 i.width = 600
