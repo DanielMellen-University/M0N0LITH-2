@@ -10193,6 +10193,47 @@ fun _editor_save_as(s, path)
     if _editor_save(s, path)
         s.opening = none
 
+# Open path in this window, the one way every open goes: a typed Ctrl+O
+# path and a recent document alike. The target is checked before unsaved
+# text is asked about, and checked again on the confirming Return, so a
+# file that went away discards nothing. Gives "opened", "confirm" when
+# unsaved text needs a second Return on the same path, or "refused" when
+# the target cannot be read; a refusal and a confirmation change only the
+# status and the confirmation, never the buffer.
+fun _editor_open_path(s, path, slash)
+    let ask = s.opening
+    if not vfs.exists(s.fs, path)
+        ask.confirm = none
+        s.status = "no such file: " + path
+        return "refused"
+    if vfs.is_dir(s.fs, path)
+        ask.confirm = none
+        s.status = path + " is a folder"
+        return "refused"
+    if slash
+        ask.confirm = none
+        s.status = "not a folder: " + path
+        return "refused"
+    let dirty = s.text != s.disk
+    if s.disk == none
+        dirty = s.text != ""
+    if dirty and ask.confirm != path
+        ask.confirm = path
+        s.status = "unsaved: return again"
+        return "confirm"
+    # Read before changing any buffer field, including undo and the name.
+    let text = ""
+    try
+        text = vfs.read(s.fs, path)
+    catch err
+        ask.confirm = none
+        s.status = err.message
+        return "refused"
+    _editor_load(s, path, text)
+    if "run" in s
+        _ide_state(s)   # output and errors belonged to the previous file
+    return "opened"
+
 # Ctrl+O is modal: only the path is edited until Return or Esc. A failed
 # read changes only the status. Unsaved means different from the last read
 # or save, even after undo or in a new file (where empty text is clean).
@@ -10208,36 +10249,8 @@ fun _editor_open_key(s, k)
         if ask.kind == "save as"
             _editor_save_as(s, path)
             return
-        if not vfs.exists(s.fs, path)
-            ask.confirm = none
-            s.status = "no such file: " + path
-            return
-        if vfs.is_dir(s.fs, path)
-            ask.confirm = none
-            s.status = path + " is a folder"
-            return
-        if strings.ends_with(ask.text, "/") or strings.ends_with(ask.text, "\\")
-            ask.confirm = none
-            s.status = "not a folder: " + path
-            return
-        let dirty = s.text != s.disk
-        if s.disk == none
-            dirty = s.text != ""
-        if dirty and ask.confirm != path
-            ask.confirm = path
-            s.status = "unsaved: return again"
-            return
-        # Read before changing any buffer field, including undo and the name.
-        let text = ""
-        try
-            text = vfs.read(s.fs, path)
-        catch err
-            ask.confirm = none
-            s.status = err.message
-            return
-        _editor_load(s, path, text)
-        if "run" in s
-            _ide_state(s)   # output and errors belonged to the previous file
+        let slash = strings.ends_with(ask.text, "/") or strings.ends_with(ask.text, "\\")
+        _editor_open_path(s, path, slash)
         return
     ask.confirm = none   # any intervening key disarms the second Return
     if ask.kind == "save as"
