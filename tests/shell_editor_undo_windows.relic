@@ -1,0 +1,32 @@
+# Each Editor and IDE window has its own undo and redo stacks, even on
+# the same file: undoing in one leaves the other's text and stacks
+# alone, and a new edit in one does not clear the other's redo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let i = wm.launch(d, wm.ide)
+fun show(label)
+    print(label, [e.state.text], len(e.state.undo), len(e.state.redo), [i.state.text], len(i.state.undo), len(i.state.redo))
+for w in [e, i]
+    w.state.text = "base"
+    w.state.disk = "base"
+    w.state.path = "/home/undo-windows.txt"
+    w.state.back = 0
+    w.state.mark = none
+    w.state.undo = []
+    w.state.redo = []
+wm.key(d, "I")
+show("typed in the IDE")
+wm.key(d, "ctrl+tab")
+wm.key(d, "E")
+show("typed in the Editor")
+wm.key(d, "ctrl+z")
+show("undo in the Editor")
+wm.key(d, "ctrl+tab")
+wm.key(d, "ctrl+z")
+show("undo in the IDE")
+wm.key(d, "Y")
+show("a new IDE edit keeps the Editor redo")
+wm.key(d, "ctrl+tab")
+wm.key(d, "ctrl+y")
+show("Editor redo still works")
