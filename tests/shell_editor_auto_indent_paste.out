@@ -1,0 +1,3 @@
+paste ["if x\n    one\n  two"] 2
+undo ["if x\n    "]
+over selection ["if x\n   one\n  two"]

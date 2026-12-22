@@ -1,0 +1,40 @@
+# Insert overtype: Return still starts an auto-indented line, and typing
+# a space after else or a closing bracket types over, with no dedent.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("if x")
+wm.key(d, "insert")
+wm.key(d, "return")
+print("return", [t.text])
+set("if x\n    print(1)\n    elsex")
+t.back = 1
+t.overtype = true
+typed(" ")
+print("else space", [t.text])
+set("let xs = [1,\n    x")
+t.back = 1
+t.overtype = true
+typed("]")
+print("closer", [t.text])
+set("abc")
+t.back = 3
+t.overtype = true
+typed("x")
+print("plain", [t.text])

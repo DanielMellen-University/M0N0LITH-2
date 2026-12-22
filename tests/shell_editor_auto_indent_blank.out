@@ -1,0 +1,9 @@
+["if x\n    print(1)\n\n    "] ["if x\n    print(1)\n\n\n"] ["if x\n    print(1)\n\n\n\n"]
+["\n    "]
+["\n    "]
+["\n\t"]
+["\n"]
+["x\n\n"]
+one step ["\n    "] 1
+undo ["        "]
+editor ["\n"]

@@ -1,0 +1,11 @@
+["if x\n    print(1)\nelse\n    print(2)"]
+["if x\n    print(1)\nelse\n    print(2)"]
+["try\n    f()\ncatch e\n    print(e)"]
+["if x\n    print(1)\nelse if y\n    print(2)"]
+["if a\n    if b\n        x()\n    else\n        "]
+["if a\n    for k in xs\n        x()\nelse\n    "]
+["print(1)\n    else\n        "]
+["if x\n    elsewhere = 1\n    "]
+one step ["if x\n    print(1)\nelse\n    "] 1
+undo ["if x\n    print(1)\n    else"]
+redo ["if x\n    print(1)\nelse\n    "]

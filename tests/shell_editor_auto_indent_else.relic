@@ -1,0 +1,45 @@
+# An else or catch typed at the body's level is taken back to its if or
+# try by Return, or by the Space after it (else if, catch e); one already
+# lined up stays, a stray one stays, and elsewhere is not else.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("if x\n    print(1)\n    else")
+print(typed("\nprint(2)"))
+set("if x\n    print(1)\nelse")
+print(typed("\nprint(2)"))
+set("try\n    f()\n    catch")
+print(typed(" e\nprint(e)"))
+set("if x\n    print(1)\n    else")
+print(typed(" if y\nprint(2)"))
+set("if a\n    if b\n        x()\n        else")
+print(typed("\n"))
+set("if a\n    for k in xs\n        x()\n        else")
+print(typed("\n"))
+set("print(1)\n    else")
+print(typed("\n"))
+set("if x\n    elsewhere = 1")
+print(typed("\n"))
+set("if x\n    print(1)\n    else")
+wm.key(d, "return")
+print("one step", [t.text], len(t.undo))
+wm.key(d, "ctrl+z")
+print("undo", [t.text])
+wm.key(d, "ctrl+y")
+print("redo", [t.text])

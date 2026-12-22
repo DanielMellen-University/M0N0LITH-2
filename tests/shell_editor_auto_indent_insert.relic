@@ -1,0 +1,54 @@
+# Ctrl+Return adds a line below with the auto-indent a Return at the end
+# of the line would give; Ctrl+Shift+Return above keeps the indent. In the
+# IDE Ctrl+Return runs instead. Each is one undo step.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.path = "/home/prog.relic"
+fun eset(text)
+    s.text = text
+    s.back = len(text)
+    s.mark = none
+    s.undo = []
+    s.redo = []
+eset("if x")
+e.app.on_key(s, "ctrl+return")
+print("below block", [s.text], len(s.undo))
+eset("let xs = [1,")
+e.app.on_key(s, "ctrl+return")
+print("below bracket", [s.text])
+eset("    print(1)")
+e.app.on_key(s, "ctrl+return")
+print("below plain", [s.text])
+eset("    print(1)")
+e.app.on_key(s, "ctrl+shift+return")
+print("above plain", [s.text], len(s.text) - s.back)
+eset("if x")
+s.back = 0
+e.app.on_key(s, "ctrl+shift+return")
+print("above block", [s.text])
+eset("if x")
+e.app.on_key(s, "ctrl+return")
+e.app.on_key(s, "ctrl+z")
+print("undo", [s.text])
+set("print(1)")
+i.app.on_key(t, "ctrl+return")
+print("ide runs", [t.text], t.status, t.out)

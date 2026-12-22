@@ -1,0 +1,45 @@
+# Return after an unclosed bracket adds a level; a closing bracket typed
+# alone on its line goes back to the opener's line, in one undo step.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("let xs = [1,")
+print(typed("\n2,\n]"))
+set("print(f(1,")
+print(typed("\n2))"))
+set("let m = " + chr(123) + "a: 1,")
+print(typed("\nb: 2\n" + chr(125)))
+set("fun f()\n    let xs = [")
+print(typed("\n1\n]"))
+set("let xs = [\n    1,\n]")
+t.back = 1
+print(typed("\n"))
+set("let xs = [1, 2]")
+print(typed("\n"))
+set("let s = \"]\"")
+print(typed("\n"))
+set("let xs = [1,")
+wm.key(d, "return")
+print("open", [t.text], len(t.undo))
+typed("2,")
+wm.key(d, "return")
+typed("]")
+print("closed", [t.text])
+wm.key(d, "ctrl+z")
+print("undo closer", [t.text])

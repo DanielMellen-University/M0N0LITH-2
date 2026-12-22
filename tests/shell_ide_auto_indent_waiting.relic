@@ -1,0 +1,32 @@
+# While an IDE run waits for input, typing else, a space, a closing
+# bracket and Return all go to the program; the document is untouched.
+# After the run, auto-indent works again.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("use std/os\nlet line = os.read_line()\nprint(line)")
+t.back = len(t.text)
+wm.key(d, "ctrl+r")
+print("waiting", t.status)
+typed("else ]")
+print("typed", [t.input], [t.text], len(t.undo))
+wm.key(d, "return")
+print("sent", t.status, t.out, [t.text])
+set("if x")
+print(typed("\n"))

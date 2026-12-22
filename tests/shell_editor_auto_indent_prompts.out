@@ -1,0 +1,4 @@
+find ["if x\n    print(1)"] find: p (1/1) 0
+goto ["if x\n    print(1)"] line 2 5 0
+open empty ["if x\n    print(1)"] open: _ 0
+replace ["if x\n    qrint(1)"] replaced 1 1
