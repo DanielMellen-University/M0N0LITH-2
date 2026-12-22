@@ -1,0 +1,61 @@
+# Replace all and replace one are one undo step each. Ctrl+Z in the
+# replace prompt ends the prompt first, then undoes the document edit,
+# as any other key ends a find prompt and then does what it always
+# does. Replacing a text with itself, or finding nothing, is not an
+# edit and keeps redo. The IDE shares all of it.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+    s.find = none
+    s.replacing = none
+
+reset("cat and cat and cat", 0)
+keys(["ctrl+h", "c", "a", "t", "return", "d", "o", "g", "return"])
+show("replace all")
+keys(["ctrl+z"])
+show("undo replace all in one step")
+keys(["ctrl+y"])
+show("redo replace all")
+reset("cat and cat", 0)
+keys(["ctrl+h", "c", "a", "t", "return", "d", "o", "g", "alt+return"])
+show("replace one, prompt stays")
+keys(["ctrl+z"])
+show("ctrl+z ends the prompt and undoes")
+keys(["ctrl+y"])
+show("redo replace one")
+reset("cat", 0)
+keys(["X", "ctrl+z", "ctrl+h", "c", "a", "t", "return", "c", "a", "t", "return"])
+show("replace with itself keeps redo")
+keys(["ctrl+y"])
+show("redo")
+reset("cat", 0)
+keys(["ctrl+h", "d", "o", "g", "return", "c", "a", "t", "return"])
+show("replace nothing found is not an edit")
+let i = wm.launch(d, wm.ide)
+s = i.state
+reset("cat cat", 0)
+keys(["ctrl+h", "c", "a", "t", "return", "d", "o", "g", "return"])
+show("ide replace all")
+keys(["ctrl+z"])
+show("ide undo")
+keys(["ctrl+shift+z"])
+show("ide redo with ctrl+shift+z")
