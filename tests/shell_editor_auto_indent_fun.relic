@@ -1,0 +1,43 @@
+# A one-line fun gets no extra level, defaults and a return hint included;
+# an "=" or a bracket in a comment or a string does not fool the check.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("fun f(x) = x")
+print(typed("\n"))
+set("fun f(x = 1) = x")
+print(typed("\n"))
+set("fun f(x = 1)")
+print(typed("\n"))
+set("fun f(x) as int = x")
+print(typed("\n"))
+set("fun f(x) as int")
+print(typed("\n"))
+set("if x # = y")
+print(typed("\n"))
+set("let s = \"[\"")
+print(typed("\n"))
+set("let s = \"if x\"")
+print(typed("\n"))
+set("# if x")
+print(typed("\n"))
+set("letter = 1")
+print(typed("\n"))
+set("format(x)")
+print(typed("\n"))
