@@ -1,0 +1,29 @@
+# Each Editor and IDE window numbers its own text at its own width. The
+# other apps have no gutter, and their rows and marks are where they were.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "one\ntwo"
+e.state.back = 0
+let out = []
+for i in 1..101
+    append(out, "line {i}")
+let i = wm.launch(d, wm.ide)
+i.state.text = strings.join(out, "\n")
+i.state.back = 0
+wm.visible_lines(e)
+wm.visible_lines(i)
+print("editor", e.state.gutter_width, wm.gutter_lines(e))
+print("ide", i.state.gutter_width, wm.gutter_lines(i))
+let t = wm.launch(d, wm.terminal)
+print("terminal", wm.visible_lines(t), wm.gutter_lines(t))
+let f = wm.launch(d, wm.files_app)
+print("files gutter", wm.gutter_lines(f), wm.visible_lines(f)[0])
+let n = wm.launch(d, wm.notes)
+print("notes", wm.visible_lines(n), wm.gutter_lines(n))
+# resizing one window does not touch the other's gutter
+e.width = wm.min_width
+wm.visible_lines(e)
+wm.visible_lines(i)
+print("narrow editor", wm.gutter_lines(e), "ide still", wm.gutter_lines(i))
