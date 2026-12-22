@@ -13251,56 +13251,6 @@ fun _ide_mark_time(s, t0)
         ms = 0
     s.elapsed_ms = ms
 
-# The first syntax error, then the file after that line, so a later broken
-# line is listed too. An indent error in a cut-off tail is the cut, not a
-# second error, and is left out.
-fun _ide_syntax_one(text)
-    let lexed = lexer.lex(text)
-    if lexed.err != none
-        return lexed.err
-    return parser.parse(lexed.tokens).err
-
-fun _ide_syntax_list(text)
-    let out = []
-    let rest = text
-    let base = 1
-    while len(out) < 8 and rest != ""
-        let err = _ide_syntax_one(rest)
-        if err == none
-            break
-        let line = err.line
-        if line < 1
-            line = 1
-        line = line + base - 1
-        let col = 1
-        if "col" in err and err.col > 1
-            col = err.col
-        let msg = err.msg
-        if len(out) > 0 and (strings.contains(msg, "indent") or strings.contains(msg, "dedent"))
-            break
-        append(out, {line: line, col: col, msg: msg, file: ""})
-        let skip = err.line
-        if skip < 1
-            skip = 1
-        let at = 0
-        let i = 0
-        let n = len(rest)
-        while i < skip and at < n
-            let e = _line_end(rest, at)
-            if e >= n
-                at = n
-                break
-            at = e + 1
-            i = i + 1
-        if at <= 0 or at >= n
-            break
-        let tail = slice(rest, at, n)
-        if tail == rest
-            break
-        rest = tail
-        base = line + 1
-    return out
-
 fun _ide_remember(s, err)
     let d = ide_diag.from_err(err, s.path)
     if d == none
@@ -13329,7 +13279,7 @@ fun _ide_run(s)
     s.elapsed_ms = none
     let t0 = _ide_ms()
     s.run_t0 = t0
-    let errs = _ide_syntax_list(s.text)
+    let errs = ide_diag.syntax_list(s.text)
     if len(errs) > 0
         s.status = "error"
         s.exit_code = 1
