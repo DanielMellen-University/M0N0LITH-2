@@ -1,0 +1,4 @@
+find: one two_x
+find: one two_
+replace:  _
+["done twog done twog"] replaced 2
