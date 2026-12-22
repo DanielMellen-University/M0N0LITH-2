@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 962 tests in all, and CI runs them on Linux and Windows. The 46 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 980 tests in all, and CI runs them on Linux and Windows. The 47 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -658,6 +658,20 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_goto_prompts` | Ctrl+O, F12, Ctrl+Shift+O, Ctrl+F and Ctrl+H end go-to first and open their own prompt, and F3 and Ctrl+F3 find with the go-to gone |
 | `shell_editor_goto_undo` | go-to is not an edit: no undo step, redo kept, Ctrl+Z after it undoes the last real edit; the IDE shares it |
 | `shell_editor_goto_title` | the go-to prompt and its clamp note in a narrow title, prompt first, then the file name |
+| `shell_editor_line_numbers` | line numbers a logical line, the cursor's marked `>`, an empty file, a trailing newline and blank lines |
+| `shell_editor_line_numbers_width` | the gutter is as wide as the last line at 9, 10, 99, 100, 999 and 1000 lines, wherever the cursor is |
+| `shell_editor_line_numbers_big` | four and five digit numbers, Ctrl+G landing on the number shown |
+| `shell_editor_line_numbers_long` | a long line scrolls in the columns left of the gutter, a click counts from the first character shown, and a selection box clears the number |
+| `shell_editor_line_numbers_find` | find highlights and a selection are boxed over the text, right of the gutter |
+| `shell_editor_line_numbers_find_long` | find highlights on a scrolled long line: only the match on show is boxed |
+| `shell_editor_line_numbers_click` | a gutter click selects the line at any click count, the margin goes to its start, and a text click counts from right of the gutter |
+| `shell_editor_line_numbers_drag` | dragging from the gutter selects whole lines down and up, and a text drag into the gutter goes to the first character shown |
+| `shell_editor_line_numbers_narrow` | at the minimum width a five-digit file shows its number and two columns, and a six-digit total one column |
+| `shell_editor_line_numbers_tiny` | under the minimum width the label drops its space, then its leading digits, keeping a column of text; text set from outside renumbers |
+| `shell_editor_line_numbers_edit` | Return, kill line, undo and redo renumber at once, and the gutter narrows when the file drops a digit |
+| `shell_editor_line_numbers_prompts` | find, go-to and open prompts leave the numbers, and a gutter click gives go-to up and selects, but not the modal open prompt |
+| `shell_editor_line_numbers_windows` | each Editor and IDE window has its own gutter width, and the other apps have none |
+| `shell_editor_line_numbers_scroll` | paging and selecting through a longer file keep the numbers on their lines |
 | `shell_editor_goto_col` | Ctrl+G with `line:column` lands on that character, a column past the end clamps and the title says the actual column and why, column 0 is the first, both clamping together, and a bare line number stays on column 1 |
 | `shell_editor_indent` | Return keeps leading spaces up to the cursor, the IDE adds a level after a block line but not after `fun f() = ...`, undo |
 | `shell_editor_word_keys` | Ctrl+Home and Ctrl+End go to the start and end of the file and drop the selection; Ctrl+Backspace and Ctrl+Delete remove a word, the selection, or nothing at the ends; Home stops after the leading spaces, then goes to the very start; Page Up and Page Down by the shown lines less one, Shift selecting; Ctrl+L selecting lines, from a selection made upwards too; Ctrl+D copying a line or the selected lines, and Ctrl+K removing them, each one undo, and only the selected line after Ctrl+L, the copy staying selected; Ctrl+J joining lines, or all the selected ones; Ctrl+] and Ctrl+[ indenting and taking it off, on the selected lines too; Ctrl+Up and Ctrl+Down moving a line or the selected lines |
@@ -798,6 +812,9 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_div_zero` | dividing by zero is an error and names its line |
 | `shell_ide_comment_undo` | commenting a line is one undo step |
 | `shell_ide_undo` | the IDE shares undo and redo, comment included; running and error jumps keep redo, and while a run waits for input Ctrl+Z and Ctrl+Y never touch the document |
+| `shell_ide_line_numbers` | the program text is numbered and the output pane is not, the error highlight clears the gutter, and a gutter click selects a program line |
+| `shell_ide_line_numbers_waiting` | while a run waits the input line has no number and a gutter click does nothing; the recent list has no numbers and they come back |
+| `shell_ide_line_numbers_long` | an error highlight on a scrolled long line, a gutter click selecting the whole logical line, and a key ending a gutter drag |
 | `shell_ide_unsaved` | Ctrl+R runs the buffer, not the older text saved in the file |
 | `shell_ide_scrollback` | Output paging, wheel routing, active input, resize, diagnostics, and the 200-line retention limit |
 | `shell_ide_save_as` | Save As clears old diagnostics, relative imports follow the new path, and the prompt waits until the program stops requesting input |
@@ -919,6 +936,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_workspace_snake` | Snake's board after restart: ready stays ready, a game in play comes back paused with the same body, food, score and seed and then plays step for step like the window that never stopped; over and won boards come back as they were; old snapshots open a new game |
 | `shell_workspace_undo` | Editor and IDE undo and redo match uninterrupted edits and cursor/selection placement after restart; newest-step and shared text caps, old snapshots, and mismatched steps that clear history without changing text |
 | `shell_workspace_undo_cursor` | each step's cursor and selection survive a restart in the Editor and the IDE; a step packed by an older build unpacks and undoes with no selection, and malformed cursor fields are rejected |
+| `shell_workspace_line_numbers` | a restored Editor and IDE number their text as before a restart, with nothing about the gutter stored |
 | `shell_workspace_byte_limit` | a Unicode image below the character caps but above the byte cap fails before writing; pointer, META and the recoverable files stay unchanged |
 | `shell_workspace_session_order` | file records after a session are rejected even with a valid checksum; files and windows recover together; unsorted file records before the session remain legal |
 | `shell_workspace_escapes` | all control escapes, spaces, backslashes and Unicode roundtrip; raw controls, raw directory spaces and noncanonical escapes reject the whole image; an unstorable vfs name cannot replace the commit |
