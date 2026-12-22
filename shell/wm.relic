@@ -189,6 +189,9 @@ fun workspace_bind(d)
     let clip = workspace.clipboard()
     if clip != none
         _clip.text = clip
+    let recent = workspace.recent()
+    if recent != none
+        _recent_docs = slice(recent, 0, len(recent))
     _apply_session(d, sess)
 
 # Quit, or a test standing in for it. Writes the open windows and unsaved text.
@@ -13493,6 +13496,13 @@ fun _session_lines(d)
     # The clipboard goes first. Text too long to keep is left out, not the snapshot.
     if _clip.text != "" and len(_clip.text) <= workspace.max_clipboard
         append(lines, "C " + workspace.escape(_clip.text))
+    # The recent documents go next, before the windows, as the clipboard
+    # does. An empty list writes no line, as a snapshot from before the
+    # list already means.
+    if len(_recent_docs) > 0
+        let packed = workspace.pack_lines(_recent_docs)
+        if packed != none
+            append(lines, "R " + workspace.escape(packed))
     for w in d.windows
         append(lines, _window_header(w))
         if not _fields_of(w, lines)
