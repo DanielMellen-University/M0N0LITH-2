@@ -10847,7 +10847,17 @@ fun _editor_lines(s)
     if asking and cols > 0 and len(head) > cols
         # A long destination follows its cursor, even in the middle of the path.
         let status = _fit_typing(s.status, cols - 10)
-        if _editor_opening(s) and s.opening.kind == "save as" and s.status == _editor_path_prompt(s.opening)
+        if "find" in s and s.find != none and s.status == _editor_prompt_status(s) and _editor_find_at(s) < len(s.find)
+            # A long find text follows its prompt cursor, as Save As does;
+            # at the end _fit_typing already keeps the end, with its "...".
+            let label = _editor_ask(s, _editor_ask_kind(s))
+            let room = cols - 10 - len(label)
+            if room >= 2
+                let field = slice(s.status, len(label), len(s.status))
+                status = label + _scroll_to(field, _editor_find_at(s), room)
+            else
+                status = _scroll_to(s.status, len(label) + _editor_find_at(s), math.max(1, cols - 10))
+        else if _editor_opening(s) and s.opening.kind == "save as" and s.status == _editor_path_prompt(s.opening)
             let label = _editor_path_label(s.opening)
             let room = cols - 10 - len(label)
             if room >= 2
