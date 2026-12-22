@@ -10261,6 +10261,21 @@ fun _editor_open_path(s, path, slash)
         _ide_state(s)   # output and errors belonged to the previous file
     return "opened"
 
+# Open the marked recent document, by Return or by a click on its row.
+# The same open a typed path goes through, confirmation and all. A
+# confirmation keeps the list. A target that is gone, or is a folder now,
+# is dropped from the list and the refusal stays in the title; the buffer,
+# unsaved or not, is untouched, as the target is checked first.
+fun _recent_choose(s)
+    let ask = s.opening
+    let path = ask.items[ask.sel]
+    if _editor_open_path(s, path, false) == "refused"
+        if not vfs.exists(s.fs, path) or vfs.is_dir(s.fs, path)
+            _forget_recent(path)
+            remove(ask.items, ask.sel)
+            if ask.sel >= len(ask.items) and ask.sel > 0
+                ask.sel = ask.sel - 1
+
 # Ctrl+O is modal: only the path is edited until Return or Esc. A failed
 # read changes only the status. Unsaved means different from the last read
 # or save, even after undo or in a new file (where empty text is clean).
@@ -10291,18 +10306,7 @@ fun _editor_open_key(s, k)
                 ask.sel = math.min(n - 1, ask.sel + page)
         if k == "return" or k == "enter"
             if n > 0
-                # The same open a typed path goes through, confirmation
-                # and all. A confirmation keeps the list. A target that
-                # is gone, or is a folder now, is dropped from the list
-                # and the refusal stays in the title; the buffer, unsaved
-                # or not, is untouched, as the target is checked first.
-                let path = ask.items[ask.sel]
-                if _editor_open_path(s, path, false) == "refused"
-                    if not vfs.exists(s.fs, path) or vfs.is_dir(s.fs, path)
-                        _forget_recent(path)
-                        remove(ask.items, ask.sel)
-                        if ask.sel >= len(ask.items) and ask.sel > 0
-                            ask.sel = ask.sel - 1
+                _recent_choose(s)
             return
         ask.confirm = none   # moving, like any other key, disarms the second Return
         s.status = _recent_status(ask)
@@ -11000,6 +11004,30 @@ fun _ide_hit(s, x, y)
 fun _editor_click(s, x, y)
     s.press = none
     s.overwrite = false   # a click is not the second Ctrl+S, so the warning stands
+    if _editor_opening(s) and s.opening.kind == "recent"
+        # A click on a row marks it and opens it, as a Files row opens on
+        # one click. Unsaved text asks first, and a second click on the
+        # same row confirms, as a second Return does. The second press of
+        # a double-click is not that confirmation. A click anywhere else
+        # disarms it and keeps the list.
+        if "clicks" in s and s.clicks >= 2
+            return none
+        _editor_relayout(s)
+        let row = -1
+        if y >= text_top
+            row = int((y - text_top) / line_height)
+        let at = -1
+        if row >= 0 and "shown_lines" in s and row < len(s.shown_lines)
+            at = s.shown_lines[row] - 1
+        else if row > 0
+            at = row - 1
+        if at >= 0 and "recent_rows" in s and at < len(s.recent_rows) and s.recent_rows[at] >= 0
+            s.opening.sel = s.recent_rows[at]
+            _recent_choose(s)
+        else
+            s.opening.confirm = none
+            s.status = _recent_status(s.opening)
+        return none
     if _editor_opening(s)
         s.opening.confirm = none
         s.status = _editor_path_prompt(s.opening)

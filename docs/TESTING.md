@@ -658,6 +658,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_recent_return` | Return opens the marked recent document with the typed-path load, moves it to the front, goes back and forth, reloads the current file, and does nothing on an empty list |
 | `shell_editor_recent_unsaved` | opening from the recent list asks before discarding unsaved text, Esc and a held Return keep it, moving or another key disarms, and a new buffer and undo-to-clean follow the typed-path rule |
 | `shell_editor_recent_missing` | a deleted recent document or one replaced by a folder is refused and dropped from the list, unsaved text is kept, and dropping the last row leaves an empty list |
+| `shell_editor_recent_click` | a click on a recent row opens it, unsaved text asks and a second click on the same row confirms, a double-click press and a title or below-list click do not |
 | `shell_editor_stale` | Editor reports a file removed before opening |
 | `shell_editor_edges` | Editor empty buffers, line edges and failed saves |
 | `shell_editor_disk_changed` | Ctrl+S warns once when another app changed the file |

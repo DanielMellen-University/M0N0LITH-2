@@ -1,0 +1,46 @@
+# A click on a recent row opens it. Unsaved text asks first, a second
+# click on the same row confirms, and the second press of a double-click
+# does not. A click on the title or below the list disarms and keeps it.
+use ../shell/wm
+use std/vfs
+
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "A")
+vfs.write(s.fs, "/home/b.txt", "B")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.txt")
+open("/home/b.txt")
+fun click_row(row)
+    wm.visible_lines(e)
+    wm.click(d, e.x + wm.text_left + 1, e.y + wm.title_height + wm.text_top + row * wm.line_height + 1)
+wm.key(d, "ctrl+shift+o")
+print("list", wm.visible_lines(e))
+click_row(2)
+print("click opens", s.path, s.text, s.status, s.opening, wm.recent_documents())
+# Dirty: the first click asks, a title click disarms, and only a second
+# click on the same row, as its own click, confirms.
+wm.key(d, "!")
+wm.key(d, "ctrl+shift+o")
+click_row(2)
+print("click asks", s.status, s.path, s.text, s.opening.sel)
+click_row(0)
+print("title click disarms", s.status, s.path, s.text, s.opening.kind)
+click_row(2)
+print("asks again", s.status, s.path)
+s.clicks = 2
+wm.editor.on_click(s, wm.text_left + 1, wm.text_top + 2 * wm.line_height + 1)
+print("double-click press does not confirm", s.status, s.path, s.text)
+click_row(2)
+print("second click confirms", s.path, s.text, s.status, s.opening)
+# A click below the list keeps it and moves nothing.
+wm.key(d, "ctrl+shift+o")
+let sel = s.opening.sel
+click_row(4)
+print("below list", s.opening.kind, s.opening.sel == sel, s.status, s.path)
+print("esc", wm.dismiss(d), s.opening)
