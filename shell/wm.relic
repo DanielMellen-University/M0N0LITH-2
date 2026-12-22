@@ -10506,27 +10506,283 @@ fun _editor_type(s, added)
     else
         _editor_change(s, _editor_pos(s), 0, added)
 
-# Return keeps the spaces the line starts with (up to the cursor). In the
-# IDE a line that opens a block (if, else, for, while, fun, try, catch) gets
-# 4 more, so the next line goes inside it.
+# Auto-indent. Return keeps the whitespace the line starts with (up to the
+# cursor), tabs included, in the Editor and the IDE alike. In code (the IDE,
+# or the Editor on a .relic file) a line that opens a block (if, else, for,
+# while, fun, try, catch) or leaves a bracket open gets one more level of 4
+# spaces, so the next line goes inside it; a one-line fun (fun f() = ...)
+# does not. Return on a blank indented line steps out one level instead and
+# leaves the blank line clean, which is how a block is left. An else or
+# catch typed at the body's level is taken back to its if or try when Space
+# or Return follows it, and a closing bracket typed alone on a line is taken
+# back to the line that opened it. Each of those is one undo step with the
+# key that caused it. The indent unit is 4 spaces, as Tab and Ctrl+] use;
+# a tab already in the file is kept as one unit, and no new tab is typed.
 let _block_words = ["if", "else", "for", "while", "fun", "try", "catch"]
+let _dedent_words = ["else", "catch"]
+let _indent_scan = 500   # lines looked back for a matching if, try or bracket
+
+fun _editor_code(s)
+    if "run" in s
+        return true
+    return "path" in s and strings.ends_with(s.path, ".relic")
+
+fun _is_ws(c) = c == " " or c == "\t"
+
+fun _name_char(c) = (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_"
+
+# How many whitespace characters the text starts with.
+fun _lead_count(text)
+    let n = 0
+    while n < len(text) and _is_ws(text[n])
+        n = n + 1
+    return n
+
+# One indent unit less: a trailing tab goes, else spaces back to the
+# multiple of 4 before (never past a tab among them).
+fun _less_indent(pad)
+    if pad == ""
+        return pad
+    if pad[len(pad) - 1] == "\t"
+        return slice(pad, 0, len(pad) - 1)
+    let t = 0
+    while t < len(pad) and pad[len(pad) - 1 - t] == " "
+        t = t + 1
+    let r = len(pad) % 4
+    if r == 0
+        r = 4
+    return slice(pad, 0, len(pad) - math.min(t, r))
+
+# The line with a comment cut off and string contents blanked, so a block
+# word, bracket or "=" inside either is not read as code. Positions keep.
+fun _code_part(line)
+    let out = []
+    let i = 0
+    while i < len(line)
+        let c = line[i]
+        if c == "#"
+            break
+        else if c == "\""
+            append(out, " ")
+            i = i + 1
+            while i < len(line) and line[i] != "\""
+                if line[i] == "\\" and i + 1 < len(line)
+                    append(out, " ")
+                    i = i + 1
+                append(out, " ")
+                i = i + 1
+            if i < len(line)
+                append(out, " ")
+                i = i + 1
+        else
+            append(out, c)
+            i = i + 1
+    return strings.join(out, "")
+
+# The first name in trimmed code, or "" when it starts with something else.
+fun _first_word(code)
+    let t = strings.trim_start(code)
+    let n = 0
+    while n < len(t) and _name_char(t[n])
+        n = n + 1
+    return slice(t, 0, n)
+
+# fun f() = ..., and fun f() as int = ...: the "=" after the parameter
+# list (defaults inside it do not count) makes it one line, not a block.
+fun _one_line_fun(code)
+    let open = -1
+    let i = 0
+    while i < len(code)
+        if code[i] == "("
+            open = i
+            break
+        i = i + 1
+    if open < 0
+        return false
+    let depth = 0
+    i = open
+    while i < len(code)
+        if code[i] == "("
+            depth = depth + 1
+        else if code[i] == ")"
+            depth = depth - 1
+            if depth == 0
+                let rest = strings.trim_start(slice(code, i + 1, len(code)))
+                if _first_word(rest) == "as"
+                    rest = strings.trim_start(slice(rest, 2, len(rest)))
+                    let n = 0
+                    while n < len(rest) and _name_char(rest[n])
+                        n = n + 1
+                    rest = strings.trim_start(slice(rest, n, len(rest)))
+                return strings.starts_with(rest, "=") and not strings.starts_with(rest, "==")
+        i = i + 1
+    return false
+
+fun _opens_block(code)
+    let word = _first_word(code)
+    if not (word in _block_words)
+        return false
+    if word == "fun"
+        return not _one_line_fun(code)
+    return true
+
+fun _bracket_net(code)
+    let net = 0
+    for c in code
+        if c == "(" or c == "[" or c == chr(123)
+            net = net + 1
+        else if c == ")" or c == "]" or c == chr(125)
+            net = net - 1
+    return net
+
+# The indent of the if, else or try an else or catch line at `start`
+# belongs to, when the line sits deeper than it and so wants taking back.
+# none when it already lines up, when no match is above, or past the scan.
+fun _dedent_target(s, start, word)
+    let line = slice(s.text, start, _line_end(s.text, start))
+    let cur = slice(line, 0, _lead_count(line))
+    if cur == ""
+        return none
+    let want = ["try", "catch"]
+    if word == "else"
+        want = ["if", "else"]
+    let pos = start
+    let scanned = 0
+    while pos > 0 and scanned < _indent_scan
+        let prev = _line_start(s.text, pos - 1)
+        let above = slice(s.text, prev, pos - 1)
+        let code = _code_part(above)
+        if strings.trim(code) != ""
+            let ind = slice(above, 0, _lead_count(above))
+            let first = _first_word(code)
+            if first in want and ind == cur
+                return none   # already lined up with the nearest match
+            if first in want and len(ind) < len(cur) and strings.starts_with(cur, ind)
+                return ind
+            if len(ind) < len(cur) and not _opens_block(code)
+                return none   # a statement further out: no match above it
+        pos = prev
+        scanned = scanned + 1
+    return none
+
+# The indent of the line holding the bracket a closing bracket at `start`
+# would close, or none when there is no unmatched opener above.
+fun _bracket_target(s, start)
+    let depth = 0
+    let pos = start
+    let scanned = 0
+    while pos > 0 and scanned < _indent_scan
+        let prev = _line_start(s.text, pos - 1)
+        let above = slice(s.text, prev, pos - 1)
+        let code = _code_part(above)
+        let i = len(code) - 1
+        while i >= 0
+            let c = code[i]
+            if c == ")" or c == "]" or c == chr(125)
+                depth = depth + 1
+            else if c == "(" or c == "[" or c == chr(123)
+                if depth == 0
+                    return slice(above, 0, _lead_count(above))
+                depth = depth - 1
+            i = i - 1
+        pos = prev
+        scanned = scanned + 1
+    return none
+
+# The indent a new line after position `at` starts with; the text from
+# `rest_at` to its line's end is what a mid-line split puts on that line.
+fun _editor_pad(s, at, rest_at)
+    let start = _line_start(s.text, at)
+    let before = slice(s.text, start, at)
+    let pad = slice(before, 0, _lead_count(before))
+    let sel = _editor_selection(s)
+    if sel != none and at == sel[0]
+        # a selection covering the line's text keeps the line's whole indent
+        let whole = slice(s.text, start, _line_end(s.text, start))
+        let lead = _lead_count(whole)
+        if at <= start + lead and sel[1] > start + lead
+            pad = slice(whole, 0, lead)
+    if not _editor_code(s)
+        return pad
+    let code = _code_part(before)
+    let first = _first_word(code)
+    if first in _dedent_words and at == _line_end(s.text, at)
+        # a new line under an else or catch goes in its block, from the
+        # level the else or catch itself belongs at
+        let target = _dedent_target(s, start, first)
+        if target != none
+            pad = target
+    let extra = false
+    if _opens_block(code)
+        let rest = slice(s.text, rest_at, _line_end(s.text, rest_at))
+        # splitting right after the keyword (else| if x) keeps the level;
+        # the rest of the header is not the block's body
+        if strings.trim(code) != first or strings.trim(_code_part(rest)) == ""
+            extra = true
+    else if _bracket_net(code) > 0
+        extra = true
+    if extra
+        pad = pad + "    "
+    return pad
 
 fun _editor_indent(s)
     let pos = _editor_pos(s)
     let sel = _editor_selection(s)
     if sel != none
-        pos = sel[0]
-    let start = _line_start(s.text, pos)
-    let line = slice(s.text, start, pos)
-    let n = 0
-    while n < len(line) and line[n] == " "
-        n = n + 1
-    let pad = slice(line, 0, n)
-    if "run" in s
-        let first = strings.split(strings.trim(line), " ")[0]
-        if first in _block_words and not strings.contains(line, " = ")
-            pad = pad + "    "
-    return pad
+        return _editor_pad(s, sel[0], sel[1])
+    return _editor_pad(s, pos, pos)
+
+# Return: a new line with the auto-indent, replacing any selection. On a
+# blank indented line it steps out one level and leaves that line clean.
+# An else or catch at the body's level is taken back to its match first,
+# in the same undo step.
+fun _editor_return(s)
+    let sel = _editor_selection(s)
+    if sel == none
+        let pos = _editor_pos(s)
+        let start = _line_start(s.text, pos)
+        let end = _line_end(s.text, pos)
+        let line = slice(s.text, start, end)
+        if strings.trim(line) == "" and _lead_count(line) > 0
+            _editor_change(s, start, end - start, "\n" + _less_indent(line))
+            return
+        if _editor_code(s)
+            let before = slice(s.text, start, pos)
+            let code = _code_part(before)
+            let first = _first_word(code)
+            if first in _dedent_words and pos >= start + _lead_count(line) + len(first)
+                let target = _dedent_target(s, start, first)
+                if target != none
+                    let pad = target
+                    let rest = slice(s.text, pos, end)
+                    if strings.trim(code) != first or strings.trim(_code_part(rest)) == ""
+                        pad = pad + "    "
+                    let head = target + slice(before, _lead_count(line), len(before))
+                    _editor_change(s, start, pos - start, head + "\n" + pad)
+                    return
+    _editor_type(s, "\n" + _editor_indent(s))
+
+# A typed character, with the dedents it can finish: Space after an else
+# or catch at the body's level takes the line back to its match, and a
+# closing bracket alone on its line goes back to the opener's line. A
+# selection, overtype and a paste are typed as they were.
+fun _editor_typed(s, typed)
+    if _editor_code(s) and _editor_selection(s) == none and not ("overtype" in s and s.overtype)
+        let pos = _editor_pos(s)
+        let start = _line_start(s.text, pos)
+        let before = slice(s.text, start, pos)
+        if typed == " " and strings.trim(before) in _dedent_words
+            let word = strings.trim(before)
+            let target = _dedent_target(s, start, word)
+            if target != none
+                _editor_change(s, start, pos - start, target + word + " ")
+                return
+        if typed in [")", "]", chr(125)] and strings.trim(before) == "" and _lead_count(before) > 0
+            let target = _bracket_target(s, start)
+            if target != none and len(target) < _lead_count(before)
+                _editor_change(s, start, pos - start, target + typed)
+                return
+    _editor_type(s, typed)
 
 # Shift+Tab takes the line's leading spaces back to the multiple of 4 before
 # (one undo step); the cursor stays on the same character.
@@ -10538,16 +10794,13 @@ fun _editor_shift_lines(s, sel, more)
     let to = _line_end(s.text, _sel_last(s.text, sel))
     let out = []
     for line in strings.split(slice(s.text, from, to), "\n")
-        let n = len(line) - len(strings.trim_start(line))
+        let n = _lead_count(line)
         if line == ""
             append(out, line)
         else if more
             append(out, "    " + line)
         else
-            let r = n % 4
-            if r == 0
-                r = math.min(4, n)
-            append(out, slice(line, r, len(line)))
+            append(out, _less_indent(slice(line, 0, n)) + slice(line, n, len(line)))
     let block = strings.join(out, "\n")
     if block == slice(s.text, from, to)
         return
@@ -10578,20 +10831,17 @@ fun _editor_dedent(s)
         return
     let pos = _editor_pos(s)
     let start = _line_start(s.text, pos)
-    let n = 0
-    while start + n < len(s.text) and s.text[start + n] == " "
-        n = n + 1
-    let r = n % 4
-    if r == 0
-        r = math.min(4, n)
-    if r == 0
+    let line = slice(s.text, start, _line_end(s.text, start))
+    let n = _lead_count(line)
+    let less = _less_indent(slice(line, 0, n))
+    if less == slice(line, 0, n)
         return
-    _editor_change(s, start, r, "")
-    _editor_set_pos(s, math.max(start, pos - r))
+    _editor_change(s, start, n, less)
+    _editor_set_pos(s, math.max(start, pos - (n - len(less))))
 
-# Backspace removes the selection, or the character before the cursor. In the
-# leading spaces of a line it takes them back to the multiple of 4 before, so
-# it undoes a Tab in one press.
+# Backspace removes the selection, or the character before the cursor. In
+# the leading whitespace of a line it takes one indent unit back, so it
+# undoes a Tab or an auto-indent in one press.
 fun _editor_backspace(s)
     let sel = _editor_selection(s)
     let pos = _editor_pos(s)
@@ -10599,12 +10849,10 @@ fun _editor_backspace(s)
         _editor_change(s, sel[0], sel[1] - sel[0], "")
     else if pos > 0
         let start = _line_start(s.text, pos)
-        let col = pos - start
+        let before = slice(s.text, start, pos)
         let n = 1
-        if col > 0 and slice(s.text, start, pos) == strings.repeat(" ", col)
-            n = col % 4
-            if n == 0
-                n = 4
+        if before != "" and strings.trim(before) == ""
+            n = len(before) - len(_less_indent(before))
         _editor_change(s, pos - n, n, "")
 
 # Delete: the selection, or the character after the cursor (none at the end).
@@ -10666,10 +10914,10 @@ fun _editor_moved(s, k)
         return _line_end(s.text, pos)
     let start = _line_start(s.text, pos)
     if k == "home"
-        # the line's first character after its leading spaces; a second Home
-        # from there goes to the very start, as code editors do
+        # the line's first character after its leading whitespace; a second
+        # Home from there goes to the very start, as code editors do
         let first = start
-        while first < len(s.text) and s.text[first] == " "
+        while first < len(s.text) and _is_ws(s.text[first])
             first = first + 1
         if pos == first or first == start
             return start
@@ -11999,21 +12247,22 @@ fun _editor_bracket(text, pos)
 # when there is no selection, for sorting those lines.
 fun _editor_line_indent(s, pos)
     let start = _line_start(s.text, pos)
-    let i = start
-    while i < len(s.text) and s.text[i] == " "
-        i = i + 1
-    return slice(s.text, start, i)
+    let line = slice(s.text, start, _line_end(s.text, start))
+    return slice(line, 0, _lead_count(line))
 
+# Ctrl+Return and Ctrl+Shift+Return. The line below gets the auto-indent a
+# Return at the line's end would give; the line above keeps this line's
+# indent. (In the IDE Ctrl+Return runs the program instead.)
 fun _editor_insert_line(s, above)
     let pos = _editor_pos(s)
-    let pad = _editor_line_indent(s, pos)
     if above
+        let pad = _editor_line_indent(s, pos)
         let start = _line_start(s.text, pos)
         _editor_change(s, start, 0, pad + "\n")
         _editor_set_pos(s, start + len(pad))
     else
         let end = _line_end(s.text, pos)
-        _editor_change(s, end, 0, "\n" + pad)
+        _editor_change(s, end, 0, "\n" + _editor_pad(s, end, end))
 
 fun _editor_row_col(s)
     let pos = _editor_pos(s)
@@ -12499,7 +12748,7 @@ fun _editor_key_inner(s, k)
     else
         s.overwrite = false   # the second Ctrl+S has to come right after the warning
         if k == "return" or k == "enter"
-            _editor_type(s, "\n" + _editor_indent(s))
+            _editor_return(s)
         else if k == "tab"
             # spaces to the next multiple of 4 (Relic's indent); never a tab character
             let pos = _editor_pos(s)
@@ -12515,7 +12764,7 @@ fun _editor_key_inner(s, k)
         else
             let typed = _typed("", k)
             if typed != ""
-                _editor_type(s, typed)
+                _editor_typed(s, typed)
 
 # IDE: the Editor on a .relic file, with Ctrl+R to run the text (saved or not)
 # and an output pane under it. The program runs in selfhost/interp, inside the
