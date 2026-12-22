@@ -11611,14 +11611,27 @@ fun _editor_goto_key(s, k)
         let asked_line = int(line_s)
         let line = math.max(1, asked_line)
         let col = math.max(1, asked_col)
+        # One pass over the text in chunks, counting newlines, so a line
+        # near the end of a big file does not rescan a chunk per line.
         let pos = 0
+        let start = 0   # where line `at` starts; the last line, past the end
         let at = 1
-        while at < line
-            let e = _line_end(s.text, pos)
-            if e >= len(s.text)
-                break
-            pos = e + 1
-            at = at + 1
+        while at < line and pos < len(s.text)
+            let stop = math.min(len(s.text), pos + 8192)
+            let chunk = slice(s.text, pos, stop)
+            let from = 0
+            while at < line
+                let e = strings.find(slice(chunk, from, len(chunk)), "\n")
+                if e < 0
+                    break
+                from = from + e + 1
+                at = at + 1
+                start = pos + from
+            if from == 0
+                pos = stop
+            else
+                pos = pos + from
+        pos = start
         let end = _line_end(s.text, pos)
         let landed_col = math.min(col, end - pos + 1)
         if k == "shift+return"

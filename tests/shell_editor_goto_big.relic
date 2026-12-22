@@ -1,0 +1,34 @@
+# Go-to on a big file: a line near the end of thousands, a number far
+# past the end, and a column far along one long line all land right and
+# stay quick. The IDE shares the scan.
+use ../shell/wm
+use std/time
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+let big = ""
+for n in 1..5001
+    big = big + "line {n} abcdefghij\n"
+s.text = big
+s.back = len(s.text)
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+let t0 = time.clock()
+keys(["ctrl+g", "4", "9", "9", "9", "return"])
+print("near end", s.status, slice(s.text, len(s.text) - s.back, len(s.text) - s.back + 9), time.since(t0) < 0.2)
+keys(["ctrl+g", "9", "9", "9", "9", "9", "9", "9", "return"])
+print("past end", s.status, len(s.text) - s.back, len(s.text))
+s.text = strings.repeat("x", 100000) + "\nend"
+s.back = 0
+keys(["ctrl+g", "1", ":", "9", "9", "9", "9", "9", "return"])
+print("long line", s.status, len(s.text) - s.back)
+keys(["ctrl+g", "2", ":", "9", "9", "return"])
+print("short last", s.status, len(s.text) - s.back, len(s.text))
+let i = wm.launch(d, wm.ide)
+i.state.text = big
+i.state.back = len(i.state.text)
+for k in ["ctrl+g", "5", "0", "0", "0", "return"]
+    wm.key(d, k)
+print("ide", i.state.status, slice(i.state.text, len(i.state.text) - i.state.back, len(i.state.text) - i.state.back + 9))
