@@ -10198,8 +10198,8 @@ fun _editor_load(s, path, text)
 # other tabs are maps with those same fields in s.tabs, and s.tab_at says
 # which one is active; switching stashes the active fields into its map and
 # loads the next tab's. Each tab keeps its own buffer, path, cursor,
-# selection, undo and redo, dirty state, status, overtype and find state
-# (last text, highlights, case). The view follows the cursor, so keeping
+# selection, undo and redo, dirty state, status, overtype, find state
+# (last text, highlights, case) and live diagnostics. The view follows the cursor, so keeping
 # the cursor keeps the scroll. The IDE has no tabs: its state never gets
 # s.tabs, and every tab key and the strip check for it first. Ctrl+W and
 # Ctrl+Tab belong to the desktop (close and cycle windows), so the tab keys
@@ -10228,7 +10228,20 @@ fun _tab_stash(s)
         status = s.opening.was
     else if (("find" in s and s.find != none) or ("goto" in s and s.goto != none)) and "find_was" in s
         status = s.find_was
-    return {path: s.path, text: s.text, disk: s.disk, status: status, back: s.back, mark: s.mark, undo: s.undo, redo: s.redo, overtype: "overtype" in s and s.overtype, count_note: count_note, last_find: last_find, hl: hl, find_case: _editor_case(s)}
+    # The live check's cache is the tab's own, so switching back to a tab
+    # shows its diagnostics without checking again, and no tab ever shows
+    # another tab's errors. It is not in the snapshot: a restored tab
+    # checks its text on its first frame.
+    let diag_text = none
+    let diag_path = none
+    let diag_list = []
+    let diag_checks = 0
+    if "diag_text" in s
+        diag_text = s.diag_text
+        diag_path = s.diag_path
+        diag_list = s.diag_list
+        diag_checks = s.diag_checks
+    return {path: s.path, text: s.text, disk: s.disk, status: status, back: s.back, mark: s.mark, undo: s.undo, redo: s.redo, overtype: "overtype" in s and s.overtype, count_note: count_note, last_find: last_find, hl: hl, find_case: _editor_case(s), diag_text: diag_text, diag_path: diag_path, diag_list: diag_list, diag_checks: diag_checks}
 
 # The tabs as they stand, the active one read from the state: its map in
 # s.tabs is only as fresh as the last switch, so anything that reads every
@@ -10256,6 +10269,15 @@ fun _tab_load(s, tab)
     s.last_find = tab.last_find
     s.hl = tab.hl
     s.find_case = tab.find_case
+    s.diag_text = none
+    s.diag_path = none
+    s.diag_list = []
+    s.diag_checks = 0
+    if "diag_text" in tab
+        s.diag_text = tab.diag_text
+        s.diag_path = tab.diag_path
+        s.diag_list = tab.diag_list
+        s.diag_checks = tab.diag_checks
     # Prompts and confirms belong to the tab they were asked in, and a switch
     # is a key or a click, so it cancels them as any other key or click does.
     s.overwrite = false
@@ -10279,7 +10301,7 @@ fun _tab_load(s, tab)
     s.line_text = none
 
 fun _tab_untitled(case)
-    return {path: "", text: "", disk: none, status: "untitled", back: 0, mark: none, undo: [], redo: [], overtype: false, count_note: none, last_find: "", hl: none, find_case: case}
+    return {path: "", text: "", disk: none, status: "untitled", back: 0, mark: none, undo: [], redo: [], overtype: false, count_note: none, last_find: "", hl: none, find_case: case, diag_text: none, diag_path: none, diag_list: [], diag_checks: 0}
 
 # Go to tab `at`. False when it is the tab already showing, or not a tab.
 fun _tab_switch(s, at)
