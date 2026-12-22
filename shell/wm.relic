@@ -11220,10 +11220,11 @@ fun _editor_find_word(s)
         s.find = none
     if "replacing" in s
         s.replacing = none
-    if not _editor_find_next(s, word)
+    let info = _editor_find_next_info(s, word)
+    if info == none
         s.status = "not found: " + word
     else
-        s.status = "find: " + word
+        s.status = _editor_found_status(s, word, info[0], info[1])
 
 # Non-overlapping matches of `what`, as replace counts them: how many there
 # are, and which one sits at `at` (1-based). A match found from inside
