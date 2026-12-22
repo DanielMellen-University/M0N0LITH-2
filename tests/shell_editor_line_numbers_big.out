@@ -1,6 +1,6 @@
 at the end 7 ["", "12342| ", "12343| ", "12344| ", "12345> "] ["line 12342", "line 12343", "line 12344", "line 12345_"]
 at the start 7 ["", "    1> ", "    2| ", "    3| ", "    4| "] ["_line 1", "line 2", "line 3", "line 4"]
 went to 6000 7 ["", " 5997| ", " 5998| ", " 5999| ", " 6000> "] ["line 5997", "line 5998", "line 5999", "_line 6000"]
-title Editor [line 6000] /home/welcome.txt
+title Editor [line 6000] [welcome.txt* x]
 went to 12345:3 7 ["", "12342| ", "12343| ", "12344| ", "12345> "] ["line 12342", "line 12343", "line 12344", "li_ne 12345"]
 up from there 7 ["", "12341| ", "12342| ", "12343| ", "12344> "] ["line 12341", "line 12342", "line 12343", "li_ne 12344"]

@@ -1,14 +1,6 @@
-asks first Editor [unsaved: return again] ...b.txt recent
-kept while asking true
-held return unsaved: return again /home/b.txt
-esc keeps edits true true edited
-move disarms recent: return opens 2
-asks for new row unsaved: return again /home/b.txt /home/welcome.txt
-other key disarms recent: return opens /home/b.txt
-asks again unsaved: return again /home/b.txt
-confirmed opens /home/welcome.txt Welcome to Relic.
- open none ["/home/welcome.txt", "/home/b.txt", "/home/a.txt"]
-new buffer asks unsaved: return again draft
-new buffer confirmed /home/welcome.txt Welcome to Relic.
- open
-undo to clean opens /home/b.txt B open none
+return goes to the tab /home/a.txt A open none 3
+unsaved kept true edited
+dirty tab closed /home/a.txt 2
+opens a new tab /home/b.txt B open 3 2 ["/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+draft kept /home/b.txt B 4
+draft tab [""] ["draft"] edited

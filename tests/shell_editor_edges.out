@@ -1,7 +1,7 @@
-["Editor [open] /tmp/ed/empty", "_"]
+["Editor [open] [empty x]  (ctrl+s save)", "_"]
 open true
-["Editor [edited] /tmp/ed/empty", "_"]
+["Editor [edited] [empty x]", "_"]
 saved true
-["Editor [no folder: /tmp/ed] ...ed/empty", "a_"]
+["Editor [no folder: /tmp/ed] [empty* x]", "a_"]
 buffer retained a
 saved a

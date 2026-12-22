@@ -1,0 +1,94 @@
+# Editor tabs are written with the window snapshot and come back after a
+# restart: every tab's buffer, path, cursor, selection, undo, dirty
+# state and find text, the active tab, and an untitled tab with its
+# draft. A one-tab Editor writes no tabs field, as before tabs.
+use ../shell/wm
+use std/files
+use std/strings
+use std/vfs
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun desktop() = wm.new_desktop(640, 480, wm.default_apps())
+
+fun reopen(dir)
+    wm.workspace_open(dir)
+    let d = desktop()
+    wm.workspace_bind(d)
+    check("load", wm.workspace_notice(), "")
+    return d
+
+let dir = "ws-tabs"
+wm.workspace_open(dir)
+let live = desktop()
+wm.workspace_bind(live)
+let e = wm.launch(live, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "alpha")
+vfs.write(s.fs, "/home/b.txt", "beta")
+fun typed(t) = wm.handle(live, {type: "text", text: t})
+fun open(path)
+    wm.key(live, "ctrl+o")
+    typed(path)
+    wm.key(live, "return")
+open("/home/a.txt")
+wm.key(live, "!")
+wm.key(live, "ctrl+home")
+wm.key(live, "shift+right")
+open("/home/b.txt")
+wm.key(live, "ctrl+f")
+typed("beta")
+wm.key(live, "return")
+wm.dismiss(live)
+wm.key(live, "ctrl+n")
+typed("draft")
+wm.key(live, "ctrl+pageup")
+check("before", [len(s.tabs), s.tab_at, s.path], [4, 2, "/home/b.txt"])
+check("flush", wm.workspace_flush(), "")
+let gen = ""
+for name in files.list(dir)
+    if strings.ends_with(name, ".m2ws")
+        gen = files.read(dir + "/" + name)
+check("tabs field written", strings.contains(gen, "\nS F tabs "), true)
+
+let back = reopen(dir)
+check("windows", len(back.windows), 1)
+let r = back.windows[0].state
+check("tabs back", [len(r.tabs), r.tab_at, r.path, r.text], [4, 2, "/home/b.txt", "beta"])
+check("find back", [r.last_find, r.hl], ["beta", "beta"])
+wm.key(back, "ctrl+pagedown")
+check("untitled back", [r.path, r.text, r.status], ["", "draft", "untitled"])
+wm.key(back, "ctrl+z")
+check("untitled undo back", r.text, "draf")
+wm.key(back, "ctrl+pageup")
+wm.key(back, "ctrl+pageup")
+check("a back", [r.path, r.text, r.back, r.mark, len(r.undo)], ["/home/a.txt", "alpha!", 5, 6, 1])
+check("a dirty", wm.visible_lines(back.windows[0])[0], "Editor [edited] +1 [a.txt* x] b.txt +1")
+wm.key(back, "ctrl+z")
+check("a undo back", r.text, "alpha")
+wm.key(back, "ctrl+pageup")
+check("welcome back", [r.path, r.status], ["/home/welcome.txt", "open"])
+print("tabs come back with the window")
+
+# Close down to one tab with a path: the next snapshot has no tabs
+# field, byte for byte the shape from before tabs.
+wm.key(back, "ctrl+pagedown")
+wm.key(back, "ctrl+f4")
+wm.key(back, "ctrl+f4")
+wm.key(back, "ctrl+f4")
+wm.key(back, "ctrl+f4")   # the untitled draft asks first
+check("one tab", [len(r.tabs), r.path], [1, "/home/welcome.txt"])
+check("flush one", wm.workspace_flush(), "")
+gen = ""
+for name in files.list(dir)
+    if strings.ends_with(name, ".m2ws")
+        let body = files.read(dir + "/" + name)
+        if strings.contains(body, "S W Editor")
+            gen = body
+check("no tabs field for one tab", strings.contains(gen, "S F tabs "), false)
+let again = reopen(dir)
+let r2 = again.windows[0].state
+check("one tab back", [len(r2.tabs), r2.tab_at, r2.path], [1, 0, "/home/welcome.txt"])
+print("one tab writes the old snapshot shape")

@@ -1,0 +1,69 @@
+# A snapshot from before tabs has no tabs field: its Editor window comes
+# back as the one tab it always was, and its IDE window has no tabs. A
+# snapshot with a tabs field restores the inactive tabs around the
+# active one, an untitled active tab included.
+use ../shell/wm
+use ../shell/workspace
+use std/files
+
+fun check(label, got, want)
+    if got != want
+        fail(label + ": " + str(got) + " != " + str(want))
+
+fun image(body)
+    let prefix = "M2WS1\n" + body
+    let sum = 0
+    let weight = len(prefix)
+    for c in prefix
+        sum = (sum + ord(c) * weight) % 1000000007
+        weight = weight - 1
+    return prefix + "Z " + str(sum) + "\n.\n"
+
+fun field(key, value)
+    return "S F " + key + " " + workspace.escape(value) + "\n"
+
+fun editor_window(id, path, text, disk_set, disk, extra)
+    let body = "S W Editor " + str(id) + " 40 30 320 80 0\n"
+    body = body + field("path", path) + field("text", text) + field("back", "0")
+    body = body + field("mark", "-") + field("disk_set", disk_set) + field("disk", disk)
+    body = body + field("undo", "") + field("redo", "") + extra
+    return body
+
+let dir = "ws-tabs-old"
+files.make_dir(dir)
+fun bind(body)
+    files.write(dir + "/g1.m2ws", image(body))
+    files.write(dir + "/COMMITTED", "g1\n")
+    wm.workspace_open(dir)
+    let d = wm.new_desktop(640, 480, wm.default_apps())
+    wm.workspace_bind(d)
+    check("load", wm.workspace_notice(), "")
+    return d
+
+let body = "D /home\nF /home/a.txt A\n"
+body = body + editor_window(1, "/home/a.txt", "A!", "1", "A", "")
+body = body + "S W IDE 2 60 40 320 200 0\n"
+body = body + field("path", "/home/a.txt") + field("text", "A") + field("back", "0")
+body = body + field("mark", "-") + field("disk_set", "1") + field("disk", "A")
+body = body + field("undo", "") + field("redo", "") + field("out", "") + field("err", "-")
+let d = bind(body)
+let e = d.windows[0].state
+check("old editor one tab", [len(e.tabs), e.tab_at, e.path, e.text, e.status], [1, 0, "/home/a.txt", "A!", "edited"])
+check("old ide no tabs", "tabs" in d.windows[1].state, false)
+print("a snapshot from before tabs is one tab")
+
+# With a tabs field: the active tab is untitled, between two files.
+let tab_a = workspace.pack_lines(["/home/a.txt", "A", "0", "-", "1", "A", "", "", "", "", ""])
+let tab_b = workspace.pack_lines(["/home/b.txt", "B!", "1", "-", "1", "B", "", "", "beta", "1", "any"])
+let tabs = workspace.pack_lines(["1", tab_a, tab_b])
+body = "D /home\nF /home/a.txt A\nF /home/b.txt B\n"
+body = body + editor_window(1, "", "draft", "0", "", field("tabs", tabs))
+d = bind(body)
+e = d.windows[0].state
+check("untitled active", [len(e.tabs), e.tab_at, e.path, e.text, e.status], [3, 1, "", "draft", "untitled"])
+wm.key(d, "ctrl+pageup")
+check("tab before", [e.path, e.text, e.status], ["/home/a.txt", "A", "open"])
+wm.key(d, "ctrl+pagedown")
+wm.key(d, "ctrl+pagedown")
+check("tab after", [e.path, e.text, e.status, e.last_find, e.hl, e.find_case], ["/home/b.txt", "B!", "edited", "beta", "beta", false])
+print("a tabs field restores around the active tab")

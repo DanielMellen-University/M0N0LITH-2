@@ -1,12 +1,12 @@
-5 Editor [open] /home/welcome.txt
-Editor [open] /home/welcome.txt
+5 Editor [open] [welcome.txt* x]
+Editor [open] [welcome.txt* x]
 line 2997 0123456789 abcdefghij k
 line 2998 0123456789 abcdefghij k
 line 2999 0123456789 abcdefghij k
 _
 fast: true
 same as a full split: true
-["Editor [open] /home/welcome.txt", "a", "b_"]
-["Editor [open] /home/welcome.txt", "x_"]
-["Editor [open] /home/welcome.txt", "_"]
-["Editor [open] /home/welcome.txt", "", "", "b", "_"]
+["Editor [open] [welcome.txt* x]", "a", "b_"]
+["Editor [open] [welcome.txt* x]", "x_"]
+["Editor [open] [welcome.txt* x]", "_"]
+["Editor [open] [welcome.txt* x]", "", "", "b", "_"]

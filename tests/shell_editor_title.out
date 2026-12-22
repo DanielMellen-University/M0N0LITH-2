@@ -1,10 +1,10 @@
-600 74 Editor [open] /home/welcome.txt  (ctrl+s save)
-320 39 Editor [open] /home/welcome.txt
-200 24 Editor [open] ...ome.txt
-120 14 Editor [open] 
+600 74 Editor [open] [welcome.txt x]  (ctrl+s save)
+320 39 Editor [open] [welcome.txt x]
+200 24 Editor [open] [welcom x]
+120 14 Editor [open]
 80 9 Editor [o
-Editor [open] ...day.txt
-Editor [saved] ...ay.txt
+Editor [open] [today. x]
+Editor [saved] [today x]
 no folder: /nope/missing/folder
 Editor [no folder: /nope
 Editor [no folder: /nope/missing/folder

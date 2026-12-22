@@ -1,0 +1,16 @@
+one tab 1 0 Editor [open] [welcome.txt x]
+opened in a tab 2 1 /home/a.txt Editor [open] welcome.txt [a.txt x]
+a edited ["alpha!"] 2 5 lph 1
+new tab 3 2 [""] [""] untitled Editor [untitled] +2 [untitled x]
+draft dirty Editor [edited] +1 a.txt* [untitled* x]
+round to welcome 0 /home/welcome.txt open
+back to a 1 /home/a.txt ["alpha!"] 2 5 lph 1
+back to draft 2 [""] ["draft"] edited
+draft undo is its own ["draf"] undone
+draft redo ["draft"]
+moved to front 0 Editor [redone] [untitled* x] +2
+stops at the front 0
+moved to the back and stopped 2 Editor [redone] +1 a.txt* [untitled* x]
+cmd pageup 1 /home/a.txt
+cmd n 4 2 [""] untitled
+cmd f4 closes the clean tab 3 2 [""] draft

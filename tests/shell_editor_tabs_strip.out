@@ -1,0 +1,9 @@
+same name, folders shown Editor [open] welcome.txt one/notes.txt [two/notes.txt x]  (ctrl+s save)
+dirty marker Editor [edited] welcome.txt one/notes.txt [two/notes.txt* x]  (ctrl+s save)
+long name cut Editor [open] welcome.txt one/notes.txt two/notes.txt* [a-very-long-file-... x]  (ctrl+s save)
+untitled numbered Editor [untitled] welcome.txt one/notes.txt two/notes.txt* a-very-long-file-... untitled 1 [untitled 2 x]
+narrow, active last Editor [untitled] +5 [untitled 2 x] [[18, 20, 4, -1], [21, 35, 5, 33]]
+narrow, active middle /home/two/notes.txt Editor [edited] +2 [two/notes.tx* x] +3
+narrow, active first /home/welcome.txt Editor [open] [welcome.txt x] +5
+long status Editor [changed on disk: ctrl+s again]
+very narrow Editor [open] []

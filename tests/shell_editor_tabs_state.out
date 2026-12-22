@@ -1,0 +1,8 @@
+many at the end ["Editor [open] welcome.txt [many.txt x]", "line 27", "line 28", "line 29", "_"]
+many at the start ["Editor [open] welcome.txt [many.txt x]", "_line 1", "line 2", "line 3", "line 4"]
+a overtype and count Editor [words 2, chars 10] OVR +2 [a x]
+many view kept ["Editor [open] +1 [many.txt x] a.txt", "_line 1", "line 2", "line 3", "line 4"]
+a view kept Editor [words 2, chars 10] OVR +2 [a x] true
+warns changed on disk: ctrl+s again changed elsewhere
+switch cancelled the warning changed on disk: ctrl+s again changed elsewhere
+second save overwrites saved alpha beta!

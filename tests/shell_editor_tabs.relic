@@ -1,0 +1,60 @@
+# Editor tabs: Ctrl+N opens an untitled tab after the active one,
+# Ctrl+Page Down and Ctrl+Page Up switch going round, and
+# Ctrl+Shift+Page Down and Ctrl+Shift+Page Up move the tab, stopping at
+# the ends. Each tab keeps its own buffer, cursor, selection, undo,
+# dirty state and find text, so switching away and back loses nothing.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "alpha")
+print("one tab", len(s.tabs), s.tab_at, wm.visible_lines(e)[0])
+wm.key(d, "ctrl+o")
+wm.handle(d, {type: "text", text: "/home/a.txt"})
+wm.key(d, "return")
+print("opened in a tab", len(s.tabs), s.tab_at, s.path, wm.visible_lines(e)[0])
+# Edit a.txt, select part of it, and find text in it.
+wm.key(d, "!")
+wm.key(d, "ctrl+home")
+wm.key(d, "shift+right")
+wm.key(d, "shift+right")
+wm.key(d, "ctrl+f")
+wm.handle(d, {type: "text", text: "lph"})
+wm.key(d, "return")
+wm.dismiss(d)
+print("a edited", [s.text], s.back, s.mark, s.last_find, len(s.undo))
+# A new tab is untitled and empty, after the active one.
+wm.key(d, "ctrl+n")
+print("new tab", len(s.tabs), s.tab_at, [s.path], [s.text], s.status, wm.visible_lines(e)[0])
+wm.handle(d, {type: "text", text: "draft"})
+print("draft dirty", wm.visible_lines(e)[0])
+# Switch round both ways; each tab is as it was left.
+wm.key(d, "ctrl+pagedown")
+print("round to welcome", s.tab_at, s.path, s.status)
+wm.key(d, "ctrl+pagedown")
+print("back to a", s.tab_at, s.path, [s.text], s.back, s.mark, s.last_find, len(s.undo))
+wm.key(d, "ctrl+pageup")
+wm.key(d, "ctrl+pageup")
+print("back to draft", s.tab_at, [s.path], [s.text], s.status)
+wm.key(d, "ctrl+z")
+print("draft undo is its own", [s.text], s.status)
+wm.key(d, "ctrl+y")
+print("draft redo", [s.text])
+# Move the draft tab to the front, then try to move it past the end.
+wm.key(d, "ctrl+shift+pageup")
+wm.key(d, "ctrl+shift+pageup")
+print("moved to front", s.tab_at, wm.visible_lines(e)[0])
+wm.key(d, "ctrl+shift+pageup")
+print("stops at the front", s.tab_at)
+wm.key(d, "ctrl+shift+pagedown")
+wm.key(d, "ctrl+shift+pagedown")
+wm.key(d, "ctrl+shift+pagedown")
+print("moved to the back and stopped", s.tab_at, wm.visible_lines(e)[0])
+# Cmd with the tab keys comes through the Cmd mapping, as Cmd+S does.
+wm.handle(d, {type: "key_down", key: "pageup", ctrl: false, gui: true})
+print("cmd pageup", s.tab_at, s.path)
+wm.handle(d, {type: "key_down", key: "n", ctrl: false, gui: true})
+print("cmd n", len(s.tabs), s.tab_at, [s.path], s.status)
+wm.handle(d, {type: "key_down", key: "f4", ctrl: false, gui: true})
+print("cmd f4 closes the clean tab", len(s.tabs), s.tab_at, [s.path], s.text)

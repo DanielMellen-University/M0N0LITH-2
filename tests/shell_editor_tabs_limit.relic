@@ -1,0 +1,27 @@
+# At most 32 tabs: Ctrl+N and opening another file say so and change
+# nothing, while opening a file already in a tab still goes to it.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+for i in 0..40
+    vfs.write(s.fs, "/home/f" + str(i) + ".txt", str(i))
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+for i in 0..31
+    open("/home/f" + str(i) + ".txt")
+print("full", len(s.tabs), s.tab_at, s.path)
+wm.key(d, "ctrl+n")
+print("new tab refused", s.status, len(s.tabs), s.path)
+open("/home/f31.txt")
+print("open refused", s.status, len(s.tabs), s.path, s.opening.kind)
+wm.dismiss(d)
+open("/home/f0.txt")
+print("existing tab still goes", s.path, s.tab_at, len(s.tabs))
+wm.key(d, "ctrl+f4")
+open("/home/f31.txt")
+print("room again", s.path, len(s.tabs), s.tab_at)

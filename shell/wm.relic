@@ -980,7 +980,15 @@ fun key_of_event(e)
             return "ctrl+shift+" + e.key
         return "ctrl+" + e.key
     # Cmd on macOS (gui, since Relic 1.0.40) with a letter is the Ctrl shortcut
-    # there: Cmd+S saves, Cmd+Z undoes, Cmd+A selects all.
+    # there: Cmd+S saves, Cmd+Z undoes, Cmd+A selects all. The Editor's tab
+    # keys come the same way: Cmd+Page Up and Cmd+Page Down switch tabs,
+    # with Shift they move the tab, and Cmd+F4 closes it.
+    if "gui" in e and e.gui and (e.key == "pageup" or e.key == "pagedown")
+        if "shift" in e and e.shift
+            return "ctrl+shift+" + e.key
+        return "ctrl+" + e.key
+    if "gui" in e and e.gui and e.key == "f4"
+        return "ctrl+f4"
     if "gui" in e and e.gui and len(e.key) == 1
         if "shift" in e and e.shift and (e.key == "return" or e.key == "keypad enter")
             return "ctrl+shift+return"
@@ -10178,13 +10186,167 @@ fun _editor_load(s, path, text)
     s.line_text = none
     _record_recent(path)
 
+# Editor tabs: one Editor window keeps several files open, a tab each. The
+# active tab lives in the state itself, in the same fields a one-file Editor
+# always had, so every edit, find and save above works on it unchanged. The
+# other tabs are maps with those same fields in s.tabs, and s.tab_at says
+# which one is active; switching stashes the active fields into its map and
+# loads the next tab's. Each tab keeps its own buffer, path, cursor,
+# selection, undo and redo, dirty state, status, overtype and find state
+# (last text, highlights, case). The view follows the cursor, so keeping
+# the cursor keeps the scroll. The IDE has no tabs: its state never gets
+# s.tabs, and every tab key and the strip check for it first. Ctrl+W and
+# Ctrl+Tab belong to the desktop (close and cycle windows), so the tab keys
+# are Ctrl+N (new), Ctrl+Page Up and Ctrl+Page Down (previous and next,
+# going round), Ctrl+Shift+Page Up and Ctrl+Shift+Page Down (move the tab),
+# and Ctrl+F4 (close), as in other editors. A new tab is untitled: no path,
+# empty, and Ctrl+S asks where to save it, as F12 does. At most
+# workspace.max_tabs tabs; opening a file already in a tab goes to that tab
+# instead of opening it twice.
+fun _tabs(s) = "tabs" in s and s.tabs != none
+
+fun _tab_stash(s)
+    let last_find = ""
+    if "last_find" in s and s.last_find != none
+        last_find = s.last_find
+    let hl = none
+    if "hl" in s
+        hl = s.hl
+    let count_note = none
+    if "count_note" in s
+        count_note = s.count_note
+    # A prompt in the title is not the tab's status: opening a file into a
+    # new tab stashes this one while the prompt that named it is still up.
+    let status = s.status
+    if _editor_opening(s)
+        status = s.opening.was
+    else if (("find" in s and s.find != none) or ("goto" in s and s.goto != none)) and "find_was" in s
+        status = s.find_was
+    return {path: s.path, text: s.text, disk: s.disk, status: status, back: s.back, mark: s.mark, undo: s.undo, redo: s.redo, overtype: "overtype" in s and s.overtype, count_note: count_note, last_find: last_find, hl: hl, find_case: _editor_case(s)}
+
+# The tabs as they stand, the active one read from the state: its map in
+# s.tabs is only as fresh as the last switch, so anything that reads every
+# tab (the strip, a duplicate check, the snapshot) reads this instead.
+fun _tab_snapshot(s)
+    let out = []
+    for i in 0..len(s.tabs)
+        if i == s.tab_at
+            append(out, _tab_stash(s))
+        else
+            append(out, s.tabs[i])
+    return out
+
+fun _tab_load(s, tab)
+    s.path = tab.path
+    s.text = tab.text
+    s.disk = tab.disk
+    s.status = tab.status
+    s.back = tab.back
+    s.mark = tab.mark
+    s.undo = tab.undo
+    s.redo = tab.redo
+    s.overtype = tab.overtype
+    s.count_note = tab.count_note
+    s.last_find = tab.last_find
+    s.hl = tab.hl
+    s.find_case = tab.find_case
+    # Prompts and confirms belong to the tab they were asked in, and a switch
+    # is a key or a click, so it cancels them as any other key or click does.
+    s.overwrite = false
+    s.opening = none
+    s.find = none
+    s.replacing = none
+    s.goto = none
+    s.pending_step = none
+    s.press = none
+    s.press_line = none
+    s.tab_close = none
+    s.gutter = []
+    s.gutter_width = 0
+    s.starts = []
+    s.shifts = []
+    s.cursor_line = -1
+    s.marks = []
+    s.recent_rows = []
+    s.tab_spans = []
+    s.line_starts = none
+    s.line_text = none
+
+fun _tab_untitled(case)
+    return {path: "", text: "", disk: none, status: "untitled", back: 0, mark: none, undo: [], redo: [], overtype: false, count_note: none, last_find: "", hl: none, find_case: case}
+
+# Go to tab `at`. False when it is the tab already showing, or not a tab.
+fun _tab_switch(s, at)
+    if not _tabs(s) or at < 0 or at >= len(s.tabs) or at == s.tab_at
+        return false
+    s.tabs[s.tab_at] = _tab_stash(s)
+    s.tab_at = at
+    _tab_load(s, s.tabs[at])
+    return true
+
+fun _tab_new(s)
+    if len(s.tabs) >= workspace.max_tabs
+        s.status = "tab limit: " + str(workspace.max_tabs)
+        return
+    s.tabs[s.tab_at] = _tab_stash(s)
+    insert(s.tabs, s.tab_at + 1, _tab_untitled(_editor_case(s)))
+    s.tab_at = s.tab_at + 1
+    _tab_load(s, s.tabs[s.tab_at])
+
+# Close the active tab. Unsaved text asks first, as opening over it did
+# before tabs: the first close says so and keeps the tab, a second one
+# right after discards it, and any other key or click gives up the
+# question. Closing the last tab leaves a fresh untitled one, so the
+# window stays open. The tab after the closed one shows, or the one
+# before it when the last was closed.
+fun _tab_close(s)
+    if _editor_dirty(s) and not ("tab_close" in s and s.tab_close != none and s.tab_close[0] == s.tab_at)
+        s.tab_close = [s.tab_at, s.status]
+        s.status = "unsaved: close again"
+        return
+    remove(s.tabs, s.tab_at)
+    if len(s.tabs) == 0
+        s.tabs = [_tab_untitled(_editor_case(s))]
+        s.tab_at = 0
+    else if s.tab_at >= len(s.tabs)
+        s.tab_at = len(s.tabs) - 1
+    _tab_load(s, s.tabs[s.tab_at])
+
+# Give up a close question, putting the status it replaced back. The key or
+# click that gave it up then does what it always does.
+fun _tab_close_disarm(s)
+    if "tab_close" in s and s.tab_close != none
+        s.status = s.tab_close[1]
+        s.tab_close = none
+
+# Move the active tab one place, stopping at the ends.
+fun _tab_move(s, step)
+    let to = s.tab_at + step
+    if to < 0 or to >= len(s.tabs)
+        return
+    s.tabs[s.tab_at] = _tab_stash(s)
+    let tab = s.tabs[s.tab_at]
+    s.tabs[s.tab_at] = s.tabs[to]
+    s.tabs[to] = tab
+    s.tab_at = to
+
+# The tab holding path, or -1. Untitled tabs hold no path, so they never
+# match an open.
+fun _tab_with_path(s, path)
+    let tabs = _tab_snapshot(s)
+    for i in 0..len(tabs)
+        if path != "" and tabs[i].path == path
+            return i
+    return -1
+
 fun _editor_opening(s) = "opening" in s and s.opening != none
 
 # Ctrl+Shift+O: the recent documents, as a modal list in this window, the
 # way Ctrl+O is a modal prompt. The list is the one shared by the Editor
 # and the IDE, most recent first, taken as it stands when the list opens.
-# The marked row starts on the newest document that is not already in this
-# window, so Return goes back to the file before this one.
+# The marked row starts on the newest document that is not the one
+# showing, so Return goes back to the file before this one. In the Editor
+# that file may already be a tab; Return then goes to that tab.
 fun _recent_status(ask)
     if len(ask.items) == 0
         return "recent: none"
@@ -10234,6 +10396,11 @@ fun _editor_destination_key(ask, k)
 fun _editor_save_as(s, path)
     let previous = s.opening.confirm
     s.opening.confirm = none
+    if _tabs(s) and path != s.path and _tab_with_path(s, path) >= 0
+        # One file, one tab: saving over a file another tab holds would
+        # leave two buffers on it, each overwriting the other.
+        s.status = "already open: " + path
+        return
     if vfs.is_dir(s.fs, path)
         s.status = path + " is a folder"
         return
@@ -10271,6 +10438,13 @@ fun _editor_dirty(s)
 # unsaved text needs a second Return on the same path, or "refused" when
 # the target cannot be read; a refusal and a confirmation change only the
 # status and the confirmation, never the buffer.
+# In the Editor the file opens in a tab of its own, after the active one,
+# so nothing is discarded and no confirmation is asked: unsaved text stays
+# in its tab. A file already in a tab goes to that tab as it stands, dirty
+# or not, instead of opening twice or reloading over its edits. A pristine
+# untitled tab (empty, nothing to undo) is reused, so Ctrl+N then Ctrl+O
+# leaves no stray untitled tab behind. The IDE has no tabs and keeps the
+# confirmation: opening there still replaces the buffer.
 fun _editor_open_path(s, path, slash)
     let ask = s.opening
     if not vfs.exists(s.fs, path)
@@ -10285,11 +10459,25 @@ fun _editor_open_path(s, path, slash)
         ask.confirm = none
         s.status = "not a folder: " + path
         return "refused"
-    let dirty = _editor_dirty(s)
-    if dirty and ask.confirm != path
-        ask.confirm = path
-        s.status = "unsaved: return again"
-        return "confirm"
+    if _tabs(s)
+        let at = _tab_with_path(s, path)
+        if at >= 0
+            if at == s.tab_at
+                s.status = ask.was   # already showing: the prompt just closes
+                s.opening = none
+            else
+                # Switching stashes this tab with the prompt still up, so
+                # its status is the one from before the prompt, and the
+                # load clears the prompt itself.
+                _tab_switch(s, at)
+            _record_recent(path)
+            return "opened"
+    else
+        let dirty = _editor_dirty(s)
+        if dirty and ask.confirm != path
+            ask.confirm = path
+            s.status = "unsaved: return again"
+            return "confirm"
     # Read before changing any buffer field, including undo and the name.
     let text = ""
     try
@@ -10298,6 +10486,16 @@ fun _editor_open_path(s, path, slash)
         ask.confirm = none
         s.status = err.message
         return "refused"
+    if _tabs(s)
+        let pristine = s.path == "" and s.text == "" and s.disk == none and len(s.undo) == 0 and len(s.redo) == 0
+        if not pristine
+            if len(s.tabs) >= workspace.max_tabs
+                ask.confirm = none
+                s.status = "tab limit: " + str(workspace.max_tabs)
+                return "refused"
+            s.tabs[s.tab_at] = _tab_stash(s)
+            insert(s.tabs, s.tab_at + 1, _tab_untitled(_editor_case(s)))
+            s.tab_at = s.tab_at + 1
     _editor_load(s, path, text)
     if "run" in s
         _ide_state(s)   # output and errors belonged to the previous file
@@ -11252,6 +11450,131 @@ fun _gutter_label(number, total, width, current)
         num = slice(num, len(num) - room, len(num))
     return strings.repeat(" ", room - len(num)) + num + sep
 
+# The tab strip, in the title line after the status: the active tab in
+# brackets with an x to close it, the others by name, a * on a tab whose
+# text is unsaved. A name is the file's last part; two tabs whose files
+# share it get their folder too, so a/notes.txt and b/notes.txt stay
+# apart. Untitled tabs are "untitled", numbered when there are several.
+# A long name is cut with "..." at 20 characters. When the tabs do not
+# fit the columns left, a run of them around the active one shows and a
+# +N at either end counts the ones hidden that way; clicking a +N goes
+# to the nearest hidden tab. s.tab_spans keeps where each shown tab sits
+# in the title, [from, to, tab, close_from], for a click; close_from is
+# the x of the active tab, or -1.
+fun _tab_dirty(tab)
+    if tab.disk == none
+        return tab.text != ""
+    return tab.text != tab.disk
+
+fun _tab_labels(tabs)
+    let untitled = 0
+    for tab in tabs
+        if tab.path == ""
+            untitled = untitled + 1
+    let labels = []
+    let seen_untitled = 0
+    for i in 0..len(tabs)
+        let tab = tabs[i]
+        let label = ""
+        if tab.path == ""
+            seen_untitled = seen_untitled + 1
+            label = "untitled"
+            if untitled > 1
+                label = "untitled " + str(seen_untitled)
+        else
+            label = paths.base(tab.path)
+            for j in 0..len(tabs)
+                if j != i and tabs[j].path != "" and tabs[j].path != tab.path and paths.base(tabs[j].path) == label
+                    let folder = paths.base(paths.dir(tab.path))
+                    if folder == ""
+                        folder = "/"
+                    label = folder + "/" + label
+                    break
+        if len(label) > 20
+            label = slice(label, 0, 17) + "..."
+        if _tab_dirty(tab)
+            label = label + "*"
+        append(labels, label)
+    return labels
+
+fun _tab_piece(label, active)
+    if active
+        return "[" + label + " x]"
+    return label
+
+# The strip in at most room columns (room 0 or less: as wide as it
+# needs), as [text, spans] with spans counted from the strip's start.
+fun _tab_strip(s, room)
+    let tabs = _tab_snapshot(s)
+    let labels = _tab_labels(tabs)
+    let pieces = []
+    for i in 0..len(tabs)
+        append(pieces, _tab_piece(labels[i], i == s.tab_at))
+    let lo = 0
+    let hi = len(tabs) - 1
+    if room > 0
+        # Grow a run around the active tab, right first, then left, while
+        # it and the +N markers for what stays hidden fit the room.
+        lo = s.tab_at
+        hi = s.tab_at
+        fun fits(a, b)
+            let width = 0
+            for i in a..b + 1
+                width = width + len(pieces[i]) + 1
+            width = width - 1
+            if a > 0
+                width = width + len("+" + str(a)) + 1
+            if b < len(tabs) - 1
+                width = width + len("+" + str(len(tabs) - 1 - b)) + 1
+            return width <= room
+        let grew = true
+        while grew
+            grew = false
+            if hi < len(tabs) - 1 and fits(lo, hi + 1)
+                hi = hi + 1
+                grew = true
+            if lo > 0 and fits(lo - 1, hi)
+                lo = lo - 1
+                grew = true
+    let text = ""
+    let spans = []
+    if lo > 0
+        let marker = "+" + str(lo)
+        append(spans, [0, len(marker), lo - 1, -1])
+        text = marker + " "
+    for i in lo..hi + 1
+        let piece = pieces[i]
+        let reserve = 0
+        if hi < len(tabs) - 1
+            reserve = len("+" + str(len(tabs) - 1 - hi)) + 1
+        if room > 0 and len(text) + len(piece) + reserve > room and i == s.tab_at and lo == hi
+            # The active tab alone, with the +N markers, is wider than the
+            # room: cut its name so the brackets, the x and the markers
+            # stay, as far as the room allows.
+            let keep = math.max(0, room - len(text) - reserve - 4)
+            let kept = slice(labels[i], 0, keep)
+            if keep > 0 and strings.ends_with(labels[i], "*") and not strings.ends_with(kept, "*")
+                kept = slice(kept, 0, keep - 1) + "*"   # the dirty mark survives the cut
+            piece = "[" + kept + " x]"
+            if len(text) + len(piece) > room
+                piece = slice(piece, 0, math.max(0, room - len(text)))
+        let close_from = -1
+        if i == s.tab_at and len(piece) >= 2 and slice(piece, len(piece) - 2, len(piece)) == "x]"
+            close_from = len(text) + len(piece) - 2
+        append(spans, [len(text), len(text) + len(piece), i, close_from])
+        text = text + piece
+        if i < hi
+            text = text + " "
+    if hi < len(tabs) - 1
+        let marker = "+" + str(len(tabs) - 1 - hi)
+        if text != ""
+            text = text + " "
+        append(spans, [len(text), len(text) + len(marker), hi + 1, -1])
+        text = text + marker
+    if room > 0 and len(text) > room
+        text = slice(text, 0, room)
+    return [text, spans]
+
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
 # for the cursor. The line with the cursor is the bottom one when the text above
@@ -11303,6 +11626,43 @@ fun _editor_lines(s)
             title = head + s.path
             if len(head) + 4 <= cols
                 title = _fit_path(head, s.path, cols)
+    s.tab_spans = []
+    if _tabs(s) and not asking
+        # The strip takes the path's place in the title. The save hint
+        # goes first when room is short, as it did for the path, and a
+        # word count stays in view ahead of it. A prompt keeps the old
+        # title, path and all, while it is being typed.
+        let tail = "  (ctrl+s save)"
+        if "count_note" in s and s.count_note != none
+            tail = "  " + s.count_note
+            if cols > 0 and len(head) + len(tail) + 8 > cols
+                # No room for the status, the count and a tab: the count
+                # takes the status bracket, so it stays in view as it
+                # did when the path gave way for it.
+                head = "Editor [" + s.count_note + "] "
+                if "overtype" in s and s.overtype
+                    head = "Editor [" + s.count_note + "] OVR "
+                tail = ""
+        let room = 0
+        if cols > 0
+            room = cols - len(head)
+            if "count_note" in s and s.count_note != none and tail != ""
+                room = room - len(tail)
+            else if room - len(tail) < len(_tab_strip(s, 0)[0])
+                tail = ""   # the hint goes before a tab name does
+            else
+                room = room - len(tail)
+        let strip = ["", []]
+        if cols <= 0 or room > 0
+            strip = _tab_strip(s, math.max(0, room))
+        title = head + strip[0] + tail
+        if strip[0] == "" and tail == ""
+            title = slice(head, 0, len(head) - 1)   # a status too long for any tab
+        for span in strip[1]
+            let close_from = -1
+            if span[3] >= 0
+                close_from = span[3] + len(head)
+            append(s.tab_spans, [span[0] + len(head), span[1] + len(head), span[2], close_from])
     let rows = s.rows
     if rows >= 2
         rows = rows - 1   # the title takes one
@@ -11512,6 +11872,27 @@ fun _editor_click(s, x, y)
         s.goto = none
         s.status = s.find_was
     let lines = _editor_relayout(s)
+    if _tabs(s) and y >= text_top and y < text_top + line_height and x >= text_left
+        # A click on the tab strip in the title: a tab switches to it, the
+        # active tab's x closes it (asking first when it is unsaved, and a
+        # second click on the x confirms), and a +N goes to the nearest
+        # hidden tab. The rest of the title does nothing, as it did. A
+        # double-click's second press does nothing, so it cannot close
+        # the tab that slid under the pointer.
+        let col = int((x - text_left) / char_width)
+        for span in s.tab_spans
+            if col >= span[0] and col < span[1]
+                if "clicks" in s and s.clicks >= 2
+                    return none
+                if span[3] >= 0 and col == span[3]
+                    _tab_close(s)
+                else
+                    _tab_close_disarm(s)
+                    _tab_switch(s, span[2])
+                return none
+        _tab_close_disarm(s)
+        return none
+    _tab_close_disarm(s)
     if "diags" in s and y >= text_top and "shown_lines" in s
         # a click on an error in the pane goes to that line and column. The
         # header that names Ctrl+E goes to the one Ctrl+E follows. A printed
@@ -11588,6 +11969,7 @@ fun _editor_click(s, x, y)
 # above or below the text). The lines are built again first, since the
 # cursor moved since the last draw.
 fun _editor_drag(s, x, y)
+    _tab_close_disarm(s)
     if not "press" in s or s.press == none or ("run" in s and s.run != none)
         return
     s.overwrite = false   # dragging a selection is not the second Ctrl+S
@@ -12344,6 +12726,8 @@ fun _editor_key(s, k)
 fun _editor_key_inner(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
     s.press_line = none
+    if k != "ctrl+f4"
+        _tab_close_disarm(s)   # any other key gives up a close question
     if k == "ctrl+shift+f"
         # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
         # F joined _ctrl_shift_keys
@@ -12351,6 +12735,30 @@ fun _editor_key_inner(s, k)
         return
     if _editor_opening(s)
         _editor_open_key(s, k)
+        return
+    if _tabs(s) and k in ["ctrl+n", "ctrl+f4", "ctrl+pageup", "ctrl+pagedown", "ctrl+shift+pageup", "ctrl+shift+pagedown"]
+        # The Editor's tab keys. The IDE has no tabs: Ctrl+Page Up and
+        # Ctrl+Page Down browse its output there, and the rest do nothing,
+        # as they did before tabs. A find or go-to prompt ends first, as
+        # another key ends it, and the tab it was typed in keeps its find.
+        s.overwrite = false
+        if "find" in s and s.find != none
+            _editor_find_end(s)
+        if "goto" in s and s.goto != none
+            s.goto = none
+            s.status = s.find_was
+        if k == "ctrl+n"
+            _tab_new(s)
+        else if k == "ctrl+f4"
+            _tab_close(s)
+        else if k == "ctrl+pagedown"
+            _tab_switch(s, (s.tab_at + 1) % len(s.tabs))
+        else if k == "ctrl+pageup"
+            _tab_switch(s, (s.tab_at + len(s.tabs) - 1) % len(s.tabs))
+        else if k == "ctrl+shift+pagedown"
+            _tab_move(s, 1)
+        else
+            _tab_move(s, -1)
         return
     if k == "ctrl+f3"
         if "find" in s and s.find != none
@@ -12441,6 +12849,12 @@ fun _editor_key_inner(s, k)
         s.status = _editor_prompt_status(s)
         return
     if k == "ctrl+s"
+        if s.path == ""
+            # an untitled tab has nowhere to save yet: ask, as F12 does
+            s.overwrite = false
+            s.opening = {kind: "save as", text: "", at: 0, was: s.status, confirm: none}
+            s.status = _editor_path_label(s.opening) + "_"
+            return
         # the same reasons the Terminal gives, shorter than "cannot write" and the whole path
         if vfs.is_dir(s.fs, s.path)
             s.status = "is a folder"
@@ -12793,6 +13207,14 @@ fun _ide_ms()
         return int(_ide_clock())
     return int(time.clock() * 1000)
 
+fun _editor_tab_init()
+    let s = _editor_init()
+    s.tabs = [_tab_stash(s)]
+    s.tab_at = 0
+    s.tab_close = none
+    s.tab_spans = []
+    return s
+
 fun _ide_init() = _ide_state(_editor_init())
 
 # Both a new buffer and a restored one need all of the IDE's transient fields.
@@ -13040,6 +13462,9 @@ fun _ide_input_edit(s, k)
 # Esc in the Editor (and the IDE): drops a selection, so an Esc meant for it
 # does not quit the desktop. True when there was one.
 fun _editor_escape(s)
+    if "tab_close" in s and s.tab_close != none
+        _tab_close_disarm(s)
+        return true
     if _editor_opening(s)
         s.status = s.opening.was
         s.opening = none
@@ -14222,7 +14647,7 @@ let clicker = {name: "Clicker", width: 180, height: 60, init: _clicker_init, lin
 let notes = {name: "Notes", width: 220, height: 60, init: _notes_init, lines: _notes_lines, on_click: _notes_click, on_key: _notes_key, tail: true, pinned: 1}
 let terminal = {name: "Terminal", width: 280, height: 120, init: _term_init, lines: _term_lines, marks: _term_marks, on_click: _term_click, on_key: _term_key, on_wheel: _term_wheel, on_escape: _term_escape, tail: true, pinned: 0}
 let files_app = {name: "Files", width: 260, height: 140, init: _files_init, lines: _files_lines, on_click: _files_click, on_key: _files_key, on_wheel: _files_wheel, on_escape: _files_escape, selected: _files_selected}
-let editor = {name: "Editor", width: 320, height: 80, init: _editor_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_wheel: _editor_wheel, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
+let editor = {name: "Editor", width: 320, height: 80, init: _editor_tab_init, lines: _editor_lines, on_click: _editor_click, on_key: _editor_key, on_drag: _editor_drag, on_wheel: _editor_wheel, on_escape: _editor_escape, tail: true, pinned: 1, marks: _editor_marks}
 let ide = {name: "IDE", width: 320, height: 200, init: _ide_init, lines: _ide_lines, on_click: _editor_click, on_key: _ide_key, on_drag: _editor_drag, on_wheel: _ide_wheel, on_escape: _ide_escape, tail: true, pinned: 1, marks: _editor_marks}
 let paint_app = {name: "Paint", width: 256, height: 190, init: _paint_init, lines: _paint_lines, on_click: _paint_click, on_key: _paint_key, on_drag: _paint_drag, on_escape: _paint_escape, paint: _paint_paint}
 let snake = {name: "Snake", width: 250, height: 170, init: _snake_init, lines: _snake_lines, on_click: _snake_click, on_key: _snake_key, on_tick: _snake_tick, paint: _snake_paint}
@@ -14258,25 +14683,79 @@ fun _sf_lines(lines, key, rows)
         return false
     return _sf(lines, key, packed)
 
-# Trim copies so taking a snapshot does not shorten this run's history.
-fun _sf_history(lines, s)
+# One buffer's undo and redo packed for a snapshot, newest
+# max_history_steps each and at most budget characters of removed plus
+# added text across both, oldest undo steps dropped first, then oldest
+# redo steps. Trim copies so a snapshot does not shorten this run's
+# history. [undo, redo, text kept], or none when it will not pack.
+fun _history_packed(s, budget)
     let undo = slice(s.undo, math.max(0, len(s.undo) - workspace.max_history_steps), len(s.undo))
     let redo = slice(s.redo, math.max(0, len(s.redo) - workspace.max_history_steps), len(s.redo))
     let size = 0
     for steps in [undo, redo]
         for step in steps
             size = size + len(step.removed) + len(step.added)
-    # Undo holds the earlier edits. Drop its oldest steps before redo's.
     for steps in [undo, redo]
-        while size > workspace.max_history_text and len(steps) > 0
+        while size > budget and len(steps) > 0
             let step = steps[0]
             size = size - len(step.removed) - len(step.added)
             remove(steps, 0)
     let u = workspace.pack_steps(undo)
     let r = workspace.pack_steps(redo)
     if u == none or r == none
+        return none
+    return [u, r, size]
+
+fun _sf_history(lines, s)
+    let packed = _history_packed(s, workspace.max_history_text)
+    if packed == none
         return false
-    return _sf(lines, "undo", u) and _sf(lines, "redo", r)
+    return _sf(lines, "undo", packed[0]) and _sf(lines, "redo", packed[1])
+
+# The inactive tabs as one field: the active tab's place, then a record a
+# tab in the shape workspace.unpack_tabs reads. The active tab is the
+# window's own fields, so a one-tab Editor writes no field at all and its
+# snapshot is the one from before tabs. The inactive tabs share one
+# history budget, taken in tab order.
+fun _sf_tabs(lines, s)
+    let tabs = _tab_snapshot(s)
+    if len(tabs) == 1 and s.path != ""
+        return true
+    let budget = workspace.max_tab_history_text
+    let rows = [str(s.tab_at)]
+    for i in 0..len(tabs)
+        if i == s.tab_at
+            next
+        let tab = tabs[i]
+        let packed = _history_packed(tab, budget)
+        if packed == none
+            return false
+        budget = budget - packed[2]
+        let mark = "-"
+        if tab.mark != none
+            mark = str(tab.mark)
+        let disk_set = "1"
+        let disk = tab.disk
+        if tab.disk == none
+            disk_set = "0"
+            disk = ""
+        let query = tab.last_find
+        if len(query) > 4096
+            query = ""
+        let hl = ""
+        if query != "" and tab.hl != none and tab.hl != ""
+            hl = "1"
+        let case = ""
+        if not tab.find_case
+            case = "any"
+        let row = workspace.pack_lines([tab.path, tab.text, str(tab.back), mark, disk_set, disk, packed[0], packed[1], query, hl, case])
+        if row == none
+            return false
+        append(rows, row)
+    let packed = workspace.pack_lines(rows)
+    if packed == none
+        return false
+    return _sf(lines, "tabs", packed)
 
 # Paint keeps whole canvases. Keep the newest steps in each stack, then drop
 # the oldest undo steps, then the oldest redo steps, until both fit the budget.
@@ -14382,6 +14861,8 @@ fun _fields_of(w, lines)
                 return false
         if "find_case" in s and not s.find_case and not _sf(lines, "case", "any")
             return false
+        if name == "Editor" and _tabs(s) and not _sf_tabs(lines, s)
+            return false
         if name == "IDE"
             let err = "-"
             if s.err_line != none
@@ -14450,6 +14931,22 @@ fun _session_lines(d)
             return none
     return lines
 
+# The status a restored buffer starts with, from its path and text alone:
+# a prompt, a save or a warning from before the restart is not kept.
+fun _restored_status(path, text, disk)
+    if path == ""
+        return "untitled"
+    if vfs.is_dir(_shell_fs, path)
+        return "is a folder"
+    if disk == none
+        let why = _why_not_new(_shell_fs, path)
+        if why != none
+            return why
+        return "new file"
+    if text != disk
+        return "edited"
+    return "open"
+
 fun _restore_editor(f)
     let disk = none
     if f.disk_set == "1"
@@ -14458,16 +14955,7 @@ fun _restore_editor(f)
     if f.mark != "-"
         mark = int(f.mark)
     let text = f.text
-    let status = "open"
-    if vfs.is_dir(_shell_fs, f.path)
-        status = "is a folder"
-    else if disk == none
-        status = "new file"
-        let why = _why_not_new(_shell_fs, f.path)
-        if why != none
-            status = why
-    else if text != disk
-        status = "edited"
+    let status = _restored_status(f.path, text, disk)
     let undo = []
     let redo = []
     if "undo" in f
@@ -14482,6 +14970,34 @@ fun _restore_editor(f)
     if "case" in f and f.case == "any"
         restored.find_case = false
     return restored
+
+# An Editor window back from a snapshot: the active tab from the window's
+# fields, the rest from the tabs field when there is one. A snapshot from
+# before tabs has no field and comes back as the one tab it always was.
+fun _restore_tabs(f)
+    let s = _restore_editor(f)
+    s.tabs = [_tab_stash(s)]
+    s.tab_at = 0
+    s.tab_close = none
+    s.tab_spans = []
+    if "tabs" in f
+        let got = workspace.unpack_tabs(f.tabs)
+        let tabs = []
+        for tab in got.tabs
+            let disk = none
+            if tab.disk_set == "1"
+                disk = tab.disk
+            let mark = none
+            if tab.mark != "-"
+                mark = int(tab.mark)
+            let hl = none
+            if tab.hl == "1"
+                hl = tab.query
+            append(tabs, {path: tab.path, text: tab.text, disk: disk, status: _restored_status(tab.path, tab.text, disk), back: tab.back, mark: mark, undo: workspace.unpack_steps(tab.undo), redo: workspace.unpack_steps(tab.redo), overtype: false, count_note: none, last_find: tab.query, hl: hl, find_case: tab.case != "any"})
+        insert(tabs, got.at, _tab_stash(s))
+        s.tabs = tabs
+        s.tab_at = got.at
+    return s
 
 fun _restore_state(w)
     let f = w.fields
@@ -14504,7 +15020,7 @@ fun _restore_state(w)
     if w.app == "Files"
         return {fs: _shell_fs, path: f.path, sel: int(f.sel), first: 1, rows: 0, names: [], dirs: [], names_path: "", stale: false, recovered: false, confirm: none, note: none, hist: [f.path], hist_i: 0, sort: "name", hidden: "hidden" in f and f.hidden == "1", preview: none, search: none}
     if w.app == "Editor"
-        return _restore_editor(f)
+        return _restore_tabs(f)
     if w.app == "IDE"
         let s = _ide_state(_restore_editor(f))
         s.out = workspace.unpack_lines(f.out, 201)
@@ -14564,7 +15080,7 @@ fun _apply_session(d, sess)
         if "maximized" in w and w.maximized
             _fill_desktop(d, win)   # on this desktop's size, not the one it was saved on
         append(d.windows, win)
-        if w.app == "Editor" or w.app == "IDE"
+        if (w.app == "Editor" or w.app == "IDE") and state.path != ""
             _shell_open.path = state.path
     if max_id + 1 > d.next_id
         d.next_id = max_id + 1

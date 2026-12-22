@@ -1,0 +1,8 @@
+open prompt modal open /home/a.txt 2 1
+recent list modal recent /home/a.txt 2
+find ended, switched /home/welcome.txt none open
+find kept in its tab /home/a.txt alpha alpha
+f3 again find: alpha (wrapped 1/1)
+goto ended, switched /home/welcome.txt none open
+prompt title Editor [find: Welcome_] /home/welcome.txt  (ctrl+s save)
+strip click switches /home/a.txt none alpha

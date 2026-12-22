@@ -5,4 +5,4 @@ page up ["", " 1| ", " 2| ", " 3| ", " 4> "] ["line 1", "line 2", "line 3", "_li
 at the end ["", "27| ", "28| ", "29| ", "30> "] ["line 27", "line 28", "line 29", "line 30_"]
 selected marks [[1, 0, 6], [2, 0, 6], [3, 0, 6]] boxes [[78, 66, 48, 14], [78, 80, 48, 14], [78, 94, 48, 14]]
 selected down two lines ["", " 1| ", " 2| ", " 3> ", " 4| "] ["line 1", "line 2", "line 3_", "line 4"]
-title Editor [line 3, column 7] ...elcome.txt ["", " 1| ", " 2| ", " 3> ", " 4| "]
+title Editor [line 3, column 7] [welcome.* x] ["", " 1| ", " 2| ", " 3> ", " 4| "]

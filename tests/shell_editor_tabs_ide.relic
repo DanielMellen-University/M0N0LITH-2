@@ -1,0 +1,44 @@
+# The IDE has no tabs: its title keeps the path, Ctrl+N and Ctrl+F4 do
+# nothing, Ctrl+Page Up and Ctrl+Page Down browse the output, and
+# opening a file over unsaved text still asks for a second Return, by
+# path and from the recent list alike.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+vfs.write(e.state.fs, "/home/a.relic", "print(1)")
+vfs.write(e.state.fs, "/home/b.relic", "print(2)")
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.relic")
+print("ide title", wm.visible_lines(i)[0], "tabs" in s)
+wm.key(d, "ctrl+n")
+print("ctrl+n does nothing", s.path, s.text, s.status)
+wm.key(d, "ctrl+f4")
+print("ctrl+f4 does nothing", s.path, s.status, len(d.windows))
+s.out = ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+wm.key(d, "ctrl+pageup")
+print("ctrl+pageup scrolls output", s.out_scroll, s.path)
+wm.key(d, "ctrl+pagedown")
+print("ctrl+pagedown back", s.out_scroll)
+wm.key(d, "ctrl+shift+pageup")
+print("ctrl+shift+pageup to oldest", s.out_scroll)
+wm.key(d, "ctrl+shift+pagedown")
+print("ctrl+shift+pagedown to newest", s.out_scroll)
+# Unsaved text still asks, and a second Return discards and opens.
+wm.key(d, "!")
+open("/home/b.relic")
+print("asks first", s.status, s.path, s.text)
+wm.key(d, "return")
+print("confirmed", s.path, s.text, s.status, s.out)
+wm.key(d, "!")
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "return")
+print("recent asks too", s.status, s.path, s.text)
+wm.key(d, "return")
+print("recent confirmed", s.path, s.text, s.status)

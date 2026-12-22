@@ -1,6 +1,7 @@
-# A click on a recent row opens it. Unsaved text asks first, a second
-# click on the same row confirms, and the second press of a double-click
-# does not. A click on the title or below the list disarms and keeps it.
+# A click on a recent row opens it: in the Editor it goes to the
+# document's tab, unsaved text or not, and the second press of a
+# double-click does nothing. A click on the title or below the list
+# keeps the list and moves nothing.
 use ../shell/wm
 use std/vfs
 
@@ -22,22 +23,19 @@ fun click_row(row)
 wm.key(d, "ctrl+shift+o")
 print("list", wm.visible_lines(e))
 click_row(2)
-print("click opens", s.path, s.text, s.status, s.opening, wm.recent_documents())
-# Dirty: the first click asks, a title click disarms, and only a second
-# click on the same row, as its own click, confirms.
+print("click goes to the tab", s.path, s.text, s.status, s.opening, wm.recent_documents())
+# Dirty: a click still opens, and the unsaved text stays in its tab.
 wm.key(d, "!")
 wm.key(d, "ctrl+shift+o")
-click_row(2)
-print("click asks", s.status, s.path, s.text, s.opening.sel)
 click_row(0)
-print("title click disarms", s.status, s.path, s.text, s.opening.kind)
-click_row(2)
-print("asks again", s.status, s.path)
+print("title click keeps the list", s.status, s.path, s.text, s.opening.kind)
 s.clicks = 2
 wm.editor.on_click(s, wm.text_left + 1, wm.text_top + 2 * wm.line_height + 1)
-print("double-click press does not confirm", s.status, s.path, s.text)
+print("double-click press does nothing", s.status, s.path, s.text, s.opening.kind)
 click_row(2)
-print("second click confirms", s.path, s.text, s.status, s.opening)
+print("click opens anyway", s.path, s.text, s.status, s.opening, len(s.tabs))
+wm.key(d, "ctrl+pageup")
+print("dirty tab kept", s.path, s.text, s.status)
 # A click below the list keeps it and moves nothing.
 wm.key(d, "ctrl+shift+o")
 let sel = s.opening.sel

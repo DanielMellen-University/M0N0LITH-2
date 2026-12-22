@@ -1,0 +1,11 @@
+strip Editor [open] +1 a.txt [b.txt x] [[14, 16, 0, -1], [17, 22, 1, -1], [23, 32, 2, 30]]
+wide strip Editor [open] welcome.txt a.txt [b.txt x]  (ctrl+s save) [[14, 25, 0, -1], [26, 31, 1, -1], [32, 41, 2, 39]]
+clicked a /home/a.txt 1 Editor [open] welcome.txt [a.txt x] b.txt  (ctrl+s save)
+title elsewhere does nothing /home/a.txt open
+x asks unsaved: close again /home/a.txt 3
+click elsewhere disarms edited /home/a.txt 3
+x asks again unsaved: close again 3
+second x closes /home/b.txt 2 1
+double-click press keeps it /home/b.txt 2 open
+narrow strip Editor [open] +1 [b.txt x] [[14, 16, 0, -1], [17, 26, 1, 24]]
+marker goes hidden /home/welcome.txt 0 Editor [open] [welcome. x] +1

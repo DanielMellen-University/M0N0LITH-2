@@ -1,0 +1,47 @@
+# The tab strip: the active tab in brackets with an x, a * for unsaved
+# text, the folder shown when two files share a name, untitled tabs
+# numbered, long names cut, and a +N at either end counting the tabs
+# that do not fit, the active one always shown.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(900, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+e.width = 880
+vfs.make_dir(s.fs, "/home/one")
+vfs.make_dir(s.fs, "/home/two")
+vfs.write(s.fs, "/home/one/notes.txt", "1")
+vfs.write(s.fs, "/home/two/notes.txt", "2")
+vfs.write(s.fs, "/home/a-very-long-file-name-here.txt", "L")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/one/notes.txt")
+open("/home/two/notes.txt")
+print("same name, folders shown", wm.visible_lines(e)[0])
+wm.key(d, "!")
+print("dirty marker", wm.visible_lines(e)[0])
+open("/home/a-very-long-file-name-here.txt")
+print("long name cut", wm.visible_lines(e)[0])
+wm.key(d, "ctrl+n")
+wm.key(d, "ctrl+n")
+print("untitled numbered", wm.visible_lines(e)[0])
+# Narrow the window: tabs hide behind +N, the active one stays.
+e.width = 320
+print("narrow, active last", wm.visible_lines(e)[0], s.tab_spans)
+wm.key(d, "ctrl+home")
+wm.key(d, "ctrl+pageup")
+wm.key(d, "ctrl+pageup")
+wm.key(d, "ctrl+pageup")
+print("narrow, active middle", s.path, wm.visible_lines(e)[0])
+wm.key(d, "ctrl+pageup")
+wm.key(d, "ctrl+pageup")
+print("narrow, active first", s.path, wm.visible_lines(e)[0])
+# A status too long for any tab keeps the title to itself.
+s.status = "changed on disk: ctrl+s again"
+print("long status", wm.visible_lines(e)[0])
+s.status = "open"
+e.width = 120
+print("very narrow", wm.visible_lines(e)[0], s.tab_spans)

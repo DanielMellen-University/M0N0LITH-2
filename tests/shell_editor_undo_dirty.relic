@@ -1,70 +1,47 @@
 # Dirty follows the text, not the last action: undoing back to the
-# saved text is clean, so opening another file asks nothing; redoing
-# away from it is unsaved again. The same for a new file undone to
-# empty. Save and Save As keep undo and redo, and a changed-on-disk
-# warning and its overwrite keep them too.
+# saved text is clean and the tab loses its *, redoing away from it is
+# unsaved again. The same for an untitled tab undone to empty. Opening
+# another file asks nothing either way, since the tab stays. Save and
+# Save As keep undo and redo, and a changed-on-disk warning and its
+# overwrite keep them too.
 use ../shell/wm
 use std/vfs
 let d = wm.new_desktop(640, 480, wm.default_apps())
 let e = wm.launch(d, wm.editor)
 let s = e.state
 fun show(label)
-    print(label, [s.text], s.path, len(s.undo), len(s.redo), s.status)
+    print(label, [s.text], s.path, len(s.undo), len(s.redo), s.status, wm.visible_lines(e)[0])
 fun keys(ks)
     for k in ks
         wm.key(d, k)
 fun type_text(text)
-    for ch in text
-        wm.key(d, ch)
+    wm.handle(d, {type: "text", text: text})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    type_text(path)
+    wm.key(d, "return")
 vfs.write(s.fs, "/home/undo-a.txt", "aaa")
 vfs.write(s.fs, "/home/undo-b.txt", "bbb")
-s.path = "/home/undo-a.txt"
-s.text = "aaa"
-s.disk = "aaa"
-s.back = 0
-s.mark = none
-s.undo = []
-s.redo = []
+open("/home/undo-a.txt")
 keys(["X", "ctrl+z"])
 show("undone to the saved text")
-keys(["ctrl+o"])
-type_text("/home/undo-b.txt")
-keys(["return"])
+open("/home/undo-b.txt")
 show("opening asks nothing when clean")
 keys(["X", "ctrl+s", "ctrl+z"])
 show("saved, then undone away from it")
-keys(["ctrl+o"])
-type_text("/home/undo-a.txt")
-keys(["return"])
-show("opening asks when unsaved")
-wm.dismiss(d)
+open("/home/undo-a.txt")
+show("opening asks nothing when unsaved either")
+keys(["ctrl+pagedown"])
+show("the unsaved tab as it was left")
 keys(["ctrl+y"])
 show("redone to the saved text")
-keys(["ctrl+o"])
-type_text("/home/undo-a.txt")
-keys(["return"])
-show("opening asks nothing again")
-s.path = "/home/undo-new.txt"
-s.text = ""
-s.disk = none
-s.back = 0
-s.undo = []
-s.redo = []
-keys(["X", "ctrl+z", "ctrl+o"])
-type_text("/home/undo-a.txt")
-keys(["return"])
-show("a new file undone to empty opens clean")
-s.path = "/home/undo-new.txt"
-s.text = ""
-s.disk = none
-s.back = 0
-s.undo = []
-s.redo = []
-keys(["X", "ctrl+z", "ctrl+y", "ctrl+o"])
-type_text("/home/undo-a.txt")
-keys(["return"])
-show("redone in a new file asks")
-wm.dismiss(d)
+# An untitled tab: text is unsaved, empty after undo is clean.
+keys(["ctrl+n", "X"])
+show("untitled with text")
+keys(["ctrl+z"])
+show("untitled undone to empty")
+keys(["ctrl+y"])
+show("untitled redone")
 keys(["f12"])
 type_text("/home/undo-c.txt")
 keys(["return"])

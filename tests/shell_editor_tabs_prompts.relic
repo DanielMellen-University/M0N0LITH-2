@@ -1,0 +1,47 @@
+# Tab keys and prompts: the open, Save As and recent prompts are modal,
+# so tab keys wait with the other shortcuts. A find or go-to prompt ends
+# first, as another key ends it, and the tab it was typed in keeps its
+# find text. A click on the strip ends a find prompt and switches.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+e.width = 640
+vfs.write(s.fs, "/home/a.txt", "alpha")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+wm.key(d, "ctrl+o")
+typed("/home/a.txt")
+wm.key(d, "return")
+# Modal prompts take the tab keys and do nothing with them.
+wm.key(d, "ctrl+o")
+for k in ["ctrl+n", "ctrl+f4", "ctrl+pagedown", "ctrl+shift+pagedown"]
+    wm.key(d, k)
+print("open prompt modal", s.opening.kind, s.path, len(s.tabs), s.tab_at)
+wm.dismiss(d)
+wm.key(d, "ctrl+shift+o")
+wm.key(d, "ctrl+n")
+print("recent list modal", s.opening.kind, s.path, len(s.tabs))
+wm.dismiss(d)
+# A find prompt ends and the tab switches; the find stays with its tab.
+wm.key(d, "ctrl+f")
+typed("alpha")
+wm.key(d, "return")
+wm.key(d, "ctrl+pageup")
+print("find ended, switched", s.path, s.find, s.status)
+wm.key(d, "ctrl+pagedown")
+print("find kept in its tab", s.path, s.last_find, s.hl)
+wm.key(d, "f3")
+print("f3 again", s.status)
+# A go-to prompt ends the same way.
+wm.key(d, "ctrl+g")
+typed("1")
+wm.key(d, "ctrl+pageup")
+print("goto ended, switched", s.path, s.goto, s.status)
+# A click on the strip while a find prompt is up ends it and switches.
+wm.key(d, "ctrl+f")
+typed("Welcome")
+wm.visible_lines(e)
+print("prompt title", wm.visible_lines(e)[0])
+wm.click(d, e.x + wm.text_left + 30 * wm.char_width, e.y + wm.title_height + wm.text_top + 1)
+print("strip click switches", s.path, s.find, s.last_find)
