@@ -1,0 +1,34 @@
+# Editing renumbers at once: a new line, a deleted line, undo and redo,
+# and the gutter narrows again when the file drops back a digit.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, e.state.gutter_width, wm.gutter_lines(e), slice(lines, 1, len(lines)))
+e.state.text = "one\ntwo\nthree"
+e.state.back = 6
+show("cursor on two")
+wm.key(d, "return")
+show("return at the end of two")
+wm.key(d, "ctrl+z")
+show("undone")
+wm.key(d, "ctrl+y")
+show("redone")
+wm.key(d, "ctrl+k")
+show("the blank line killed")
+# nine lines, then a tenth, then back to nine
+let out = []
+for i in 1..10
+    append(out, "line {i}")
+e.state.text = strings.join(out, "\n")
+e.state.back = 0
+e.state.mark = none
+show("nine lines")
+wm.key(d, "return")
+show("a tenth line")
+wm.key(d, "backspace")
+show("back to nine")
+wm.key(d, "ctrl+z")
+show("undo brings the tenth back")
