@@ -1,0 +1,26 @@
+# An IDE error on a long line: the highlight covers the text on show,
+# right of the gutter, and a gutter click still selects the whole logical
+# line even though its start is scrolled off. A key during a gutter drag
+# ends the drag, as it does a text drag.
+use ../shell/wm
+use std/strings
+fun clock() = 1000
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+i.state.text = "print(" + strings.repeat("1 + ", 20) + "nope)"
+i.state.back = 0
+wm.key(d, "ctrl+r")
+let lines = wm.visible_lines(i)
+print("gutter", wm.gutter_lines(i))
+print("shown", lines[1])
+print("error boxes", wm.error_boxes(i))
+let y = i.y + wm.title_height + wm.text_top + wm.line_height + 5
+wm.click(d, i.x + wm.text_left + 3, y)
+print("gutter selection is the whole line", len(i.state.text) - i.state.mark, len(i.state.text) - i.state.back, len(i.state.text))
+wm.motion(d, i.x + wm.text_left + 3, y + wm.line_height)
+print("dragged below the one line", len(i.state.text) - i.state.mark, len(i.state.text) - i.state.back)
+wm.key(d, "ctrl+home")
+wm.motion(d, i.x + wm.text_left + 3, y)
+print("key ended the drag", i.state.mark, len(i.state.text) - i.state.back)
+wm.release(d)
