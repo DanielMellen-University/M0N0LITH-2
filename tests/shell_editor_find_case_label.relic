@@ -1,0 +1,30 @@
+# With case off, the find and replace prompts say so when they open, not
+# only after Ctrl+I inside the prompt. The IDE shares the prompts.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "Two two"
+s.back = len(s.text)
+wm.key(d, "ctrl+i")
+print(s.status)
+wm.key(d, "ctrl+f")
+print("find", s.status)
+wm.dismiss(d)
+wm.key(d, "ctrl+h")
+print("replace", s.status)
+wm.key(d, "t")
+wm.key(d, "return")
+print("with", s.status)
+wm.dismiss(d)
+wm.key(d, "ctrl+i")
+wm.key(d, "ctrl+f")
+print("exact find", s.status)
+wm.dismiss(d)
+let i = wm.launch(d, wm.ide)
+wm.key(d, "ctrl+i")
+wm.key(d, "ctrl+h")
+print("ide replace", i.state.status)
+wm.dismiss(d)
+wm.key(d, "ctrl+f")
+print("ide find", i.state.status)

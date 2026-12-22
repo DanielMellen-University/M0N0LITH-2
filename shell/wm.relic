@@ -11691,7 +11691,7 @@ fun _editor_key(s, k)
         if sel != none and not strings.contains(slice(s.text, sel[0], sel[1]), "\n")
             s.find = slice(s.text, sel[0], sel[1])
         s.find_new = s.find != ""
-        s.status = "replace: " + s.find + "_"
+        s.status = _editor_ask(s, "replace") + s.find + "_"
         return
     if k == "ctrl+f"
         s.overwrite = false
@@ -11703,7 +11703,7 @@ fun _editor_key(s, k)
         if sel != none and not strings.contains(slice(s.text, sel[0], sel[1]), "\n")
             s.find = slice(s.text, sel[0], sel[1])
         s.find_new = s.find != ""   # typing replaces it, as a selected find box would
-        s.status = "find: " + s.find + "_"
+        s.status = _editor_ask(s, "find") + s.find + "_"
         return
     if k == "ctrl+s"
         # the same reasons the Terminal gives, shorter than "cannot write" and the whole path
