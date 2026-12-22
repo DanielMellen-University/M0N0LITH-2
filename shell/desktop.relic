@@ -45,7 +45,7 @@ fun draw_window(d, w)
     for b in wm.paint_boxes(w)   # Paint's canvas and swatches
         graphics.rect(b[0], b[1], b[2], b[3], b[4], b[5], b[6])
     let lines = wm.visible_lines(w)
-    for b in wm.error_boxes(w)   # the IDE's error line, behind the selection
+    for b in wm.error_boxes(w)   # error lines, live and the IDE run's, behind the selection
         draw_box(b, 255, 214, 153)
     for b in wm.mark_boxes(w)   # the selection, behind the text
         draw_box(b, 170, 200, 240)
@@ -58,11 +58,14 @@ fun draw_window(d, w)
         let x = w.x + wm.text_left
         let y = w.y + wm.title_height + wm.text_top + row * wm.line_height
         if label != ""
-            # the gutter: a pale strip, the number in gray, and the
-            # cursor's line (its label ends in ">") in the title blue.
+            # the gutter: a pale strip, the number in gray, the cursor's
+            # line (its label carries ">") in the title blue, and a line
+            # with a live diagnostic (its label carries "!") in red.
             # The text starts right of the label, as the model cut it.
             graphics.rect(x - 2, y - 1, len(label) * wm.char_width, wm.line_height, 225, 228, 235)
-            if slice(label, len(label) - 1, len(label)) == ">"
+            if slice(label, len(label) - 1, len(label)) == "!" or (len(label) > 1 and slice(label, len(label) - 2, len(label) - 1) == "!")
+                graphics.text(x, y, label, 180, 40, 40)
+            else if slice(label, len(label) - 1, len(label)) == ">"
                 graphics.text(x, y, label, 60, 90, 160)
             else
                 graphics.text(x, y, label, 120, 125, 135)
