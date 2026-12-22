@@ -1,0 +1,71 @@
+# Typing, Return, Tab, a bracket and overtype are one undo step each.
+# Undo puts back the text and the selection it replaced, whichever way
+# round it ran; redo puts back the typed text and the cursor after it.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.disk = text
+    s.status = "open"
+    s.overtype = false
+
+reset("hello world", 5)
+keys(["shift+right", "shift+right", "X"])
+show("typed over a selection")
+keys(["ctrl+z"])
+show("undo reselects it")
+keys(["ctrl+y"])
+show("redo")
+reset("hello world", 7)
+keys(["shift+left", "shift+left", "X"])
+show("typed over a backwards selection")
+keys(["ctrl+z"])
+show("undo keeps its direction")
+keys(["ctrl+y"])
+show("redo")
+reset("    hello", 9)
+keys(["return", "x"])
+show("return keeps the indent, then a character")
+keys(["ctrl+z", "ctrl+z"])
+show("undo both")
+keys(["ctrl+y", "ctrl+y"])
+show("redo both")
+reset("ab", 1)
+keys(["tab"])
+show("tab is spaces to the next multiple of 4")
+keys(["ctrl+z"])
+show("undo tab")
+keys(["ctrl+y"])
+show("redo tab")
+reset("call(arg)", 4)
+keys(["shift+right", "shift+right", "shift+right", "shift+right", "("])
+show("a bracket typed over a selection, no pair added")
+keys(["ctrl+z"])
+show("undo bracket")
+keys(["ctrl+y"])
+show("redo bracket")
+reset("abc", 1)
+keys(["insert", "b"])
+show("overtype with the same character is not an edit")
+keys(["X"])
+show("overtype a different character")
+keys(["ctrl+z"])
+show("undo overtype")
+keys(["ctrl+y"])
+show("redo overtype")

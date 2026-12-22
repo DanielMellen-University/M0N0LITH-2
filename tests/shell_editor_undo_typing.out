@@ -1,0 +1,19 @@
+typed over a selection ["helloXorld"] 6 -1 1 0 edited
+undo reselects it ["hello world"] 7 5 0 1 undone
+redo ["helloXorld"] 6 -1 1 0 redone
+typed over a backwards selection ["helloXorld"] 6 -1 1 0 edited
+undo keeps its direction ["hello world"] 5 7 0 1 undone
+redo ["helloXorld"] 6 -1 1 0 redone
+return keeps the indent, then a character ["    hello\n    x"] 15 -1 2 0 edited
+undo both ["    hello"] 9 -1 0 2 undone
+redo both ["    hello\n    x"] 15 -1 2 0 redone
+tab is spaces to the next multiple of 4 ["a   b"] 4 -1 1 0 edited
+undo tab ["ab"] 1 -1 0 1 undone
+redo tab ["a   b"] 4 -1 1 0 redone
+a bracket typed over a selection, no pair added ["call()"] 5 -1 1 0 edited
+undo bracket ["call(arg)"] 8 4 0 1 undone
+redo bracket ["call()"] 5 -1 1 0 redone
+overtype with the same character is not an edit ["abc"] 2 -1 0 0 open
+overtype a different character ["abX"] 3 -1 1 0 edited
+undo overtype ["abc"] 2 -1 0 1 undone
+redo overtype ["abX"] 3 -1 1 0 redone
