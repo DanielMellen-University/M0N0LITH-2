@@ -26,6 +26,7 @@ The desktop milestone covers the SDL shell, the eight apps, and their shared wor
 22. **+N overflow list keyboard navigation (done, #88).** Done when with the +N list open, Up/Down move a marked row and Return restores that window, and the marked row is drawn highlighted.
 23. **Find and replace in Editor and IDE (done, #93).** Done when Ctrl+F and Ctrl+H work in both with a prompt cursor, match counts and wrap in the title, case handling, replace one and replace all as one undo step each, and the IDE output pane is left alone while no run is waiting.
 24. **Go to line in Editor and IDE (done, #94).** Done when Ctrl+G works in both with a prompt cursor, line and line:column forms, clamp notes in the title, invalid input waiting in the prompt, Esc restoring cursor and selection, Shift+Return extending the selection, and the IDE output pane left alone while no run is waiting.
+25. **Undo and redo cover every edit in Editor and IDE (done, #95).** Done when every document edit is one undo step (typing and deletes one a press, the last 500 kept), undo and redo restore the cursor and selection, changing nothing is not an edit and keeps redo, a new edit clears redo while moving, finding, going to a line and saving keep it, dirty follows the text after undo to the saved state, prompt edits stay out of document undo, and the IDE shares all of it, comment toggle and waiting input line included.
 
 ## Uplink: rollback netcode demo
 
