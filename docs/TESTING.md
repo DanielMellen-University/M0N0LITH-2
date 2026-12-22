@@ -15,7 +15,7 @@ One test: `ctest --test-dir build -C Release -R golden_shell_ide`. Or run it str
 
 ## How they are checked
 
-CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 980 tests in all, and CI runs them on Linux and Windows. The 47 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
+CMake finds every `tests/*.relic` and adds it as `golden_<name>`. `tools/run_golden.cmake` runs it from `tests/`, and it passes when it exits with 0 and its standard output matches `<name>.out` exactly (Windows line endings are ignored). A test with no `.out` file must print nothing. One more test, `check_shell`, runs `relic check` on `wm.relic`, `workspace.relic`, `desktop.relic` and `ide_diag.relic`, which catches syntax errors and undefined names in the drawing code no test runs. That is 993 tests in all, and CI runs them on Linux and Windows. The 47 `shell_workspace_*` golden programs, `workspace_restart`, and `workspace_kill` cover the store. `workspace_restart` runs four relic processes against one directory. `workspace_kill` kills a process after it has written a partial and before it publishes.
 
 None of them opens the SDL window. A passing run does not prove what the desktop draws. The Linux GUI pass, and what it did not try, is in the [roadmap](ROADMAP.md#accepted-nov-7-2026).
 
@@ -674,8 +674,21 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_editor_line_numbers_scroll` | paging and selecting through a longer file keep the numbers on their lines |
 | `shell_editor_goto_col` | Ctrl+G with `line:column` lands on that character, a column past the end clamps and the title says the actual column and why, column 0 is the first, both clamping together, and a bare line number stays on column 1 |
 | `shell_editor_indent` | Return keeps leading spaces up to the cursor, the IDE adds a level after a block line but not after `fun f() = ...`, undo |
+| `shell_editor_auto_indent_blocks` | Return adds a level after every block opener in the IDE and in the Editor on a .relic file; a plain Editor file only keeps its indent |
+| `shell_editor_auto_indent_fun` | a one-line fun (defaults and a return hint included) gets no level; an `=` or bracket in a comment or string, a comment line, and lookalike names do not count |
+| `shell_editor_auto_indent_else` | else and catch at the body's level dedent to their match on Return or Space (else if, catch e, nested, past a loop); lined up, stray and elsewhere stay; one undo step |
+| `shell_editor_auto_indent_brackets` | Return after an unclosed bracket adds a level; a closing bracket alone on its line dedents to the opener's line, one undo step |
+| `shell_editor_auto_indent_blank` | Return on a blank indented line steps out one level and leaves it clean, tabs and part levels included, in the Editor too |
+| `shell_editor_auto_indent_split` | a mid-line split keeps the level, splitting after a block keyword adds none, Return over a selection (whole line, part, several lines) in one undo step |
+| `shell_editor_auto_indent_tabs` | tabs kept as one indent unit by Return, Backspace, Shift+Tab, Ctrl+[ and Home; Tab still types spaces |
+| `shell_editor_auto_indent_insert` | Ctrl+Return below gets the auto-indent, Ctrl+Shift+Return above keeps the indent, Ctrl+Return in the IDE runs |
+| `shell_editor_auto_indent_prompts` | Return in find, go-to, open and replace prompts does the prompt's work, document and undo untouched |
+| `shell_ide_auto_indent_waiting` | while a run waits, else, a space, a closer and Return go to the program; auto-indent after it ends |
+| `shell_editor_auto_indent_undo` | every auto-indent and dedent is one undo step, redo restoring the cursor |
+| `shell_editor_auto_indent_overtype` | overtype Return still auto-indents; overtype typing does not dedent |
+| `shell_editor_auto_indent_paste` | a paste is verbatim, not re-indented, over a selection too, one undo step |
 | `shell_editor_word_keys` | Ctrl+Home and Ctrl+End go to the start and end of the file and drop the selection; Ctrl+Backspace and Ctrl+Delete remove a word, the selection, or nothing at the ends; Home stops after the leading spaces, then goes to the very start; Page Up and Page Down by the shown lines less one, Shift selecting; Ctrl+L selecting lines, from a selection made upwards too; Ctrl+D copying a line or the selected lines, and Ctrl+K removing them, each one undo, and only the selected line after Ctrl+L, the copy staying selected; Ctrl+J joining lines, or all the selected ones; Ctrl+] and Ctrl+[ indenting and taking it off, on the selected lines too; Ctrl+Up and Ctrl+Down moving a line or the selected lines |
-| `shell_editor_tab` | Tab types spaces to the next multiple of 4, over a selection, one undo step, in the IDE too; Shift+Tab takes an indent off and keeps the cursor on its character; Backspace in leading spaces goes back one indent, elsewhere one character |
+| `shell_editor_tab` | Tab types spaces to the next multiple of 4, over a selection, one undo step, in the IDE too; Shift+Tab takes an indent off and keeps the cursor on its character; Backspace in leading whitespace goes back one indent unit, elsewhere one character |
 | `shell_editor_title` | Editor title keeps the file name and the status in view |
 | `shell_editor_open_path` | Ctrl+O and Cmd+O, absolute and relative paths, normalization and spaces, the Files load, the new save name and changed-on-disk warning, empty and long prompts, no old undo or redo, and `/home` for an unnamed buffer |
 | `shell_editor_open_refuse` | missing files, folders, trailing slashes and paths through files leave text, filename, cursor, selection, disk baseline and both histories intact; Esc restores status, modal keys and clicks cannot edit, and the next Editor's filename stays |
@@ -805,7 +818,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_ide_input_word` | Ctrl+Left in the input line moves to the start of the word |
 | `shell_ide_click_out` | a click on a plain output line does not move the cursor |
 | `shell_ide_title` | a wide IDE title names Ctrl+R as well as Ctrl+S |
-| `shell_ide_fun_tight` | fun f()=1, with no spaces around =, still opens a block |
+| `shell_ide_fun_tight` | fun f()=1, with no spaces around =, is a one-line fun and gets no extra level |
 | `shell_ide_comment_mix` | a selection that is not all comments gets a comment on every line, including one already commented |
 | `shell_ide_input_del` | Delete in the input line removes the character after the cursor |
 | `shell_ide_eprint` | print and eprint both show, in the order they ran |
