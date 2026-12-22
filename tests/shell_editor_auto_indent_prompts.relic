@@ -1,0 +1,37 @@
+# Return in a find, go-to or open prompt does the prompt's work, never an
+# auto-indent; the document and its undo are left as they were.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("if x\n    print(1)")
+t.back = len(t.text)
+for k in ["ctrl+f", "p", "return"]
+    wm.key(d, k)
+print("find", [t.text], t.status, len(t.undo))
+wm.dismiss(d)
+for k in ["ctrl+g", "2", "return"]
+    wm.key(d, k)
+print("goto", [t.text], t.status, len(t.text) - t.back, len(t.undo))
+for k in ["ctrl+o", "return"]
+    wm.key(d, k)
+print("open empty", [t.text], t.status, len(t.undo))
+wm.dismiss(d)
+for k in ["ctrl+h", "p", "return", "q", "return"]
+    wm.key(d, k)
+print("replace", [t.text], t.status, len(t.undo))
