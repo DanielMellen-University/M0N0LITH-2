@@ -1,0 +1,65 @@
+# The IDE shares the Editor's undo and redo, comment toggle included.
+# Running, jumping to an error and browsing output are not edits and
+# keep redo. While a run waits for input, typing, Backspace, paste,
+# Ctrl+Z and Ctrl+Y go to the input line or nowhere, never to the
+# document; saving while it waits keeps both stacks, and after Esc
+# stops the run Ctrl+Z undoes the last document edit as usual.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun pos() = len(s.text) - s.back
+fun mark()
+    if s.mark == none
+        return -1
+    return len(s.text) - s.mark
+fun show(label)
+    print(label, [s.text], pos(), mark(), len(s.undo), len(s.redo), s.status)
+fun keys(ks)
+    for k in ks
+        wm.key(d, k)
+fun reset(text, at)
+    s.text = text
+    s.disk = text
+    s.path = "/home/undo-ide.relic"
+    s.back = len(text) - at
+    s.mark = none
+    s.undo = []
+    s.redo = []
+    s.find = none
+    s.replacing = none
+    s.goto = none
+    s.opening = none
+    s.status = "open"
+
+reset("print(1)\nprint(2)", 8)
+keys(["X", "ctrl+z", "ctrl+r"])
+show("run keeps redo")
+keys(["ctrl+y"])
+show("redo after a run")
+reset("print(1 +)\n", 0)
+keys(["X", "ctrl+z", "ctrl+r", "ctrl+e", "alt+down"])
+show("error run and jumps keep redo")
+keys(["ctrl+y"])
+show("redo after the error")
+reset("use std/os\nprint(os.read_line())\n", 0)
+keys(["ctrl+a", "ctrl+c", "left"])
+reset("use std/os\nprint(os.read_line())\n", 0)
+keys(["X", "ctrl+z", "ctrl+r"])
+show("waiting for input")
+keys(["a", "b", "backspace", "ctrl+v", "ctrl+z", "ctrl+y"])
+print("input line", [s.input])
+show("input keys leave the document alone")
+keys(["ctrl+s"])
+show("save while waiting keeps redo")
+wm.dismiss(d)
+show("esc stops the run")
+keys(["ctrl+y"])
+show("redo after the stop")
+keys(["ctrl+z"])
+show("undo after the stop")
+reset("return 1", 8)
+keys(["ctrl+/", "ctrl+z"])
+show("comment undone")
+keys(["ctrl+shift+z"])
+show("comment redone")
