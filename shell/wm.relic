@@ -12729,7 +12729,12 @@ fun _ide_key(s, k)
     if _editor_opening(s)
         _editor_key(s, k)
         return
-    if not _ide_asking(s) and (k == "f5" or k == "ctrl+return" or k == "ctrl+keypad enter")
+    if _ide_asking(s) and k in ["ctrl+r", "f5", "ctrl+return", "ctrl+keypad enter", "ctrl+shift+r", "ctrl+pageup", "ctrl+pagedown", "ctrl+shift+pageup", "ctrl+shift+pagedown", "f6", "alt+up", "alt+down", "ctrl+e", "ctrl+/"]
+        # An IDE key ends a find, replace or go-to prompt first, as another
+        # key does in the Editor, then does what it always does. It never
+        # runs, comments or jumps with the prompt still open under it.
+        _editor_escape(s)
+    if k == "f5" or k == "ctrl+return" or k == "ctrl+keypad enter"
         k = "ctrl+r"   # F5 and Ctrl+Return run too, as in most IDEs and notebooks
     # Ctrl+R, Ctrl+E, Ctrl+/ and the input line are keys too: they cancel a
     # changed-on-disk warning the way every Editor key but Ctrl+S does.
