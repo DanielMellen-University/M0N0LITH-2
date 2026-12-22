@@ -6,6 +6,8 @@ The title reads `IDE [status] path  (ctrl+s save, ctrl+r run)`. Every Editor key
 
 F12 saves the buffer to a different VFS path using the Editor's Save As prompt. Changing the filename clears the previous run's output and diagnostics. The next run resolves relative modules from the new path. Finish or stop a run that is waiting for input before using F12.
 
+Ctrl+Shift+O opens the recent documents list the Editor and the IDE share, most recent first, kept over a restart. It takes the whole window, with no output pane under it. Up and Down, the wheel, Return and a click work as in the Editor, including the unsaved-change confirmation, and opening a document clears the previous run's output and diagnostics. While the list is open the run keys wait, as they do at the Ctrl+O prompt. While a run waits for input, Ctrl+Shift+O is ignored with the other Editor keys; stop the run with Esc first. See [Recent documents](EDITOR.md#recent-documents).
+
 ## Running
 
 Ctrl+R (or F5, or Ctrl+Return) runs the text in the buffer, saved or not. The program runs in Relic's self-hosted interpreter (`selfhost/interp` from the pinned Relic), inside the desktop: there is no separate process.
@@ -56,4 +58,4 @@ Ctrl+Shift+R replays the last run: it runs the program again and feeds it the ex
 
 ## In the code
 
-`ide` in `shell/wm.relic`, `_ide_*`, and `shell/ide_diag.relic` for the error list (`file:line:col message`), the jump to a column, and parsing the toolchain's `file:line:col: error: message` lines. The run uses the hooks Relic 1.0.44 and 1.0.45 added to `selfhost/interp` (`rt.out`, `rt.steps`, `rt.denied`, `rt.load`, `rt.input` and `interp.resume`). Design calls are in [the roadmap](../ROADMAP.md). Tests: `shell_ide_diag` for parsing and navigation, the other `shell_ide*` goldens, `shell_editor_clipboard_ide`, and the Editor's tests, since the IDE shares its keys.
+`ide` in `shell/wm.relic`, `_ide_*`, and `shell/ide_diag.relic` for the error list (`file:line:col message`), the jump to a column, and parsing the toolchain's `file:line:col: error: message` lines. The run uses the hooks Relic 1.0.44 and 1.0.45 added to `selfhost/interp` (`rt.out`, `rt.steps`, `rt.denied`, `rt.load`, `rt.input` and `interp.resume`). Design calls are in [the roadmap](../ROADMAP.md). Tests: `shell_ide_diag` for parsing and navigation, `shell_ide_recent` for the list, the other `shell_ide*` goldens, `shell_editor_clipboard_ide`, and the Editor's tests, since the IDE shares its keys.
