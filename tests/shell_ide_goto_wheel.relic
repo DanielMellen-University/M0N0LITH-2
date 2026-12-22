@@ -1,0 +1,17 @@
+# The wheel browses IDE output during a go-to prompt and the prompt stays
+# open with its number and cursor, so Return still goes there.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+s.text = "for n in 1..20\n    print(n)"
+s.back = 0
+wm.key(d, "ctrl+r")
+for k in ["ctrl+g", "2", "left"]
+    wm.key(d, k)
+wm.wheel(d, 1)
+print(s.status, s.out_scroll, len(s.out))
+wm.wheel(d, -1)
+print(s.status, s.out_scroll)
+wm.key(d, "return")
+print("went", len(s.text) - s.back, s.status, s.out_scroll)
