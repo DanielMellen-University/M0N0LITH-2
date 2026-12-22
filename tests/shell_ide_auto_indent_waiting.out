@@ -1,0 +1,4 @@
+waiting waiting for input
+typed ["else ]"] ["use std/os\nlet line = os.read_line()\nprint(line)"] 0
+sent ran ["else ]", "else ]"] ["use std/os\nlet line = os.read_line()\nprint(line)"]
+["if x\n    "]
