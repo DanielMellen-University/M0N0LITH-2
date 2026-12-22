@@ -1,0 +1,44 @@
+# What a tab keeps: the view follows its cursor, so a tab scrolled to
+# its last lines comes back there; overtype and a word count are the
+# tab's own; and the changed-on-disk warning is asked in the tab that
+# saves, not carried into another.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+let many = ""
+for i in 1..30
+    many = many + "line " + str(i) + "\n"
+vfs.write(s.fs, "/home/many.txt", many)
+vfs.write(s.fs, "/home/a.txt", "alpha beta")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/many.txt")
+print("many at the end", wm.visible_lines(e))
+wm.key(d, "ctrl+home")
+print("many at the start", wm.visible_lines(e))
+open("/home/a.txt")
+wm.key(d, "insert")
+wm.key(d, "ctrl+shift+c")
+print("a overtype and count", wm.visible_lines(e)[0])
+wm.key(d, "ctrl+pageup")
+print("many view kept", wm.visible_lines(e))
+wm.key(d, "ctrl+pagedown")
+print("a view kept", wm.visible_lines(e)[0], s.overtype)
+wm.key(d, "insert")
+# Another app changes a.txt: the warning is this tab's, and switching
+# away and back cancels it, as any key does.
+wm.key(d, "!")
+vfs.write(s.fs, "/home/a.txt", "changed elsewhere")
+wm.key(d, "ctrl+s")
+print("warns", s.status, vfs.read(s.fs, "/home/a.txt"))
+wm.key(d, "ctrl+pageup")
+wm.key(d, "ctrl+pagedown")
+wm.key(d, "ctrl+s")
+print("switch cancelled the warning", s.status, vfs.read(s.fs, "/home/a.txt"))
+wm.key(d, "ctrl+s")
+print("second save overwrites", s.status, vfs.read(s.fs, "/home/a.txt"))
