@@ -1,0 +1,55 @@
+# A click on the tab strip in the title switches tabs, a click on the
+# active tab's x closes it (asking first when it is unsaved, a second
+# click on the x confirming), and a click on a +N goes to the nearest
+# hidden tab. The rest of the title does nothing, and a double-click's
+# second press cannot close the tab that slid under the pointer.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/a.txt", "A")
+vfs.write(s.fs, "/home/b.txt", "B")
+fun typed(t) = wm.handle(d, {type: "text", text: t})
+fun open(path)
+    wm.key(d, "ctrl+o")
+    typed(path)
+    wm.key(d, "return")
+open("/home/a.txt")
+open("/home/b.txt")
+fun click_col(col)
+    wm.visible_lines(e)
+    wm.click(d, e.x + wm.text_left + col * wm.char_width + 1, e.y + wm.title_height + wm.text_top + 1)
+print("strip", wm.visible_lines(e)[0], s.tab_spans)
+# Click the a.txt tab (the +1 marker's target is welcome, so widen first).
+e.width = 640
+print("wide strip", wm.visible_lines(e)[0], s.tab_spans)
+click_col(s.tab_spans[1][0] + 1)
+print("clicked a", s.path, s.tab_at, wm.visible_lines(e)[0])
+click_col(2)
+print("title elsewhere does nothing", s.path, s.status)
+# Dirty the a tab, then click its x: it asks, and a click elsewhere in
+# the title gives up the question.
+wm.key(d, "!")
+wm.visible_lines(e)
+let x = s.tab_spans[s.tab_at][3]
+click_col(x)
+print("x asks", s.status, s.path, len(s.tabs))
+click_col(2)
+print("click elsewhere disarms", s.status, s.path, len(s.tabs))
+wm.visible_lines(e)
+click_col(s.tab_spans[s.tab_at][3])
+print("x asks again", s.status, len(s.tabs))
+wm.visible_lines(e)
+click_col(s.tab_spans[s.tab_at][3])
+print("second x closes", s.path, len(s.tabs), s.tab_at)
+# A double-click press on the x does not close.
+wm.visible_lines(e)
+s.clicks = 2
+wm.editor.on_click(s, wm.text_left + s.tab_spans[s.tab_at][3] * wm.char_width + 1, wm.text_top + 1)
+print("double-click press keeps it", s.path, len(s.tabs), s.status)
+# Narrow again: the +N marker goes to the nearest hidden tab.
+e.width = 240
+print("narrow strip", wm.visible_lines(e)[0], s.tab_spans)
+click_col(s.tab_spans[0][0])
+print("marker goes hidden", s.path, s.tab_at, wm.visible_lines(e)[0])
