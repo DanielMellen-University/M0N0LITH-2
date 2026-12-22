@@ -11631,6 +11631,41 @@ fun _diag_status(s, diags)
     let line = _editor_line_number(starts, _line_start(s.text, _editor_pos(s)))
     return ide_diag.summary(diags, line)
 
+# Alt+Down and Alt+Up step through the live diagnostics, going round at
+# the ends, and Ctrl+E goes to the first, as they do for a run's errors in
+# the IDE. The cursor lands on the error's column and any selection is
+# dropped. With no live error (clean, not code, or too large to check)
+# they do nothing, as Ctrl+E always did in the Editor. True when the
+# cursor moved to a diagnostic.
+fun _diag_jump(s, d)
+    s.mark = none
+    _editor_set_pos(s, ide_diag.cursor_at(s.text, d.line, d.col))
+    return true
+
+fun _diag_first(s)
+    let diags = _live_diags(s)
+    if diags == none or len(diags) == 0
+        return false
+    return _diag_jump(s, diags[0])
+
+fun _diag_step(s, step)
+    let diags = _live_diags(s)
+    if diags == none or len(diags) == 0
+        return false
+    let pos = _editor_pos(s)
+    let pick = none
+    for d in diags
+        let at = ide_diag.cursor_at(s.text, d.line, d.col)
+        if step > 0 and at > pos and pick == none
+            pick = d
+        if step < 0 and at < pos
+            pick = d   # the last one above the cursor
+    if pick == none
+        pick = diags[0]
+        if step < 0
+            pick = diags[len(diags) - 1]
+    return _diag_jump(s, pick)
+
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
 # for the cursor. The line with the cursor is the bottom one when the text above
@@ -12806,6 +12841,25 @@ fun _editor_key_inner(s, k)
     if _editor_opening(s)
         _editor_open_key(s, k)
         return
+    if k in ["alt+up", "alt+down", "ctrl+e"]
+        # To a live diagnostic, as in the IDE. A find or go-to prompt ends
+        # first, as another key ends it; the modal open and recent prompts
+        # above keep the keys, as they keep every shortcut. In the IDE a
+        # run's errors take these keys first (see _ide_key); this is the
+        # live list when there are none.
+        s.overwrite = false
+        if "find" in s and s.find != none
+            _editor_find_end(s)
+        if "goto" in s and s.goto != none
+            s.goto = none
+            s.status = s.find_was
+        if k == "ctrl+e"
+            _diag_first(s)
+        else if k == "alt+down"
+            _diag_step(s, 1)
+        else
+            _diag_step(s, -1)
+        return
     if _tabs(s) and k in ["ctrl+n", "ctrl+f4", "ctrl+pageup", "ctrl+pagedown", "ctrl+shift+pageup", "ctrl+shift+pagedown"]
         # The Editor's tab keys. The IDE has no tabs: Ctrl+Page Up and
         # Ctrl+Page Down browse its output there, and the rest do nothing,
@@ -13659,6 +13713,7 @@ fun _ide_to_error(s)
         _editor_set_pos(s, ide_diag.cursor_at(s.text, e.line, e.col))
         return
     if s.err_line == none
+        _diag_first(s)   # no run error: the first live diagnostic, if any
         return
     # A workspace keeps the output rows and jump target. Look up the
     # diagnostic row when there is no live run's error list.
