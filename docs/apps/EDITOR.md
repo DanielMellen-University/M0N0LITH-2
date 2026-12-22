@@ -12,6 +12,14 @@ The status is one of:
 - `edited`, `undone`, `redone` or `saved` after those actions, and `nothing to undo` or `nothing to redo` when there is nothing left to undo or redo
 - `changed on disk: ctrl+s again` (see below)
 
+## Line numbers
+
+Every line of text has its number in a gutter at the left of the window, always on; there is no toggle. The number is the logical line, counting from 1: an empty file is line 1, a trailing newline makes an empty last line, and blank lines count. The title line has no number. The cursor's line is marked with `>` after its number where the others have `|`, as in `2> beta`, and its number is drawn in blue where the others are gray.
+
+The gutter is as wide as the last line's number, so it does not change as the cursor moves through the file. It grows by a column when the file gains a digit, at 10, 100 and 1000 lines, and narrows again when an edit or an undo drops it back; the text shifts by that column. The text is cut to the columns left of the gutter, and a long line scrolls sideways in those columns while the gutter stays put. At the minimum window width, 9 columns, a five-digit file still shows its whole number and two columns of text; narrower than that, the label drops the space after the separator first, then its leading digits, keeping the separator and a column of text.
+
+A click in the gutter selects that whole line, with its newline, as Ctrl+L and a triple-click do, at any click count; dragging from the gutter selects whole lines, down or up. A click in the margin left of the gutter goes to the start of the line, as it did before the gutter, and a click in the text counts characters from right of the gutter. The selection, the find highlights and, in the IDE, the error line are drawn over the text, never over the numbers. The recent documents list, which takes the whole window, has no numbers; they come back when it closes. The find, replace, go-to and open prompts live in the title and leave the numbers as they are.
+
 ## Keys
 
 | Input | What it does |
@@ -70,7 +78,7 @@ The status is one of:
 
 On macOS, Cmd with a letter works as Ctrl with it.
 
-A click on a line of text puts the cursor at the character clicked, or at the end of the line when the click is past it, and drops the selection. Pressing and dragging selects from where you pressed to the pointer; above or below the text it goes to the first or last line shown. A double-click selects the word under the pointer (word characters as for Ctrl+Left and Ctrl+Right), and a triple-click the whole line with its newline, as Ctrl+L does. A click on the title line does nothing. In the IDE a click on the output pane does nothing, and nor does any click while a run waits for input.
+A click on a line of text puts the cursor at the character clicked, or at the end of the line when the click is past it, and drops the selection. Pressing and dragging selects from where you pressed to the pointer; above or below the text it goes to the first or last line shown. A double-click selects the word under the pointer (word characters as for Ctrl+Left and Ctrl+Right), and a triple-click the whole line with its newline, as Ctrl+L does. A click in the line-number gutter selects the whole line the same way, and dragging from there selects whole lines. A click on the title line does nothing. In the IDE a click on the output pane does nothing, and nor does any click while a run waits for input.
 
 The selection is drawn as a light blue box behind its text.
 
@@ -144,10 +152,10 @@ If the destination already exists, the title asks for a second Return. A held Re
 
 ## Long text
 
-Only the lines that fit the window are built each frame, so a file of thousands of lines, or a single line of 200,000 characters, stays quick. A line wider than the window is cut at its edge; the line with the cursor scrolls sideways to keep the cursor in view. The cursor is drawn as `_`.
+Only the lines that fit the window are built each frame, so a file of thousands of lines, or a single line of 200,000 characters, stays quick. Numbering the lines does not split the whole file each frame either: where the lines start is kept for the text it was built from and rebuilt when the text changes. A line wider than the columns left of the gutter is cut at its edge; the line with the cursor scrolls sideways to keep the cursor in view, and the gutter does not scroll with it. The cursor is drawn as `_`.
 
 ## In the code
 
-`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. Every document edit goes through `_editor_change`, the line keys and the IDE comment toggle included, so each is one undo step with the cursor and selection before and after it; `_editor_key` seals the step with where the key left them. Tests: the `shell_editor_*` goldens, including the `shell_editor_recent_*` ones, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
+`editor` in `shell/wm.relic`, `_editor_*`. The IDE reuses all of it. Every document edit goes through `_editor_change`, the line keys and the IDE comment toggle included, so each is one undo step with the cursor and selection before and after it; `_editor_key` seals the step with where the key left them. Tests: the `shell_editor_*` goldens, including the `shell_editor_recent_*` and `shell_editor_line_numbers*` ones, `shell_small_apps`, `shell_big_file` and `shell_last_lines*` (see [the test list](../TESTING.md)).
 
 The clipboard is the desktop's own, one for all its windows, not the system's: what the Editor or the IDE copies, Notes, the Terminal and an IDE run waiting for input can paste (its first line). With a workspace open it is saved with the window snapshot and comes back after a restart, up to 65,536 characters (see [Workspace recovery](../workspace-recovery.md)).
