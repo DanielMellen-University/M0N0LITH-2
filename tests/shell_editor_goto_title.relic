@@ -1,0 +1,17 @@
+# The go-to prompt and its clamp note stay readable in a narrow title:
+# the prompt first, then the file name, as other statuses do.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo\nthree\nfour"
+s.back = 0
+for k in ["ctrl+g", "1", "2", "3", "4", "5", "6", "7", ":", "1", "2", "3", "4", "5", "6", "7"]
+    wm.key(d, k)
+for width in [320, 200, 160, 120]
+    e.width = width
+    print(width, wm.visible_lines(e)[0])
+wm.key(d, "return")
+for width in [320, 200, 160, 120]
+    e.width = width
+    print("landed", width, wm.visible_lines(e)[0])
