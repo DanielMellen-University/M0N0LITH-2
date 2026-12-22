@@ -11557,6 +11557,17 @@ fun _goto_room(typed)
         part = slice(typed, cut + 1, len(typed))
     return len(part) < 7
 
+# The prompt has its own cursor, as the find prompt does: the "_" sits
+# where typing goes, not always at the end.
+fun _goto_at(s)
+    if not "goto_at" in s
+        return len(s.goto)
+    return math.max(0, math.min(s.goto_at, len(s.goto)))
+
+fun _goto_status(s)
+    let at = _goto_at(s)
+    return "line: " + slice(s.goto, 0, at) + "_" + slice(s.goto, at, len(s.goto))
+
 fun _editor_goto_key(s, k)
     if k == "return" or k == "enter"
         let want = s.goto
@@ -11595,17 +11606,30 @@ fun _editor_goto_key(s, k)
         if named
             s.status = "line {at}:{col}"
         return true
-    if k == "backspace"
-        s.goto = slice(s.goto, 0, math.max(0, len(s.goto) - 1))
-    else if k == ":" and s.goto != "" and strings.find(s.goto, ":") < 0
-        s.goto = s.goto + ":"
+    let at = _goto_at(s)
+    if k == "left"
+        s.goto_at = math.max(0, at - 1)
+    else if k == "right"
+        s.goto_at = math.min(len(s.goto), at + 1)
+    else if k == "home"
+        s.goto_at = 0
+    else if k == "end"
+        s.goto_at = len(s.goto)
+    else if k == "backspace"
+        if at > 0
+            s.goto = slice(s.goto, 0, at - 1) + slice(s.goto, at, len(s.goto))
+            s.goto_at = at - 1
+    else if k == ":" and at > 0 and strings.find(s.goto, ":") < 0
+        s.goto = slice(s.goto, 0, at) + ":" + slice(s.goto, at, len(s.goto))
+        s.goto_at = at + 1
     else if len(k) == 1 and k >= "0" and k <= "9" and _goto_room(s.goto)
-        s.goto = s.goto + k
+        s.goto = slice(s.goto, 0, at) + k + slice(s.goto, at, len(s.goto))
+        s.goto_at = at + 1
     else if len(k) != 1
         s.goto = none
         s.status = s.find_was
         return false
-    s.status = "line: " + s.goto + "_"
+    s.status = _goto_status(s)
     return true
 
 # Where the bracket matching the one at pos (or else just before it) is, or
@@ -11796,6 +11820,7 @@ fun _editor_key(s, k)
             _editor_find_end(s)   # one prompt at a time, as Ctrl+O does
         s.find_was = s.status
         s.goto = ""
+        s.goto_at = 0
         s.status = "line: _"
         return
     if "find" in s and s.find != none

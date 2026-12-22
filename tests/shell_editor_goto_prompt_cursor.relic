@@ -1,0 +1,27 @@
+# The go-to prompt has a cursor, as the find prompt does: Left, Right,
+# Home and End move it, typing and Backspace work there, and the document
+# cursor and selection do not move while it is open. The IDE shares it.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo\nthree\nfour"
+s.back = len(s.text)
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+keys(["ctrl+g", "1", "3", "left", "2"])
+print(s.status, len(s.text) - s.back)
+keys(["home", "9", "right", "backspace"])
+print(s.status)
+keys(["end", "backspace", "backspace", "backspace", "3", "return"])
+print("went", len(s.text) - s.back, s.status)
+# a colon typed in the middle splits the line from the column
+keys(["ctrl+g", "2", "3", "left", ":", "return"])
+print("split", len(s.text) - s.back, s.status)
+let i = wm.launch(d, wm.ide)
+i.state.text = "a\nb\nc"
+i.state.back = len(i.state.text)
+for k in ["ctrl+g", "3", "left", "2", "return"]
+    wm.key(d, k)
+print("ide", len(i.state.text) - i.state.back, i.state.status)
