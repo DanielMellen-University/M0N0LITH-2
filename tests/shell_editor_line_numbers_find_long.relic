@@ -1,0 +1,19 @@
+# Find highlights on a line scrolled sideways: the match on show is boxed
+# over the text right of the gutter, and the ones scrolled off are not
+# boxed at all.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "cat " + strings.repeat("abcdefghij", 6) + " cat " + strings.repeat("klmnopqrst", 6) + " cat"
+e.state.back = len(e.state.text)
+for k in ["ctrl+f", "c", "a", "t", "return"]
+    wm.key(d, k)
+wm.dismiss(d)
+wm.visible_lines(e)
+print("at the start", wm.gutter_lines(e), wm.visible_lines(e)[1])
+print("marks", e.state.marks, "boxes", wm.mark_boxes(e))
+wm.key(d, "ctrl+end")
+wm.visible_lines(e)
+print("at the end", wm.gutter_lines(e), wm.visible_lines(e)[1])
+print("marks", e.state.marks, "boxes", wm.mark_boxes(e))
