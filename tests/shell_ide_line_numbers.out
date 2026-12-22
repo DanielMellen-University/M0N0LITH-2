@@ -1,0 +1,8 @@
+before the run ["", "1| ", "2| ", "3> "] ["IDE [open] /home/welcome.txt", "print(1)", "print(nope)", "print(3)_"]
+after the run ["", "1| ", "2| ", "3> ", "", "", "", ""] ["IDE [error] /home/welcome.txt", "print(1)", "print(nope)", "print(3)_", "-- output (ctrl+e: line 2 col 7) --", "-- stop exit 1 0ms --", "1", "/home/welcome.txt:2:7 'nope' is not def"]
+error boxes [[70, 80, 88, 14]]
+ctrl+e to the error ["", "1| ", "2> ", "3| ", "", "", "", ""] ["IDE [error] /home/welcome.txt", "print(1)", "print(_nope)", "print(3)", "-- output (ctrl+e: line 2 col 7) --", "-- stop exit 1 0ms --", "1", "/home/welcome.txt:2:7 'nope' is not def"]
+error boxes [[70, 80, 96, 14]] pos 15
+gutter selection ["print(1)\n"]
+after the gutter click ["", "1| ", "2> ", "3| ", "", "", "", ""] ["IDE [error] /home/welcome.txt", "print(1)", "_print(nope)", "print(3)", "-- output (ctrl+e: line 2 col 7) --", "-- stop exit 1 0ms --", "1", "/home/welcome.txt:2:7 'nope' is not def"]
+pane click pos 9 gutter ["", "1| ", "2> ", "3| ", "", "", "", ""]
