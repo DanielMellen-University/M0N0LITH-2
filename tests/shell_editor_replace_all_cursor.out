@@ -1,0 +1,6 @@
+["xx dog yy dog zz"] replaced 2 6 none 1 cat
+undo ["xx cat yy cat zz"] 13
+redo ["xx dog yy dog zz"] 13
+f3 not found: cat
+none ["xx dog yy dog zz"] not found: zebra 3 1 0 zebra
+f3 none not found: zebra 3

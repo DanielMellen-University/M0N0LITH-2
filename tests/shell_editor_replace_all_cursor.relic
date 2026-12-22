@@ -1,0 +1,39 @@
+# Replace all leaves the cursor just past the first replacement, clears
+# the selection, is one undo and redo step, and sets the last find. No
+# match changes neither text, cursor, selection nor undo.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+fun typed(t)
+    for ch in t
+        wm.key(d, ch)
+fun go(what, with)
+    keys(["ctrl+h"])
+    typed(what)
+    keys(["return"])
+    typed(with)
+    keys(["return"])
+s.text = "xx cat yy cat zz"
+s.back = 0
+s.mark = len(s.text)
+s.undo = []
+go("cat", "dog")
+print([s.text], s.status, len(s.text) - s.back, s.mark, len(s.undo), s.last_find)
+keys(["ctrl+z"])
+print("undo", [s.text], len(s.text) - s.back)
+keys(["ctrl+y"])
+print("redo", [s.text], len(s.text) - s.back)
+keys(["f3"])
+print("f3", s.status)
+# no match
+s.back = len(s.text) - 3
+s.mark = len(s.text) - 1
+let undo_n = len(s.undo)
+go("zebra", "lion")
+print("none", [s.text], s.status, len(s.text) - s.back, len(s.text) - s.mark, len(s.undo) - undo_n, s.last_find)
+keys(["f3"])
+print("f3 none", s.status, len(s.text) - s.back)

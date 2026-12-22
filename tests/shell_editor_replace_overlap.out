@@ -1,4 +1,4 @@
-["bb", "replaced 2", 0]
-["aa b aa", "replaced 2", 0]
-["dogdog", "replaced 2", 0]
-["xxyy", "replaced 1", 0]
+["bb", "replaced 2", 1]
+["aa b aa", "replaced 2", 2]
+["dogdog", "replaced 2", 3]
+["xxyy", "replaced 1", 2]

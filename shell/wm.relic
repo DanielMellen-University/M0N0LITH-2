@@ -11374,22 +11374,31 @@ fun _editor_highlight(s, out, starts, shift, cursor_line, cols, pos)
 fun _editor_replace_all(s, what, with)
     if what == ""
         return 0
+    s.last_find = what
+    s.hl = what
+    # Build only the span from the first match to the last, so the undo
+    # step holds that span, not a copy of the whole file.
     let out = ""
     let from = 0
     let n = 0
-    let total = len(s.text)
-    while from <= total
+    let first = -1
+    let last_end = 0
+    while from <= len(s.text)
         let at = _editor_at(s, s.text, what, from)
         if at < 0
-            out = out + slice(s.text, from, total)
             break
-        out = out + slice(s.text, from, at) + with
+        if first < 0
+            first = at
+        else
+            out = out + slice(s.text, from, at)
+        out = out + with
         from = at + len(what)
+        last_end = from
         n = n + 1
     if n == 0
         return 0
-    _editor_change(s, 0, len(s.text), out)
-    _editor_set_pos(s, 0)
+    _editor_change(s, first, last_end - first, out)
+    _editor_set_pos(s, first + len(with))   # just past the first replacement
     s.hl = what
     return n
 
