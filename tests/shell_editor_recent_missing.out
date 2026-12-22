@@ -1,0 +1,9 @@
+noted ["/home/c.txt", "/home/b.txt", "/home/a.txt", "/home/welcome.txt"]
+missing refused no such file: /home/b.txt C! /home/c.txt
+dropped ["/home/c.txt", "/home/a.txt", "/home/welcome.txt"] 1 ["/home/c.txt", "/home/a.txt", "/home/welcome.txt"]
+list stays ["Editor [no such file: /home/b.txt] ...t", "  /home/c.txt", "> /home/a.txt", "  /home/welcome.txt"]
+then asks unsaved: return again C!
+folder refused /home/a.txt is a folder C! /home/c.txt
+dropped too ["/home/c.txt", "/home/welcome.txt"] 1 ["/home/c.txt", "/home/welcome.txt"]
+all gone no such file: /home/welcome.txt [] [] ["Editor [no such file: .../welcome.txt] ", "  (no recent documents)"]
+esc true none /home/c.txt C!

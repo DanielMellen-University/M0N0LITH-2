@@ -86,6 +86,15 @@ fun _record_recent(path)
 # Files and the Terminal open a file for the next Editor or IDE window, or
 # for Paint when it is a picture. Only a document counts as recent, and
 # only while it is still there to open.
+# Drop a path from the recent documents, when the file is gone or is a
+# folder now and the list would only offer it to fail again.
+fun _forget_recent(path)
+    let out = []
+    for old in _recent_docs
+        if old != path
+            append(out, old)
+    _recent_docs = out
+
 fun _note_opened_file(path)
     if strings.ends_with(path, ".paint")
         return
@@ -10283,8 +10292,17 @@ fun _editor_open_key(s, k)
         if k == "return" or k == "enter"
             if n > 0
                 # The same open a typed path goes through, confirmation
-                # and all. A refusal or a confirmation keeps the list.
-                _editor_open_path(s, ask.items[ask.sel], false)
+                # and all. A confirmation keeps the list. A target that
+                # is gone, or is a folder now, is dropped from the list
+                # and the refusal stays in the title; the buffer, unsaved
+                # or not, is untouched, as the target is checked first.
+                let path = ask.items[ask.sel]
+                if _editor_open_path(s, path, false) == "refused"
+                    if not vfs.exists(s.fs, path) or vfs.is_dir(s.fs, path)
+                        _forget_recent(path)
+                        remove(ask.items, ask.sel)
+                        if ask.sel >= len(ask.items) and ask.sel > 0
+                            ask.sel = ask.sel - 1
             return
         ask.confirm = none   # moving, like any other key, disarms the second Return
         s.status = _recent_status(ask)
