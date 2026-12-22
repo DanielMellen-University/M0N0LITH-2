@@ -10152,7 +10152,7 @@ fun _editor_init()
     let disk = none
     if status == "open"
         disk = text
-    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none, gutter: [], gutter_width: 0, press_line: none}
+    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none, gutter: [], gutter_width: 0, press_line: none, diag_text: none, diag_path: none, diag_list: [], diag_checks: 0}
     if status == "open"
         _editor_load(s, path, text)
     return s
@@ -10184,6 +10184,10 @@ fun _editor_load(s, path, text)
     s.press_line = none
     s.line_starts = none
     s.line_text = none
+    s.diag_text = none   # the live check runs again for the new buffer
+    s.diag_path = none
+    s.diag_list = []
+    s.diag_checks = 0
     _record_recent(path)
 
 # Editor tabs: one Editor window keeps several files open, a tab each. The
@@ -11575,6 +11579,50 @@ fun _tab_strip(s, room)
         text = slice(text, 0, room)
     return [text, spans]
 
+# Inline Relic diagnostics: a .relic buffer in the Editor, and the IDE's
+# buffer whatever its name, is syntax-checked as it is typed, with the
+# same list an IDE run reports (ide_diag.syntax_list). The check is lazy
+# and cached on the text and path it ran for: it runs on the first frame
+# after an edit, once for that text however many keys or frames follow,
+# so a burst of typing between frames coalesces into one check of the
+# text as it stands, and moving the cursor, finding or saving never
+# rechecks. Undo, redo, a tab switch and an open all land here the same
+# way, through the text or path changing. s.diag_checks counts the checks
+# run, so a test can see the coalescing. The list is [] for clean or
+# non-code text and none past ide_diag.max_live_chars.
+fun _live_diags(s)
+    if "diag_text" in s and s.diag_text == s.text and "diag_path" in s and s.diag_path == s.path
+        return s.diag_list
+    let diags = ide_diag.live(s.text, s.path, "run" in s)
+    s.diag_text = s.text
+    s.diag_path = s.path
+    s.diag_list = diags
+    if not "diag_checks" in s
+        s.diag_checks = 0
+    s.diag_checks = s.diag_checks + 1
+    return diags
+
+# The status the title shows. A live error takes the bracket from a
+# routine status (open, edited, saved and the like), because the bracket
+# is first in the title and stays in view in a narrow window, and the
+# message is then readable without running anything. A status that says
+# something of its own (a prompt, a find result, the changed-on-disk
+# warning, a run waiting, ran or error) keeps the bracket; the gutter
+# mark and the line highlight still show the error then. The status
+# itself is never rewritten, so prompts restore it as before.
+let _routine_status = ["open", "edited", "saved", "undone", "redone", "untitled", "new file"]
+
+fun _diag_status(s, diags)
+    if not (s.status in _routine_status)
+        return s.status
+    if diags == none
+        return "too large to check"
+    if len(diags) == 0
+        return s.status
+    let starts = _editor_line_starts(s)
+    let line = _editor_line_number(starts, _line_start(s.text, _editor_pos(s)))
+    return ide_diag.summary(diags, line)
+
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
 # for the cursor. The line with the cursor is the bottom one when the text above
@@ -11589,9 +11637,11 @@ fun _editor_lines(s)
     let cols = 0
     if "cols" in s and s.cols > 0
         cols = s.cols
-    let head = "Editor [" + s.status + "] "
+    let diags = _live_diags(s)
+    let shown = _diag_status(s, diags)
+    let head = "Editor [" + shown + "] "
     if "overtype" in s and s.overtype
-        head = "Editor [" + s.status + "] OVR "
+        head = "Editor [" + shown + "] OVR "
     let asking = _editor_opening(s) or ("find" in s and s.find != none) or ("goto" in s and s.goto != none)
     if asking and cols > 0 and len(head) > cols
         # A long destination follows its cursor, even in the middle of the path.
@@ -14912,7 +14962,7 @@ fun _restore_editor(f)
         undo = workspace.unpack_steps(f.undo)
     if "redo" in f
         redo = workspace.unpack_steps(f.redo)
-    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark, count_note: none, gutter: [], gutter_width: 0, press_line: none}
+    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark, count_note: none, gutter: [], gutter_width: 0, press_line: none, diag_text: none, diag_path: none, diag_list: [], diag_checks: 0}
     if "query" in f
         restored.last_find = f.query
         if "hl" in f
