@@ -1,0 +1,7 @@
+below block ["if x\n    "] 1
+below bracket ["let xs = [1,\n    "]
+below plain ["    print(1)\n    "]
+above plain ["    \n    print(1)"] 4
+above block ["\nif x"]
+undo ["if x"]
+ide runs ["print(1)"] ran ["1"]
