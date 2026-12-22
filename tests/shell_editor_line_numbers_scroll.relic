@@ -1,0 +1,31 @@
+# Paging and selecting through a longer file: the shown numbers are the
+# logical lines on show, and a selection's marks stay on their own rows.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let out = []
+for i in 1..31
+    append(out, "line {i}")
+e.state.text = strings.join(out, "\n")
+e.state.back = len(e.state.text)
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, wm.gutter_lines(e), slice(lines, 1, len(lines)))
+show("at the start")
+wm.key(d, "pagedown")
+show("page down")
+wm.key(d, "pagedown")
+show("page down again")
+wm.key(d, "pageup")
+show("page up")
+wm.key(d, "ctrl+end")
+show("at the end")
+wm.key(d, "ctrl+home")
+for k in ["shift+down", "shift+down", "shift+end"]
+    wm.key(d, k)
+wm.visible_lines(e)
+print("selected marks", e.state.marks, "boxes", wm.mark_boxes(e))
+show("selected down two lines")
+wm.key(d, "ctrl+shift+g")
+print("title", wm.visible_lines(e)[0], wm.gutter_lines(e))
