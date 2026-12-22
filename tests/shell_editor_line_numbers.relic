@@ -1,0 +1,30 @@
+# Line numbers in the Editor: one a logical line, right of the title row,
+# the cursor's line marked with ">" instead of "|". An empty file is line
+# 1, a trailing newline makes an empty last line, and blank lines count.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, wm.gutter_lines(e), lines)
+e.state.text = "alpha\nbeta\ngamma"
+e.state.back = 6
+show("cursor on beta")
+wm.key(d, "up")
+show("up")
+wm.key(d, "ctrl+end")
+show("end")
+wm.key(d, "ctrl+home")
+show("home")
+e.state.text = ""
+e.state.back = 0
+show("empty")
+e.state.text = "one\n"
+e.state.back = 0
+show("trailing newline")
+e.state.text = "one\n\n\nfour"
+e.state.back = 0
+show("blank lines")
+e.state.text = "no newline at all"
+e.state.back = 3
+show("one line")
