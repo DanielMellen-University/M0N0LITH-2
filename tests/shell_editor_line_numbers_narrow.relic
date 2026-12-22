@@ -1,0 +1,38 @@
+# A narrow window: the gutter keeps the whole number as long as it can
+# and a column of text always stays. At the minimum width a five-digit
+# file shows its number and two columns; a longer number drops the space
+# after the separator, then its leading digits, never the separator.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let out = []
+for i in 1..12346
+    append(out, "line {i}")
+e.state.text = strings.join(out, "\n")
+e.state.back = 0
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, wm.cols_fit(e), e.state.gutter_width, wm.gutter_lines(e), slice(lines, 1, len(lines)))
+show("default width")
+e.width = wm.min_width
+show("minimum width")
+# a click in the two text columns, and in the gutter
+let y = e.y + wm.title_height + wm.text_top + 4 * wm.line_height + 5
+wm.click(d, e.x + wm.text_left + (e.state.gutter_width + 1) * wm.char_width + 3, y)
+wm.release(d)
+print("text click pos", len(e.state.text) - e.state.back)
+wm.visible_lines(e)
+wm.click(d, e.x + wm.text_left + 3, y)
+wm.release(d)
+print("gutter click selection", [slice(e.state.text, len(e.state.text) - e.state.mark, len(e.state.text) - e.state.back)])
+# a six digit total at the minimum width
+out = []
+for i in 1..123457
+    append(out, "x")
+e.state.text = strings.join(out, "\n")
+e.state.back = 0
+e.state.mark = none
+show("six digits, minimum width")
+e.width = 320
+show("six digits, default width")

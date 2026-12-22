@@ -1,0 +1,54 @@
+# Dragging from the gutter selects whole lines, down or up, and stops at
+# the first or last line shown past the text. Dragging from the text into
+# the gutter goes to the first character shown on that line.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "one\ntwo\nthree\nfour"
+e.state.back = 0
+fun sel()
+    let s = e.state
+    let a = len(s.text) - s.back
+    let b = a
+    if s.mark != none
+        b = len(s.text) - s.mark
+    return [math.min(a, b), math.max(a, b)]
+fun show(label)
+    wm.visible_lines(e)
+    print(label, sel(), [slice(e.state.text, sel()[0], sel()[1])])
+fun point(row, col)
+    return [e.x + wm.text_left + col * wm.char_width + 3, e.y + wm.title_height + wm.text_top + row * wm.line_height + 5]
+wm.visible_lines(e)
+let p = point(1, 1)
+wm.click(d, p[0], p[1])
+show("pressed in the gutter of line 1")
+let q = point(3, 1)
+wm.motion(d, q[0], q[1])
+show("dragged to line 3")
+q = point(2, 8)
+wm.motion(d, q[0], q[1])
+show("back to line 2, pointer in the text")
+wm.motion(d, q[0], e.y + e.height + 30)
+show("below the text")
+wm.release(d)
+p = point(3, 1)
+wm.click(d, p[0], p[1])
+q = point(1, 1)
+wm.motion(d, q[0], q[1])
+show("pressed on line 3, dragged up to line 1")
+wm.motion(d, q[0], e.y + 2)
+show("above the text")
+wm.release(d)
+# from the text into the gutter
+e.state.back = 0
+e.state.mark = none
+wm.visible_lines(e)
+p = point(1, e.state.gutter_width + 2)
+wm.click(d, p[0], p[1])
+q = point(2, 0)
+wm.motion(d, q[0], q[1])
+show("text press, dragged into the gutter of line 2")
+wm.release(d)
+wm.key(d, "Z")
+print("typed over it", [e.state.text])

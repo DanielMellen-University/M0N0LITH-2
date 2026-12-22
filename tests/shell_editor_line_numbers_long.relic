@@ -1,0 +1,36 @@
+# A long line scrolls sideways in the columns left of the gutter; the
+# gutter stays put, a click counts from the first character shown, and a
+# selection box sits over the text, not over the number.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "short\n" + strings.repeat("abcdefghij", 8) + "\nlast"
+e.state.back = 5
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, wm.gutter_lines(e), slice(lines, 1, len(lines)))
+show("cursor at the end of the long line")
+wm.key(d, "home")
+show("home on the long line")
+wm.key(d, "end")
+show("end again")
+# select the first five characters of the long line and look at the box:
+# it starts right of the gutter, over the text
+wm.key(d, "home")
+for i in 0..5
+    wm.key(d, "shift+right")
+wm.visible_lines(e)
+print("marks", e.state.marks, "boxes", wm.mark_boxes(e))
+wm.key(d, "end")
+# click the first character shown on the long line
+show("before the click")
+let x = e.x + wm.text_left + e.state.gutter_width * wm.char_width + 3
+let y = e.y + wm.title_height + wm.text_top + 2 * wm.line_height + 5
+wm.click(d, x, y)
+print("clicked pos", len(e.state.text) - e.state.back)
+show("after the click")
+# the other lines are cut to the same text columns, not the whole window
+e.state.text = strings.repeat("0123456789", 8) + "\nshort"
+e.state.back = 0
+show("a long first line, cursor below it")

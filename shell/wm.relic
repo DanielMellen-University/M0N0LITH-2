@@ -9,6 +9,11 @@
 #   tail: true, pinned: n   keep the first n lines and the last ones (Terminal, Editor, IDE, Notes)
 #   selected(state)         the line to keep in view (Files)
 #   marks(state)            highlighted [line, from, to] parts (selected text)
+#   gutter                  line-number labels in the state, one a line lines()
+#                           gave ("" for a row with no number); gutter_lines(w)
+#                           gives the ones visible_lines(w) showed. The text
+#                           rows are cut to the cols left of the gutter, and
+#                           mark boxes and clicks count the gutter in.
 #   on_escape(state)        takes Escape when no menu is open; true if it used it (the IDE)
 #   on_drag(state, x, y)    the pointer moved with the button held after a press inside (Paint)
 #   paint(state)            colored [x, y, w, h, r, g, b] boxes under the text, in window content coordinates (Paint, Snake)
@@ -1139,12 +1144,17 @@ fun _mark_boxes(w, marks)
         return out
     let cols = cols_fit(w)
     for m in marks
+        # A row with a line number starts right of its gutter; the mark is
+        # counted in text columns, so the box moves over by the gutter.
+        let off = 0
+        if "gutter" in w.state and m[0] >= 0 and m[0] < len(w.state.gutter)
+            off = len(w.state.gutter[m[0]])
         for row in 0..len(w.state.shown_lines)
             if w.state.shown_lines[row] == m[0]
-                let a = math.min(m[1], cols)
-                let b = math.min(m[2], cols)
+                let a = math.min(m[1], math.max(0, cols - off))
+                let b = math.min(m[2], math.max(0, cols - off))
                 if b > a
-                    append(out, [w.x + text_left + a * char_width, w.y + title_height + text_top + row * line_height, (b - a) * char_width, line_height])
+                    append(out, [w.x + text_left + (a + off) * char_width, w.y + title_height + text_top + row * line_height, (b - a) * char_width, line_height])
     return out
 
 fun mark_boxes(w)
@@ -1158,6 +1168,22 @@ fun error_boxes(w)
     if not "err_marks" in w.state
         return []
     return _mark_boxes(w, w.state.err_marks)
+
+# The line-number label for each line the last visible_lines(w) gave, in the
+# same order: "" for the title, the IDE's output pane and the recent list,
+# and a label like "  1| " or "  2> " for a line of text. The ">" is the
+# line the cursor is on. desktop.relic draws the label at the left of the
+# row and the text right of it. An app with no gutter gives [].
+fun gutter_lines(w)
+    if not "shown_lines" in w.state or not "gutter" in w.state
+        return []
+    let out = []
+    for i in w.state.shown_lines
+        if i >= 0 and i < len(w.state.gutter)
+            append(out, w.state.gutter[i])
+        else
+            append(out, "")
+    return out
 
 # An app's painted boxes (Paint's canvas and swatches) in desktop coordinates,
 # cut to the window's content so nothing spills over the edges.
@@ -10118,7 +10144,7 @@ fun _editor_init()
     let disk = none
     if status == "open"
         disk = text
-    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none}
+    let s = {fs: _shell_fs, path: path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: [], redo: [], back: 0, mark: none, count_note: none, gutter: [], gutter_width: 0, press_line: none}
     if status == "open"
         _editor_load(s, path, text)
     return s
@@ -10145,6 +10171,11 @@ fun _editor_load(s, path, text)
     s.last_find = ""
     s.opening = none
     s.pending_step = none
+    s.gutter = []
+    s.gutter_width = 0
+    s.press_line = none
+    s.line_starts = none
+    s.line_text = none
     _record_recent(path)
 
 fun _editor_opening(s) = "opening" in s and s.opening != none
@@ -10870,6 +10901,8 @@ fun first_lines(text, count)
 fun _recent_lines(s, title, cols, rows)
     let ask = s.opening
     let out = [title]
+    s.gutter = [""]
+    s.gutter_width = 0
     s.starts = []
     s.shifts = []
     s.cursor_line = -1
@@ -10880,6 +10913,7 @@ fun _recent_lines(s, title, cols, rows)
         if cols > 0 and len(row) > cols
             row = slice(row, 0, cols)
         append(out, row)
+        append(s.gutter, "")
         append(s.recent_rows, -1)
         return out
     let avail = rows
@@ -10901,8 +10935,74 @@ fun _recent_lines(s, title, cols, rows)
         if i == ask.sel
             append(s.marks, [len(out), 0, len(row)])
         append(out, row)
+        append(s.gutter, "")
         append(s.recent_rows, i)
     return out
+
+# Line numbers, always on in the Editor and the IDE. The gutter is not part
+# of the text: _editor_lines cuts each text row to the columns left of it,
+# s.gutter holds one label a row ("" for the title), and mark boxes and
+# clicks add the gutter back in. The width follows the last line's number,
+# so it does not change as the cursor moves through the file; it grows by a
+# column when the file gains a digit (9 lines to 10, 99 to 100) and the text
+# shifts right by that column. A window too narrow for the whole label and
+# a column of text drops the space after the separator first, then the
+# leading digits, keeping the separator: the minimum window is 9 columns, so
+# a five-digit file still shows its whole number and two columns of text.
+#
+# Where each logical line starts, kept for the text it was built from. A
+# frame only builds the rows that fit, and numbering them must not split the
+# whole file again: the split happens once a text, and a later frame with
+# the same text reuses it (comparing the text is the host's, and quick). An
+# empty file is one line, and a trailing newline makes an empty last line,
+# as strings.split gives them.
+fun _editor_line_starts(s)
+    if "line_starts" in s and s.line_starts != none and "line_text" in s and s.line_text == s.text
+        return s.line_starts
+    let pieces = strings.split(s.text, "\n")
+    let starts = [0]
+    let at = 0
+    for i in 0..len(pieces) - 1
+        at = at + len(pieces[i]) + 1
+        append(starts, at)
+    s.line_starts = starts
+    s.line_text = s.text
+    return starts
+
+# The number of the logical line starting at `start`, counting from 1.
+fun _editor_line_number(starts, start)
+    let lo = 0
+    let hi = len(starts) - 1
+    while lo < hi
+        let mid = int((lo + hi + 1) / 2)
+        if starts[mid] <= start
+            lo = mid
+        else
+            hi = mid - 1
+    return lo + 1
+
+fun _gutter_width(total, cols)
+    let width = len(str(total)) + 2   # the number, a separator and a space
+    if cols > 0 and width > cols - 1
+        width = math.max(1, cols - 1)   # a column of text always stays
+    return width
+
+# One gutter label: the number right-aligned to the last line's width, then
+# "|" or, on the cursor's line, ">", then a space when there is room.
+fun _gutter_label(number, total, width, current)
+    let sep = "|"
+    if current
+        sep = ">"
+    let digits = len(str(total))
+    let num = str(number)
+    if width >= digits + 2
+        return strings.repeat(" ", digits - len(num)) + num + sep + " "
+    if width == digits + 1
+        return strings.repeat(" ", digits - len(num)) + num + sep
+    let room = math.max(0, width - 1)
+    if len(num) > room
+        num = slice(num, len(num) - room, len(num))
+    return strings.repeat(" ", room - len(num)) + num + sep
 
 # The title line (the status first: a window is often too narrow for the end of
 # it), then one line per line of text (the font has no newline glyph), with "_"
@@ -10961,6 +11061,13 @@ fun _editor_lines(s)
     s.recent_rows = []
     if _editor_opening(s) and s.opening.kind == "recent"
         return _recent_lines(s, title, cols, rows)
+    let line_starts = _editor_line_starts(s)
+    let total = len(line_starts)
+    let gutter_width = _gutter_width(total, cols)
+    let text_cols = cols
+    if cols > 0
+        text_cols = math.max(1, cols - gutter_width)
+    s.gutter_width = gutter_width
     let pos = _editor_pos(s)
     let n = len(s.text)
     let line_end = _line_end(s.text, pos)
@@ -10988,16 +11095,25 @@ fun _editor_lines(s)
         append(out, line)
         append(starts, at)
         at = at + len(line) + 1
-    # cut to cols; the cursor's line keeps the cursor and the character after it in view
+    # cut to the columns left of the gutter; the cursor's line keeps the
+    # cursor and the character after it in view, and the gutter itself
+    # never scrolls sideways with a long line
     let shift = []
     for i in 0..len(out) - 1
         let line = out[i + 1]
         let off = 0
-        if cols > 0 and len(line) > cols
+        if cols > 0 and len(line) > text_cols
             if i == cursor_line
-                off = math.min(len(line) - cols, math.max(0, pos - starts[i] + 2 - cols))
-            out[i + 1] = slice(line, off, off + cols)
+                off = math.min(len(line) - text_cols, math.max(0, pos - starts[i] + 2 - text_cols))
+            out[i + 1] = slice(line, off, off + text_cols)
         append(shift, off)
+    # one label a row: none for the title, then each shown line's number.
+    # The shown lines are one run of logical lines, so they count up from
+    # the first one's number.
+    s.gutter = [""]
+    let first_number = _editor_line_number(line_starts, starts[0])
+    for i in 0..len(starts)
+        append(s.gutter, _gutter_label(first_number + i, total, gutter_width, i == cursor_line))
     # for a click: where each line starts in the text, how far it is cut on
     # the left, and which one has the cursor
     s.starts = starts
@@ -11019,10 +11135,10 @@ fun _editor_lines(s)
             a = math.max(0, a - shift[i])
             b = b - shift[i]
             if cols > 0
-                b = math.min(b, cols)
+                b = math.min(b, text_cols)
             if b > a
                 append(s.marks, [i + 1, a, b])
-    _editor_highlight(s, out, starts, shift, cursor_line, cols, pos)
+    _editor_highlight(s, out, starts, shift, cursor_line, text_cols, pos)
     return out
 
 fun _editor_marks(s)
@@ -11030,13 +11146,13 @@ fun _editor_marks(s)
         return s.marks
     return []
 
-# The text position under a point in the window's content, from the lines
-# last drawn, or none: the title line, the IDE's pane, below the text. With
+# Which shown text line a y in the content is on, as an index into
+# s.starts, or -1: the title line, the IDE's pane, below the text. With
 # clamp a point above or below the text gives its first or last shown line
 # (for a drag).
-fun _editor_point(s, x, y, clamp)
+fun _editor_row_at(s, y, clamp)
     if not "shown_lines" in s or not "starts" in s or len(s.starts) == 0
-        return none
+        return -1
     let row = -1
     if y >= text_top
         row = int((y - text_top) / line_height)
@@ -11045,13 +11161,26 @@ fun _editor_point(s, x, y, clamp)
         i = s.shown_lines[row] - 1
     if i < 0 or i >= len(s.starts)
         if not clamp
-            return none
+            return -1
         i = 0
         if row > 0
             i = len(s.starts) - 1
+    return i
+
+# The text position under a point in the window's content, from the lines
+# last drawn, or none on the title line, the IDE's pane or below the text.
+fun _editor_point(s, x, y, clamp)
+    let i = _editor_row_at(s, y, clamp)
+    if i < 0
+        return none
     let col = s.shifts[i]
     if x >= text_left
-        col = col + int((x - text_left) / char_width)
+        # the gutter takes the first columns; a point in it, or in the
+        # margin left of the text, is the first character shown
+        let gw = 0
+        if "gutter_width" in s
+            gw = s.gutter_width
+        col = col + math.max(0, int((x - text_left) / char_width) - gw)
     let start = s.starts[i]
     if i == s.cursor_line and col > _editor_pos(s) - start
         col = col - 1   # the "_" takes a column
@@ -11091,6 +11220,7 @@ fun _ide_hit(s, x, y)
 # too, and a click on [stop] ends a run that is waiting for input.
 fun _editor_click(s, x, y)
     s.press = none
+    s.press_line = none
     s.overwrite = false   # a click is not the second Ctrl+S, so the warning stands
     if _editor_opening(s) and s.opening.kind == "recent"
         # A click on a row marks it and opens it, as a Files row opens on
@@ -11153,6 +11283,25 @@ fun _editor_click(s, x, y)
                 if lines[li] == "-- output --" and s.out_scroll > 0
                     s.out_scroll = 0
                     return none
+    # A click in the gutter selects the whole line, with its newline as
+    # Ctrl+L and a triple-click do, whatever the click count; dragging
+    # from there takes in the lines it crosses. The margin left of the
+    # gutter keeps the old click: the start of the line.
+    let gw = 0
+    if "gutter_width" in s
+        gw = s.gutter_width
+    if gw > 0 and x >= text_left and int((x - text_left) / char_width) < gw
+        let i = _editor_row_at(s, y, false)
+        if i >= 0
+            let a = s.starts[i]
+            let b = _line_end(s.text, a)
+            if b < len(s.text)
+                b = b + 1
+            s.mark = len(s.text) - a
+            _editor_set_pos(s, b)
+            s.press = len(s.text) - a
+            s.press_line = [a, b]
+            return none
     let pos = _editor_point(s, x, y, false)
     if pos == none
         return none
@@ -11195,6 +11344,24 @@ fun _editor_drag(s, x, y)
         return
     s.overwrite = false   # dragging a selection is not the second Ctrl+S
     _editor_relayout(s)
+    if "press_line" in s and s.press_line != none
+        # pressed in the gutter: whole lines, from the pressed line to the
+        # line under the pointer (the first or last shown, above or below)
+        let i = _editor_row_at(s, y, true)
+        if i < 0
+            return
+        let anchor = s.press_line
+        let a = s.starts[i]
+        let b = _line_end(s.text, a)
+        if b < len(s.text)
+            b = b + 1
+        if a >= anchor[0]
+            s.mark = len(s.text) - anchor[0]
+            _editor_set_pos(s, b)
+        else
+            s.mark = len(s.text) - anchor[1]
+            _editor_set_pos(s, a)
+        return
     let pos = _editor_point(s, x, y, true)
     if pos == none
         return
@@ -11927,6 +12094,7 @@ fun _editor_key(s, k)
 
 fun _editor_key_inner(s, k)
     s.press = none   # a key ends a drag: the text or the cursor may have moved under it
+    s.press_line = none
     if k == "ctrl+shift+f"
         # Ctrl+Shift+F is Files search; here it is Ctrl+F, as it was before
         # F joined _ctrl_shift_keys
@@ -12938,6 +13106,7 @@ fun _ide_lines(s)
     let base = len(out)
     for i in 0..len(pane)
         append(out, pane[i])
+        append(s.gutter, "")   # the output pane has no line numbers
         if pane_err[i] >= 0
             s.err_by_row[str(base + i)] = pane_err[i]
             if "err_at" in s and pane_err[i] == s.err_at
@@ -12949,6 +13118,7 @@ fun _ide_asking(s)
 
 fun _ide_key(s, k)
     s.press = none
+    s.press_line = none
     if _editor_opening(s)
         _editor_key(s, k)
         return
@@ -14055,7 +14225,7 @@ fun _restore_editor(f)
         undo = workspace.unpack_steps(f.undo)
     if "redo" in f
         redo = workspace.unpack_steps(f.redo)
-    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark, count_note: none}
+    let restored = {fs: _shell_fs, path: f.path, text: text, status: status, rows: 0, disk: disk, overwrite: false, overtype: false, undo: undo, redo: redo, back: int(f.back), mark: mark, count_note: none, gutter: [], gutter_width: 0, press_line: none}
     if "query" in f
         restored.last_find = f.query
         if "hl" in f

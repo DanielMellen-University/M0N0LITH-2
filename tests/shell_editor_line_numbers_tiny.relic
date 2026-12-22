@@ -1,0 +1,27 @@
+# Widths under the minimum, as on a very small desktop: the label drops
+# its trailing space, then its leading digits, and a column of text
+# always stays. Text set from outside the Editor renumbers too.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let out = []
+for i in 1..12346
+    append(out, "line {i}")
+e.state.text = strings.join(out, "\n")
+e.state.back = 0
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, wm.cols_fit(e), e.state.gutter_width, wm.gutter_lines(e), slice(lines, 1, len(lines)))
+e.width = 72
+show("eight columns")
+e.width = 64
+show("seven columns")
+e.width = 56
+show("six columns")
+e.width = 320
+e.state.text = "a\nb\nc"
+e.state.back = 0
+show("text set from outside")
+e.state.text = "a\nb"
+show("and again, shorter")

@@ -1,0 +1,8 @@
+gutter click on line 2 [11, 18] ["second\n"] ["", "1| ", "2| ", "3> "]
+double gutter click on line 1 [0, 11] ["first line\n"] ["", "1| ", "2> ", "3| "]
+triple gutter click on line 3 [18, 32] ["the third line"] ["", "1| ", "2| ", "3> "]
+pasted the gutter selection ["first line\nsecond\nthe third linethe third line"]
+margin click [0, 0] [""] ["", "1> ", "2| ", "3| "]
+text click at character 3 [3, 3] [""] ["", "1> ", "2| ", "3| "]
+title click [3, 3] [""] ["", "1> ", "2| ", "3| "]
+below the text [3, 3] [""] ["", "1> ", "2| ", "3| "]

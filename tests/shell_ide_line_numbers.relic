@@ -1,0 +1,34 @@
+# Line numbers in the IDE: the program text is numbered, the output pane
+# is not, and the error line's highlight sits over the text right of the
+# gutter. A gutter click selects a program line; a pane click still does
+# what it did, and Ctrl+E still jumps to the error's column.
+use ../shell/wm
+fun clock() = 1000
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+i.state.text = "print(1)\nprint(nope)\nprint(3)"
+i.state.back = 0
+fun show(label)
+    let lines = wm.visible_lines(i)
+    print(label, wm.gutter_lines(i), lines)
+show("before the run")
+wm.key(d, "ctrl+r")
+show("after the run")
+print("error boxes", wm.error_boxes(i))
+wm.key(d, "ctrl+home")
+wm.key(d, "ctrl+e")
+show("ctrl+e to the error")
+print("error boxes", wm.error_boxes(i), "pos", len(i.state.text) - i.state.back)
+# gutter click on line 1 selects it
+let y = i.y + wm.title_height + wm.text_top + wm.line_height + 5
+wm.click(d, i.x + wm.text_left + 3, y)
+wm.release(d)
+print("gutter selection", [slice(i.state.text, len(i.state.text) - i.state.mark, len(i.state.text) - i.state.back)])
+show("after the gutter click")
+# a click on a plain output line moves nothing
+let lines = wm.visible_lines(i)
+let row = len(lines) - 2
+wm.click(d, i.x + wm.text_left + 3, i.y + wm.title_height + wm.text_top + row * wm.line_height + 5)
+wm.release(d)
+print("pane click pos", len(i.state.text) - i.state.back, "gutter", wm.gutter_lines(i))

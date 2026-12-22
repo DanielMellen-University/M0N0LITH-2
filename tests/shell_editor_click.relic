@@ -15,9 +15,13 @@ fun show(label)
     for i in 1..len(lines)
         append(shown, lines[i])
     print(label, shown)
-# the point of character col on shown row r (row 0 is the title)
+# the point of character col on shown row r (row 0 is the title); a text
+# row's characters start right of its line-number gutter
 fun at(w, r, col)
-    return [w.x + wm.text_left + col * wm.char_width + 3, w.y + wm.title_height + wm.text_top + r * wm.line_height + 5]
+    let gw = 0
+    if "gutter_width" in w.state
+        gw = w.state.gutter_width
+    return [w.x + wm.text_left + (gw + col) * wm.char_width + 3, w.y + wm.title_height + wm.text_top + r * wm.line_height + 5]
 fun click_at(w, r, col)
     let p = at(w, r, col)
     print("click row {r} col {col}:", wm.click(d, p[0], p[1]))
@@ -32,9 +36,9 @@ click_at(e, 2, 20)
 show("past the end of second")
 wm.key(d, "X")
 show("typed there")
-# left of the text: the line's start
+# left of the gutter, in the margin: the line's start
 let p = at(e, 1, 0)
-wm.click(d, p[0] - 5, p[1])
+wm.click(d, e.x + 2, p[1])
 show("left margin")
 # the title line does nothing
 click_at(e, 0, 5)

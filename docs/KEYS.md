@@ -140,9 +140,12 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 
 | Input | What it does |
 |---|---|
-| Click a line of text | puts the cursor there (at the line's end past it) and drops the selection |
+| Click a line of text | puts the cursor there (at the line's end past it) and drops the selection. Characters count from right of the line-number gutter |
 | Press and drag over text | selects from the press to the pointer |
 | Double-click, triple-click | selects the word, or the line with its newline |
+| Click the line-number gutter | selects that whole line with its newline, at any click count. The numbers are always on, the cursor's line marked `>`; there is no toggle |
+| Press in the gutter and drag | selects whole lines, down or up |
+| Click the margin left of the gutter | puts the cursor at the start of the line |
 | Typing, Return | insert at the cursor, replacing any selection |
 | Insert | types over the character at the cursor, adding at the end of the line; the title shows `OVR`. Insert again goes back to inserting. A selection is still replaced, and Return still starts a new line |
 | Backspace | removes the selection, or the character before the cursor; in a line's leading spaces, back to the multiple of 4 before (one Tab) |
@@ -211,6 +214,7 @@ Every Editor key, plus:
 | Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z | undo and redo as in the Editor, comment included; running and jumping to an error keep redo, and while a run waits for input they do nothing to the document |
 | Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return | find and replace in the program text, as in the Editor; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. Ctrl+R, F5, Ctrl+Return, Ctrl+Shift+R, Ctrl+Page Up, Ctrl+Page Down, F6, Alt+Up, Alt+Down, Ctrl+E and Ctrl+/ end the prompt first, then act |
 | Ctrl+G | go to a line or `line:column` in the program text, as in the Editor, Shift+Return extending the selection; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. The same IDE keys as for find end the prompt first, then act |
+| Click the line-number gutter | selects that program line, as in the Editor; the output pane has no numbers, and while a run waits for input a gutter click does nothing |
 
 While a run waits for input:
 

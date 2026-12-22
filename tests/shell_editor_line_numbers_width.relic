@@ -1,0 +1,36 @@
+# The gutter is as wide as the last line's number, so it does not change
+# as the cursor moves, and it grows a column when the file gains a digit.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+fun lines_text(n)
+    let out = []
+    for i in 1..n + 1
+        append(out, "line {i}")
+    return strings.join(out, "\n")
+fun show(label)
+    wm.visible_lines(e)
+    print(label, e.state.gutter_width, wm.gutter_lines(e))
+e.state.text = lines_text(9)
+e.state.back = 0
+show("9 lines, at the end")
+wm.key(d, "ctrl+home")
+show("9 lines, at the start")
+e.state.text = lines_text(10)
+e.state.back = 0
+show("10 lines, at the end")
+wm.key(d, "ctrl+home")
+show("10 lines, at the start")
+e.state.text = lines_text(99)
+e.state.back = 0
+show("99 lines")
+e.state.text = lines_text(100)
+e.state.back = 0
+show("100 lines")
+e.state.text = lines_text(999)
+e.state.back = 0
+show("999 lines")
+e.state.text = lines_text(1000)
+e.state.back = 0
+show("1000 lines")

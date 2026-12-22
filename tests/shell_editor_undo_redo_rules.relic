@@ -50,7 +50,7 @@ show("a new edit clears redo")
 reset("hello world", 11)
 keys(["X", "ctrl+z"])
 wm.visible_lines(e)
-let p = [e.x + wm.text_left + 3, e.y + wm.title_height + wm.text_top + wm.line_height + 5]
+let p = [e.x + wm.text_left + s.gutter_width * wm.char_width + 3, e.y + wm.title_height + wm.text_top + wm.line_height + 5]
 wm.click(d, p[0], p[1])
 wm.motion(d, p[0] + 5 * wm.char_width, p[1])
 wm.release(d)

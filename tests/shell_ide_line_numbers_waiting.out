@@ -1,0 +1,5 @@
+waiting ["", "1| ", "2> ", "", "", ""] ["IDE [waiting for input] ...lcome.txt", "use std/os", "print(os.read_line())_", "[stop] return: send, esc: stop", "-- run 0ms --", "_"]
+gutter click while waiting waiting for input 32 
+after the input ["", "1| ", "2> ", "", "", "", ""] ["IDE [ran] /home/welcome.txt", "use std/os", "print(os.read_line())_", "-- output --", "-- run exit 0 0ms --", "hi", "hi"]
+recent ["", ""] ["IDE [recent: return opens] ...me.txt", "> /home/welcome.txt"]
+back to the text ["", "1| ", "2> ", "", "", "", ""] ["IDE [ran] /home/welcome.txt", "use std/os", "print(os.read_line())_"]

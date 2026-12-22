@@ -1,0 +1,32 @@
+# Line numbers after a workspace restart: nothing about the gutter is
+# stored, and a restored Editor and IDE number their text as before, at
+# the width their last line needs.
+use ../shell/wm
+use std/files
+use std/strings
+fun desktop() = wm.new_desktop(640, 480, wm.default_apps())
+let dir = "ws-line-numbers"
+wm.workspace_open(dir)
+let live = desktop()
+wm.workspace_bind(live)
+let e = wm.launch(live, wm.editor)
+let out = []
+for i in 1..13
+    append(out, "line {i}")
+e.state.text = strings.join(out, "\n")
+e.state.back = 7
+let i = wm.launch(live, wm.ide)
+i.state.text = "print(1)\nprint(2)"
+i.state.back = 0
+wm.visible_lines(e)
+wm.visible_lines(i)
+print("before", wm.gutter_lines(e), wm.gutter_lines(i))
+print("flush", wm.workspace_flush())
+wm.workspace_open(dir)
+let back = desktop()
+wm.workspace_bind(back)
+print("windows", len(back.windows), back.windows[0].app.name, back.windows[1].app.name)
+wm.visible_lines(back.windows[0])
+wm.visible_lines(back.windows[1])
+print("after", wm.gutter_lines(back.windows[0]), wm.gutter_lines(back.windows[1]))
+files.remove_tree(dir)

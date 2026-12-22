@@ -1,0 +1,6 @@
+default width 39 7 ["", "12342| ", "12343| ", "12344| ", "12345> "] ["line 12342", "line 12343", "line 12344", "line 12345_"]
+minimum width 9 7 ["", "12342| ", "12343| ", "12344| ", "12345> "] ["li", "li", "li", "5_"]
+text click pos 124688
+gutter click selection ["line 12345"]
+six digits, minimum width 9 8 ["", "123453| ", "123454| ", "123455| ", "123456> "] ["x", "x", "x", "_"]
+six digits, default width 39 8 ["", "123453| ", "123454| ", "123455| ", "123456> "] ["x", "x", "x", "x_"]

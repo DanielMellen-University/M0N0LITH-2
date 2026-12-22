@@ -1,0 +1,27 @@
+# Four and five digit line numbers: the shown run counts from its first
+# line, wherever in the file the cursor is, and Ctrl+G lands on the number
+# the gutter shows.
+use ../shell/wm
+use std/strings
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let out = []
+for i in 1..12346
+    append(out, "line {i}")
+e.state.text = strings.join(out, "\n")
+e.state.back = 0
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, e.state.gutter_width, wm.gutter_lines(e), slice(lines, 1, len(lines)))
+show("at the end")
+wm.key(d, "ctrl+home")
+show("at the start")
+for k in ["ctrl+g", "6", "0", "0", "0", "return"]
+    wm.key(d, k)
+show("went to 6000")
+print("title", wm.visible_lines(e)[0])
+for k in ["ctrl+g", "1", "2", "3", "4", "5", ":", "3", "return"]
+    wm.key(d, k)
+show("went to 12345:3")
+wm.key(d, "up")
+show("up from there")

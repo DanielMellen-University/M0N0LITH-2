@@ -1,0 +1,8 @@
+cursor on beta ["", "1| ", "2> ", "3| "] ["Editor [open] /home/welcome.txt", "alpha", "beta_", "gamma"]
+up ["", "1> ", "2| ", "3| "] ["Editor [open] /home/welcome.txt", "alph_a", "beta", "gamma"]
+end ["", "1| ", "2| ", "3> "] ["Editor [open] /home/welcome.txt", "alpha", "beta", "gamma_"]
+home ["", "1> ", "2| ", "3| "] ["Editor [open] /home/welcome.txt", "_alpha", "beta", "gamma"]
+empty ["", "1> "] ["Editor [open] /home/welcome.txt", "_"]
+trailing newline ["", "1| ", "2> "] ["Editor [open] /home/welcome.txt", "one", "_"]
+blank lines ["", "1| ", "2| ", "3| ", "4> "] ["Editor [open] /home/welcome.txt", "one", "", "", "four_"]
+one line ["", "1> "] ["Editor [open] /home/welcome.txt", "no newline at _all"]

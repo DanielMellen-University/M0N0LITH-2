@@ -1,0 +1,28 @@
+# While an IDE run waits for input the program text keeps its numbers and
+# the input line has none; a gutter click does not type into the program
+# or move its cursor. The recent list, which takes the whole window, has
+# no numbers either, and they come back when it closes.
+use ../shell/wm
+fun clock() = 1000
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+i.state.text = "use std/os\nprint(os.read_line())"
+i.state.back = 0
+wm.key(d, "ctrl+r")
+let lines = wm.visible_lines(i)
+print("waiting", wm.gutter_lines(i), lines)
+let y = i.y + wm.title_height + wm.text_top + wm.line_height + 5
+wm.click(d, i.x + wm.text_left + 3, y)
+wm.release(d)
+print("gutter click while waiting", i.state.status, len(i.state.text) - i.state.back, i.state.input)
+for k in ["h", "i", "return"]
+    wm.key(d, k)
+lines = wm.visible_lines(i)
+print("after the input", wm.gutter_lines(i), lines)
+wm.key(d, "ctrl+shift+o")
+lines = wm.visible_lines(i)
+print("recent", wm.gutter_lines(i), lines)
+wm.dismiss(d)
+lines = wm.visible_lines(i)
+print("back to the text", wm.gutter_lines(i), slice(lines, 0, 3))

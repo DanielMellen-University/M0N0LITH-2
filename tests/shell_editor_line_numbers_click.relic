@@ -1,0 +1,52 @@
+# A click in the gutter selects that whole line, with its newline, at any
+# click count. A click in the margin left of it goes to the line's start,
+# and a click in the text counts characters from right of the gutter.
+use ../shell/wm
+use std/math
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+e.state.text = "first line\nsecond\nthe third line"
+e.state.back = 0
+fun sel()
+    let s = e.state
+    let a = len(s.text) - s.back
+    let b = a
+    if s.mark != none
+        b = len(s.text) - s.mark
+    return [math.min(a, b), math.max(a, b)]
+fun show(label)
+    wm.visible_lines(e)
+    print(label, sel(), [slice(e.state.text, sel()[0], sel()[1])], wm.gutter_lines(e))
+fun point(row, col)
+    return [e.x + wm.text_left + col * wm.char_width + 3, e.y + wm.title_height + wm.text_top + row * wm.line_height + 5]
+fun press(row, col, clicks)
+    let p = point(row, col)
+    wm.handle(d, {type: "mouse_down", button: 1, x: p[0], y: p[1], clicks: clicks})
+    wm.handle(d, {type: "mouse_up", button: 1, x: p[0], y: p[1]})
+wm.visible_lines(e)
+press(2, 1, 1)
+show("gutter click on line 2")
+press(1, 0, 2)
+show("double gutter click on line 1")
+press(3, 2, 3)
+show("triple gutter click on line 3")
+wm.key(d, "ctrl+c")
+wm.key(d, "ctrl+end")
+wm.key(d, "ctrl+v")
+print("pasted the gutter selection", [e.state.text])
+e.state.text = "first line\nsecond\nthe third line"
+e.state.back = 0
+e.state.mark = none
+wm.visible_lines(e)
+let p = point(1, 0)
+wm.click(d, e.x + 2, p[1])
+wm.release(d)
+show("margin click")
+e.state.back = 0
+wm.visible_lines(e)
+press(1, e.state.gutter_width + 3, 1)
+show("text click at character 3")
+press(0, 1, 1)
+show("title click")
+press(4, 1, 1)
+show("below the text")
