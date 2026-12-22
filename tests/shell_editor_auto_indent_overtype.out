@@ -1,0 +1,4 @@
+return ["if x\n    "]
+else space ["if x\n    print(1)\n    else "]
+closer ["let xs = [1,\n    ]"]
+plain ["xbc"]
