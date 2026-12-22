@@ -1,0 +1,35 @@
+# Go-to at the edges: an empty file is line 1, a trailing newline makes
+# an empty last line, blank lines count, and a column counts characters,
+# including ones past ASCII. The IDE shares this.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+fun pos() = len(s.text) - s.back
+s.text = ""
+s.back = 0
+keys(["ctrl+g", "5", "return"])
+print("empty", pos(), s.status)
+s.text = "a\nb\n"
+s.back = 0
+keys(["ctrl+g", "3", "return"])
+print("trailing", pos(), s.status)
+keys(["ctrl+g", "9", "return"])
+print("past trailing", pos(), s.status)
+s.text = "\n\nx"
+s.back = 0
+keys(["ctrl+g", "2", ":", "9", "return"])
+print("blank", pos(), s.status)
+s.text = "héllo\nwörld"
+s.back = 0
+keys(["ctrl+g", "2", ":", "3", "return"])
+print("unicode", pos(), s.text[pos()], s.status)
+let i = wm.launch(d, wm.ide)
+i.state.text = ""
+i.state.back = 0
+for k in ["ctrl+g", "2", ":", "2", "return"]
+    wm.key(d, k)
+print("ide empty", len(i.state.text) - i.state.back, i.state.status)
