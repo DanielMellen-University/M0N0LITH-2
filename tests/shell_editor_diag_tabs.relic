@@ -1,0 +1,36 @@
+# Live diagnostics are per tab: a broken .relic tab and a clean one keep
+# their own lists, switching shows the tab's own marks without checking
+# again, and editing one tab never changes another tab's diagnostics.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/broken.relic", "print(1\n")
+vfs.write(s.fs, "/home/clean.relic", "print(1)\n")
+fun open(path)
+    wm.key(d, "ctrl+o")
+    wm.handle(d, {type: "text", text: path})
+    wm.key(d, "return")
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, s.path, lines[0], wm.gutter_lines(e), "checks", s.diag_checks)
+open("/home/broken.relic")
+show("broken tab")
+open("/home/clean.relic")
+show("clean tab")
+wm.key(d, "ctrl+pageup")
+show("back to broken, no recheck")
+wm.key(d, "ctrl+pagedown")
+show("back to clean, no recheck")
+# Break the clean tab; the broken tab's list is its own still.
+wm.key(d, "ctrl+end")
+wm.key(d, "backspace")
+wm.key(d, "backspace")
+show("clean tab broken by editing")
+wm.key(d, "ctrl+pageup")
+show("broken tab unchanged")
+wm.key(d, "ctrl+pagedown")
+wm.key(d, "ctrl+z")
+wm.key(d, "ctrl+z")
+show("clean tab undone clean")
