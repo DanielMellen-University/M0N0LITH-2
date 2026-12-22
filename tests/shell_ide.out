@@ -32,7 +32,7 @@ ran 200 0100 0299
 IDE [ran] /home/hello.relic
 use std/strings
 for n in 0..300
-    print(strings.pad_left(str(n), 4, "
+    print(strings.pad_left(str(n), 4
 _
 -- output --
 -- run exit 0 0ms --

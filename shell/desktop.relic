@@ -49,9 +49,25 @@ fun draw_window(d, w)
         draw_box(b, 255, 214, 153)
     for b in wm.mark_boxes(w)   # the selection, behind the text
         draw_box(b, 170, 200, 240)
+    let gutter = wm.gutter_lines(w)   # line numbers, one a shown row
     let row = 0
     for line in lines
-        graphics.text(w.x + wm.text_left, w.y + wm.title_height + wm.text_top + row * wm.line_height, line, 20, 20, 20)
+        let label = ""
+        if row < len(gutter)
+            label = gutter[row]
+        let x = w.x + wm.text_left
+        let y = w.y + wm.title_height + wm.text_top + row * wm.line_height
+        if label != ""
+            # the gutter: a pale strip, the number in gray, and the
+            # cursor's line (its label ends in ">") in the title blue.
+            # The text starts right of the label, as the model cut it.
+            graphics.rect(x - 2, y - 1, len(label) * wm.char_width, wm.line_height, 225, 228, 235)
+            if slice(label, len(label) - 1, len(label)) == ">"
+                graphics.text(x, y, label, 60, 90, 160)
+            else
+                graphics.text(x, y, label, 120, 125, 135)
+            x = x + len(label) * wm.char_width
+        graphics.text(x, y, line, 20, 20, 20)
         row = row + 1
     graphics.unclip()
     draw_box(wm.resize_box(w), 160, 160, 170)

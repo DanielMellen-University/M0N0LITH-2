@@ -16,10 +16,10 @@ below the text ["_first line", "secondX", "the third line"]
 click row 1 col 2: app
 selection after click []
 after select all and click ["fi_rst line", "secondX", "the third line"]
-long line ["short", "cdefghijabcdefghijabcdefghijabcdefghij_"]
+long line ["short", "fghijabcdefghijabcdefghijabcdefghij_"]
 click row 2 col 0: app
-pos 28
-first shown character ["short", "abcdefghijabcdefghijab_cdefghijabcdefgh"]
+pos 31
+first shown character ["short", "abcdefghijabcdefghijabcde_fghijabcde"]
 ["IDE [ran] /home/welcome.txt", "print(1)", "print(2)_", "-- output --", "-- run exit 0 0ms --", "1", "2"]
 click row 1 col 3: app
 ide pos 3
