@@ -1,0 +1,15 @@
+block ["if x\n    "] 1
+block undo ["if x"] 4
+block redo ["if x\n    "] 9
+blank ["\n    "] 1
+blank undo ["        "] 8
+blank redo ["\n    "] 5
+catch space ["try\n    f()\ncatch "] 1
+catch space undo ["try\n    f()\n    catch"] 21
+catch space redo ["try\n    f()\ncatch "] 18
+closer ["let xs = [1,\n]"] 1
+closer undo ["let xs = [1,\n    "] 17
+closer redo ["let xs = [1,\n]"] 14
+else return ["if x\n    print(1)\nelse\n    "] 1
+else return undo ["if x\n    print(1)\n    else"] 26
+else return redo ["if x\n    print(1)\nelse\n    "] 27

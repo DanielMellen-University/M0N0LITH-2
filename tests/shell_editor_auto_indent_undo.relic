@@ -1,0 +1,46 @@
+# Every auto-indent and dedent is one undo step, and redo puts it back
+# with the cursor where it left it.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+fun round(label)
+    wm.key(d, "ctrl+z")
+    print(label, "undo", [t.text], len(t.text) - t.back)
+    wm.key(d, "ctrl+y")
+    print(label, "redo", [t.text], len(t.text) - t.back)
+set("if x")
+wm.key(d, "return")
+print("block", [t.text], len(t.undo))
+round("block")
+set("        ")
+wm.key(d, "return")
+print("blank", [t.text], len(t.undo))
+round("blank")
+set("try\n    f()\n    catch")
+typed(" ")
+print("catch space", [t.text], len(t.undo))
+round("catch space")
+set("let xs = [1,\n    ")
+typed("]")
+print("closer", [t.text], len(t.undo))
+round("closer")
+set("if x\n    print(1)\n    else")
+wm.key(d, "return")
+print("else return", [t.text], len(t.undo))
+round("else return")
