@@ -189,7 +189,7 @@ The commands are in [the Terminal doc](apps/TERMINAL.md).
 | Ctrl+I | toggles case for find and replace, before or during the prompt (`case: any` or `case: exact`; the prompt title says `(any)`). The replacement is used exactly as typed, with no case carried over |
 | F3, Shift+F3 | finds the last text found or replaced again, the next or the one before, with the match count and `wrapped` in the title |
 | Ctrl+F3 | the word at the cursor (or a one-line selection) becomes the find text; matches are highlighted and the title says which match is selected |
-| Ctrl+G | go to a line, or `line:column` after a colon |
+| Ctrl+G | go to a line, or `line:column` after a colon: type the number (digits only, at most 7 in each part, leading zeros fine), and Return puts the cursor there, dropping any selection; Shift+Return extends the selection there instead. The prompt has a cursor: Left, Right, Home, End and Ctrl+Left, Ctrl+Right move it, typing and Ctrl+V (digits and one colon only) insert there, Backspace, Delete, Ctrl+Backspace, Ctrl+Delete and Ctrl+K remove around it, Ctrl+U clears it. Letters, Space and a second colon are not taken, and Return with nothing waits. The title says where it landed and when it clamped, as in `line 4 (last line)` or `line 2:4 (end of line)`; 0 is the first line or column. Esc restores the cursor, selection and title; a click or another key gives up and then does what it always does |
 | Ctrl+Shift+G | the cursor's line and column in the title (`line 3, column 1`), counting from 1 |
 | Ctrl+Shift+C | the whole file's word and character count in the title (`words 3, chars 13`), until the next edit or cursor move |
 | Ctrl+H | replace: the text, Return, what goes in its place, with the same prompt cursor as Ctrl+F. Return replaces every match in the whole document, Alt+Return the selected or next one and says how many are left; each is one undo step, and replacing the text with itself is not an edit. Starts with a selection on one line, as Ctrl+F does |
@@ -209,6 +209,7 @@ Every Editor key, plus:
 | Click `[stop]` | while a run waits for input, stops it. A click past those six characters does not |
 | Ctrl+/ | comments the line out with `# ` after its leading spaces, or takes the `#` back off; with a selection, every line it is on |
 | Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return | find and replace in the program text, as in the Editor; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. Ctrl+R, F5, Ctrl+Return, Ctrl+Shift+R, Ctrl+Page Up, Ctrl+Page Down, F6, Alt+Up, Alt+Down, Ctrl+E and Ctrl+/ end the prompt first, then act |
+| Ctrl+G | go to a line or `line:column` in the program text, as in the Editor, Shift+Return extending the selection; the output pane, its scroll and the diagnostics are left alone, and the wheel browses output while the prompt is open. The same IDE keys as for find end the prompt first, then act |
 
 While a run waits for input:
 
@@ -226,7 +227,7 @@ While a run waits for input:
 | Escape, Ctrl+C | stops the run |
 | Ctrl+S | saves the program; the run keeps waiting |
 | Ctrl+Shift+R | starts the run again, feeding it the lines already consumed; a half-typed line is not sent |
-| Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return, Ctrl+I, Ctrl+G | ignored; no find or replace prompt opens while the run waits |
+| Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return, Ctrl+I, Ctrl+G | ignored; no find, replace or go-to prompt opens while the run waits, and digits go to the program |
 | Other keys | ignored until the run ends |
 
 ## Paint
