@@ -1043,6 +1043,10 @@ fun handle(d, e)
         let w = focused(d)
         if k == "return" and "repeat" in e and e.repeat and w != none and (w.app.name == "Editor" or w.app.name == "IDE") and _editor_opening(w.state)
             return none
+        # Shift+Return in a go-to prompt extends the selection to the line,
+        # as Shift with a movement key does. Everywhere else it is Return.
+        if k == "return" and "shift" in e and e.shift and w != none and (w.app.name == "Editor" or w.app.name == "IDE") and "goto" in w.state and w.state.goto != none
+            k = "shift+return"
         if k != none
             key(d, k)
     else if e.type == "wheel"
@@ -11550,62 +11554,159 @@ fun _editor_find_end(s)
 # a column). Return puts the cursor there (the last line when past the end,
 # the end of the line when the column is past it) and says which. Esc or
 # another key gives up. At most 7 digits in the line and 7 in the column.
-fun _goto_room(typed)
+# A typed go-to is digits, or digits, a colon and digits, at most 7 in
+# each part. The colon may be last (column 1) but never first.
+fun _goto_valid(typed)
     let cut = strings.find(typed, ":")
-    let part = typed
-    if cut >= 0
-        part = slice(typed, cut + 1, len(typed))
-    return len(part) < 7
+    if cut == 0
+        return false
+    if cut < 0
+        return len(typed) <= 7
+    if strings.find(slice(typed, cut + 1, len(typed)), ":") >= 0
+        return false
+    return cut <= 7 and len(typed) - cut - 1 <= 7
+
+# One character at the prompt cursor, when the result stays a valid
+# go-to. True when it went in.
+fun _goto_insert(s, ch)
+    let at = _goto_at(s)
+    let joined = slice(s.goto, 0, at) + ch + slice(s.goto, at, len(s.goto))
+    if not _goto_valid(joined)
+        return false
+    s.goto = joined
+    s.goto_at = at + 1
+    return true
+
+# The prompt has its own cursor, as the find prompt does: the "_" sits
+# where typing goes, not always at the end.
+fun _goto_at(s)
+    if not "goto_at" in s
+        return len(s.goto)
+    return math.max(0, math.min(s.goto_at, len(s.goto)))
+
+fun _goto_status(s)
+    let at = _goto_at(s)
+    return "line: " + slice(s.goto, 0, at) + "_" + slice(s.goto, at, len(s.goto))
 
 fun _editor_goto_key(s, k)
-    if k == "return" or k == "enter"
+    if k == "return" or k == "enter" or k == "shift+return"
         let want = s.goto
-        s.goto = none
-        if want == ""
-            s.status = s.find_was
+        if want == "" or strings.starts_with(want, ":")
+            # nothing to go to yet: it waits, as Ctrl+F does with no text
+            s.status = _goto_status(s)
             return true
+        s.goto = none
         let cut = strings.find(want, ":")
         let line_s = want
-        let col = 1
+        let asked_col = 1
         let named = false
         if cut >= 0
             line_s = slice(want, 0, cut)
             let col_s = slice(want, cut + 1, len(want))
             named = true
             if col_s != ""
-                col = math.max(1, int(col_s))
+                asked_col = int(col_s)
         if line_s == ""
             line_s = "1"
-        let line = math.max(1, int(line_s))
+        let asked_line = int(line_s)
+        let line = math.max(1, asked_line)
+        let col = math.max(1, asked_col)
+        # One pass over the text in chunks, counting newlines, so a line
+        # near the end of a big file does not rescan a chunk per line.
         let pos = 0
+        let start = 0   # where line `at` starts; the last line, past the end
         let at = 1
-        while at < line
-            let e = _line_end(s.text, pos)
-            if e >= len(s.text)
-                break
-            pos = e + 1
-            at = at + 1
+        while at < line and pos < len(s.text)
+            let stop = math.min(len(s.text), pos + 8192)
+            let chunk = slice(s.text, pos, stop)
+            let from = 0
+            while at < line
+                let e = strings.find(slice(chunk, from, len(chunk)), "\n")
+                if e < 0
+                    break
+                from = from + e + 1
+                at = at + 1
+                start = pos + from
+            if from == 0
+                pos = stop
+            else
+                pos = pos + from
+        pos = start
         let end = _line_end(s.text, pos)
-        let c = col - 1
-        if pos + c > end
-            c = end - pos
-        s.mark = none
-        _editor_set_pos(s, pos + c)
+        let landed_col = math.min(col, end - pos + 1)
+        if k == "shift+return"
+            # as Shift with a movement key: the other end stays, so the
+            # selection runs from where it was to the line gone to
+            if s.mark == none
+                s.mark = s.back
+        else
+            s.mark = none
+        _editor_set_pos(s, pos + landed_col - 1)
+        # The title says where the cursor landed, and when that is not
+        # what was typed, why: 0 is the first line or column, a line past
+        # the end is the last, a column past it is the end of the line.
         s.status = "line {at}"
         if named
-            s.status = "line {at}:{col}"
+            s.status = "line {at}:{landed_col}"
+        let notes = []
+        if asked_line == 0
+            append(notes, "first line")
+        else if at < line
+            append(notes, "last line")
+        if named and asked_col == 0
+            append(notes, "first column")
+        else if named and landed_col < col
+            append(notes, "end of line")
+        if len(notes) > 0
+            s.status = s.status + " (" + strings.join(notes, ", ") + ")"
         return true
-    if k == "backspace"
-        s.goto = slice(s.goto, 0, math.max(0, len(s.goto) - 1))
-    else if k == ":" and s.goto != "" and strings.find(s.goto, ":") < 0
-        s.goto = s.goto + ":"
-    else if len(k) == 1 and k >= "0" and k <= "9" and _goto_room(s.goto)
-        s.goto = s.goto + k
+    let at = _goto_at(s)
+    if k == "left"
+        s.goto_at = math.max(0, at - 1)
+    else if k == "right"
+        s.goto_at = math.min(len(s.goto), at + 1)
+    else if k == "home"
+        s.goto_at = 0
+    else if k == "end"
+        s.goto_at = len(s.goto)
+    else if k == "ctrl+left"
+        s.goto_at = _word_left(s.goto, at)
+    else if k == "ctrl+right"
+        s.goto_at = _word_right(s.goto, at)
+    else if k == "backspace"
+        if at > 0
+            s.goto = slice(s.goto, 0, at - 1) + slice(s.goto, at, len(s.goto))
+            s.goto_at = at - 1
+    else if k == "delete"
+        if at < len(s.goto)
+            s.goto = slice(s.goto, 0, at) + slice(s.goto, at + 1, len(s.goto))
+    else if k == "ctrl+backspace"
+        let to = _word_left(s.goto, at)
+        s.goto = slice(s.goto, 0, to) + slice(s.goto, at, len(s.goto))
+        s.goto_at = to
+    else if k == "ctrl+delete"
+        let to = _word_right(s.goto, at)
+        s.goto = slice(s.goto, 0, at) + slice(s.goto, to, len(s.goto))
+    else if k == "ctrl+k"
+        s.goto = slice(s.goto, 0, at)
+    else if k == "ctrl+u"
+        s.goto = ""
+        s.goto_at = 0
+    else if k == "ctrl+v"
+        # paste the clipboard's first line, keeping only what can be part
+        # of a line:column, at the prompt cursor
+        for ch in _clip_line()
+            if ch == ":" or (ch >= "0" and ch <= "9")
+                _goto_insert(s, ch)
+    else if k == "space"
+        s.goto_at = at   # not part of a line number, and not typed into the text
+    else if k == ":" or (len(k) == 1 and k >= "0" and k <= "9")
+        _goto_insert(s, k)
     else if len(k) != 1
         s.goto = none
         s.status = s.find_was
         return false
-    s.status = "line: " + s.goto + "_"
+    s.status = _goto_status(s)
     return true
 
 # Where the bracket matching the one at pos (or else just before it) is, or
@@ -11796,6 +11897,7 @@ fun _editor_key(s, k)
             _editor_find_end(s)   # one prompt at a time, as Ctrl+O does
         s.find_was = s.status
         s.goto = ""
+        s.goto_at = 0
         s.status = "line: _"
         return
     if "find" in s and s.find != none

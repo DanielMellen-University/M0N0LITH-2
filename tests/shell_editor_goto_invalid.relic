@@ -1,0 +1,29 @@
+# Invalid go-to input stays in the prompt and never touches the text:
+# letters, Space, a second colon and a colon first are not taken, Return
+# with nothing (or only a column) waits, and fixing it then goes there.
+# The IDE shares this.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo\nthree"
+s.back = 0
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+keys(["ctrl+g", "return"])
+print("empty", s.status, s.goto, [s.text])
+keys(["x", "space", ":", "2", ":", ":", "3"])
+print("typed", s.status, [s.text])
+keys(["home", "delete"])
+print("column only", s.status)
+keys(["return"])
+print("waits", s.status, len(s.text) - s.back)
+keys(["home", "2", "return"])
+print("went", len(s.text) - s.back, s.status)
+let i = wm.launch(d, wm.ide)
+i.state.text = "a\nb\nc"
+i.state.back = 0
+for k in ["ctrl+g", "space", "x", "return", "2", "return"]
+    wm.key(d, k)
+print("ide", len(i.state.text) - i.state.back, i.state.status, [i.state.text])

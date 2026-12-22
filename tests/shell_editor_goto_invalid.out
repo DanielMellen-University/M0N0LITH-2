@@ -1,0 +1,6 @@
+empty line: _  ["one\ntwo\nthree"]
+typed line: 2:3_ ["one\ntwo\nthree"]
+column only line: _:3
+waits line: _:3 13
+went 6 line 2:3
+ide 2 line 2 ["a\nb\nc"]

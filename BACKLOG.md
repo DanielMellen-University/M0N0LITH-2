@@ -25,6 +25,7 @@ The desktop milestone covers the SDL shell, the eight apps, and their shared wor
 21. **IDE replay last run's input (Ctrl+Shift+R) (done, #90).** Done when Ctrl+Shift+R reruns the program feeding it the exact input lines the last run consumed, with no typing.
 22. **+N overflow list keyboard navigation (done, #88).** Done when with the +N list open, Up/Down move a marked row and Return restores that window, and the marked row is drawn highlighted.
 23. **Find and replace in Editor and IDE (done, #93).** Done when Ctrl+F and Ctrl+H work in both with a prompt cursor, match counts and wrap in the title, case handling, replace one and replace all as one undo step each, and the IDE output pane is left alone while no run is waiting.
+24. **Go to line in Editor and IDE (done, #94).** Done when Ctrl+G works in both with a prompt cursor, line and line:column forms, clamp notes in the title, invalid input waiting in the prompt, Esc restoring cursor and selection, Shift+Return extending the selection, and the IDE output pane left alone while no run is waiting.
 
 ## Uplink: rollback netcode demo
 

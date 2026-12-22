@@ -1,0 +1,26 @@
+# IDE keys end a go-to prompt first, then do what they always do, never
+# under the open prompt: Ctrl+R runs, Ctrl+E jumps to the error, Ctrl+/
+# comments, Ctrl+Page Up scrolls the output and F6 focuses the errors.
+use ../shell/wm
+fun clock() = 0
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+s.text = "for n in 1..12\n    print(n)\nprint(total)"
+s.back = len(s.text)
+keys(["ctrl+r"])
+print("ran", s.status, s.err_line, s.err_col)
+keys(["ctrl+g", "1", "ctrl+e"])
+print("error jump", s.goto, len(s.text) - s.back, s.status)
+keys(["ctrl+g", "1", "ctrl+pageup"])
+print("scroll", s.goto, s.out_scroll, s.status)
+keys(["ctrl+g", "1", "f6"])
+print("focus", s.goto, s.err_focus)
+keys(["ctrl+g", "1", "ctrl+/"])
+print("comment", s.goto, [s.text], s.status)
+keys(["ctrl+g", "1", "ctrl+r"])
+print("run", s.goto, s.status, s.out[len(s.out) - 1])

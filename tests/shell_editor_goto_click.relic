@@ -1,0 +1,33 @@
+# A click gives up a go-to prompt and puts the cursor where it clicked,
+# as another key does. A click on the IDE output pane gives it up too
+# and moves nothing there.
+use ../shell/wm
+fun clock() = 0
+wm.ide_clock(clock)
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo\nthree"
+s.back = 0
+s.status = "edited"
+fun at(w, r, col)
+    return [w.x + wm.text_left + col * wm.char_width + 3, w.y + wm.title_height + wm.text_top + r * wm.line_height + 5]
+wm.visible_lines(e)
+for k in ["ctrl+g", "3"]
+    wm.key(d, k)
+let p = at(e, 2, 1)
+wm.click(d, p[0], p[1])
+print("editor", s.goto, s.status, len(s.text) - s.back)
+let i = wm.launch(d, wm.ide)
+let t = i.state
+t.text = "print(1)\nprint(2)"
+t.back = 0
+wm.key(d, "ctrl+r")
+wm.visible_lines(i)
+for k in ["ctrl+g", "1"]
+    wm.key(d, k)
+let rows = wm.visible_lines(i)
+print("ide asking", t.status, rows)
+let q = at(i, len(rows) - 1, 1)
+wm.click(d, q[0], q[1])
+print("ide pane click", t.goto, t.status, len(t.text) - t.back, t.out)

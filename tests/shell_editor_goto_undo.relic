@@ -1,0 +1,28 @@
+# Going to a line is not an edit: it adds no undo step, does not clear
+# redo, and Ctrl+Z after it undoes the last real edit. Escaping the
+# prompt is not an edit either. The IDE shares this.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.text = "one\ntwo\nthree"
+s.back = 0
+fun keys(list)
+    for k in list
+        wm.key(d, k)
+keys(["X"])
+print("edited", [s.text], len(s.undo), s.status)
+keys(["ctrl+g", "3", "return"])
+print("went", len(s.text) - s.back, s.status, len(s.undo), len(s.redo))
+keys(["ctrl+z"])
+print("undo", [s.text], s.status, len(s.redo))
+keys(["ctrl+g", "2"])
+wm.dismiss(d)
+keys(["ctrl+y"])
+print("redo after esc", [s.text], s.status)
+let i = wm.launch(d, wm.ide)
+i.state.text = "a\nb"
+i.state.back = 0
+for k in ["ctrl+g", "2", "return"]
+    wm.key(d, k)
+print("ide", len(i.state.text) - i.state.back, i.state.status, len(i.state.undo))

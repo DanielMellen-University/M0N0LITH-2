@@ -1,0 +1,19 @@
+# While a run waits for input, Ctrl+G is ignored: no go-to prompt opens,
+# the program text and cursor stay, and digits and a colon typed after it
+# go to the program. Once the run ends, go-to works again.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let s = i.state
+s.text = "use std/os\nlet line = os.read_line()\nprint(line)"
+s.back = len(s.text)
+wm.key(d, "ctrl+r")
+print("waiting", s.status, s.goto)
+for k in ["ctrl+g", "2", ":", "3"]
+    wm.key(d, k)
+print("typed", s.status, s.goto, [s.input], [s.text], len(s.text) - s.back)
+wm.key(d, "return")
+print("sent", s.status, s.out)
+for k in ["ctrl+g", "2", "return"]
+    wm.key(d, k)
+print("after", len(s.text) - s.back, s.status)
