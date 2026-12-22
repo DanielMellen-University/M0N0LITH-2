@@ -1,0 +1,55 @@
+# Tabs already in a file are kept as one indent unit: Return keeps them,
+# Backspace and Shift+Tab take one unit back, Home stops past them, and
+# Ctrl+[ takes a unit off every selected line. No new tab is typed.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("\tprint(1)")
+print(typed("\n"))
+set("\t\tprint(1)")
+print(typed("\n"))
+set("  \tprint(1)")
+print(typed("\n"))
+set("\t\t")
+wm.key(d, "backspace")
+print("backspace tab", [t.text])
+wm.key(d, "backspace")
+print("backspace last", [t.text])
+set("\t   ")
+wm.key(d, "backspace")
+print("backspace spaces", [t.text])
+set("        ")
+wm.key(d, "backspace")
+print("backspace auto", [t.text])
+set("\tprint(1)")
+wm.key(d, "shift+tab")
+print("shift tab", [t.text])
+set("\ta\n    b\n\t\tc")
+wm.key(d, "ctrl+a")
+wm.key(d, "ctrl+[")
+print("selected dedent", [t.text])
+set("\tprint(1)")
+t.back = len(t.text)
+wm.key(d, "home")
+print("home", len(t.text) - t.back)
+wm.key(d, "home")
+print("home again", len(t.text) - t.back)
+set("")
+wm.key(d, "tab")
+print("tab types spaces", [t.text])

@@ -1,0 +1,12 @@
+["\tprint(1)\n\t"]
+["\t\tprint(1)\n\t\t"]
+["  \tprint(1)\n  \t"]
+backspace tab ["\t"]
+backspace last [""]
+backspace spaces ["\t"]
+backspace auto ["    "]
+shift tab ["print(1)"]
+selected dedent ["a\nb\n\tc"]
+home 1
+home again 0
+tab types spaces ["    "]
