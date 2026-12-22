@@ -8,4 +8,4 @@ shift+tab tab
 ["      x\n"] ["      x"] ["      "]
 ["    x"] ["x"] ["x"]
 ["a  \t"]
-["\t  "] true
+["\t"] true

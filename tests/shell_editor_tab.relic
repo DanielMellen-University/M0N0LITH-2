@@ -39,8 +39,8 @@ ekeys(["ctrl+z"])
 print([e.state.text])
 # the desktop names Shift with Tab "shift+tab"
 print(wm.key_of_event({type: "key_down", key: "tab", ctrl: false, shift: true}), wm.key_of_event({type: "key_down", key: "tab", ctrl: false, shift: false}))
-# Backspace in leading spaces goes back one indent; after other text, or with
-# a tab character among the spaces, one character
+# Backspace in leading whitespace goes back one indent unit, a tab among
+# the spaces included; after other text, one character
 e.state.text = "      x\n    "
 e.state.back = 0
 e.state.mark = none
