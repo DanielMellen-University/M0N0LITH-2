@@ -549,6 +549,7 @@ Write `tests/shell_<topic>.relic`, run it, read its output, and save that as `te
 | `shell_files_filter` | Matching, opening, query editing, navigation, counts, folder changes, and an empty filtered root |
 | `shell_files_search_recursive` | Files Ctrl+Shift+F searches below the folder shown: Return lists every matching file with its relative path, opening one sets it as the file the next Editor opens, no matches shows a note and stays in the folder, Esc or changing folders clears the search, and hidden files follow Ctrl+H |
 | `shell_files_recent` | opening a file in Files, opening one in a new IDE, and the Terminal `open` note recent documents; folders, `.paint` pictures, a file made in Files and a missing file do not |
+| `shell_recent_rename` | a Files rename and a Terminal folder move take recent entries with them in place, a refused move changes nothing, and a rename past the store path limit drops the entry |
 | `shell_files_click` | clicking rows in Files |
 | `shell_files_back` | Backspace and ".." select the folder you came from |
 | `shell_files_double_click` | the second click of a double-click is ignored |

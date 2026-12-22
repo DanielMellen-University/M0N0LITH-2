@@ -198,13 +198,26 @@ fun workspace_flush()
     return _persist_desk(_shell_desk)
 
 # A file or folder renamed or moved by Files or the Terminal takes the file the
-# next Editor opens with it, so that file is not lost to a new empty one.
+# next Editor opens with it, so that file is not lost to a new empty one. The
+# recent documents follow the same way, keeping their order: a move onto a
+# path already listed leaves one entry, and a new name the store cannot
+# hold drops its entry instead of failing the next snapshot.
 fun _follow_rename(from, to)
     let p = _shell_open.path
     if p == from
         _shell_open.path = to
     else if strings.starts_with(p, from + "/")
         _shell_open.path = to + slice(p, len(from), len(p))
+    let out = []
+    for old in _recent_docs
+        let moved = old
+        if old == from
+            moved = to
+        else if strings.starts_with(old, from + "/")
+            moved = to + slice(old, len(from), len(old))
+        if workspace.path_ok(moved) and not moved in out
+            append(out, moved)
+    _recent_docs = out
 
 # p if it is a folder, else its nearest parent that is. Used when a folder
 # an app is in gets removed or moved from another app.
