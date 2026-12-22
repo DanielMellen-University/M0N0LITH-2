@@ -207,3 +207,51 @@ fun syntax_list(text)
         rest = tail
         base = line + 1
     return out
+
+# Live diagnostics as text is typed. A buffer is checked when it is code:
+# the IDE always (its buffer is a program whatever its name, as auto-indent
+# has it), the Editor only on a .relic file. An untitled Editor tab is not
+# checked, for the same reason it does not auto-indent as code: it may be
+# notes, and it gains the check when Save As gives it a .relic name. A
+# plain text file is never checked, so prose gains no marks.
+let max_live_chars = 65536   # past this, no live check: typing stays quick
+
+fun checkable(path, ide)
+    if ide
+        return true
+    return path != none and strings.ends_with(path, ".relic")
+
+# The live list for a buffer: [] when it is not code or its syntax is
+# clean, the syntax list when it is not, and none when the text is past
+# the size cap, so the title can say it was not checked rather than
+# imply it is clean. Checking a cut-off head of a big file would report
+# the cut as an unclosed block, so a big file is not checked at all.
+fun live(text, path, ide)
+    if not checkable(path, ide)
+        return []
+    if len(text) > max_live_chars
+        return none
+    return syntax_list(text)
+
+# True when a diagnostic sits on line (1-based).
+fun has_line(diags, line)
+    if diags == none
+        return false
+    for d in diags
+        if d.line == line
+            return true
+    return false
+
+# The title's one line for a live list: "!N line:col message", N being how
+# many there are. The message is the first error on the cursor's line when
+# there is one, so fixing the line being typed reads its own error, else
+# the first error in the file. "" when there are none.
+fun summary(diags, cursor_line)
+    if diags == none or len(diags) == 0
+        return ""
+    let pick = diags[0]
+    for d in diags
+        if d.line == cursor_line
+            pick = d
+            break
+    return "!{len(diags)} {pick.line}:{pick.col} {pick.msg}"
