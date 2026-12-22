@@ -1,0 +1,40 @@
+# A live error takes the title bracket only from a routine status. A
+# find prompt and its result, a go-to landing and the word count keep
+# the title they had, while the gutter mark and highlight stay; closing
+# the prompt or the next edit brings the diagnostic message back.
+use ../shell/wm
+use std/vfs
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let e = wm.launch(d, wm.editor)
+let s = e.state
+vfs.write(s.fs, "/home/p.relic", "print(1\nprint(2)\n")
+wm.key(d, "ctrl+o")
+wm.handle(d, {type: "text", text: "/home/p.relic"})
+wm.key(d, "return")
+fun show(label)
+    let lines = wm.visible_lines(e)
+    print(label, lines[0], wm.gutter_lines(e), "status", [s.status])
+show("broken")
+wm.key(d, "ctrl+f")
+wm.handle(d, {type: "text", text: "print"})
+show("find prompt keeps the title")
+wm.key(d, "return")
+show("find result keeps the title")
+wm.key(d, "escape")
+show("prompt closed, diagnostic back")
+wm.key(d, "ctrl+g")
+wm.handle(d, {type: "text", text: "2"})
+wm.key(d, "return")
+show("go-to landing keeps the title")
+wm.key(d, "ctrl+shift+c")
+show("word count beside the diagnostic")
+wm.key(d, "ctrl+end")
+wm.handle(d, {type: "text", text: "x"})
+show("next edit, diagnostic back")
+# Alt+Down ends a find prompt first, then jumps, as other keys do.
+wm.key(d, "ctrl+home")
+wm.key(d, "ctrl+f")
+wm.handle(d, {type: "text", text: "print"})
+wm.key(d, "alt+down")
+show("alt+down ends the prompt and jumps")
+print("pos", len(s.text) - s.back)
