@@ -6,5 +6,5 @@ opened clears /home/a.relic print(42) [] [] [] none none
 runs opened ["42"] 0
 ide asks unsaved: return again /home/a.relic print(42)!
 ide confirmed /home/b.relic print(1 open
-waiting keeps keys true none 
+waiting keeps keys true none [""]
 stopped can list recent recent: return opens

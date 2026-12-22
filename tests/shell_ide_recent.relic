@@ -44,7 +44,7 @@ print("ide confirmed", s.path, s.text, s.status)
 s.text = "use std/os\nprint(os.read_line())\n"
 wm.key(d, "ctrl+r")
 wm.key(d, "ctrl+shift+o")
-print("waiting keeps keys", s.run != none, s.opening, s.input)
+print("waiting keeps keys", s.run != none, s.opening, [s.input])
 wm.dismiss(d)
 wm.key(d, "ctrl+shift+o")
 print("stopped can list", s.opening.kind, s.status)

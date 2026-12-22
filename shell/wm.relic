@@ -83,9 +83,6 @@ fun _record_recent(path)
             append(out, old)
     _recent_docs = out
 
-# Files and the Terminal open a file for the next Editor or IDE window, or
-# for Paint when it is a picture. Only a document counts as recent, and
-# only while it is still there to open.
 # Drop a path from the recent documents, when the file is gone or is a
 # folder now and the list would only offer it to fail again.
 fun _forget_recent(path)
@@ -95,6 +92,9 @@ fun _forget_recent(path)
             append(out, old)
     _recent_docs = out
 
+# Files and the Terminal open a file for the next Editor or IDE window, or
+# for Paint when it is a picture. Only a document counts as recent, and
+# only while it is still there to open.
 fun _note_opened_file(path)
     if strings.ends_with(path, ".paint")
         return
