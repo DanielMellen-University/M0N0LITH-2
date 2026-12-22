@@ -1,0 +1,8 @@
+pressed in the gutter of line 1 [0, 4] ["one\n"]
+dragged to line 3 [0, 14] ["one\ntwo\nthree\n"]
+back to line 2, pointer in the text [0, 8] ["one\ntwo\n"]
+below the text [0, 18] ["one\ntwo\nthree\nfour"]
+pressed on line 3, dragged up to line 1 [0, 14] ["one\ntwo\nthree\n"]
+above the text [0, 14] ["one\ntwo\nthree\n"]
+text press, dragged into the gutter of line 2 [2, 4] ["e\n"]
+typed over it ["onZtwo\nthree\nfour"]
