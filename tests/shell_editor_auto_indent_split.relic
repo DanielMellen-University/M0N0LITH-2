@@ -1,0 +1,51 @@
+# A mid-line split keeps the level, splitting right after a block keyword
+# does not add one, and Return over a selection replaces it with the new
+# line at the selection's indent, in one undo step.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("    print(1)")
+t.back = 4
+print(typed("\n"))
+set("if x and y")
+t.back = 5
+print(typed("\n"))
+set("else if x")
+t.back = 5
+print(typed("\n"))
+set("if y\n    print(1)\n    else if x")
+t.back = 5
+print(typed("\n"))
+set("      x")
+t.back = 4
+print(typed("\n"))
+set("if x\n    print(1)\n    print(2)")
+t.mark = 12
+t.back = 0
+print(typed("\n"))
+set("    abcdef")
+t.mark = 4
+t.back = 2
+print(typed("\n"), len(t.undo))
+wm.key(d, "ctrl+z")
+print("undo", [t.text])
+set("one\n    two\nthree")
+t.mark = len(t.text) - 4
+t.back = 5
+print(typed("\n"))
