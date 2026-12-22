@@ -1,0 +1,6 @@
+["fun f(x)\n    if x\n        print(1)\n    else if y\n        print(2)\n    else\n        print(3)\n        "]
+["while x\n    for k in xs\n        try\n            f()\n        catch e\n            print(e)\n            "]
+["    if x\n        "]
+editor text ["if x\n"]
+editor relic ["if x\n    "]
+editor keeps ["    print(1)\n    "]

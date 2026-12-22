@@ -1,0 +1,44 @@
+# Auto-indent: Return after a block opener adds one level in the IDE, and
+# in the Editor on a .relic file; a plain Editor file only keeps its indent.
+use ../shell/wm
+let d = wm.new_desktop(640, 480, wm.default_apps())
+let i = wm.launch(d, wm.ide)
+let t = i.state
+fun typed(text)
+    for ch in text
+        if ch == " "
+            wm.key(d, "space")
+        else if ch == "\n"
+            wm.key(d, "return")
+        else
+            wm.key(d, ch)
+    return [t.text]
+fun set(text)
+    t.text = text
+    t.back = 0
+    t.mark = none
+    t.undo = []
+    t.redo = []
+set("")
+print(typed("fun f(x)\nif x\nprint(1)\nelse if y\nprint(2)\nelse\nprint(3)\n"))
+set("")
+print(typed("while x\nfor k in xs\ntry\nf()\ncatch e\nprint(e)\n"))
+set("    if x")
+print(typed("\n"))
+let e = wm.launch(d, wm.editor)
+let s = e.state
+s.path = "/home/notes.txt"
+s.text = "if x"
+s.back = 0
+s.mark = none
+e.app.on_key(s, "return")
+print("editor text", [s.text])
+s.path = "/home/prog.relic"
+s.text = "if x"
+s.back = 0
+e.app.on_key(s, "return")
+print("editor relic", [s.text])
+s.text = "    print(1)"
+s.back = 0
+e.app.on_key(s, "return")
+print("editor keeps", [s.text])
