@@ -11271,9 +11271,9 @@ fun _editor_find_next(s, what) = _editor_find_next_info(s, what) != none
 
 # The place before the cursor's selection (or the cursor) where it is last,
 # going round to the end; for Shift+F3.
-fun _editor_find_prev(s, what)
+fun _editor_find_prev_info(s, what)
     if what == ""
-        return false
+        return none
     let upto = _editor_pos(s)
     let sel = _editor_selection(s)
     if sel != none
@@ -11281,14 +11281,18 @@ fun _editor_find_prev(s, what)
     let folded = _editor_folded(s, s.text)
     let w = _editor_folded(s, what)
     let at = strings.find_last(slice(folded, 0, upto), w)
+    let wrapped = false
     if at < 0
         at = strings.find_last(folded, w)
+        wrapped = at >= upto
     if at < 0
-        return false
+        return none
     s.mark = len(s.text) - (at + len(what))
     _editor_set_pos(s, at)
     s.hl = slice(s.text, at, at + len(what))
-    return true
+    return [at, wrapped]
+
+fun _editor_find_prev(s, what) = _editor_find_prev_info(s, what) != none
 
 # Highlight every match of the find text on the lines just built. The
 # selected match is already a mark; the others are the same kind of box.
@@ -11703,12 +11707,14 @@ fun _editor_key(s, k)
         # the last text found again: the next place, or with Shift the one before
         s.overwrite = false
         if "last_find" in s and s.last_find != ""
-            let found = false
+            let info = none
             if k == "f3"
-                found = _editor_find_next(s, s.last_find)
+                info = _editor_find_next_info(s, s.last_find)
             else
-                found = _editor_find_prev(s, s.last_find)
-            if not found
+                info = _editor_find_prev_info(s, s.last_find)
+            if info != none
+                s.status = _editor_found_status(s, s.last_find, info[0], info[1])
+            else
                 s.status = "not found: " + s.last_find
         return
     if k == "ctrl+h"
