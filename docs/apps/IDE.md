@@ -8,6 +8,14 @@ F12 saves the buffer to a different VFS path using the Editor's Save As prompt. 
 
 Ctrl+Shift+O opens the recent documents list the Editor and the IDE share, most recent first, kept over a restart. It takes the whole window, with no output pane under it. Up and Down, the wheel, Return and a click work as in the Editor, including the unsaved-change confirmation, and opening a document clears the previous run's output and diagnostics. While the list is open the run keys wait, as they do at the Ctrl+O prompt. While a run waits for input, Ctrl+Shift+O is ignored with the other Editor keys; stop the run with Esc first. See [Recent documents](EDITOR.md#recent-documents).
 
+## Find and replace
+
+Ctrl+F finds and Ctrl+H replaces in the program text, exactly as in the Editor, including the prompt cursor, a one-line selection as the starting text, case with Ctrl+I, match counts and `wrapped` in the title, Alt+Return for one match, Return for every match, and one undo step each. See [Find and replace](EDITOR.md#find-and-replace). F3, Shift+F3 and Ctrl+F3 work too, and replace sets the text they look for.
+
+Find and replace do not touch the output pane: its lines, how far it is scrolled, the diagnostics and the error highlight stay as they were, and the next Ctrl+R runs the replaced text. The wheel browses the output while a find or replace prompt is open, and the prompt stays open. Ctrl+Page Up and Ctrl+Page Down, Ctrl+R, F5, Ctrl+Return, Ctrl+Shift+R, F6, Alt+Up, Alt+Down, Ctrl+E and Ctrl+/ end the prompt first and then do what they always do, so none of them runs, comments, jumps or scrolls with the prompt still open under it. Ctrl+Return in the prompt therefore runs the program; it does not add a line.
+
+While a run waits for input, Ctrl+F, Ctrl+H, F3, Shift+F3, Ctrl+F3, Alt+Return, Ctrl+I and Ctrl+G are ignored with the other Editor keys and typing goes to the program. Stop the run with Esc or Ctrl+C first, or let it finish, and find and replace work again.
+
 ## Running
 
 Ctrl+R (or F5, or Ctrl+Return) runs the text in the buffer, saved or not. The program runs in Relic's self-hosted interpreter (`selfhost/interp` from the pinned Relic), inside the desktop: there is no separate process.
@@ -58,4 +66,4 @@ Ctrl+Shift+R replays the last run: it runs the program again and feeds it the ex
 
 ## In the code
 
-`ide` in `shell/wm.relic`, `_ide_*`, and `shell/ide_diag.relic` for the error list (`file:line:col message`), the jump to a column, and parsing the toolchain's `file:line:col: error: message` lines. The run uses the hooks Relic 1.0.44 and 1.0.45 added to `selfhost/interp` (`rt.out`, `rt.steps`, `rt.denied`, `rt.load`, `rt.input` and `interp.resume`). Design calls are in [the roadmap](../ROADMAP.md). Tests: `shell_ide_diag` for parsing and navigation, `shell_ide_recent` for the list, the other `shell_ide*` goldens, `shell_editor_clipboard_ide`, and the Editor's tests, since the IDE shares its keys.
+`ide` in `shell/wm.relic`, `_ide_*`, and `shell/ide_diag.relic` for the error list (`file:line:col message`), the jump to a column, and parsing the toolchain's `file:line:col: error: message` lines. The run uses the hooks Relic 1.0.44 and 1.0.45 added to `selfhost/interp` (`rt.out`, `rt.steps`, `rt.denied`, `rt.load`, `rt.input` and `interp.resume`). Design calls are in [the roadmap](../ROADMAP.md). Tests: `shell_ide_diag` for parsing and navigation, `shell_ide_recent` for the list, `shell_ide_find_replace`, `shell_ide_find_keys`, `shell_ide_find_wheel` and `shell_ide_input_nofind` for find and replace, the other `shell_ide*` goldens, `shell_editor_clipboard_ide`, and the Editor's tests, since the IDE shares its keys.
