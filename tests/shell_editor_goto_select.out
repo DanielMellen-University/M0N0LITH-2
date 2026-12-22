@@ -1,0 +1,6 @@
+from cursor 8 14 line 3
+from selection 0 14 line 1
+plain drops 4 none line 2
+event 14 14 line 4
+no prompt ["one\n\nfour"]
+ide 0 5 line 1

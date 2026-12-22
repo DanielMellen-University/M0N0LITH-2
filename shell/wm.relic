@@ -1043,6 +1043,10 @@ fun handle(d, e)
         let w = focused(d)
         if k == "return" and "repeat" in e and e.repeat and w != none and (w.app.name == "Editor" or w.app.name == "IDE") and _editor_opening(w.state)
             return none
+        # Shift+Return in a go-to prompt extends the selection to the line,
+        # as Shift with a movement key does. Everywhere else it is Return.
+        if k == "return" and "shift" in e and e.shift and w != none and (w.app.name == "Editor" or w.app.name == "IDE") and "goto" in w.state and w.state.goto != none
+            k = "shift+return"
         if k != none
             key(d, k)
     else if e.type == "wheel"
@@ -11585,7 +11589,7 @@ fun _goto_status(s)
     return "line: " + slice(s.goto, 0, at) + "_" + slice(s.goto, at, len(s.goto))
 
 fun _editor_goto_key(s, k)
-    if k == "return" or k == "enter"
+    if k == "return" or k == "enter" or k == "shift+return"
         let want = s.goto
         if want == "" or strings.starts_with(want, ":")
             # nothing to go to yet: it waits, as Ctrl+F does with no text
@@ -11617,7 +11621,13 @@ fun _editor_goto_key(s, k)
             at = at + 1
         let end = _line_end(s.text, pos)
         let landed_col = math.min(col, end - pos + 1)
-        s.mark = none
+        if k == "shift+return"
+            # as Shift with a movement key: the other end stays, so the
+            # selection runs from where it was to the line gone to
+            if s.mark == none
+                s.mark = s.back
+        else
+            s.mark = none
         _editor_set_pos(s, pos + landed_col - 1)
         # The title says where the cursor landed, and when that is not
         # what was typed, why: 0 is the first line or column, a line past
