@@ -1,9 +1,11 @@
 # How the shell is put together
 
-Two files in `shell/`:
+Four files in `shell/`:
 
 - `wm.relic` is the model: windows, the taskbar, the Start menu and the eight apps (Clicker, Notes, Terminal, Files, Editor, IDE, Paint and Snake, in Start menu order). It draws nothing, so the tests run it without SDL.
 - `desktop.relic` draws the model with `std/graphics` and runs the event loop. It is the only file that needs SDL.
+- `workspace.relic` commits the shared files and the open windows to a directory of generations, and reads them back. The format and crash rules are in [Workspace recovery](workspace-recovery.md).
+- `ide_diag.relic` is the live syntax diagnostics the Editor and the IDE share.
 
 ## The model
 
@@ -58,7 +60,7 @@ Files opens a row on a single click and ignores the second press of a double-cli
 
 ## Tests
 
-CMake discovers every `tests/*.relic` program; each drives `wm.relic` and prints what happened, and its standard output must match the `.out` file next to it (or be empty if that file is absent). CTest also runs `relic check` on both shell files. How to run one, add one or change an expected output, and the list of all of them by area, are in [Tests](TESTING.md).
+CMake discovers every `tests/*.relic` program; each drives `wm.relic` and prints what happened, and its standard output must match the `.out` file next to it (or be empty if that file is absent). CTest also runs `relic check` on all four shell files (`check_shell`). How to run one, add one or change an expected output, and the list of all of them by area, are in [Tests](TESTING.md).
 
 ## Words
 

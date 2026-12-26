@@ -2,6 +2,18 @@
 
 Every key and click the desktop and its apps act on, checked against `shell/wm.relic` and `shell/desktop.relic`. Keys go to the window on top. On macOS, Cmd with a letter works as Ctrl with it (Cmd+O, Cmd+S, Cmd+Z, Cmd+Y, Cmd+A, Cmd+C, Cmd+X, Cmd+V, Cmd+R, Cmd+E, Cmd+L, which selects a line in the Editor and clears the Terminal, Cmd+U, Cmd+D, Cmd+K, Cmd+J, and Cmd+W and Cmd+M for the window with focus). With any other key (Home, Backspace, Tab, the arrows) it is Ctrl on every system: only Cmd with a letter is read as Ctrl. AltGr (Ctrl+Alt) characters are typed as text, not read as shortcuts.
 
+## Contents
+
+- [Desktop](#desktop)
+- [Clicker](#clicker)
+- [Notes](#notes)
+- [Terminal](#terminal)
+- [Files](#files)
+- [Editor](#editor)
+- [IDE](#ide)
+- [Paint](#paint)
+- [Snake](#snake)
+
 ## Desktop
 
 | Input | What it does |

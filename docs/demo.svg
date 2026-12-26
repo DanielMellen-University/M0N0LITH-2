@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="431" viewBox="0 0 1060 431" role="img" aria-label="Terminal recording: building M0N0LITH-2, driving the desktop model, running tests">
+<rect width="1060" height="431" rx="10" fill="#0d1117"/>
+<rect width="1060" height="36" rx="10" fill="#161b22"/>
+<circle cx="22" cy="18" r="6" fill="#f85149"/>
+<circle cx="44" cy="18" r="6" fill="#d29922"/>
+<circle cx="66" cy="18" r="6" fill="#3fb950"/>
+<text x="530" y="23" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" text-anchor="middle">M0N0LITH-2: build, drive the desktop model, test</text>
+<text x="22" y="52" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve"># M0N0LITH-2, clean checkout at fadf38c6, Relic pin b12bc576, Dec 26 2026</text>
+<text x="22" y="73" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">$ cmake -S relic -B relic/build -DCMAKE_BUILD_TYPE=Release -DRELIC_BUILD_HOST=ON</text>
+<text x="22" y="94" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">$ cmake --build relic/build --config Release</text>
+<text x="22" y="115" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">$ cat demo.relic</text>
+<text x="22" y="136" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve"># Drives the desktop model the way the tests do: no window, fake input.</text>
+<text x="22" y="157" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve"># Launches Terminal, types &quot;echo hello desktop&quot;, opens Editor, then</text>
+<text x="22" y="178" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve"># Snake, presses Right and ticks the clock for 600 ms.</text>
+<text x="22" y="199" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">$ ./relic/build/relic demo.relic</text>
+<text x="22" y="220" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">terminal: [&quot;Terminal. Type help.&quot;, &quot;/home&gt; echo hello desktop&quot;, &quot;hello desktop&quot;, &quot;/home&gt; _&quot;]</text>
+<text x="22" y="241" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">windows: [&quot;Terminal&quot;, &quot;Editor&quot;]</text>
+<text x="22" y="262" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">snake: [&quot;Snake  score 0  best 0&quot;, &quot;space to pause&quot;]</text>
+<text x="22" y="283" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">taskbar tabs: 3 focused: Snake</text>
+<text x="22" y="304" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">$ cmake -S . -B build</text>
+<text x="22" y="325" fill="#7ee787" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">$ ctest --test-dir build -C Release -R &quot;golden_shell_wm$|golden_shell_snake$|check_shell&quot;</text>
+<text x="22" y="346" fill="#e6edf3" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve">100% tests passed, 0 tests failed out of 3</text>
+<text x="22" y="367" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve"># The full suite is 1,013 tests: 1,010 golden programs, check_shell,</text>
+<text x="22" y="388" fill="#8b949e" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="14" xml:space="preserve"># workspace_restart and workspace_kill. CI runs it on Linux, macOS, Windows.</text>
+</svg>
