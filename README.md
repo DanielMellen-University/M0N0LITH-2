@@ -14,7 +14,32 @@ sandbox: it is a working desktop, small enough to read, with a test
 suite that drives the whole window model without opening a window.
 Language changes go to the Relic repo; desktop and app changes go here.
 
-> Status: a 640 by 480 SDL demo, accepted on Linux on Nov 7 2026 for the behavior the walkthrough showed on all eight apps. For Snake that shown slice is launch, the board, clock-driven movement, one turn, a wall (`game over`, score 0, best 0), and `r` starting again. Pause, eating, hitting itself, and a win were not exercised in the window. Not a bootable OS or a sandbox. The shell started inside the Relic repo during its M11 milestone and moved here with its history in Relic 1.0.1. It has a window model with drag, resize, snap to a half, maximize and minimize, a taskbar with a +N button for windows that do not fit, a Start menu, and eight apps: Clicker, Notes, Terminal, Files, Editor, IDE, Paint and Snake. Those file apps share one in-memory filesystem (`std/vfs` from Relic), and Snake keeps its best score there. The desktop commits that filesystem, and the open windows, to a workspace directory so a new process sees them again; the crash rules and the limits are in [Workspace recovery](docs/workspace-recovery.md). The IDE is the Editor plus Ctrl+R to run a Relic program in an output pane, with input, `use` of your own files and Ctrl+E to jump to an error. The Relic pin is `b12bc576` (still labeled 1.0.53; current Relic main as of Nov 30 2026). What is accepted, and what is parked, is in the [roadmap](docs/ROADMAP.md).
+## Status and limits
+
+Accepted on Linux on Nov 7 2026 for the behavior the GUI walkthrough
+showed on all eight apps; the [roadmap](docs/ROADMAP.md) names that
+slice exactly, including what was not exercised in the window (for
+Snake: pause, eating, hitting itself and a win, which the model tests
+cover instead). Work since then is covered by model tests and is
+marked as not walked through in the GUI where that is the case.
+
+Known limits, stated plainly:
+
+- The desktop is fixed at 640 by 480 and does not follow the real
+  window size.
+- Files live in the shared in-memory filesystem. The workspace
+  directory keeps them between runs, but there is no fsync, so a power
+  loss is not covered.
+- An IDE run stops after 200,000 steps between inputs and cannot
+  change files on the real disk, but it can read real files. It is not
+  a sandbox.
+- The macOS and Windows GUI were not tried; CI builds and tests the
+  model there.
+- Host mounts are parked, not scheduled.
+- Snake's help line can clip when the speed and wrap lines are both on.
+
+The Relic pin is `b12bc576` (still labeled 1.0.53). What is accepted
+and what is parked is in the [roadmap](docs/ROADMAP.md).
 
 ## Contents
 
