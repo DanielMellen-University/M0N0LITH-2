@@ -64,6 +64,27 @@ are under [Find, replace, and errors](#find-replace-and-errors).
 
 ![Terminal recording: driving the desktop model and running the tests](docs/demo.svg)
 
+## The eight apps
+
+Start menu order. Every app can have several windows open at once.
+
+| App | What it does | Page |
+|---|---|---|
+| Clicker | A click counter with keyboard entry and undo | [Small apps](docs/apps/SMALL_APPS.md) |
+| Notes | A one-line note with a cursor and the desktop clipboard | [Small apps](docs/apps/SMALL_APPS.md) |
+| Terminal | About 80 shell commands on the shared files, with history, completion, quotes and redirection | [Terminal](docs/apps/TERMINAL.md) |
+| Files | Browses the shared files; rename, copy, duplicate, filter, sort | [Files](docs/apps/FILES.md) |
+| Editor | Tabs, find and replace, go to line, live syntax errors, undo and redo | [Editor](docs/apps/EDITOR.md) |
+| IDE | The Editor plus Ctrl+R to run Relic, with input and an error list | [IDE](docs/apps/IDE.md) |
+| Paint | Draws on a cell canvas; saves `.paint` files the desktop can reopen | [Paint](docs/apps/PAINT.md) |
+| Snake | The game, on the clock, only while its window has focus; best score kept in the shared files | [Snake](docs/apps/SNAKE.md) |
+
+Windows drag, resize, snap to a half, maximize and minimize. Taskbar
+buttons shrink as windows open, and past 13 windows on the 640 pixel
+bar the extra ones go behind a +N button with a list. See
+[Windows and the Start menu](docs/apps/WINDOWS.md) and
+[Taskbar](docs/apps/TASKBAR.md).
+
 ## Layout
 
 ```
