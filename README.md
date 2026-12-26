@@ -54,6 +54,16 @@ Language changes go to the Relic repo; desktop and app changes go here.
 - **Checked on three systems.** CI builds the pinned Relic and runs
   all 1,013 tests on Linux, macOS and Windows.
 
+## Demo
+
+Recorded from a clean checkout on Dec 26 2026: the pinned Relic built,
+a short program driving the desktop model (launching apps, typing in
+the Terminal, moving Snake on the clock), and a test run.
+The desktop window itself needs SDL2; screenshots from the real window
+are under [Find, replace, and errors](#find-replace-and-errors).
+
+![Terminal recording: driving the desktop model and running the tests](docs/demo.svg)
+
 ## Layout
 
 ```
