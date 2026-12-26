@@ -30,6 +30,30 @@ Language changes go to the Relic repo; desktop and app changes go here.
 - [Docs](#docs)
 - [License](#license)
 
+## Highlights
+
+- **Written in its own language.** The shell and apps are Relic source
+  (`shell/wm.relic` is most of it). Relic itself, including its
+  compiler and standard library, lives in the
+  [Relic repo](https://github.com/DanielMellen-University/Relic) and is
+  pinned here as a submodule.
+- **The model draws nothing.** Windows, the taskbar, the Start menu and
+  every app are plain data and functions. Input goes in as clicks and
+  keys; text rows and colored boxes come out. That split is why 1,010
+  test programs can drive the desktop with fake input and compare
+  their printed output, with no SDL and no display.
+- **One shared filesystem.** Terminal, Files, Editor, IDE, Paint and
+  Snake's best score all read and write one in-memory filesystem, so a
+  file written in the Terminal opens in the Editor. A workspace
+  directory keeps the files and the open windows between runs, with
+  crash rules spelled out in [Workspace recovery](docs/workspace-recovery.md).
+- **A real editor and IDE.** Tabs, find and replace with highlighted
+  matches, go to line, undo and redo, live syntax errors in the
+  gutter, and Ctrl+R to run a Relic program in an output pane with
+  input, an error list and a step limit.
+- **Checked on three systems.** CI builds the pinned Relic and runs
+  all 1,013 tests on Linux, macOS and Windows.
+
 ## Layout
 
 ```
