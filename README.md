@@ -140,27 +140,17 @@ turns SDL events into model input and model output into pixels.
 
 ## Layout
 
-```
-  shell/
-  wm.relic        desktop model: windows, taskbar, Start menu, the apps. No drawing, runs without SDL
-  workspace.relic commits the shared vfs and the open windows to a directory of generations
-  desktop.relic   draws the model with std/graphics and runs the event loop
-tests/
-  shell_*.relic   programs that drive wm.relic with fake clicks and keys; each one's output must match its .out file
-tools/
-  run_golden.cmake  golden test runner (Relic's, cut down to what these tests use)
-relic/            Relic, pinned as a git submodule
-  docs/
-  SHELL.md       the model, the input calls, what an app is
-  workspace-recovery.md  the store format, crash rules and fault stages
-  ARCHITECTURE.md  how the desktop, Relic and the self-hosted interpreter fit together
-  KEYS.md        every key and click
-  BUILDING.md    build, test, run, and moving the Relic pin
-  TESTING.md     how the tests work, and the list of them by area
-  ROADMAP.md     what is done and what is next, with the design calls
-  apps/          one page per part: WINDOWS, TASKBAR, TERMINAL, FILES, EDITOR, IDE, PAINT, SNAKE, SMALL_APPS
-CONTRIBUTING.md  how changes are made here
-```
+| Path | What is in it |
+|---|---|
+| `shell/wm.relic` | The desktop model: windows, taskbar, Start menu and the eight apps. No drawing, runs without SDL |
+| `shell/desktop.relic` | Draws the model with `std/graphics` and runs the event loop. The only file that needs SDL |
+| `shell/workspace.relic` | Commits the shared files and open windows to a directory of generations |
+| `shell/ide_diag.relic` | Live syntax diagnostics shared by the Editor and the IDE |
+| `tests/` | 1,010 Relic programs that drive the model with fake clicks and keys; each output must match its `.out` file |
+| `tools/` | The golden test runner and the workspace restart and kill checks |
+| `relic/` | Relic, pinned as a git submodule |
+| `docs/` | Architecture, shell internals, keys, building, tests, roadmap, and one page per app in `docs/apps/` |
+| `CONTRIBUTING.md` | How changes are made here |
 
 ## How it depends on Relic
 
