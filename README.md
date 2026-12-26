@@ -323,6 +323,14 @@ Ctrl+R.
 | [Contributing](CONTRIBUTING.md) | How changes are made here |
 | [Relic docs](https://github.com/DanielMellen-University/Relic/tree/main/docs) | The language, its standard library and its internals |
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the habits: desktop changes go
+in `shell/`, language changes go to Relic, a behavior change comes
+with a test, and `wm.relic` stays free of drawing so the tests keep
+running without SDL. Build Relic and run the full suite before a
+commit; all of it passes, `check_shell` included.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
