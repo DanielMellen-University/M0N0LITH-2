@@ -259,13 +259,24 @@ otherwise quits.
 
 ## Workspace
 
-Quitting writes the shared files and the open windows to `$HOME/.m0n0lith2/workspace` (or `$USERPROFILE/.m0n0lith2/workspace` when `HOME` is unset). Set `M0N0LITH_WORKSPACE` to another directory, or to an empty value to keep nothing between runs.
+Quitting writes the shared files and the open windows to
+`$HOME/.m0n0lith2/workspace` (or `$USERPROFILE/.m0n0lith2/workspace`
+when `HOME` is unset). Set `M0N0LITH_WORKSPACE` to another directory,
+or to an empty value to keep nothing between runs.
 
-The next start opens the same windows in the same places. That includes Terminal's folder, output, command history, and how far that output is scrolled; the folder Files was in; every Editor tab and the IDE text, including text not yet saved with Ctrl+S and an untitled draft, and the last find in each; Notes' line; Clicker's count; Paint's picture, including a stroke not yet saved, and its undo; and Snake's board and best score. A Snake game that was moving comes back paused, so press Space to go on.
+The next start opens the same windows in the same places: Terminal
+folder, output and history; the folder Files was in; every Editor tab
+and the IDE text, saved or not; Notes, Clicker, Paint and Snake
+state; undo and redo; the clipboard; and the recently opened list. A
+Snake game that was moving comes back paused. A running IDE program
+does not come back.
 
-A save that is cut off keeps the previous snapshot. A workspace file that is cut short, no longer matches its checksum, or is a newer version than this desktop understands is not opened as if it were whole. The screen says so. A newer version is left on disk until you release it. When an older snapshot still reads, that one comes back. When nothing does, you get the first-run files, which are `/home`, `/tmp`, and `/home/welcome.txt`, and no windows.
-
-Undo and redo come back too, in the Editor and IDE (up to 100 steps) and in Paint (up to 20). The clipboard comes back as well, up to 65,536 characters, and so does the list of the eight most recently opened documents, even with no Editor window open. Not kept: an IDE program that was still running. Letters you typed after the last snapshot are written when you quit, and also when a file is saved, a Terminal command finishes, or a window is moved or closed. A kill before that keeps the last snapshot, not those letters. There is no fsync, so pulling the power is not covered. The rules are in [Workspace recovery](docs/workspace-recovery.md).
+A save that is cut off keeps the previous snapshot. A workspace file
+that is cut short, fails its checksum, or is a newer version than
+this desktop understands is not opened as if it were whole, and the
+screen says so. There is no fsync, so pulling the power is not
+covered. The format and the crash rules are in
+[Workspace recovery](docs/workspace-recovery.md).
 
 ## Find, replace, and errors
 
