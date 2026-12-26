@@ -154,7 +154,14 @@ turns SDL events into model input and model output into pixels.
 
 ## How it depends on Relic
 
-Relic is a git submodule at `relic/`, pinned to one commit, now `b12bc576` (still labeled 1.0.53). Building that commit gives the `relic` program, and its `std/` folder comes with it. To move to a newer Relic, check out the new commit inside `relic/`, run the tests, and commit the submodule change.
+Relic is a git submodule at `relic/`, pinned to one commit, now
+`b12bc576` (still labeled 1.0.53). Building that commit gives the
+`relic` program that runs the shell and the tests, and the shell reads
+`std/` and `selfhost/` from that checkout. When the desktop needs
+something the language or standard library lacks, the change lands in
+Relic first and this repo moves its pin after. Moving the pin is its
+own commit; [Building](docs/BUILDING.md#moving-to-a-newer-relic) has
+the steps.
 
 ## Build and test
 
