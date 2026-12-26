@@ -280,15 +280,28 @@ covered. The format and the crash rules are in
 
 ## Find, replace, and errors
 
-Ctrl+F highlights every match on screen, in the Editor and the IDE, and the title says which match is selected, how many there are, and `wrapped` when the search went round an end. The prompt has a cursor of its own, as the open prompt does, and a one-line selection seeds it. Ctrl+I toggles case, so `two` also marks `Two`; the prompt says `(any)` while case is off. F3 and Shift+F3 move to the next and previous match, with the same count in the title. The shots below were taken on Linux (SDL 2.30) under Xvfb, from the same drawing the desktop uses.
+Ctrl+F highlights every match on screen, in the Editor and the IDE.
+The title says which match is selected, how many there are, and
+`wrapped` when the search went round an end. Ctrl+I toggles case;
+F3 and Shift+F3 move to the next and previous match. The shots below
+were taken on Linux (SDL 2.30) under Xvfb, from the same drawing the
+desktop uses.
 
 ![Find highlights every match, with case off](docs/images/editor-find.png)
 
-Ctrl+H asks for the text and what replaces it. Alt+Return replaces the selected or next match, says how many are left, and is one undo step; the matches still left stay highlighted. Return replaces every match in the whole document, also one undo step, and lands the cursor just past the first replacement. The replacement is used exactly as typed, with no case carried over, and replacing a text with itself is not an edit. In the IDE, find and replace leave the output pane, its scroll and the diagnostics alone, and they wait while a run waits for input.
+Ctrl+H asks for the text and what replaces it. Alt+Return replaces
+the selected or next match; Return replaces every match in the
+document. Each is one undo step, and the replacement is used exactly
+as typed, with no case carried over.
 
 ![One match replaced, the next still highlighted](docs/images/editor-replace.png)
 
-Ctrl+G goes to a line, and `12:4` goes to that column. The prompt has a cursor of its own, as the find prompt does, and paste keeps only the digits and colon that make a valid `line:column`. The title says where the cursor landed and when it clamped, `line 4 (last line)` or `line 2:4 (end of line)`, with 0 as the first line or column. Shift+Return extends the selection to the line instead of dropping it, and Esc puts the cursor, selection and title back as they were. In the IDE go-to leaves the output pane alone and waits while a run waits for input, as find and replace do. When a program fails to compile, or errors while it runs, the IDE lists the errors. The selected row is highlighted. A click, Ctrl+E, or Enter after F6 jumps to that line and column. Alt+Down and Alt+Up move through the list. The line under the header is the exit code and the milliseconds since Ctrl+R.
+Ctrl+G goes to a line, and `12:4` goes to that column; the title
+says when it clamped to the first or last line. When a program fails
+to compile, or errors while it runs, the IDE lists the errors. A
+click, Ctrl+E, or Enter after F6 jumps to that line and column. The
+line under the header is the exit code and the milliseconds since
+Ctrl+R.
 
 ![Two compile errors and the stop line](docs/images/ide-errors.png)
 
