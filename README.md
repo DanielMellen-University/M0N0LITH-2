@@ -163,7 +163,7 @@ Relic first and this repo moves its pin after. Moving the pin is its
 own commit; [Building](docs/BUILDING.md#moving-to-a-newer-relic) has
 the steps.
 
-## Build and test
+## Quick start: build and test
 
 Needs a C compiler, a C++17 compiler (for Relic's host) and CMake 3.16 or newer.
 
@@ -180,7 +180,16 @@ Already cloned without submodules? Run `git submodule update --init`.
 
 `-DRELIC_BUILD_HOST=ON` matters. Since Relic 1.0.7 the default Relic build is C only and makes `relicc` (the compiler to C), not the `relic` program the tests and `relic check` use. The flag builds the C++ host that provides `relic`.
 
-CMake discovers every `tests/*.relic` program and compares its standard output with the matching `.out` file (or empty output if there is no `.out`). It also runs `relic check` on the four shell files, 1013 tests in all. CI runs the same steps on Linux and Windows. More in [Building](docs/BUILDING.md) and [Tests](docs/TESTING.md).
+CMake discovers every `tests/*.relic` program and compares its
+standard output with the matching `.out` file (or empty output if
+there is no `.out`). With `relic check` on the four shell files and
+the two workspace process checks, that is 1,013 tests in all. CI runs
+the same steps on Linux, macOS and Windows.
+
+These commands were run as written on a clean checkout on Dec 26 2026
+(Linux, GCC, CMake): the pinned Relic built, and the [demo](#demo) above is
+recorded from that checkout. More in
+[Building](docs/BUILDING.md) and [Tests](docs/TESTING.md).
 
 ## Run the desktop
 
