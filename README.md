@@ -85,6 +85,34 @@ bar the extra ones go behind a +N button with a list. See
 [Windows and the Start menu](docs/apps/WINDOWS.md) and
 [Taskbar](docs/apps/TASKBAR.md).
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    sdl["SDL2 window<br/>mouse and keyboard events"]
+    desktop["shell/desktop.relic<br/>event loop and drawing, the only SDL file"]
+    wm["shell/wm.relic<br/>window model, taskbar, Start menu, eight apps"]
+    ws["shell/workspace.relic<br/>workspace store: generations on disk"]
+    vfs["shared in-memory filesystem<br/>std/vfs from Relic"]
+    ide["Relic self-hosted interpreter<br/>relic/selfhost, runs IDE programs"]
+    relic["relic/ submodule, pinned<br/>the relic program, std/ and selfhost/"]
+    tests["tests/*.relic<br/>1,010 programs driving the model, no SDL"]
+    sdl --> desktop
+    desktop -->|"clicks, keys, ticks"| wm
+    wm -->|"text rows and boxes"| desktop
+    wm --> vfs
+    wm --> ide
+    desktop --> ws
+    ws --> vfs
+    relic --> desktop
+    tests --> wm
+```
+
+The split that matters is the middle one: `wm.relic` never draws, so
+the tests need no window, and `desktop.relic` is a thin layer that
+turns SDL events into model input and model output into pixels.
+[Architecture](docs/ARCHITECTURE.md) has the full picture.
+
 ## Layout
 
 ```
