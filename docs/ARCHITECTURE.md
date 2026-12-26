@@ -1,25 +1,32 @@
 # Architecture
 
-M0N0LITH-2 is two Relic files and a pinned Relic. This page is the map; [How the shell is put together](SHELL.md) has the details of the model's functions.
+M0N0LITH-2 is four Relic files in `shell/` and a pinned Relic. This
+page is the map; [How the shell is put together](SHELL.md) has the
+details of the model's functions.
 
-```
-SDL2 window
-   |  graphics events
-   v
-shell/desktop.relic   opens the window, runs the event loop, draws
-   |  wm.handle(d, e), wm.dismiss(d)  ->  boxes and visible_lines back
-   v
-shell/wm.relic        the model and the eight apps
-   |  use std/vfs, std/strings, std/paths ...  (the shared files and helpers)
-   |  use ../relic/selfhost/lexer, parser, interp  (the IDE's runs)
-   v
-relic/                the pinned Relic: the relic program, std/ and selfhost/
+```mermaid
+flowchart TD
+    sdl["SDL2 window<br/>graphics events"]
+    desktop["shell/desktop.relic<br/>opens the window, runs the event loop, draws"]
+    wm["shell/wm.relic<br/>the model and the eight apps"]
+    ws["shell/workspace.relic<br/>commits files and windows to a directory"]
+    diag["shell/ide_diag.relic<br/>live syntax diagnostics"]
+    relic["relic/ pinned submodule<br/>the relic program, std/ and selfhost/"]
+    sdl --> desktop
+    desktop -->|"wm.handle, wm.dismiss"| wm
+    wm -->|"boxes and visible_lines"| desktop
+    wm -->|"use std/vfs, std/strings, std/paths"| relic
+    wm -->|"use selfhost lexer, parser, interp"| relic
+    desktop --> ws
+    wm --> diag
 ```
 
-## The two files
+## The shell files
 
 - `shell/wm.relic` is the whole desktop as data: the windows, the taskbar, the Start menu, and the eight apps. It never draws: Paint and Snake give their canvas and board as colored boxes through their app's `paint` call, which `paint_boxes` turns into desktop coordinates for desktop.relic to fill. Input goes in as `click`, `motion`, `release`, `key` and `dismiss`, or as raw graphics events through `handle`. Output comes out as boxes (`tab_box`, `close_box`, `menu_item_box` and so on) and the text rows each window shows (`visible_lines`). This is what the tests drive, with no SDL and no window.
-- `shell/desktop.relic` is about a hundred lines. It opens a 640 by 480 window with `std/graphics`, reads events, hands them to `wm.handle` (Escape goes to `wm.dismiss`, and quits when nothing took it), and draws the model about 60 times a second. It is the only file that needs SDL, and no test runs it; `relic check` covers it.
+- `shell/workspace.relic` is the store: it commits the shared vfs and the open windows as generations in a directory, and reads the last good one back. [Workspace recovery](workspace-recovery.md) has the format and the fault stages.
+- `shell/ide_diag.relic` holds the live syntax diagnostics the Editor and the IDE share, so both mark error lines the same way.
+- `shell/desktop.relic` is about two hundred lines. It opens a 640 by 480 window with `std/graphics`, reads events, hands them to `wm.handle` (Escape goes to `wm.dismiss`, and quits when nothing took it), and draws the model about 60 times a second. It is the only file that needs SDL, and no test runs it; `relic check` covers it.
 
 ## Apps
 
