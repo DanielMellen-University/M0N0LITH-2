@@ -16,6 +16,20 @@ Language changes go to the Relic repo; desktop and app changes go here.
 
 > Status: a 640 by 480 SDL demo, accepted on Linux on Nov 7 2026 for the behavior the walkthrough showed on all eight apps. For Snake that shown slice is launch, the board, clock-driven movement, one turn, a wall (`game over`, score 0, best 0), and `r` starting again. Pause, eating, hitting itself, and a win were not exercised in the window. Not a bootable OS or a sandbox. The shell started inside the Relic repo during its M11 milestone and moved here with its history in Relic 1.0.1. It has a window model with drag, resize, snap to a half, maximize and minimize, a taskbar with a +N button for windows that do not fit, a Start menu, and eight apps: Clicker, Notes, Terminal, Files, Editor, IDE, Paint and Snake. Those file apps share one in-memory filesystem (`std/vfs` from Relic), and Snake keeps its best score there. The desktop commits that filesystem, and the open windows, to a workspace directory so a new process sees them again; the crash rules and the limits are in [Workspace recovery](docs/workspace-recovery.md). The IDE is the Editor plus Ctrl+R to run a Relic program in an output pane, with input, `use` of your own files and Ctrl+E to jump to an error. The Relic pin is `b12bc576` (still labeled 1.0.53; current Relic main as of Nov 30 2026). What is accepted, and what is parked, is in the [roadmap](docs/ROADMAP.md).
 
+## Contents
+
+- [Highlights](#highlights)
+- [Demo](#demo)
+- [The eight apps](#the-eight-apps)
+- [How it fits together](#how-it-fits-together)
+- [Layout](#layout)
+- [Quick start: build and test](#quick-start-build-and-test)
+- [Run the desktop](#run-the-desktop)
+- [Workspace](#workspace)
+- [Status and limits](#status-and-limits)
+- [Docs](#docs)
+- [License](#license)
+
 ## Layout
 
 ```
