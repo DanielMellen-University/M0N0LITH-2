@@ -307,14 +307,21 @@ Ctrl+R.
 
 ## Docs
 
-- [Architecture](docs/ARCHITECTURE.md): how the pieces fit together
-- [How the shell is put together](docs/SHELL.md): the model's functions and what an app is
-- [Keyboard and mouse](docs/KEYS.md)
-- The parts: [Windows and the Start menu](docs/apps/WINDOWS.md), [Taskbar](docs/apps/TASKBAR.md), [Terminal](docs/apps/TERMINAL.md), [Files](docs/apps/FILES.md), [Editor](docs/apps/EDITOR.md), [IDE](docs/apps/IDE.md), [Paint](docs/apps/PAINT.md), [Snake](docs/apps/SNAKE.md), [Clicker and Notes](docs/apps/SMALL_APPS.md)
-- [Building and running](docs/BUILDING.md) and [Tests](docs/TESTING.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Contributing](CONTRIBUTING.md)
-- Relic language docs: [Relic/docs](https://github.com/DanielMellen-University/Relic/tree/main/docs)
+| Page | What it covers |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | How the desktop, Relic and the self-hosted interpreter fit together |
+| [How the shell is put together](docs/SHELL.md) | The model's functions and what an app is |
+| [Keyboard and mouse](docs/KEYS.md) | Every key and click |
+| [Windows](docs/apps/WINDOWS.md), [Taskbar](docs/apps/TASKBAR.md) | Windows, the Start menu and the taskbar |
+| [Terminal](docs/apps/TERMINAL.md), [Files](docs/apps/FILES.md) | The shared files from the command line and the browser |
+| [Editor](docs/apps/EDITOR.md), [IDE](docs/apps/IDE.md) | Editing, find and replace, diagnostics, running Relic |
+| [Paint](docs/apps/PAINT.md), [Snake](docs/apps/SNAKE.md), [Small apps](docs/apps/SMALL_APPS.md) | The drawing app, the game, Clicker and Notes |
+| [Building and running](docs/BUILDING.md) | Build, test, run, and moving the Relic pin |
+| [Tests](docs/TESTING.md) | How the tests work, and the list of them by area |
+| [Workspace recovery](docs/workspace-recovery.md) | The store format, crash rules and fault stages |
+| [Roadmap](docs/ROADMAP.md) | What is done, what is accepted, and what is parked |
+| [Contributing](CONTRIBUTING.md) | How changes are made here |
+| [Relic docs](https://github.com/DanielMellen-University/Relic/tree/main/docs) | The language, its standard library and its internals |
 
 ## License
 
