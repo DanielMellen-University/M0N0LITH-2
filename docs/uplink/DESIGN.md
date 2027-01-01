@@ -19,7 +19,7 @@ Because resimulation is fast and late inputs are usually only a few ticks old, t
 
 Prediction works better when it has less to predict. Input delay holds your own input back a few ticks before it applies, locally and in what you send. With a delay of 2 ticks at 60 ticks a second, your input applies about 33 ms after you press it, and your peers get those 33 ms to receive it before its tick is simulated. Fewer of their predictions are wrong, so fewer rollbacks are visible.
 
-The trade is responsiveness: too much delay and your own player feels sluggish, too little and remote players jitter as predictions get corrected. The delay is a setting (backlog item 8), chosen per session, and every peer uses the same one so inputs line up on the same ticks. Rollback covers what delay cannot: a packet that is lost or very late still arrives, gets corrected for, and play goes on.
+The trade is responsiveness: too much delay and your own player feels sluggish, too little and remote players jitter as predictions get corrected. The delay is a setting, chosen per session, and every peer uses the same one so inputs line up on the same ticks. Rollback covers what delay cannot: a packet that is lost or very late still arrives, gets corrected for, and play goes on.
 
 ## Packet format
 
@@ -32,7 +32,7 @@ Every UDP datagram is one packet: an 8-byte header, then the input payload. Numb
 | 4 to 7 | ack bitfield | 32 bits; bit i is set when the packet with sequence `ack - 1 - i` was received |
 | 8 on | payload | the input bytes for one tick, as the game defines them |
 
-The ack and bitfield are how a sender learns what arrived without a reply per packet. Each packet a peer sends reports the newest 33 packets it has received from you: the ack itself, plus the 32 before it in the bitfield. The reliability layer (backlog item 4) uses that to resend inputs that never landed and to drop duplicates. Sequence numbers wrap, so comparisons use serial-number arithmetic: `packet.seq_after(a, b)` says whether `a` is the later of the two, across the wrap.
+The ack and bitfield are how a sender learns what arrived without a reply per packet. Each packet a peer sends reports the newest 33 packets it has received from you: the ack itself, plus the 32 before it in the bitfield. The reliability layer uses that to resend inputs that never landed and to drop duplicates. Sequence numbers wrap, so comparisons use serial-number arithmetic: `packet.seq_after(a, b)` says whether `a` is the later of the two, across the wrap.
 
 A packet is small on purpose. One input per packet, sent every tick, means a lost packet is one tick of input, and the next packet's ack bitfield already tells the sender it is missing. The payload format belongs to the game (movement, shooting), not to this layer.
 
@@ -50,14 +50,14 @@ That is the whole loop: predict, save, and when a late input disagrees, rewind a
 
 ## What the simulation must guarantee
 
-Rollback only works if resimulation is exact, so the arena simulation (backlog items 5 and 6) keeps these rules:
+Rollback only works if resimulation is exact, so the arena simulation keeps these rules:
 
 - Fixed tick: state advances one tick per input set, never by elapsed time.
 - Fixed-point positions and velocities: no floats in the simulation, so rounding cannot differ between machines.
 - Seeded random numbers from `std/random`: the seed is part of the saved state, so a resimulated tick draws the same numbers.
 - State is a plain value that can be copied each tick and restored on rollback; nothing outside it (clock, files, sockets) is read while simulating.
 
-Peers can check they agree by swapping state checksums (backlog item 13): if two peers' checksums for a tick differ, the simulation has diverged and the session says so instead of drifting silently.
+Peers can check they agree by swapping state checksums: if two peers' checksums for a tick differ, the simulation has diverged and the session says so instead of drifting silently.
 
 ## Packet code
 
